@@ -27,6 +27,8 @@ public final class RecordStore {
 	public double bestKillsPerHour;
 	/** C13: HP-Verlauf der PB je Tier. */
 	public java.util.Map<String, dev.blazeutils.core.splits.Ghost> ghosts = new java.util.LinkedHashMap<>();
+	/** P8: Signale, die mehrere Kills lang nicht erkannt wurden. */
+	public dev.blazeutils.core.perf.SignalWatch signalWatch = new dev.blazeutils.core.perf.SignalWatch();
 	/** C21: Datum (yyyy-MM-dd) des letzten Tagesrückblicks. */
 	public String lastRecapDay = "";
 

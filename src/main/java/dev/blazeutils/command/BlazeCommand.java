@@ -44,6 +44,15 @@ public final class BlazeCommand {
 							.executes(ctx -> sim(4))
 							.then(ClientCommands.argument("tier", IntegerArgumentType.integer(1, 4))
 									.executes(ctx -> sim(IntegerArgumentType.getInteger(ctx, "tier")))))
+					.then(ClientCommands.literal("regex")
+							.then(ClientCommands.argument("text", com.mojang.brigadier.arguments.StringArgumentType.greedyString())
+									.executes(ctx -> {
+										// R2: welches Muster/welche Filterregel greift
+										String text = com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "text");
+										if (text.length() >= 2 && text.startsWith("\"") && text.endsWith("\"")) text = text.substring(1, text.length() - 1);
+										for (String line : dev.blazeutils.core.parse.PatternTester.test(text, BlazeUtils.config().chat)) Messages.info(line);
+										return Command.SINGLE_SUCCESS;
+									})))
 					.then(ClientCommands.literal("test").executes(ctx -> {
 						dev.blazeutils.hud.HudRenderer.demo(10_000);   // A5
 						Messages.info("Demo: alle Anzeigen 10 Sekunden mit Beispieldaten");

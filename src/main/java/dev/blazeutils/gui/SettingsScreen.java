@@ -72,6 +72,8 @@ public class SettingsScreen extends Screen {
 	private dev.blazeutils.core.loot.SessionLoot.Sort lootSort = dev.blazeutils.core.loot.SessionLoot.Sort.VALUE;
 	private final TextInput carryInput = new TextInput(16, "[A-Za-z0-9_]");
 	private final TextInput checklistInput = new TextInput(32, "[^§]");
+	/** R2: Testfeld für Muster. */
+	private final TextInput patternInput = new TextInput(120, "[^§]");
 	private TextInput focused;
 	private final java.util.Map<Item, TextInput> inputs = new java.util.IdentityHashMap<>();
 	private int carryTier = 4;
@@ -486,6 +488,11 @@ public class SettingsScreen extends Screen {
 					if (r.light() != dev.blazeutils.core.rules.FeatureRules.Light.GREEN) continue;
 					l.add(text(r.id() + ":  " + r.why()));
 				}
+				l.add(header("Muster-Tester"));
+				l.add(input("Zeile testen", "Chat- oder Namensschild-Text einfügen (Strg+V) – zeigt, was erkannt und gefiltert wird", patternInput));
+				if (!patternInput.text.isBlank()) {
+					for (String line : dev.blazeutils.core.parse.PatternTester.test(patternInput.text, chat)) l.add(text("   " + line));
+				}
 				l.add(header("Hilfe"));
 				l.add(text("Menü öffnen: Taste (Steuerung → BlazeUtils) oder /blazeutils"));
 				l.add(text("Probleme? „Debug-Dump speichern“ in der Übersicht und die Datei weitergeben."));
@@ -808,6 +815,17 @@ public class SettingsScreen extends Screen {
 	public boolean keyPressed(KeyEvent event) {
 		if (focused != null) {
 			int key = event.key();
+			// Strg+V (GLFW: V = 86, Strg = Bit 0x2 in modifiers): Zwischenablage einfügen, unerlaubte Zeichen weglassen
+			if (key == 86 && (event.modifiers() & 0x2) != 0) {
+				String clip = Minecraft.getInstance().keyboardHandler.getClipboard();
+				StringBuilder b = new StringBuilder(focused.text);
+				clip.codePoints().forEach(cp -> {
+					String c = new String(Character.toChars(cp));
+					if (b.length() < focused.max && c.matches(focused.allowed) && cp >= 0x20) b.append(c);
+				});
+				focused.text = b.toString();
+				return true;
+			}
 			if (key == 259 && !focused.text.isEmpty()) {
 				focused.text = focused.text.substring(0, focused.text.length() - 1);
 				return true;

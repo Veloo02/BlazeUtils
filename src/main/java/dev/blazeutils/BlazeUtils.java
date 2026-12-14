@@ -67,6 +67,12 @@ public final class BlazeUtils {
 	private static long lastGhostSample;
 	private static long pendingAt;
 
+	/** P8: in diesem Run gesehene Signale. */
+	private static final Set<String> SEEN_SIGNALS = new HashSet<>();
+	/** P8: Ergebnis des Selbsttests beim Start (leer = alles ok), wird einmal im Spiel gemeldet. */
+	private static java.util.List<String> selfTestFailures = java.util.List.of();
+	private static boolean selfTestReported;
+
 	private static BlazeConfig config;
 	private static RecordStore records;
 	/** Anzeige „neue PB“ / „bester Abschnitt“ für ein paar Sekunden. */
@@ -86,6 +92,10 @@ public final class BlazeUtils {
 
 	static void init() {
 		config = ConfigManager.loadConfig();
+		// P8: Muster gegen Beispielzeilen prüfen
+		selfTestFailures = dev.blazeutils.core.parse.SelfTest.run();
+		if (selfTestFailures.isEmpty()) LOG.info("Selbsttest: alle {} Muster in Ordnung", dev.blazeutils.core.parse.SelfTest.size());
+		else LOG.warn("Selbsttest: {} Muster erkennen ihre Beispielzeile nicht: {}", selfTestFailures.size(), selfTestFailures);
 		dev.blazeutils.hud.Theme.applyPalette(config.palette);
 		records = RecordStore.load();
 		if (config.feature("D2")) PRICES.start();
@@ -102,6 +112,7 @@ public final class BlazeUtils {
 				correctHits = 0;
 				lastHitsLeft = -1;
 				currentGhost = new dev.blazeutils.core.splits.Ghost();
+				SEEN_SIGNALS.clear();
 			}
 
 			@Override
@@ -119,6 +130,7 @@ public final class BlazeUtils {
 
 			@Override
 			public void onRunFinished(Run run) {
+				checkSignals(run);
 				// C25: Zeitlimit erkennen – Timer-Tag stand zuletzt auf ≤ 3 s
 				pendingTimerLeft = SCAN.timerSeconds;
 				pendingSummary = run;
@@ -137,8 +149,27 @@ public final class BlazeUtils {
 		});
 	}
 
+	/**
+	 * P8: Nach einem Kill mit gesehenem Spawn hätten Boss-HP und Attunement erkannt werden müssen, ab T2 auch Dämonen.
+	 * 20 Kills in Folge ohne ein Signal → einmaliger Hinweis.
+	 */
+	private static void checkSignals(Run run) {
+		if (run.outcome() != Run.Outcome.KILLED || run.spawnAt() < 0 || run.tier() == null || run.killMs() < 15_000) return;
+		java.util.List<String> expected = new java.util.ArrayList<>(java.util.List.of("Boss-HP", "Attunement"));
+		if (run.tier().number >= 2) expected.add("Dämonen");
+		for (String s : records.signalWatch.afterRun(expected, SEEN_SIGNALS)) {
+			Messages.info("„" + s + "“ wurde " + dev.blazeutils.core.perf.SignalWatch.THRESHOLD
+					+ " Bosse lang nicht erkannt – Hypixel hat vermutlich etwas geändert. Bitte /blazeutils dump im Kampf machen und schicken.");
+		}
+	}
+
 	/** Jeden Client-Tick: verzögerte Run-Auswertung (Drops kommen nach dem Kill). */
 	public static void tick() {
+		if (!selfTestReported && !selfTestFailures.isEmpty()) {
+			selfTestReported = true;
+			Messages.info("Selbsttest: " + selfTestFailures.size() + " Muster erkennen ihre Beispielzeile nicht ("
+					+ String.join(", ", selfTestFailures) + "). Erkennung kann lückenhaft sein.");
+		}
 		if (pendingSummary != null && now() >= pendingAt) {
 			Run run = pendingSummary;
 			pendingSummary = null;
@@ -364,6 +395,7 @@ public final class BlazeUtils {
 			run.markEvent(dev.blazeutils.core.state.FightTimeline.Type.PILLAR, now);
 		}
 		pillarVisible = pillarNow;
+		if (SCAN.demonsVisible) SEEN_SIGNALS.add("Dämonen");
 		boolean fighting = run != null && TRACKER.state() == SlayerTracker.State.BOSS && SCAN.bossFound && SCAN.bossHp >= 0;
 		if (!fighting || run.inDemonPhase()) {
 			DPS.pause();
@@ -372,6 +404,8 @@ public final class BlazeUtils {
 			return;
 		}
 		DPS.sample(now, SCAN.bossHp);
+		SEEN_SIGNALS.add("Boss-HP");
+		if (SCAN.attunement != null) SEEN_SIGNALS.add("Attunement");
 		// B33: richtige Treffer = der ♨-Zähler sinkt bei gleichem Attunement
 		if (SCAN.hitsLeft >= 0) {
 			if (lastHitsLeft > SCAN.hitsLeft && SCAN.attunement == lastAtt) correctHits += lastHitsLeft - SCAN.hitsLeft;
