@@ -446,6 +446,8 @@ public class SettingsScreen extends Screen {
 					int files = dev.blazeutils.config.Exporter.exportCsv(true);
 					BlazeUtils.flash(files > 0 ? files + " CSV-Datei(en) gespeichert" : "Noch keine Runs zum Exportieren", 4_000);
 				}));
+				l.add(button("HTML-Bericht erstellen", "Diagramme (Kill-Zeiten, Bosse pro Tag, Uhrzeiten, seltene Drops) als Datei in export/ – Knopf [Öffnen] im Chat",
+						dev.blazeutils.config.Exporter::reportWithButton));
 				l.add(button("PB-Splits für LiveSplit exportieren", "Eine .lss-Datei pro Tier mit PB und besten Abschnitten in config/blazeutils/export/", () -> {
 					int files = dev.blazeutils.config.Exporter.exportLiveSplit();
 					BlazeUtils.flash(files > 0 ? files + " LiveSplit-Datei(en) gespeichert" : "Noch keine PB zum Exportieren", 4_000);

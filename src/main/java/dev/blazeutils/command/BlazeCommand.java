@@ -104,6 +104,10 @@ public final class BlazeCommand {
 										Messages.info(t.isEmpty() ? "Setup-Tag entfernt" : "Setup-Tag „" + t + "“ gilt ab dem nächsten Run");
 										return Command.SINGLE_SUCCESS;
 									})))
+					.then(ClientCommands.literal("report").executes(ctx -> {
+						dev.blazeutils.config.Exporter.reportWithButton(); // Q3
+						return Command.SINGLE_SUCCESS;
+					}))
 					.then(ClientCommands.literal("trainer").executes(ctx -> {
 						BlazeUtilsClient.open(new dev.blazeutils.gui.TrainerScreen()); // M1
 						return Command.SINGLE_SUCCESS;
@@ -170,6 +174,8 @@ public final class BlazeCommand {
 				{"/blazeutils chance <Bosse> <Item>", "Chance auf mind. 1 Drop in so vielen T4-Bossen"},
 				{"/blazeutils note <Text>", "Notiz an den letzten Run hängen"},
 				{"/blazeutils trainer", "Attunement-Trainer (Übungsspiel, offline)"},
+				{"/blazeutils report", "HTML-Bericht mit Diagrammen (lokale Datei)"},
+				{"/blazeutils tag <Name>", "Setup-Tag für die folgenden Runs (aus: /blazeutils tag aus)"},
 				{"/blazeutils runs", "Menü direkt auf der Runs-Seite öffnen"},
 				{"/blazeutils undo", "letzten Reset (Session/PB) rückgängig – 30 s lang"},
 				{"/blazeutils diag", "Diagnose-Bericht (Versionen, Features, Fehler) in die Zwischenablage"},

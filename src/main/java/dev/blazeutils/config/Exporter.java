@@ -70,6 +70,34 @@ public final class Exporter {
 		return files;
 	}
 
+	/** Q3: HTML-Bericht in export/blazeutils-bericht-&lt;Datum&gt;.html. @return Datei oder null */
+	public static Path exportReport() {
+		try {
+			Path dir = ConfigManager.dataDir().resolve("export");
+			Files.createDirectories(dir);
+			var today = java.time.LocalDate.now();
+			String html = dev.blazeutils.core.export.HtmlReport.build(BlazeUtils.records().facts(), "IV", java.time.ZoneId.systemDefault(), today);
+			Path file = dir.resolve("blazeutils-bericht-" + today + ".html");
+			Files.writeString(file, html, StandardCharsets.UTF_8);
+			return file;
+		} catch (Exception e) {
+			BlazeUtils.LOG.warn("HTML-Bericht fehlgeschlagen", e);
+			BlazeUtils.ERRORS.add(System.currentTimeMillis(), "HTML-Bericht", e);
+			return null;
+		}
+	}
+
+	/** Q3: Bericht schreiben und im Chat einen Knopf zum Öffnen zeigen (Öffnen nur per eigenem Klick). */
+	public static void reportWithButton() {
+		Path f = exportReport();
+		if (f == null) {
+			dev.blazeutils.Messages.info("Bericht konnte nicht erstellt werden (siehe /blazeutils diag)");
+			return;
+		}
+		dev.blazeutils.Messages.infoWith("Bericht gespeichert: " + f.getFileName(),
+				dev.blazeutils.Messages.button("[Öffnen]", "Im Browser öffnen", new net.minecraft.network.chat.ClickEvent.OpenFile(f)));
+	}
+
 	/** Q1: alles in export/blazeutils-backup-&lt;Zeit&gt;.json. @return Datei oder null */
 	public static Path exportAll(String prefix) {
 		try {
