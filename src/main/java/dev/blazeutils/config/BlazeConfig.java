@@ -32,6 +32,10 @@ public final class BlazeConfig {
 	public int sessionGoal = 0;
 	/** C20: nach so vielen Minuten ohne Bewegung pausiert die Session-Uhr. */
 	public int afkMinutes = 2;
+	/** O2: Großschrift (alle HUD-Elemente ×1,25). */
+	public boolean largeText;
+	/** O4: Animationen reduzieren (kein Ein-/Ausblenden). */
+	public boolean reduceMotion;
 	/** Optionaler Panel-Hintergrund 0–255 (Minimal-Stil: 0). */
 	public int panelBackgroundAlpha = 0;
 

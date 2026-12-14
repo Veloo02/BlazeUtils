@@ -320,6 +320,11 @@ public class SettingsScreen extends Screen {
 				l.add(button("Alle ausblenden", "Alle Gruppen und alle Drops ausblenden", () -> chat.setAll(true)));
 				l.add(button("Alle anzeigen", "Nichts ausblenden", () -> chat.setAll(false)));
 				l.add(button("Standard", "Slayer-Meldungen aus, nur seltene Drops sichtbar", () -> cfg.chat = ChatFilterSettings.defaults()));
+				// G10: Vorschau reagiert sofort auf die Schalter
+				l.add(header("Vorschau"));
+				for (var pv : dev.blazeutils.core.parse.PatternTester.preview(chat)) {
+					l.add(text((pv.shown() ? "✔ sichtbar     " : "✖ ausgeblendet  ") + pv.line()));
+				}
 				l.add(header("Slayer-Meldungen ausblenden"));
 				l.add(group(chat, Keys.QUEST_STARTED, "SLAYER QUEST STARTED!", "Großbuchstaben-Meldung beim Quest-Start"));
 				l.add(group(chat, Keys.QUEST_GOAL, "» Slay … Combat XP worth of Blazes", "Ziel der Quest"));
@@ -386,6 +391,9 @@ public class SettingsScreen extends Screen {
 					cfg.palette = (cfg.palette + 1) % 3;
 					Theme.applyPalette(cfg.palette);
 				}));
+				l.add(toggle("Großschrift", "Alle Anzeigen eine Stufe größer (×1,25), deine eigenen Größen bleiben gespeichert (O2)",
+						() -> cfg.largeText, v -> cfg.largeText = v));
+				l.add(toggle("Animationen reduzieren", "Kein Ein-/Ausblenden, nichts blinkt (O4)", () -> cfg.reduceMotion, v -> cfg.reduceMotion = v));
 				l.add(header("Profil"));
 				l.add(cycle("Profil laden", "Standard · Minimal (nur Attunement/Phase) · Alles · Carry · Streamer (große Splits). Fire Pillar bleibt, wie er ist",
 						() -> cfg.profile, () -> {

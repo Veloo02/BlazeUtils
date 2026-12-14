@@ -75,7 +75,7 @@ public final class HudRenderer {
 					BOUNDS.remove(name);
 					continue;
 				}
-				style(cfg.pos(name));
+				style(pos(cfg, name));
 				try {
 					switch (name) {
 						case "splits" -> splits(g, font, cfg);
@@ -162,7 +162,7 @@ public final class HudRenderer {
 		long elapsed = run != null ? (run.outcome() == Run.Outcome.RUNNING ? now - run.questStart : run.totalMs()) : 0;
 		String cmpLabel = cfg.splitCompare.label;
 
-		HudPos p = cfg.pos("splits");
+		HudPos p = pos(cfg, "splits");
 		float s = p.scale;
 		int layout = cfg.splitsLayout;
 		int lh = 10, w = layout == 2 ? 90 : 130;
@@ -253,7 +253,7 @@ public final class HudRenderer {
 		long max = run != null && run.maxHp() > 0 ? run.maxHp() : tier.bossHp;
 		long hp = scan.bossHp > 0 ? scan.bossHp : (run != null && run.lastHp() > 0 ? run.lastHp() : max);
 
-		HudPos p = cfg.pos("boss");
+		HudPos p = pos(cfg, "boss");
 		float s = p.scale;
 		boolean extra = cfg.feature("B14") || cfg.feature("B15") || cfg.feature("B33");
 		boolean timeline = cfg.feature("B35");
@@ -353,7 +353,7 @@ public final class HudRenderer {
 		boolean spawning = BlazeUtils.TRACKER.current() != null && BlazeUtils.TRACKER.state() == SlayerTracker.State.SPAWNING;
 		double progress = spawning ? BlazeUtils.SPAWN_ETA.progress() : (previewAll ? 0.62 : -1);
 		if (progress < 0) return;
-		HudPos p = cfg.pos("spawn");
+		HudPos p = pos(cfg, "spawn");
 		float s = p.scale;
 		int w = 140, h = 22 + 10 * Math.max(1, dev.blazeutils.hud.Checklist.missing(previewAll).size());
 		int[] at = place(p, Math.round(w * s), Math.round(h * s));
@@ -394,7 +394,7 @@ public final class HudRenderer {
 			demo.add(BlazeUtils.now(), "Tag", "Attunement ASHEN ♨8");
 			list = demo.entries();
 		}
-		HudPos p = cfg.pos("signals");
+		HudPos p = pos(cfg, "signals");
 		float s = p.scale;
 		int w = 170, lh = 9, h = lh * (list.size() + 1);
 		int[] at = place(p, Math.round(w * s), Math.round(h * s));
@@ -427,7 +427,7 @@ public final class HudRenderer {
 		String name = live ? mb.name() : "Burningsoul Demon";
 		long hp = live ? mb.hp() : 1_200_000, max = live ? mb.maxHp() : 2_000_000;
 		long age = live ? mb.ageMs(now) : 7_000;
-		HudPos p = cfg.pos("miniboss");
+		HudPos p = pos(cfg, "miniboss");
 		float s = p.scale;
 		int w = 140, h = 16;
 		int[] at = place(p, Math.round(w * s), Math.round(h * s));
@@ -450,7 +450,7 @@ public final class HudRenderer {
 		if (a == null) return;
 		int hits = scan.hitsLeft >= 0 ? scan.hitsLeft : (previewAll ? 5 : -1);
 
-		HudPos p = cfg.pos("attunement");
+		HudPos p = pos(cfg, "attunement");
 		float s = p.scale;
 		String main = a.name() + (hits >= 0 && a.isShield() ? " " + hits : "");
 		int w = Math.max(70, Math.round(font.width(main) * s) + 4), h = Math.round(9 * s) + 14;
@@ -512,7 +512,7 @@ public final class HudRenderer {
 		ScanState scan = BlazeUtils.SCAN;
 		boolean live = scan.demonsVisible;
 		if (!live && !previewAll) return;
-		HudPos p = cfg.pos("demons");
+		HudPos p = pos(cfg, "demons");
 		float s = p.scale;
 		int lh = 10, w = 130, h = lh * 3 + 4;
 		int[] at = place(p, Math.round(w * s), Math.round(h * s));
@@ -545,7 +545,7 @@ public final class HudRenderer {
 		ScanState scan = BlazeUtils.SCAN;
 		int sec = scan.pillarSeconds >= 0 ? scan.pillarSeconds : (previewAll ? 4 : -1);
 		if (sec < 0) return;
-		HudPos p = cfg.pos("pillar");
+		HudPos p = pos(cfg, "pillar");
 		int w = 80, h = 30;
 		int[] at = place(p, w, h);
 		BOUNDS.put("pillar", new int[]{at[0], at[1], at[0] + w, at[1] + h});
@@ -555,12 +555,23 @@ public final class HudRenderer {
 		Ui.textCentered(g, font, hits + " Treffer", at[0] + w / 2f, at[1] + Math.round(9 * p.scale) + 2, 1, Theme.TEXT_3);
 	}
 
+	/** O2: Großschrift – alle Elemente eine Stufe (×1,25) größer, ohne die gespeicherte Größe zu ändern. */
+	public static final float LARGE_TEXT_FACTOR = 1.25f;
+
+	private static HudPos pos(BlazeConfig cfg, String name) {
+		HudPos p = cfg.pos(name);
+		if (!cfg.largeText) return p;
+		HudPos c = p.copy();
+		c.scale = p.scale * LARGE_TEXT_FACTOR;
+		return c;
+	}
+
 	// ------------------------------------------------------------------ C3 Session
 
 	private static void session(GuiGraphicsExtractor g, Font font, BlazeConfig cfg) {
 		Session se = BlazeUtils.SESSION;
 		if (se.kills() == 0 && BlazeUtils.TRACKER.current() == null && !previewAll) return;
-		HudPos p = cfg.pos("session");
+		HudPos p = pos(cfg, "session");
 		float s = p.scale;
 		boolean lvl = cfg.feature("L1") && (BlazeUtils.records().slayerLevel >= 0 || previewAll);
 		int lh = 10, w = 120, h = lh * (7 + (cfg.sessionGoal > 0 || previewAll ? 2 : 0) + (lvl ? 1 : 0)) + 6;
@@ -636,7 +647,7 @@ public final class HudRenderer {
 		// J8: Kunden-Bosse in der Nähe, parallel zum eigenen Boss
 		java.util.Map<String, long[]> bosses = new java.util.LinkedHashMap<>(BlazeUtils.SCAN.customerBosses);
 		if (bosses.isEmpty() && previewAll) bosses.put("Steve", new long[]{61_000_000, 150_000_000, 4});
-		HudPos p = cfg.pos("carry");
+		HudPos p = pos(cfg, "carry");
 		float s = p.scale;
 		int lh = 10, w = 120, h = lh * 4 + 6 + bosses.size() * (lh + 4);
 		int[] at = place(p, Math.round(w * s), Math.round(h * s));
@@ -676,11 +687,11 @@ public final class HudRenderer {
 		if (!live && !previewAll) return;
 		String text = live ? BlazeUtils.alertText : "FIRE PITS!";
 		int color = live ? BlazeUtils.alertColor : Theme.BAD;
-		HudPos p = cfg.pos("alert");
+		HudPos p = pos(cfg, "alert");
 		int w = Math.round(font.width(text) * p.scale), h = Math.round(9 * p.scale);
 		int[] at = place(p, w, h);
 		BOUNDS.put("alert", new int[]{at[0], at[1], at[0] + w, at[1] + h});
-		float alpha = live ? Math.min(1f, left / 200f) : 1f;
+		float alpha = live && !cfg.reduceMotion ? Math.min(1f, left / 200f) : 1f;
 		Ui.text(g, font, text, at[0], at[1], p.scale, Theme.withAlpha(p.color != 0 ? p.color : color, alpha), Ui.shadow);
 	}
 
@@ -690,7 +701,7 @@ public final class HudRenderer {
 		boolean live = System.currentTimeMillis() <= BlazeUtils.flashUntil && !BlazeUtils.flashText.isEmpty();
 		if (!live && !previewAll) return;
 		String text = live ? BlazeUtils.flashText : "Bester Abschnitt  Dämonen 1";
-		HudPos p = cfg.pos("hint");
+		HudPos p = pos(cfg, "hint");
 		int w = Math.round(font.width(text) * p.scale), h = Math.round(9 * p.scale);
 		int[] at = place(p, w, h);
 		BOUNDS.put("hint", new int[]{at[0], at[1], at[0] + w, at[1] + h});

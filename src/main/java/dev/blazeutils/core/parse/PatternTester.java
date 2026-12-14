@@ -49,4 +49,33 @@ public final class PatternTester {
 		if (out.size() == 1) out.add("Kein Muster erkannt.");
 		return out;
 	}
+
+	/** G10: typische Zeilen für die Filter-Vorschau (Beispiele aus docs/HYPIXEL-SIGNALS.md). */
+	public static final List<String> PREVIEW_LINES = List.of(
+			"SLAYER QUEST STARTED!",
+			"» Slay 28,000 Combat XP worth of Blazes.",
+			"NICE! SLAYER BOSS SLAIN!",
+			"SLAYER QUEST COMPLETE!",
+			"Blaze Slayer LVL 7 - Next LVL in 123,456 XP!",
+			"RNG Meter - 1,234,567 Stored XP",
+			"» Talk to Maddox to claim your Blaze Slayer XP!",
+			"RARE DROP! (Enchanted Blaze Powder) (+250% ✯ Magic Find)",
+			"VERY RARE DROP! (Kelvin Inverter) (+250% ✯ Magic Find)",
+			"PRAY TO RNGESUS DROP! (High Class Archfiend Dice) (+250% ✯ Magic Find)",
+			"SLAYER QUEST FAILED!");
+
+	/** Eine Vorschauzeile: Text und ob sie bei den aktuellen Einstellungen angezeigt wird. */
+	public record Preview(String line, boolean shown) {
+	}
+
+	/** G10: zeigt sofort, was der Filter mit {@link #PREVIEW_LINES} macht (als liefe eine Blaze-Quest). */
+	public static List<Preview> preview(ChatFilterSettings settings) {
+		List<Preview> out = new ArrayList<>();
+		for (String line : PREVIEW_LINES) {
+			ChatParser.ChatEvent e = ChatParser.parse(line);
+			boolean hide = e.type() != ChatParser.Type.OTHER && new ChatFilter().decide(e, settings, true, 0).hide();
+			out.add(new Preview(line, !hide));
+		}
+		return out;
+	}
 }
