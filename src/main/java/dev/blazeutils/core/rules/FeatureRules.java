@@ -51,6 +51,7 @@ public final class FeatureRules {
 		green("F12", "eigene Werte in einer Zeile");
 		green("E3", "lokaler Hinweis, startet nichts selbst");
 		green("E17", "reagiert auf die Maddox-Zeile im Chat, klickt nichts");
+		green("C15", "eigene Bestzeit, lokaler Ton");
 		green("L6", "eigene Statistik, rein lokal");
 		green("O6", "Text zu eigenen, lokalen Tönen");
 		green("D11", "liest Magic Find aus der Drop-Meldung im Chat");

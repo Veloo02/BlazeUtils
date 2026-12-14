@@ -25,7 +25,7 @@ Diese Datei ist der Startpunkt für Claude Code. Sie sagt, **was schon da ist**,
 | Minecraft-Schicht (HUD, Menü, HUD-Editor, Assistent, Chat-Hook, Scanner, Tooltips, Pausenmenü-Knopf, Dump, Simulation, Befehle, Config) | geschrieben | **Build gegen echtes MC 26.2 grün** – im Spiel noch nicht getestet |
 | Gradle-Projekt, Wrapper, CI (GitHub Actions) | fertig | Versionen identisch mit Kaiser's Slayers (läuft auf 26.2) |
 
-Rund **130 Features** sind umgesetzt – Liste in `CLAUDE.md` → „Schon umgesetzte Features“.
+Rund **155 Features** sind umgesetzt – Liste in `CLAUDE.md` → „Schon umgesetzte Features“.
 
 **Wünsche des Nutzers, die gelten:**
 - Alles über ein **GUI** einstellbar (Taste **I**, Knopf im Esc-Menü oder `/blazeutils`), Befehle nur zusätzlich.
@@ -83,6 +83,13 @@ Checkliste:
 - [ ] Kampf → „Boss-Kompaktzeile“ an → eine Zeile oben Mitte
 - [ ] Chat-Filter-Seite: Vorschau „✔ sichtbar / ✖ ausgeblendet“ ändert sich sofort mit den Schaltern
 - [ ] Übersicht: „Seit Installation“ und „Säulen“, Button „Diagnose kopieren“ (auch `/bu diag`)
+- [ ] Regeln & Hilfe → Training: Attunement-Trainer (1/2, R, Leertaste), Ergebnis + Rekord; „Letzte Warnungen“ nach einem Sim-Kampf
+- [ ] Splits & Session → Sessions: „Session zurücksetzen“ zeigt eine Abschlusskarte im Chat und legt sie ins Archiv; Vergleich Jetzt/Letzte/Beste
+- [ ] Spawnphase (Sim): Zeile „25% … 50% …“ und ggf. „◆ Miniboss möglich“ im Spawn-Panel
+- [ ] Kampf → Statuszeile an → unten links eine Zeile; Oberfläche → Untertitel an → „♪ Warnung“ bei Tönen
+- [ ] Runs: Tier wählen → Top 10; Run aufklappen → „vs PB“; Notiz speichern (auch `/bu note …`)
+- [ ] Drops im Chat: Chance-Rechner; `/bu chance 100 High Class Archfiend Dice`
+- [ ] Splits & Session: „PB-Splits für LiveSplit exportieren“ → .lss in export/
 - [ ] Regeln & Hilfe: Mechanik-Lexikon mit Tier-Filter; Splits & Session: XP-Rechner unter „Slayer-Level“ (erst nach Level-Zeile)
 - **Hinweis:** Das HUD zeigt sich nur auf SkyBlock, während der Simulation oder im Demo-Modus.
 

@@ -1,6 +1,6 @@
 # BlazeUtils – Feature-Katalog
 
-> **Umsetzungsstand (14.12.2026 Nacht):** rund 130 Features sind schon im Code – Liste in `CLAUDE.md` → „Schon umgesetzte Features“. Alles andere ist offen.
+> **Umsetzungsstand (14.12.2026 Nacht):** rund 155 Features sind schon im Code – Liste in `CLAUDE.md` → „Schon umgesetzte Features“. Alles andere ist offen.
 
 Fabric-Mod für **Minecraft 26.2**, komplett auf den **Blaze Slayer (Inferno Demonlord)** auf Hypixel SkyBlock ausgerichtet.
 **284 Features** in 18 Bereichen, davon **40 mit Priorität P1** und **81 ⭐ neue Ideen**, die es so in keinem untersuchten Mod gibt.

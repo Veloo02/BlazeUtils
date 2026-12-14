@@ -347,6 +347,7 @@ public class SettingsScreen extends Screen {
 				l.add(feature("C21", "Tagesrückblick", "Beim ersten Login des Tages: Bosse, beste Zeit und Profit von gestern"));
 				l.add(feature("E3", "„Neue Quest?“", "20 s nach dem Kill ohne neue Quest ein dezenter Hinweis (startet nichts)"));
 				l.add(feature("E17", "Maddox-Erinnerung", "„Talk to Maddox“ gesehen und 5 min keine neue Quest → Hinweis"));
+				l.add(feature("C15", "PB-Feier", "Neue Bestzeit → großer goldener Hinweis mit Ton"));
 				l.add(feature("L6", "Meilensteine", "100., 250., 500., 1000. … Blaze-Boss wird gefeiert"));
 				l.add(feature("F7", "Knöpfe im Chat", "[Details], [Teilen] und [Rückgängig] hinter eigenen Meldungen"));
 				l.add(feature("M6", "Fehler-Coach", "Nach dem Kill bis zu zwei konkrete Tipps im Chat"));

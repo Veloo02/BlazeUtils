@@ -313,6 +313,7 @@ public final class BlazeUtils {
 					sessionBestDropValue = v;
 				}
 			}
+			if (pb && config.feature("C15")) alert("NEUE PB!", 0xFFFACC15, 2_500); // C15: PB-Feier (gold, mit Ton)
 			if (pb) {
 				flash("Neue Bestzeit T" + run.tier().number + "!", 5_000);
 				if (pendingGhost != null && pendingGhost.length() > 2) {

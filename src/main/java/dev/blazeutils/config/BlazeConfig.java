@@ -136,6 +136,7 @@ public final class BlazeConfig {
 		c.features.put("E3", false);  // „Neue Quest?“ 20 s nach dem Kill
 		c.features.put("E17", true);  // Maddox-Erinnerung nach 5 min
 		c.features.put("L6", true);
+		c.features.put("C15", true);  // PB-Feier
 		c.features.put("H12", true);  // Spawn-Zwischenzeiten 25/50/75 %
 		c.features.put("H4", true);   // „Miniboss möglich“
 		c.features.put("F12", false); // Statuszeile
