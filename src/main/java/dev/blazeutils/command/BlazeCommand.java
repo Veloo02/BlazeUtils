@@ -92,6 +92,18 @@ public final class BlazeCommand {
 										Messages.info(ok ? "Notiz am letzten Run gespeichert" : "Noch kein Run vorhanden");
 										return Command.SINGLE_SUCCESS;
 									})))
+					.then(ClientCommands.literal("tag")
+							.executes(ctx -> {
+								String t = BlazeUtils.records().currentTag;
+								Messages.info(t.isEmpty() ? "Kein Setup-Tag gesetzt. Beispiel: /blazeutils tag Phoenix" : "Setup-Tag: " + t + " (aus: /blazeutils tag aus)");
+								return Command.SINGLE_SUCCESS;
+							})
+							.then(ClientCommands.argument("text", com.mojang.brigadier.arguments.StringArgumentType.greedyString())
+									.executes(ctx -> {
+										String t = BlazeUtils.setTag(com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "text"));
+										Messages.info(t.isEmpty() ? "Setup-Tag entfernt" : "Setup-Tag „" + t + "“ gilt ab dem nächsten Run");
+										return Command.SINGLE_SUCCESS;
+									})))
 					.then(ClientCommands.literal("trainer").executes(ctx -> {
 						BlazeUtilsClient.open(new dev.blazeutils.gui.TrainerScreen()); // M1
 						return Command.SINGLE_SUCCESS;

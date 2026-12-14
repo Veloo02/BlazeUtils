@@ -489,6 +489,27 @@ public final class BlazeUtils {
 				+ (profit != 0 ? " · Profit " + dev.blazeutils.core.text.Fmt.shortNumber(profit, config.germanNumbers) : ""));
 	}
 
+	private static String trendKey = "";
+	private static java.util.List<Double> trendCache = java.util.List.of();
+
+	/** H7: XP/min der letzten Spawnphasen dieses Tiers (zwischengespeichert bis zum nächsten Run). */
+	public static java.util.List<Double> spawnTrend(dev.blazeutils.core.model.Tier tier) {
+		if (records == null || tier == null) return java.util.List.of();
+		String key = tier.name() + ":" + records.history.size();
+		if (!key.equals(trendKey)) {
+			trendKey = key;
+			trendCache = dev.blazeutils.core.stats.SpawnTrend.xpPerMinute(records.facts(), tier.name(), tier.spawnCombatXp);
+		}
+		return trendCache;
+	}
+
+	/** C22: Setup-Tag setzen. */
+	public static String setTag(String raw) {
+		records.currentTag = dev.blazeutils.core.stats.TagStats.clean(raw);
+		records.save();
+		return records.currentTag;
+	}
+
 	/** M5: Erstkontakt-Tipp einmal überhaupt (gemerkt in runs.json). */
 	static void tip(String key) {
 		if (config == null || records == null || !config.feature("M5")) return;

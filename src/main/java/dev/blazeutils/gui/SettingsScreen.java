@@ -80,6 +80,8 @@ public class SettingsScreen extends Screen {
 	/** R2: Testfeld für Muster. */
 	private final TextInput patternInput = new TextInput(120, "[^§]");
 	private final TextInput noteInput = new TextInput(80, "[^§]");
+	/** C22: Setup-Tag. */
+	private final TextInput tagInput = new TextInput(20, "[^§]");
 	private TextInput focused;
 	private final java.util.Map<Item, TextInput> inputs = new java.util.IdentityHashMap<>();
 	private int carryTier = 4;
@@ -221,6 +223,29 @@ public class SettingsScreen extends Screen {
 						}
 					}
 				}
+				// D8: Drop-Chronik
+				if (cfg.feature("D8")) {
+					var chron = dev.blazeutils.core.stats.DropChronicle.of(BlazeUtils.records().facts());
+					if (!chron.isEmpty()) {
+						l.add(header("Drop-Chronik (seltene Drops)"));
+						java.time.format.DateTimeFormatter cdf = java.time.format.DateTimeFormatter.ofPattern("dd.MM.yy");
+						for (int i = 0; i < chron.size() && i < 15; i++) {
+							var c = chron.get(i);
+							String when = java.time.Instant.ofEpochMilli(c.dateMillis()).atZone(java.time.ZoneId.systemDefault()).format(cdf);
+							l.add(text(when + "  T" + tierNumber(c.tier()) + "  " + c.item() + "  ·  Boss #" + c.bossNumber()
+									+ "  ·  " + c.bossesSincePrevious() + " Bosse seit dem letzten"));
+						}
+					}
+				}
+				// L12: Jahresrückblick (im Dezember auch automatisch oben auf der Seite sinnvoll)
+				if (cfg.feature("L12")) {
+					int year = java.time.LocalDate.now().getYear();
+					var yr = dev.blazeutils.core.stats.YearReview.of(BlazeUtils.records().facts(), year, java.time.ZoneId.systemDefault()).lines();
+					if (!yr.isEmpty()) {
+						l.add(header("Jahresrückblick " + year));
+						for (String line : yr) l.add(text(line));
+					}
+				}
 				// B24: Säulen der letzten 20 Runs
 				var ps = BlazeUtils.records().pillarSummary(null, 20);
 				if (ps.runs() > 0) l.add(text("Säulen (letzte " + ps.runs() + " Runs): " + ps.line(cfg.germanNumbers)));
@@ -272,6 +297,7 @@ public class SettingsScreen extends Screen {
 				l.add(feature("B3", "Boss-HP & Phase", "Phase, HP und wann die Dämonen kommen"));
 				l.add(feature("F12", "Statuszeile", "Eine Zeile: „T4 · 2:01.9 +1.2 · 17,8/h · 7,7M/h“ – frei platzierbar"));
 				l.add(feature("H12", "Spawn-Zwischenzeiten", "Bei 25/50/75 % Spawn-Fortschritt: Abstand zur besten Spawnphase"));
+				l.add(feature("H7", "Spawn-Tempo-Trend", "Mini-Balken: Combat-XP pro Minute der letzten 5 Spawnphasen, Pfeil = schneller/langsamer"));
 				l.add(feature("H4", "„Miniboss möglich“", "Ab T3: Hinweis, sobald seit dem letzten Miniboss 19 % Fortschritt dazukamen (Wiki-Regel)"));
 				l.add(feature("B13", "Boss-Kompaktzeile", "Alles in einer Zeile: „T4 · P2/3 · 61.2M · AURIC 5 · ⌛2:41“ – z. B. statt des Boss-Panels"));
 				l.add(feature("B4", "Dämonen-Panel", "Quazii und Typhoeus mit HP und Attunement bzw. IMMUN"));
@@ -361,6 +387,9 @@ public class SettingsScreen extends Screen {
 				l.add(feature("F7", "Knöpfe im Chat", "[Details], [Teilen] und [Rückgängig] hinter eigenen Meldungen"));
 				l.add(feature("M6", "Fehler-Coach", "Nach dem Kill bis zu zwei konkrete Tipps im Chat"));
 				l.add(feature("L4", "Erfolge", "Kleine Meilensteine (Übersicht zeigt alle)"));
+				l.add(feature("D8", "Drop-Chronik", "Übersicht: alle seltenen Drops mit Datum und „Bosse seit dem letzten“"));
+				l.add(feature("L12", "Jahresrückblick", "Übersicht: Bosse, beste T4, Lieblingszeit und seltenster Drop des Jahres"));
+				l.add(feature("C22", "Setup-Tags", "Runs mit eigenem Etikett versehen (Runs-Seite oder /blazeutils tag) und Setups vergleichen"));
 				l.add(button("Runs als CSV exportieren (Excel)", "Eine Datei pro Tier in config/blazeutils/export/", () -> {
 					int files = dev.blazeutils.config.Exporter.exportCsv(true);
 					BlazeUtils.flash(files > 0 ? files + " CSV-Datei(en) gespeichert" : "Noch keine Runs zum Exportieren", 4_000);
@@ -585,6 +614,16 @@ public class SettingsScreen extends Screen {
 					BlazeUtils.flash(ok ? "Notiz gespeichert" : "Noch kein Run vorhanden", 2_500);
 					if (ok) noteInput.text = "";
 				}));
+				// C22: Setup-Tag
+				if (cfg.feature("C22")) {
+					String cur = BlazeUtils.records().currentTag;
+					l.add(input("Setup-Tag" + (cur.isEmpty() ? "" : " (aktuell: " + cur + ")"),
+							"z. B. „Phoenix“ oder „Aurora“ – gilt für alle folgenden Runs, leer lassen = kein Tag", tagInput));
+					l.add(button("Tag übernehmen", "", () -> {
+						String t = BlazeUtils.setTag(tagInput.text);
+						BlazeUtils.flash(t.isEmpty() ? "Setup-Tag entfernt" : "Setup-Tag: " + t, 2_500);
+					}));
+				}
 				l.add(cycle("Tier", "Welche Runs angezeigt werden", () -> runTierFilter == 0 ? "alle" : "T" + runTierFilter,
 						() -> runTierFilter = (runTierFilter + 1) % 5));
 				var hist = BlazeUtils.records().history;
@@ -601,7 +640,8 @@ public class SettingsScreen extends Screen {
 					String desc = (e.wrongHits > 0 ? e.wrongHits + " falsche Treffer" : "keine falschen Treffer")
 							+ (e.lag ? " · LAG" : "") + (e.profit != null ? " · " + Fmt.shortNumber(e.profit, cfg.germanNumbers) : "")
 							+ (e.drops.isEmpty() ? "" : " · " + String.join(", ", e.drops))
-							+ (e.note == null || e.note.isEmpty() ? "" : " · Notiz: " + e.note);
+							+ (e.note == null || e.note.isEmpty() ? "" : " · Notiz: " + e.note)
+							+ (e.tag == null || e.tag.isEmpty() ? "" : " · Tag: " + e.tag);
 					final long key = e.dateMillis;
 					l.add(new Item(Kind.BUTTON, "T" + tn + "   " + res + "   ·   " + when, desc, null, null,
 							() -> expandedRun = expandedRun == key ? -1 : key, () -> expandedRun == key ? "▾" : "▸"));
@@ -626,6 +666,12 @@ public class SettingsScreen extends Screen {
 				// L10: persönliche Top 10
 				if (runTierFilter != 0) {
 					String tn = Tier.fromNumber(runTierFilter).map(Tier::name).orElse("");
+					// C22: Ø Kill-Zeit je Setup-Tag
+					var tagRows = cfg.feature("C22") ? dev.blazeutils.core.stats.TagStats.of(BlazeUtils.records().facts(), tn) : List.<dev.blazeutils.core.stats.TagStats.Row>of();
+					if (tagRows.size() >= 2) {
+						l.add(header("Setups T" + runTierFilter + " (Ø Kill-Zeit)"));
+						for (var r : tagRows) l.add(text(r.tag() + ":  " + Fmt.time(r.meanMs()) + "  (" + Fmt.delta(r.deltaMs()) + " zum Ø, " + r.runs() + " Runs)"));
+					}
 					List<dev.blazeutils.core.stats.TopRuns.Entry> entries = new java.util.ArrayList<>();
 					for (var e : hist) {
 						if (!tn.equals(e.tier) || !"KILLED".equals(e.outcome) || e.segmentEnds == null || e.segmentEnds.length == 0) continue;

@@ -46,6 +46,10 @@ public final class FeatureRules {
 		green("B34", "kurze Texttipps, keine Aktion");
 		green("M5", "einmalige Texttipps, keine Aktion");
 		green("I11", "lokaler Ton aus dem sichtbaren Countdown");
+		green("H7", "eigene Statistik aus gespeicherten Spawnzeiten");
+		green("D8", "eigene Statistik aus gespeicherten Drops");
+		green("C22", "eigene Etiketten für die eigene Statistik");
+		green("L12", "eigene Statistik, rein lokal");
 		green("B35", "zeichnet nur auf, was im Kampf sichtbar passiert ist");
 		// Splits & Session
 		green("C1", "eigene Stoppuhr aus Chat und Sidebar, ändert am Spiel nichts");

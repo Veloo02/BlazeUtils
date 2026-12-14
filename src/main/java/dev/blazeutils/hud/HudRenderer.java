@@ -403,6 +403,15 @@ public final class HudRenderer {
 				b.append(Math.round(dev.blazeutils.core.state.SpawnSplits.MARKS[i] * 100)).append("% ").append(Fmt.delta(d));
 			}
 		}
+		// H7: Spawn-Tempo der letzten Quests (XP/min) mit Pfeil
+		if (cfg.feature("H7")) {
+			var tr = previewAll ? List.of(900.0, 1000.0, 1150.0) : BlazeUtils.spawnTrend(dev.blazeutils.core.model.Tier.fromNumber(tier).orElse(null));
+			if (tr.size() >= 3) {
+				if (b.length() > 0) b.append("  ·  ");
+				int dir = dev.blazeutils.core.stats.SpawnTrend.direction(tr);
+				b.append(dev.blazeutils.core.stats.SpawnTrend.sparkline(tr)).append(dir > 0 ? " ↑" : dir < 0 ? " ↓" : " →");
+			}
+		}
 		if (cfg.feature("H4") && (previewAll || BlazeUtils.SPAWN_SPLITS.minibossPossible(tier))) {
 			if (b.length() > 0) b.append("  ·  ");
 			b.append("◆ Miniboss möglich");

@@ -77,6 +77,22 @@ public final class RecordStore {
 		public String reason = "";
 		/** D2: Profit dieses Runs (null = ohne Preise). */
 		public Double profit;
+		/** C22: Setup-Tag zum Zeitpunkt des Runs. */
+		public String tag = "";
+	}
+
+	/** C22: Tag für alle folgenden Runs (leer = keiner). */
+	public String currentTag = "";
+
+	/** Schlanke Sicht für Auswertungen in core/ (D8, C22, H7, L12). */
+	public List<dev.blazeutils.core.stats.RunFacts> facts() {
+		List<dev.blazeutils.core.stats.RunFacts> out = new ArrayList<>(history.size());
+		for (RunEntry e : history) {
+			boolean has = e.segmentEnds != null && e.segmentEnds.length > 0;
+			out.add(new dev.blazeutils.core.stats.RunFacts(e.dateMillis, e.tier, "KILLED".equals(e.outcome),
+					has ? e.segmentEnds[0] : -1, has && "KILLED".equals(e.outcome) ? e.segmentEnds[e.segmentEnds.length - 1] : -1, e.drops, e.tag));
+		}
+		return out;
 	}
 
 	/** L1: Blaze-Slayer-Level (-1 = unbekannt) und XP bis zum nächsten. */
@@ -106,6 +122,7 @@ public final class RecordStore {
 		e.partial = run.partial;
 		e.reason = run.endReason() == null ? "" : run.endReason();
 		e.deaths = run.deaths();
+		e.tag = currentTag == null ? "" : currentTag;
 		if (run.outcome() == Run.Outcome.FAILED && run.deaths() > 0) e.reason = "Tod";
 		for (Run.Drop d : run.drops()) e.drops.add(d.amount() + "x " + d.item());
 		history.add(e);
