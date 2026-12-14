@@ -48,6 +48,9 @@ public final class RecordStore {
 	/** M1: bester Trainer-Wert (Punkte, kleiner = besser), -1 = keiner. */
 	public long trainerBest = -1;
 	public int trainerRuns;
+	/** M2: Säulen-Trainer (Punkte, kleiner = besser). */
+	public long pillarTrainerBest = -1;
+	public int pillarTrainerRuns;
 	/** F10: abgeschlossene Sessions. */
 	public List<dev.blazeutils.core.stats.SessionSummary> sessions = new ArrayList<>();
 
@@ -80,6 +83,9 @@ public final class RecordStore {
 		/** C27/C28: Ø Reaktionszeit Säule → erster Treffer bzw. Attunement-Wechsel → erster richtiger Treffer (−1 = keine). */
 		public long pillarReactMs = -1;
 		public long attReactMs = -1;
+		/** C30: DPS je 2-s-Fenster ab Spawn und Phasengrenzen (Fenster-Index); null bei alten/gekürzten Runs. */
+		public int[] dps;
+		public int[] dpsMarks;
 		/** C22: Setup-Tag zum Zeitpunkt des Runs. */
 		public String tag = "";
 	}
@@ -188,7 +194,9 @@ public final class RecordStore {
 		int trimmed = 0;
 		for (int i = 0; i < history.size() - keep; i++) {
 			RunEntry e = history.get(i);
-			if (e.timeline == null && e.wrongBySegment == null && e.pillarMs == null) continue;
+			if (e.timeline == null && e.wrongBySegment == null && e.pillarMs == null && e.dps == null) continue;
+			e.dps = null;
+			e.dpsMarks = null;
 			e.timeline = null;
 			e.wrongBySegment = null;
 			e.pillarMs = null;

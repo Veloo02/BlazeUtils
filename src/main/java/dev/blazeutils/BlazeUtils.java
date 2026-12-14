@@ -87,6 +87,12 @@ public final class BlazeUtils {
 	public static final dev.blazeutils.mc.PriceService PRICES = new dev.blazeutils.mc.PriceService();
 	/** D2: Profit der laufenden Session. */
 	public static double sessionProfit;
+	/** K13: kumulierter Profit nach jedem Kill dieser Session; Indizes mit seltenem Drop. */
+	public static final java.util.List<Double> PROFIT_CURVE = new java.util.ArrayList<>();
+	public static final java.util.List<Integer> PROFIT_RARE = new java.util.ArrayList<>();
+	/** C30: DPS-Verlauf des laufenden Kampfes (Fenster 2 s). */
+	public static final dev.blazeutils.core.stats.Sparkline.Trace DPS_TRACE = new dev.blazeutils.core.stats.Sparkline.Trace(2_000);
+	private static int[] pendingDps, pendingDpsMarks;
 	/** C16: geschätzte Server-TPS. */
 	public static final LagMeter LAG = new LagMeter();
 	/** I1 (Grundform): großer Hinweis in der Bildschirmmitte. */
@@ -163,6 +169,7 @@ public final class BlazeUtils {
 			@Override
 			public void onQuestStarted(Run run) {
 				REACTIONS.reset();
+				DPS_TRACE.reset();
 				// E13: Reicht das Geld für die nächsten Quests? (einmal pro Session bei < 3)
 				if (config.feature("E13") && run.tier() != null) {
 					long left = dev.blazeutils.core.prep.CoinsCheck.questsLeft(lastPurse, run.tier().questCost);
@@ -202,6 +209,7 @@ public final class BlazeUtils {
 			@Override
 			public void onDemonPhase(Run run, int index, boolean started) {
 				DEMON_PROGRESS.reset();
+				if (run.spawnAt() >= 0) DPS_TRACE.mark(now() - run.spawnAt()); // C30: Phasengrenze
 				if (started) tip("demons");
 				// B34: Phasen-Tipp einmal pro Kampf und Phase
 				if (config.feature("B34") && run.tier() != null) {
@@ -224,6 +232,9 @@ public final class BlazeUtils {
 				pendingPillarMs = PILLARS.destroyTimes();
 				pendingPillarExploded = PILLARS.exploded();
 				pendingPillarReact = REACTIONS.pillarMean();
+				pendingDps = DPS_TRACE.encode();
+				pendingDpsMarks = DPS_TRACE.marks().stream().mapToInt(Integer::intValue).toArray();
+				DPS_TRACE.reset();
 				pendingAttReact = REACTIONS.attunementMean();
 				REACTIONS.reset();
 				PILLARS.reset();
@@ -291,6 +302,11 @@ public final class BlazeUtils {
 						run.questCost(), mf, config.includeDerelict);
 				profit = r.profit();
 				sessionProfit += profit;
+				// K13: Profit-Verlauf, seltene Drops markieren
+				PROFIT_CURVE.add(sessionProfit);
+				boolean rare = run.drops().stream().anyMatch(d -> dev.blazeutils.core.loot.DropTable.find(d.item())
+						.map(x -> x.chancePercentT4() > 0 && x.chancePercentT4() <= 1.0).orElse(false));
+				if (rare) PROFIT_RARE.add(PROFIT_CURVE.size() - 1);
 			}
 			// C5: Ø falsche Treffer der bisherigen Kills (vor dem Einrechnen dieses Runs)
 			double avgWrong = run.tier() == null ? Double.NaN : records.meanWrongHits(run.tier().name(), 20);
@@ -304,6 +320,8 @@ public final class BlazeUtils {
 				last.pillarMs = pendingPillarMs.length == 0 ? null : pendingPillarMs;
 				last.pillarExploded = pendingPillarExploded;
 				last.pillarReactMs = pendingPillarReact;
+				last.dps = pendingDps != null && pendingDps.length > 0 ? pendingDps : null;
+				last.dpsMarks = last.dps == null ? null : pendingDpsMarks;
 				last.attReactMs = pendingAttReact;
 			}
 			// L11: Zähler seit Installation (nur echte Ergebnisse)
@@ -677,6 +695,8 @@ public final class BlazeUtils {
 			if (card && config.feature("C8")) for (String line : sum.card(config.germanNumbers)) Messages.info(line);
 		}
 		sessionProfit = 0;
+		PROFIT_CURVE.clear();
+		PROFIT_RARE.clear();
 		sessionPbs = 0;
 		sessionBestDrop = "";
 		sessionBestDropValue = 0;
@@ -848,6 +868,7 @@ public final class BlazeUtils {
 			return;
 		}
 		DPS.sample(now, SCAN.bossHp);
+		if (run.spawnAt() >= 0) DPS_TRACE.add(now - run.spawnAt(), DPS.dps(now)); // C30
 		SEEN_SIGNALS.add("Boss-HP");
 		if (SCAN.attunement != null) SEEN_SIGNALS.add("Attunement");
 		// B33: richtige Treffer = der ♨-Zähler sinkt bei gleichem Attunement

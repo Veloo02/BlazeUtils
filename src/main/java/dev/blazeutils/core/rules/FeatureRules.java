@@ -67,6 +67,8 @@ public final class FeatureRules {
 		green("I6", "Optik-Effekt aus sichtbaren Werten");
 		green("H11", "Anzeige aus Chat-Meldungen");
 		green("E13", "liest die sichtbare Purse in der Sidebar");
+		green("C30", "eigene Statistik aus sichtbaren Boss-HP");
+		green("K13", "eigene Statistik, rein lokal");
 		green("B35", "zeichnet nur auf, was im Kampf sichtbar passiert ist");
 		// Splits & Session
 		green("C1", "eigene Stoppuhr aus Chat und Sidebar, ändert am Spiel nichts");

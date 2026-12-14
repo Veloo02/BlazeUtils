@@ -146,6 +146,8 @@ public final class BlazeConfig {
 		c.features.put("I6", false);  // Bildschirmrand-Puls
 		c.features.put("H11", true);  // Kill-Combo
 		c.features.put("E13", true);  // Coins-Check
+		c.features.put("C30", true);  // DPS-Verlauf
+		c.features.put("K13", true);  // Profit-Verlauf
 		c.features.put("I8", true);   // Taskleiste blinkt bei Boss-Spawn, wenn das Fenster nicht aktiv ist
 		c.features.put("K1", true);   // Preis/Chance im Tooltip von Blaze-Drops
 		c.features.put("J1", true);   // Carry-Erkennung (nur aktiv, wenn Kunden eingetragen sind)

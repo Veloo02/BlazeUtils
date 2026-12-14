@@ -334,6 +334,7 @@ public class SettingsScreen extends Screen {
 				l.add(feature("B15", "Kill-Prognose", "„Kill ~0:44“: Rest-HP ÷ DPS + Ø-Dauer der kommenden Dämonenphasen, geglättet"));
 				l.add(feature("B35", "Kampf-Zeitleiste", "Dünne Leiste unter dem Boss-Panel: Säulen, Dämonen, Phasen, Fire Pits, Tode, falsche Treffer"));
 				l.add(feature("B33", "Trefferquote", "Anteil richtiger Treffer (♨-Zähler) gegen falsche Treffer"));
+				l.add(feature("C30", "DPS-Verlauf", "Runs-Seite → Run aufklappen: DPS über den Kampf als Balkenzeile, │ = Phasengrenze"));
 				l.add(header("Kampf-Helfer"));
 				l.add(feature("B16", "Attunement-Ring", "Vier Kästchen unter dem Attunement: aktuelles groß, nächstes umrandet"));
 				l.add(feature("B18", "Treffer-Feedback", "„−1“ grün bei richtigem Treffer, „✖“ rot bei falschem Attunement (0,3 s)"));
@@ -689,6 +690,13 @@ public class SettingsScreen extends Screen {
 					case RARITY -> "Seltenheit";
 				}, () -> lootSort = dev.blazeutils.core.loot.SessionLoot.Sort.values()[(lootSort.ordinal() + 1) % 3]));
 				if (rows.isEmpty()) l.add(text("Noch keine Drops in dieser Session."));
+				// K13: Profit-Verlauf
+				l.add(feature("K13", "Profit-Verlauf", "Kumulierter Session-Profit als Balkenzeile, │ = seltener Drop"));
+				if (cfg.feature("K13") && BlazeUtils.PROFIT_CURVE.size() >= 2) {
+					var curve = BlazeUtils.PROFIT_CURVE;
+					l.add(text("Profit  " + dev.blazeutils.core.stats.Sparkline.withMarks(curve, BlazeUtils.PROFIT_RARE) + "  → "
+							+ Fmt.shortNumber(curve.get(curve.size() - 1), cfg.germanNumbers)));
+				}
 				// D15: Shards (Session und gesamt laut Historie)
 				l.add(feature("D15", "Shard-Tracker", "Inferno Demonlord Shard und Paragon Shard zählen, mit Wert"));
 				if (cfg.feature("D15")) {
@@ -753,6 +761,16 @@ public class SettingsScreen extends Screen {
 					if (expandedRun == key && e.timeline != null && !e.timeline.isEmpty()) {
 						// B35: Zeitleiste des Kampfs
 						l.add(text("      " + dev.blazeutils.core.state.FightTimeline.decode(e.timeline).summary(Fmt::timeShort)));
+					}
+					// C30: DPS-Verlauf
+					if (expandedRun == key && cfg.feature("C30") && e.dps != null && e.dps.length > 1) {
+						List<Double> v = new java.util.ArrayList<>();
+						for (int d : e.dps) v.add((double) d);
+						List<Integer> mk = new java.util.ArrayList<>();
+						if (e.dpsMarks != null) for (int m : e.dpsMarks) mk.add(m);
+						int max = 0;
+						for (int d : e.dps) max = Math.max(max, d);
+						l.add(text("      DPS  " + dev.blazeutils.core.stats.Sparkline.withMarks(v, mk) + "  (max " + Fmt.shortNumber(max, cfg.germanNumbers) + "/s, │ = Phase)"));
 					}
 					if (expandedRun == key && tn > 0 && e.segmentEnds != null) {
 						Tier t = Tier.fromNumber(tn).orElseThrow();
@@ -931,6 +949,8 @@ public class SettingsScreen extends Screen {
 				}
 				// M1: Attunement-Trainer
 				l.add(header("Training"));
+				l.add(button("Säulen-Trainer starten", "Übungsspiel offline: 8 Treffer in 7 s auf ein wanderndes Ziel – " + PillarTrainerScreen.bestText(),
+						() -> Minecraft.getInstance().gui.setScreen(new PillarTrainerScreen())));
 				l.add(button("Attunement-Trainer starten", "Übungsspiel offline: Dolch wählen, umschalten, zuschlagen – " + TrainerScreen.bestText(),
 						() -> Minecraft.getInstance().gui.setScreen(new TrainerScreen())));
 				// M3: Mechanik-Lexikon
