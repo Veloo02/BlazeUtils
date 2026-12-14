@@ -345,6 +345,23 @@ public class SettingsScreen extends Screen {
 					cfg.palette = (cfg.palette + 1) % 3;
 					Theme.applyPalette(cfg.palette);
 				}));
+				l.add(header("Profil"));
+				l.add(cycle("Profil laden", "Standard · Minimal (nur Attunement/Phase) · Alles · Carry · Streamer (große Splits). Fire Pillar bleibt, wie er ist",
+						() -> cfg.profile, () -> {
+							var all = dev.blazeutils.config.Profiles.BUILT_IN;
+							int i = all.indexOf(cfg.profile);
+							dev.blazeutils.config.Profiles.apply(cfg, all.get((i + 1) % all.size()));
+						}));
+				l.add(button("Aktuelle Schalter als „Eigenes“ speichern", "", () -> {
+					dev.blazeutils.config.Profiles.saveCustom(cfg);
+					BlazeUtils.flash("Eigenes Profil gespeichert", 2_000);
+				}));
+				if (!cfg.customProfile.isEmpty()) l.add(button("„Eigenes“ laden", "", () -> dev.blazeutils.config.Profiles.apply(cfg, dev.blazeutils.config.Profiles.CUSTOM)));
+				l.add(button("Einrichtungs-Assistent öffnen", "Die drei Schritte vom ersten Start noch einmal", () -> BlazeUtilsClient.open(new SetupScreen())));
+				l.add(header("Fokus-Modus"));
+				l.add(toggle("Fokus im Bosskampf automatisch", "Im Kampf nur Attunement, Säule, Boss-Panel und Warnungen – Taste dafür unter Steuerung",
+						() -> cfg.focusAuto, v -> cfg.focusAuto = v));
+				l.add(header("Allgemein"));
 				l.add(feature("F11", "Knopf im Pausenmenü", "„BlazeUtils“ oben links im Esc-Menü öffnet dieses Menü"));
 				l.add(header("Testen"));
 				l.add(button("Warnung testen", "Zeigt „FIRE PITS!“ mit Ton – Menü schließen, um sie zu sehen", () -> {

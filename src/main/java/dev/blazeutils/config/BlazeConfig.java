@@ -54,6 +54,13 @@ public final class BlazeConfig {
 	public double sellTaxPercent = 1.25;
 	/** D20: geschätzte Derelict Ashe einrechnen. */
 	public boolean includeDerelict = true;
+	/** A16: zuletzt gewähltes Profil (nur Anzeige) und das eigene Profil. */
+	public String profile = "Standard";
+	public Map<String, Boolean> customProfile = new LinkedHashMap<>();
+	/** A15: Erst-Start-Assistent abgeschlossen. */
+	public boolean setupDone = false;
+	/** F2: Fokus-Modus automatisch im Bosskampf. */
+	public boolean focusAuto = false;
 	/** P7: Für welche Kombination anderer Mods der Hinweis schon gezeigt wurde. */
 	public String compatHintKey = "";
 	/** Mayor-Bonus auf Slayer-XP (S36), 1.0 = keiner. */

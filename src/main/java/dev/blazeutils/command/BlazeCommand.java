@@ -45,6 +45,29 @@ public final class BlazeCommand {
 							.then(ClientCommands.argument("tier", IntegerArgumentType.integer(1, 4))
 									.executes(ctx -> sim(IntegerArgumentType.getInteger(ctx, "tier")))))
 					.then(ClientCommands.literal("help").executes(ctx -> help()))
+					.then(ClientCommands.literal("setup").executes(ctx -> {
+						BlazeUtilsClient.open(new dev.blazeutils.gui.SetupScreen());   // A15
+						return Command.SINGLE_SUCCESS;
+					}))
+					.then(ClientCommands.literal("profile")
+							.then(ClientCommands.argument("name", com.mojang.brigadier.arguments.StringArgumentType.word())
+									.suggests((ctx, b) -> {
+										dev.blazeutils.config.Profiles.BUILT_IN.forEach(b::suggest);
+										b.suggest(dev.blazeutils.config.Profiles.CUSTOM);
+										return b.buildFuture();
+									})
+									.executes(ctx -> {
+										// A16: Profil laden (Groß-/Kleinschreibung egal)
+										String want = com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "name");
+										String profile = java.util.stream.Stream.concat(dev.blazeutils.config.Profiles.BUILT_IN.stream(),
+														java.util.stream.Stream.of(dev.blazeutils.config.Profiles.CUSTOM))
+												.filter(n -> n.equalsIgnoreCase(want)).findFirst().orElse(want);
+										boolean ok = dev.blazeutils.config.Profiles.apply(BlazeUtils.config(), profile);
+										if (ok) dev.blazeutils.config.ConfigManager.saveConfig(BlazeUtils.config());
+										Messages.info(ok ? "Profil „" + profile + "“ geladen" : "Unbekanntes Profil. Verfügbar: "
+												+ String.join(", ", dev.blazeutils.config.Profiles.BUILT_IN) + ", " + dev.blazeutils.config.Profiles.CUSTOM);
+										return Command.SINGLE_SUCCESS;
+									})))
 					.then(ClientCommands.literal("share").executes(ctx -> {
 						// F4: nur Zwischenablage – der Mod schreibt nie selbst in den Chat
 						String text = BlazeUtils.shareText();
@@ -85,6 +108,8 @@ public final class BlazeCommand {
 		String[][] cmds = {
 				{"/blazeutils", "Menü öffnen (Taste I)"},
 				{"/blazeutils hud", "HUD-Editor: Anzeigen verschieben, skalieren, an/aus"},
+				{"/blazeutils profile <Name>", "Profil laden: Standard, Minimal, Alles, Carry, Streamer, Eigenes"},
+				{"/blazeutils setup", "Einrichtungs-Assistent erneut öffnen"},
 				{"/blazeutils test", "alle Anzeigen 10 s mit Beispieldaten"},
 				{"/blazeutils sim [1-4]", "ganzen Kampf simulieren (ohne Hypixel)"},
 				{"/blazeutils share", "letzte Zeit + Session in die Zwischenablage"},

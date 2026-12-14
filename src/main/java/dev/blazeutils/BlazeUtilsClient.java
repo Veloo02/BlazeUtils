@@ -39,6 +39,7 @@ public class BlazeUtilsClient implements ClientModInitializer {
 	private static KeyMapping chatKey;
 	private static KeyMapping compareKey;
 	private static KeyMapping editorKey;
+	private static KeyMapping focusKey;
 	private static int tick;
 	private static Optional<String> lastServerId = Optional.empty();
 	/** P2: Sidebar nur bei Änderung neu auswerten. */
@@ -72,6 +73,9 @@ public class BlazeUtilsClient implements ClientModInitializer {
 				"key.blazeutils.split_compare", InputConstants.Type.KEYSYM, InputConstants.UNKNOWN.getValue(), category));
 		editorKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
 				"key.blazeutils.hud_editor", InputConstants.Type.KEYSYM, InputConstants.UNKNOWN.getValue(), category));
+
+		focusKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
+				"key.blazeutils.focus", InputConstants.Type.KEYSYM, InputConstants.UNKNOWN.getValue(), category));
 
 		HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, id("hud"), HudRenderer::render);
 		ChatHook.register();
@@ -115,12 +119,18 @@ public class BlazeUtilsClient implements ClientModInitializer {
 			dev.blazeutils.config.ConfigManager.saveConfig(cfg);
 		}
 		while (editorKey.consumeClick()) open(new dev.blazeutils.gui.HudEditorScreen(null));
+		while (focusKey.consumeClick()) {
+			HudRenderer.focus = !HudRenderer.focus;
+			BlazeUtils.flash("Fokus-Modus " + (HudRenderer.focus ? "an" : "aus"), 1_500);
+		}
 		while (chatKey.consumeClick()) {
 			var chat = BlazeUtils.config().chat;
 			chat.enabled = !chat.enabled;
 			Messages.info("Chat-Filter " + (chat.enabled ? "an" : "aus"));
 		}
 		if (mc.level == null || mc.player == null) return;
+		// A15: Erst-Start-Assistent einmal beim ersten Betreten einer Welt
+		if (!BlazeUtils.config().setupDone && mc.gui.screen() == null && pendingScreen == null) open(new dev.blazeutils.gui.SetupScreen());
 
 		BlazeUtils.tick();
 		Simulation.tick();

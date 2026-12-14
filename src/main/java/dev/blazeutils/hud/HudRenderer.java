@@ -33,6 +33,16 @@ public final class HudRenderer {
 	private static final long SHOW_AFTER_RUN_MS = 15_000;
 	/** Im HUD-Editor alle Panels mit Beispieldaten zeigen. */
 	public static boolean previewAll;
+	/** F2 Fokus-Modus: nur diese Elemente bleiben sichtbar. */
+	public static final java.util.Set<String> FOCUS_ELEMENTS = java.util.Set.of("attunement", "pillar", "boss", "alert");
+	/** F2: per Taste umgeschaltet. */
+	public static boolean focus;
+
+	/** F2: Fokus per Taste oder automatisch im eigenen Bosskampf. */
+	public static boolean focusActive(BlazeConfig cfg) {
+		return focus || (cfg.focusAuto && BlazeUtils.TRACKER.state() == SlayerTracker.State.BOSS);
+	}
+
 	/** A5 Demo-Modus: bis zu diesem Zeitpunkt (System-ms) alle Panels mit Beispieldaten zeigen, 0 = aus. */
 	private static long demoUntil;
 
@@ -57,9 +67,10 @@ public final class HudRenderer {
 		try {
 			Font font = mc.font;
 			if (!previewAll && cfg.feature("B17")) crosshairRing(g, mc, cfg);
+			boolean focus = !previewAll && focusActive(cfg);
 			for (var e : BlazeConfig.HUD_ELEMENTS.entrySet()) {
 				String name = e.getKey();
-				boolean on = cfg.feature(e.getValue()[0]);
+				boolean on = cfg.feature(e.getValue()[0]) && (!focus || FOCUS_ELEMENTS.contains(name));
 				if (!on && !previewAll) {
 					BOUNDS.remove(name);
 					continue;
