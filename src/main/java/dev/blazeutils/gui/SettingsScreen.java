@@ -445,6 +445,12 @@ public class SettingsScreen extends Screen {
 				l.add(text("BlazeUtils zeigt nur an, was das Spiel ohnehin zeigt, und führt eigene Statistik."));
 				l.add(text("Er klickt nie, wechselt keine Items, sendet keine Befehle und verändert keine Pakete."));
 				l.add(text("Hypixel erlaubt offiziell nur kosmetische Mods – SkyBlock-Hilfsmods laufen auf eigenes Risiko."));
+				l.add(text("Grüner Punkt = unkritisch · gelber Punkt = Graubereich, standardmäßig aus. Maus über einen Schalter zeigt den Grund."));
+				l.add(header("Warum ist das erlaubt?"));
+				for (var r : dev.blazeutils.core.rules.FeatureRules.all().values()) {
+					if (r.light() != dev.blazeutils.core.rules.FeatureRules.Light.GREEN) continue;
+					l.add(text(r.id() + ":  " + r.why()));
+				}
 				l.add(header("Hilfe"));
 				l.add(text("Menü öffnen: Taste (Steuerung → BlazeUtils) oder /blazeutils"));
 				l.add(text("Probleme? „Debug-Dump speichern“ in der Übersicht und die Datei weitergeben."));
@@ -577,8 +583,14 @@ public class SettingsScreen extends Screen {
 
 	private static Item feature(String id, String label, String desc) {
 		BlazeConfig cfg = BlazeUtils.config();
-		return toggle(label, desc, () -> cfg.feature(id), v -> cfg.features.put(id, v));
+		Item it = toggle(label, desc, () -> cfg.feature(id), v -> cfg.features.put(id, v));
+		FEATURE_ID.put(it, id);
+		return it;
 	}
+
+	/** N15: Feature-ID je Schalter, für Ampel und „Warum erlaubt?“. */
+	private static final java.util.Map<Item, String> FEATURE_ID = new java.util.IdentityHashMap<>();
+	private String hoveredFeature;
 
 	private static Item group(ChatFilterSettings s, String key, String label, String desc) {
 		return toggle(label, desc, () -> s.isHidden(key), v -> s.hide.put(key, v));
@@ -661,6 +673,16 @@ public class SettingsScreen extends Screen {
 		}
 		g.disableScissor();
 		contentHeight = cy + (int) Math.round(scroll) - top;
+		// N15: „Warum erlaubt?“ für den Schalter unter der Maus
+		if (hoveredFeature != null) {
+			String tip = dev.blazeutils.core.rules.FeatureRules.tooltip(hoveredFeature);
+			if (!tip.isEmpty()) {
+				g.fill(SIDEBAR_W, height - 14, width, height, 0xF00D0D0F);
+				Ui.hair(g, SIDEBAR_W, width, height - 14, Theme.LINE);
+				Ui.text(g, font, tip, SIDEBAR_W + 12, height - 10, 1, Theme.TEXT_2, false);
+			}
+			hoveredFeature = null;
+		}
 		if (list.isEmpty()) Ui.text(g, font, "Nichts gefunden.", cx1, top + 4, 1, Theme.TEXT_3, false);
 	}
 
@@ -671,6 +693,14 @@ public class SettingsScreen extends Screen {
 			default -> {
 				boolean hover = Ui.inside(mx, my, x1, y, x2, y + h) && my > HEADER_H;
 				Ui.pixelRect(g, x1, y, x2, y + h, hover ? Theme.BG_HOVER : Theme.BG_RAISED);
+				String fid = FEATURE_ID.get(it);
+				if (fid != null) {
+					// N15: Ampelpunkt links neben dem Namen
+					var rule = dev.blazeutils.core.rules.FeatureRules.of(fid);
+					int dot = rule.map(r -> r.light() == dev.blazeutils.core.rules.FeatureRules.Light.GREEN ? Theme.GOOD : Theme.WARN).orElse(Theme.TEXT_3);
+					g.fill(x1 + 3, y + h / 2 - 1, x1 + 5, y + h / 2 + 1, dot);
+					if (hover) hoveredFeature = fid;
+				}
 				Ui.text(g, font, it.label, x1 + 8, y + (it.desc.isEmpty() ? 9 : 4), 1, Theme.TEXT, false);
 				if (!it.desc.isEmpty()) Ui.text(g, font, it.desc, x1 + 8, y + 15, 1, Theme.TEXT_3, false);
 				if (it.kind == Kind.TOGGLE) {
@@ -702,6 +732,7 @@ public class SettingsScreen extends Screen {
 
 	private List<Item> visibleItems() {
 		inputs.clear();
+		FEATURE_ID.clear();
 		if (search.isEmpty()) return items(category);
 		String q = search.toLowerCase(Locale.ROOT);
 		List<Item> out = new ArrayList<>();

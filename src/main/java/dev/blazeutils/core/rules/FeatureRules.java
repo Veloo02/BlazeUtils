@@ -1,0 +1,96 @@
+package dev.blazeutils.core.rules;
+
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.Optional;
+
+/**
+ * N15 Ampel & „Warum erlaubt?“: Für jeden Schalter im Menü ein Satz, warum das Feature zu den Hypixel-Regeln passt
+ * (CLAUDE.md → Hypixel-Regeln). 🟡-Features sind standardmäßig aus und tragen den Hinweis „auf eigenes Risiko“.
+ */
+public final class FeatureRules {
+	public enum Light { GREEN, YELLOW }
+
+	public record Rule(String id, Light light, String why) {
+	}
+
+	private static final Map<String, Rule> RULES = new LinkedHashMap<>();
+
+	private static void green(String id, String why) {
+		RULES.put(id, new Rule(id, Light.GREEN, why));
+	}
+
+	private static void yellow(String id, String why) {
+		RULES.put(id, new Rule(id, Light.YELLOW, why));
+	}
+
+	static {
+		// Kampf
+		green("B1", "liest nur das sichtbare Attunement-Namensschild des eigenen Bosses und zeigt es größer");
+		green("B2", "vergleicht den Dolch in deiner Hand mit dem sichtbaren Attunement – wechseln musst du selbst");
+		green("B3", "liest HP aus dem sichtbaren Boss-Namensschild und rechnet die Phase aus");
+		green("B4", "zeigt HP und Attunement der sichtbaren Dämonen-Namensschilder");
+		green("B6", "liest den sichtbaren Säulen-Countdown; schlagen musst du selbst");
+		green("B7", "Warnung aus der Boss-HP, die das Namensschild ohnehin zeigt");
+		green("B14", "rechnet aus der sichtbaren Boss-HP den Schaden pro Sekunde aus");
+		green("B15", "Schätzung aus sichtbarer HP und deinen eigenen alten Runs");
+		green("B17", "färbt nur das Fadenkreuz nach Infos, die das Spiel schon zeigt");
+		green("B30", "liest deine eigenen Herzen, die du ohnehin siehst");
+		green("B31", "Banner aus der sichtbaren Boss-HP");
+		green("B33", "zählt sichtbare Treffer-Zähler und Chat-Meldungen mit");
+		green("B35", "zeichnet nur auf, was im Kampf sichtbar passiert ist");
+		// Splits & Session
+		green("C1", "eigene Stoppuhr aus Chat und Sidebar, ändert am Spiel nichts");
+		green("C3", "eigene Statistik aus Chat und Sidebar");
+		green("C13", "vergleicht die sichtbare Boss-HP mit deinem eigenen Bestzeit-Verlauf");
+		green("C16", "misst nur, wie schnell die Weltzeit vom Server ankommt");
+		green("C17", "eigene Bestzeiten, rein lokal");
+		green("C19", "eigene Statistik, rein lokal");
+		green("C21", "eigene Statistik vom Vortag, rein lokal");
+		green("L1", "liest die Level-Zeile aus dem Chat");
+		green("L4", "eigene Meilensteine, rein lokal");
+		green("M6", "Tipps aus deinen eigenen Zeiten, nach dem Kill");
+		green("I8", "lässt nur das eigene Fenster in der Taskleiste blinken");
+		// Loot & Profit
+		green("D2", "Preise kommen von der öffentlichen Hypixel-API, nicht vom Spielserver");
+		green("D3", "reagiert auf die Drop-Meldung im Chat");
+		green("D14", "prüft nur dein eigenes Inventar");
+		green("K1", "ergänzt den Tooltip um Preis und Chance – rein optisch");
+		// Vorbereitung
+		green("E1", "prüft nur deine eigene Hotbar und zeigt, was fehlt");
+		green("E2", "Timer startet, wenn der Chat das Essen meldet");
+		green("E5", "reagiert auf die Miniboss-Meldung im Chat");
+		green("E15", "Hinweis aus Sidebar-Gebiet und eigenem Gummy-Timer");
+		green("H1", "Fortschritt steht ohnehin in der Sidebar");
+		green("H13", "Hinweis aus dem Sidebar-Fortschritt");
+		// Oberfläche, Chat, Carry
+		green("F11", "zusätzlicher Knopf im eigenen Esc-Menü");
+		green("G0", "blendet Chatzeilen nur bei dir aus – der Server merkt nichts");
+		green("I1", "große Anzeige von Ereignissen, die das Spiel meldet");
+		green("I1b", "kleine Hinweise aus Ereignissen, die das Spiel meldet");
+		green("J1", "zählt Kills über das sichtbare Namensschild des Kunden-Bosses");
+		green("J3", "eigene Carry-Buchhaltung, rein lokal");
+		// 🟡 – nicht gebaut, aber falls doch: standardmäßig aus
+		yellow("B11", "verändert, was du siehst – Graubereich, auf eigenes Risiko");
+		yellow("B12", "färbt Entities ein – Graubereich, auf eigenes Risiko");
+		yellow("B23", "Richtungspfeil zur Säule – Graubereich, auf eigenes Risiko");
+	}
+
+	private FeatureRules() {
+	}
+
+	public static Optional<Rule> of(String id) {
+		return Optional.ofNullable(RULES.get(id));
+	}
+
+	public static Map<String, Rule> all() {
+		return java.util.Collections.unmodifiableMap(RULES);
+	}
+
+	/** Kurztext für den Tooltip im Menü. */
+	public static String tooltip(String id) {
+		Rule r = RULES.get(id);
+		if (r == null) return "";
+		return (r.light() == Light.GREEN ? "Erlaubt: " : "Auf eigenes Risiko, standardmäßig aus: ") + r.why();
+	}
+}
