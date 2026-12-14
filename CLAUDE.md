@@ -8,7 +8,7 @@ Ein clientseitiger Fabric-Mod für **Hypixel SkyBlock**, komplett auf den **Blaz
 - **Im Spiel noch nicht getestet** – Nutzer testet mit `/blazeutils sim 4` und `/blazeutils test` (Checkliste in UEBERGABE.md Schritt 2).
 - Preis-IDs für Bücher/Runen (`PriceService.ID_OVERRIDES`) weiter ❓.
 
-**Danach testen ohne Hypixel:** `./gradlew runClient` → Einzelspielerwelt → Taste **I** (Menü) → Oberfläche → „Kampf simulieren“ oder `/blazeutils sim 4`. Die Simulation füttert alle Anzeigen mit einem künstlichen Kampf (inkl. Miniboss, Rare Drop, Level-Zeile).
+**Danach testen ohne Hypixel:** `./gradlew runClient` → Einzelspielerwelt → Taste **I** (Menü) → Einstellungen › HUD → „Kampf simulieren“ oder `/blazeutils sim 4`. Die Simulation füttert alle Anzeigen mit einem künstlichen Kampf (inkl. Miniboss, Rare Drop, Level-Zeile).
 
 **Schon umgesetzte Features (Kürzel aus FEATURES.md):**
 - **Basis:** A1 (Dump), A2 (Zustand + Boss-Erkennung), A3/N4 (Einstellungsmenü mit Suche), A4/N5 (HUD-Editor: jedes Element verschieben, skalieren, an/aus, Farbe, Schatten, Hintergrund, Anker, Pfeiltasten), A7, A8, A11 (Config-Ergänzung bei Updates, teilweise), A12 (tägliche Backups von runs.json, 7 Tage), A19, A20, F6 (Tasten: Menü, HUD, Chat-Filter, Split-Vergleich, HUD-Editor), F11 (Knopf im Pausenmenü), I10 (Test-Knöpfe), R3 (Simulation)
