@@ -80,6 +80,11 @@ public class SettingsScreen extends Screen {
 	/** R2: Testfeld für Muster. */
 	private final TextInput patternInput = new TextInput(120, "[^§]");
 	private final TextInput noteInput = new TextInput(80, "[^§]");
+	/** J7: Kunden-Notiz, E14: eigener Checklisten-Punkt. */
+	private final TextInput carryNoteInput = new TextInput(40, "[^§]");
+	private final TextInput ownCheckInput = new TextInput(40, "[^§]");
+	private int quoteTier = 4;
+	private int quoteCount = 10;
 	/** C22: Setup-Tag. */
 	private final TextInput tagInput = new TextInput(20, "[^§]");
 	private TextInput focused;
@@ -508,6 +513,38 @@ public class SettingsScreen extends Screen {
 				for (String it : List.copyOf(cfg.checklistItems)) {
 					l.add(button("✘ " + it, "Klick entfernt den Eintrag", () -> cfg.checklistItems.remove(it)));
 				}
+				// E14: eigene Checkliste zum Abhaken
+				{
+					var own = BlazeUtils.records().ownChecklist;
+					own.ensureDay(java.time.LocalDate.now().toString());
+					l.add(header("Eigene Checkliste" + (own.items.isEmpty() ? "" : "  (" + own.open() + " offen)")));
+					l.add(feature("E14", "Eigene Checkliste", "Punkte zum Abhaken, z. B. „Gummys gekauft“, „Booster Cookie aktiv“"));
+					if (cfg.feature("E14")) {
+						l.add(cycle("Zurücksetzen", "Wann die Haken wieder verschwinden", () -> own.daily ? "täglich" : "pro Session", () -> {
+							own.daily = !own.daily;
+							BlazeUtils.records().save();
+						}));
+						l.add(input("Neuer Punkt", "z. B. „Booster Cookie aktiv“", ownCheckInput));
+						l.add(button("Hinzufügen", "", () -> {
+							if (own.add(ownCheckInput.text)) BlazeUtils.records().save();
+							ownCheckInput.text = "";
+							focused = null;
+						}));
+						for (String it : List.copyOf(own.items)) {
+							l.add(toggle(it, "Haken setzen/entfernen", () -> own.isChecked(it), v -> {
+								own.toggle(it);
+								BlazeUtils.records().save();
+							}));
+						}
+						if (!own.items.isEmpty()) {
+							l.add(cycle("Punkt entfernen", "Entfernt den ersten Punkt der Liste – mehrmals klicken für weitere",
+									() -> own.items.isEmpty() ? "–" : own.items.get(0), () -> {
+										if (!own.items.isEmpty()) own.remove(own.items.get(0));
+										BlazeUtils.records().save();
+									}));
+						}
+					}
+				}
 			}
 			case 6 -> {
 				l.add(toggle("HUD anzeigen", "Alle BlazeUtils-Anzeigen an/aus", () -> cfg.hudEnabled, v -> cfg.hudEnabled = v));
@@ -692,6 +729,10 @@ public class SettingsScreen extends Screen {
 			}
 			case 9 -> {
 				l.add(feature("J1", "Carry-Bosse automatisch zählen", "Boss mit „<Kunde>'s SLAYER BOSS“ stirbt → +1 für den Kunden"));
+				l.add(feature("J6", "Einnahmen", "Heute / 7 Tage / gesamt und Ø pro Carry-Boss"));
+				l.add(feature("J7", "Kunden-Notizen", "Freitext pro Kunde, auch im Carry-Panel"));
+				l.add(feature("J12", "Preisrechner", "Vorschlagspreise je Tier mit Mengenrabatt"));
+				l.add(feature("J13", "Kill-Protokoll", "Jeder Kill mit Uhrzeit, kopierbar als Nachweis"));
 				l.add(header("Kunde hinzufügen"));
 				l.add(input("Name", "Minecraft-Name des Kunden", carryInput));
 				l.add(cycle("Tier", "", () -> "T" + carryTier, () -> carryTier = carryTier % 4 + 1));
@@ -712,8 +753,56 @@ public class SettingsScreen extends Screen {
 					carryInput.text = "";
 					focused = null;
 				}));
+				var book = BlazeUtils.CARRY;
+				// J6: Einnahmen
+				if (cfg.feature("J6") && (book.totalEarned > 0 || book.totalKills > 0)) {
+					long nowMs = System.currentTimeMillis();
+					long dayStart = java.time.LocalDate.now().atStartOfDay(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli();
+					l.add(header("Carry-Einnahmen"));
+					l.add(text("Heute " + Fmt.shortNumber(book.earnedSince(dayStart), cfg.germanNumbers)
+							+ "  ·  7 Tage " + Fmt.shortNumber(book.earnedSince(nowMs - 7L * 86_400_000L), cfg.germanNumbers)
+							+ "  ·  gesamt " + Fmt.shortNumber(book.totalEarned, cfg.germanNumbers)));
+					long avg = book.averagePerBoss();
+					l.add(text("Carry-Bosse heute " + book.killsSince(dayStart) + "  ·  insgesamt " + book.totalKills
+							+ (avg >= 0 ? "  ·  Ø " + Fmt.shortNumber(avg, cfg.germanNumbers) + " pro Boss" : "")));
+				}
+				// J12: Preisrechner
+				if (cfg.feature("J12")) {
+					l.add(header("Preisrechner"));
+					l.add(cycle("Tier", "", () -> "T" + quoteTier, () -> quoteTier = quoteTier % 4 + 1));
+					l.add(cycle("Preis pro Boss T" + quoteTier, "Dein Vorschlagspreis – wird gespeichert",
+							() -> Fmt.shortNumber(book.tierPrices[quoteTier - 1], cfg.germanNumbers), () -> {
+								int i = 0;
+								while (i < CARRY_PRICES.length && CARRY_PRICES[i] != book.tierPrices[quoteTier - 1]) i++;
+								book.tierPrices[quoteTier - 1] = CARRY_PRICES[(i + 1) % CARRY_PRICES.length];
+								BlazeUtils.saveCarry();
+							}));
+					l.add(cycle("Anzahl Bosse", "", () -> Integer.toString(quoteCount), () -> {
+						int i = 0;
+						while (i < CARRY_COUNTS.length && CARRY_COUNTS[i] != quoteCount) i++;
+						quoteCount = CARRY_COUNTS[(i + 1) % CARRY_COUNTS.length];
+					}));
+					l.add(cycle("Rabatt", "Mengenrabatt ab " + book.discountFrom + " Bossen", () -> book.discountPercent + " % ab " + book.discountFrom, () -> {
+						book.discountPercent = book.discountPercent >= 25 ? 0 : book.discountPercent + 5;
+						BlazeUtils.saveCarry();
+					}));
+					long q = book.quote(quoteTier, quoteCount);
+					l.add(text("Gesamt: " + Fmt.shortNumber(q, cfg.germanNumbers) + "  (" + quoteCount + "× T" + quoteTier + ")"));
+					l.add(button("Angebot kopieren", "Text in die Zwischenablage – senden machst du selbst",
+							() -> Minecraft.getInstance().keyboardHandler.setClipboard(quoteCount + "x T" + quoteTier + " Blaze: "
+									+ Fmt.shortNumber(q, cfg.germanNumbers) + " Coins")));
+				}
+				if (cfg.feature("J7")) l.add(input("Notiz für Kunden", "Erst Text eingeben, dann beim Kunden „Notiz übernehmen“", carryNoteInput));
 				for (var c : BlazeUtils.CARRY.customers) {
 					l.add(header(c.name + "  ·  " + c.done + "/" + c.ordered + " T" + c.tier + (c.finished() ? "  ✔" : "")));
+					if (cfg.feature("J7") && c.note != null && !c.note.isEmpty()) l.add(text("Notiz: " + c.note));
+					if (cfg.feature("J7")) l.add(button("Notiz übernehmen", carryNoteInput.text.isBlank() ? "Leeres Feld = Notiz löschen" : "„" + carryNoteInput.text.strip() + "“", () -> {
+						c.note = carryNoteInput.text.strip();
+						carryNoteInput.text = "";
+						BlazeUtils.saveCarry();
+					}));
+					if (cfg.feature("J13") && !c.killTimes.isEmpty()) l.add(button("Kill-Protokoll kopieren", c.killTimes.size() + " Kills mit Uhrzeit in die Zwischenablage",
+							() -> Minecraft.getInstance().keyboardHandler.setClipboard(dev.blazeutils.core.carry.CarryBook.killLog(c, java.time.ZoneId.systemDefault()))));
 					l.add(text("Preis " + Fmt.shortNumber(c.pricePerBoss, cfg.germanNumbers) + " pro Boss  ·  bezahlt "
 							+ Fmt.shortNumber(c.paid, cfg.germanNumbers) + "  ·  " + (c.owed() >= 0 ? "offen " : "Guthaben ")
 							+ Fmt.shortNumber(Math.abs(c.owed()), cfg.germanNumbers)));

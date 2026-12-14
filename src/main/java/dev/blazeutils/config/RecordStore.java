@@ -81,6 +81,9 @@ public final class RecordStore {
 		public String tag = "";
 	}
 
+	/** E14: eigene Checkliste mit Haken. */
+	public dev.blazeutils.core.prep.OwnChecklist ownChecklist = new dev.blazeutils.core.prep.OwnChecklist();
+
 	/** C22: Tag für alle folgenden Runs (leer = keiner). */
 	public String currentTag = "";
 

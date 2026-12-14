@@ -50,6 +50,11 @@ public final class FeatureRules {
 		green("D8", "eigene Statistik aus gespeicherten Drops");
 		green("C22", "eigene Etiketten für die eigene Statistik");
 		green("L12", "eigene Statistik, rein lokal");
+		green("J6", "eigene Buchhaltung, rein lokal");
+		green("J7", "eigene Notizen, rein lokal");
+		green("J12", "Rechner, sendet nichts");
+		green("J13", "eigene Aufzeichnung, Kopieren macht der Spieler selbst");
+		green("E14", "Abhaken von Hand, keine Aktion im Spiel");
 		green("B35", "zeichnet nur auf, was im Kampf sichtbar passiert ist");
 		// Splits & Session
 		green("C1", "eigene Stoppuhr aus Chat und Sidebar, ändert am Spiel nichts");

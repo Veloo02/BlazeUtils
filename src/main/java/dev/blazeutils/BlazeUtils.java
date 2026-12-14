@@ -144,7 +144,10 @@ public final class BlazeUtils {
 		var carry = ConfigManager.read(ConfigManager.dataDir().resolve("carry.json"), dev.blazeutils.core.carry.CarryBook.class);
 		if (carry != null) CARRY = carry;
 		if (records.sessions == null) records.sessions = new java.util.ArrayList<>();
-		SESSION.setAutoSplit(SESSION_SPLIT_MS, old -> archiveSession(old, true));
+		SESSION.setAutoSplit(SESSION_SPLIT_MS, old -> {
+			archiveSession(old, true);
+			if (records != null && records.ownChecklist != null) records.ownChecklist.onSessionStart(); // E14
+		});
 		TRACKER.addListener(SESSION);
 		TRACKER.addListener(new SlayerTracker.Listener() {
 			@Override
@@ -586,6 +589,7 @@ public final class BlazeUtils {
 		int mfCount = sessionMfCount;
 		var archived = archiveSession(copy, true);
 		SESSION.reset();
+		if (records.ownChecklist != null) records.ownChecklist.onSessionStart(); // E14
 		offerUndo("Session", () -> {
 			SESSION.copyFrom(copy);
 			sessionProfit = profit;

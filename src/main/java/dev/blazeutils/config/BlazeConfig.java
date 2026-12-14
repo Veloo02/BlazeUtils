@@ -127,6 +127,11 @@ public final class BlazeConfig {
 		c.features.put("D8", true);   // Drop-Chronik
 		c.features.put("C22", true);  // Setup-Tags
 		c.features.put("L12", true);  // Jahresrückblick
+		c.features.put("J6", true);   // Carry-Einnahmen
+		c.features.put("J7", true);   // Kunden-Notizen
+		c.features.put("J12", true);  // Preisrechner
+		c.features.put("J13", true);  // Kill-Protokoll
+		c.features.put("E14", true);  // eigene Checkliste
 		c.features.put("I8", true);   // Taskleiste blinkt bei Boss-Spawn, wenn das Fenster nicht aktiv ist
 		c.features.put("K1", true);   // Preis/Chance im Tooltip von Blaze-Drops
 		c.features.put("J1", true);   // Carry-Erkennung (nur aktiv, wenn Kunden eingetragen sind)

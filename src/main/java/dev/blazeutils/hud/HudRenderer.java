@@ -776,7 +776,8 @@ public final class HudRenderer {
 		if (bosses.isEmpty() && previewAll) bosses.put("Steve", new long[]{61_000_000, 150_000_000, 4});
 		HudPos p = pos(cfg, "carry");
 		float s = p.scale;
-		int lh = 10, w = 120, h = lh * 4 + 6 + bosses.size() * (lh + 4);
+		boolean hasNote = cfg.feature("J7") && (previewAll || current.map(c -> c.note != null && !c.note.isEmpty()).orElse(false));
+		int lh = 10, w = 120, h = lh * 4 + 6 + bosses.size() * (lh + 4) + (hasNote ? lh : 0);
 		int[] at = place(p, Math.round(w * s), Math.round(h * s));
 		BOUNDS.put("carry", new int[]{at[0], at[1], at[0] + Math.round(w * s), at[1] + Math.round(h * s)});
 		background(g, cfg, at[0], at[1], Math.round(w * s), Math.round(h * s));
@@ -789,6 +790,12 @@ public final class HudRenderer {
 		row(g, font, name, progress, w, lh + 4);
 		row(g, font, owed >= 0 ? "offen" : "Guthaben", Fmt.shortNumber(Math.abs(owed), cfg.germanNumbers), w, lh * 2 + 4);
 		int y = lh * 3 + 6;
+		// J7: Kunden-Notiz
+		String note = current.map(c -> c.note == null ? "" : c.note).orElse(previewAll ? "zahlt vorab" : "");
+		if (cfg.feature("J7") && !note.isEmpty()) {
+			Ui.text(g, font, font.plainSubstrByWidth(note, w), 0, y - 2, 1, Theme.TEXT_3, Ui.shadow);
+			y += lh;
+		}
 		for (var b : bosses.entrySet()) {
 			long hp = b.getValue()[0], max = b.getValue()[1];
 			var tier = Tier.fromNumber((int) b.getValue()[2]);
