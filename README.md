@@ -25,7 +25,7 @@ Enthält: kompletten Bauplan (284 Features), Design + Mockups und einen ersten C
 - **Zeitlimit-, Fire-Pits-Vorwarnung, Level-Prognose, Trockenphasen bei Drops, Checkliste**
 
 ## So übergibst du das an Claude Code
-1. ZIP entpacken (Ordnerstruktur beibehalten) und JDK 25 installieren.
+1. Repo klonen und JDK 25 installieren.
 2. Im Ordner Claude Code starten.
 3. Erste Nachricht: *„Lies UEBERGABE.md und CLAUDE.md. Arbeite die Schritte in UEBERGABE.md Abschnitt 3 der Reihe nach ab.“*
 4. Wenn Claude Code fragt: im Spiel während eines Blaze-Bosses Menü (Taste I) → Übersicht → „Debug-Dump speichern“ und die Datei weitergeben.

@@ -5,7 +5,7 @@ Diese Datei ist der Startpunkt für Claude Code. Sie sagt, **was schon da ist**,
 ---
 
 ## 1 · So startest du (für den Nutzer)
-1. ZIP entpacken, z. B. nach `C:\Users\<du>\Projekte\blazeutils`.
+1. Repo klonen (`git clone https://github.com/Veloo02/BlazeUtils`). Das Gradle-Projekt liegt direkt im Repo-Ordner.
 2. **JDK 25** installieren (z. B. Temurin 25), falls noch nicht vorhanden.
 3. Im Ordner Claude Code starten und diese Nachricht schicken:
 
