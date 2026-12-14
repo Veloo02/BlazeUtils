@@ -50,6 +50,8 @@ public class SettingsScreen extends Screen {
 	private record Hit(int x1, int y1, int x2, int y2, Runnable action) {
 	}
 
+	/** M3: Tier-Filter im Lexikon (0 = alle). */
+	private static int lexiconTier = 4;
 	private static final String[] CATEGORIES = {"Übersicht", "Kampf", "Splits & Session", "Chat-Filter", "Drops im Chat", "Vorbereitung", "Oberfläche", "Profit", "Runs", "Carry", "Regeln & Hilfe"};
 
 	private int category;
@@ -568,6 +570,15 @@ public class SettingsScreen extends Screen {
 				l.add(input("Zeile testen", "Chat- oder Namensschild-Text einfügen (Strg+V) – zeigt, was erkannt und gefiltert wird", patternInput));
 				if (!patternInput.text.isBlank()) {
 					for (String line : dev.blazeutils.core.parse.PatternTester.test(patternInput.text, chat)) l.add(text("   " + line));
+				}
+				// M3: Mechanik-Lexikon
+				l.add(header("Mechanik-Lexikon"));
+				l.add(cycle("Tier", "Nur Fähigkeiten zeigen, die bei diesem Tier vorkommen", () -> lexiconTier == 0 ? "alle" : "T" + lexiconTier,
+						() -> lexiconTier = (lexiconTier + 1) % 5));
+				for (var e : dev.blazeutils.core.coach.Lexicon.forTier(lexiconTier)) {
+					l.add(text(e.name() + "  (ab T" + e.minTier() + ")"));
+					for (String line : dev.blazeutils.core.coach.Lexicon.wrap(e.text(), 80)) l.add(text("   " + line));
+					for (String line : dev.blazeutils.core.coach.Lexicon.wrap("Tipp: " + e.tip(), 80)) l.add(text("   " + line));
 				}
 				l.add(header("Hilfe"));
 				l.add(text("Menü öffnen: Taste (Steuerung → BlazeUtils) oder /blazeutils · alle Befehle: /blazeutils help"));
