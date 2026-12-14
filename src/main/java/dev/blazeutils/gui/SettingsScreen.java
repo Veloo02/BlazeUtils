@@ -298,6 +298,15 @@ public class SettingsScreen extends Screen {
 				l.add(feature("B15", "Kill-Prognose", "„Kill ~0:44“: Rest-HP ÷ DPS + Ø-Dauer der kommenden Dämonenphasen, geglättet"));
 				l.add(feature("B35", "Kampf-Zeitleiste", "Dünne Leiste unter dem Boss-Panel: Säulen, Dämonen, Phasen, Fire Pits, Tode, falsche Treffer"));
 				l.add(feature("B33", "Trefferquote", "Anteil richtiger Treffer (♨-Zähler) gegen falsche Treffer"));
+				l.add(header("Kampf-Helfer"));
+				l.add(feature("B16", "Attunement-Ring", "Vier Kästchen unter dem Attunement: aktuelles groß, nächstes umrandet"));
+				l.add(feature("B18", "Treffer-Feedback", "„−1“ grün bei richtigem Treffer, „✖“ rot bei falschem Attunement (0,3 s)"));
+				l.add(feature("B21", "Dämonen-Fortschritt", "Balken für beide Dämonen und „Boss zurück ~0:12“ aus deinem Schadenstempo"));
+				l.add(feature("B25", "Säulen-Rettung", "Säule bei deinem Tempo nicht mehr zu schaffen → Warnung (Wither Cloak / Mithril Coat)"));
+				l.add(feature("B32", "Boss nicht sichtbar", "Hinweis, wenn das Boss-Namensschild mitten im Kampf über 5 s fehlt"));
+				l.add(feature("B34", "Phasen-Tipps", "Kurzer Tipp beim Phasenwechsel, einmal pro Kampf"));
+				l.add(feature("M5", "Erstkontakt-Tipps", "Beim ersten Mal Säule, Dämonen, Miniboss … ein Satz im Chat – nur einmal überhaupt"));
+				l.add(feature("I11", "Countdown-Ticken", "Leises Ticken in den letzten 3 s von Säule und Zeitlimit, Ton steigt"));
 			}
 			case 2 -> {
 				l.add(header("Splits"));
@@ -729,6 +738,16 @@ public class SettingsScreen extends Screen {
 					for (String line : dev.blazeutils.core.coach.Lexicon.wrap(e.text(), 80)) l.add(text("   " + line));
 					for (String line : dev.blazeutils.core.coach.Lexicon.wrap("Tipp: " + e.tip(), 80)) l.add(text("   " + line));
 				}
+				// M8: Glossar
+				l.add(header("Glossar"));
+				for (String[] gl : dev.blazeutils.core.coach.Lexicon.GLOSSARY) {
+					var lines = dev.blazeutils.core.coach.Lexicon.wrap(gl[0] + ": " + gl[1], 80);
+					for (int i = 0; i < lines.size(); i++) l.add(text((i == 0 ? "" : "   ") + lines.get(i)));
+				}
+				l.add(button("Erstkontakt-Tipps zurücksetzen", "Zeigt die einmaligen Tipps (M5) beim nächsten Mal wieder", () -> {
+					BlazeUtils.records().tipsSeen.clear();
+					BlazeUtils.records().save();
+				}));
 				l.add(header("Hilfe"));
 				l.add(text("Menü öffnen: Taste (Steuerung → BlazeUtils) oder /blazeutils · alle Befehle: /blazeutils help"));
 				l.add(text("Probleme? „Debug-Dump speichern“ in der Übersicht und die Datei weitergeben."));

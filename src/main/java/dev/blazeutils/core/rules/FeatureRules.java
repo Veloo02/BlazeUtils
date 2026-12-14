@@ -38,6 +38,14 @@ public final class FeatureRules {
 		green("B30", "liest deine eigenen Herzen, die du ohnehin siehst");
 		green("B31", "Banner aus der sichtbaren Boss-HP");
 		green("B33", "zählt sichtbare Treffer-Zähler und Chat-Meldungen mit");
+		green("B16", "zeigt das sichtbare Attunement als Ring – nur Anzeige");
+		green("B18", "leitet Treffer aus dem sichtbaren ♨-Zähler und der Chat-Meldung ab");
+		green("B21", "rechnet mit den sichtbaren Dämonen-HP");
+		green("B25", "vergleicht sichtbare Restzeit und Resttreffer der Säule");
+		green("B32", "merkt nur, dass das Boss-Namensschild fehlt");
+		green("B34", "kurze Texttipps, keine Aktion");
+		green("M5", "einmalige Texttipps, keine Aktion");
+		green("I11", "lokaler Ton aus dem sichtbaren Countdown");
 		green("B35", "zeichnet nur auf, was im Kampf sichtbar passiert ist");
 		// Splits & Session
 		green("C1", "eigene Stoppuhr aus Chat und Sidebar, ändert am Spiel nichts");

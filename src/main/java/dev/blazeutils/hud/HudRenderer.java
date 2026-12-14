@@ -538,11 +538,32 @@ public final class HudRenderer {
 		HudPos p = pos(cfg, "attunement");
 		float s = p.scale;
 		String main = a.name() + (hits >= 0 && a.isShield() ? " " + hits : "");
-		int w = Math.max(70, Math.round(font.width(main) * s) + 4), h = Math.round(9 * s) + 14;
+		boolean ring = cfg.feature("B16") && a.isShield();
+		int w = Math.max(70, Math.round(font.width(main) * s) + 4), h = Math.round(9 * s) + 14 + (ring ? 12 : 0);
 		int[] at = place(p, w, h);
 		BOUNDS.put("attunement", new int[]{at[0], at[1], at[0] + w, at[1] + h});
 		int cx = at[0] + w / 2;
 		Ui.textCentered(g, font, main, cx, at[1], s, a.color);
+		// B18: kurzes Treffer-Feedback rechts neben dem Attunement
+		String fb = cfg.feature("B18") ? BlazeUtils.HIT_FEEDBACK.current(BlazeUtils.now()) : (previewAll ? "−1" : null);
+		if (fb != null) {
+			int fx = cx + Math.round(font.width(main) * s / 2f) + 4;
+			Ui.text(g, font, fb, fx, at[1], s, "✖".equals(fb) ? Theme.BAD : Theme.GOOD, Ui.shadow);
+		}
+		// B16: Ring der vier Schild-Attunements, aktuelles hervorgehoben, nächstes umrandet
+		if (ring) {
+			int ry = at[1] + Math.round(9 * s) + 26, size = 6, gap = 4;
+			int x0 = cx - (4 * size + 3 * gap) / 2;
+			Attunement next = a.next();
+			for (Attunement r : new Attunement[]{Attunement.ASHEN, Attunement.SPIRIT, Attunement.AURIC, Attunement.CRYSTAL}) {
+				if (r == a) g.fill(x0 - 1, ry - 1, x0 + size + 1, ry + size + 1, r.color);
+				else if (r == next) {
+					g.fill(x0, ry, x0 + size, ry + size, Theme.HAIR_TRACK);
+					g.fill(x0 + 1, ry + 1, x0 + size - 1, ry + size - 1, r.color & 0x80FFFFFF);
+				} else g.fill(x0 + 1, ry + 1, x0 + size - 1, ry + size - 1, Theme.HAIR_TRACK);
+				x0 += size + gap;
+			}
+		}
 		if (a.isShield() && hits >= 0) {
 			int done = Attunement.HITS_PER_ATTUNEMENT - hits;
 			Ui.dots(g, cx, at[1] + Math.round(9 * s) + 2, Attunement.HITS_PER_ATTUNEMENT, done, a.color);
@@ -599,7 +620,8 @@ public final class HudRenderer {
 		if (!live && !previewAll) return;
 		HudPos p = pos(cfg, "demons");
 		float s = p.scale;
-		int lh = 10, w = 130, h = lh * 3 + 4;
+		boolean prog = cfg.feature("B21");
+		int lh = 10, w = 130, h = lh * (prog ? 4 : 3) + 4;
 		int[] at = place(p, Math.round(w * s), Math.round(h * s));
 		BOUNDS.put("demons", new int[]{at[0], at[1], at[0] + Math.round(w * s), at[1] + Math.round(h * s)});
 		background(g, cfg, at[0], at[1], Math.round(w * s), Math.round(h * s));
@@ -610,6 +632,17 @@ public final class HudRenderer {
 		Ui.hair(g, 0, w, lh + 1, Theme.HAIR);
 		demonRow(g, font, "Quazii", live ? scan.quaziiHp : 3_200_000, live ? scan.quaziiAttunement : Attunement.SPIRIT, w, lh + 4, cfg);
 		demonRow(g, font, "Typhoeus", live ? scan.typhoeusHp : 5_000_000, live ? scan.typhoeusAttunement : Attunement.IMMUNE, w, lh * 2 + 4, cfg);
+		// B21: gemeinsamer Fortschritt + „Boss zurück ~0:12“
+		if (prog) {
+			double rem = live ? BlazeUtils.DEMON_PROGRESS.remaining() : 0.4;
+			long eta = live ? BlazeUtils.DEMON_PROGRESS.etaMs() : 12_000;
+			int y = lh * 3 + 6, bw = 60;
+			if (rem >= 0) {
+				g.fill(0, y + 3, bw, y + 5, Theme.HAIR_TRACK);
+				g.fill(0, y + 3, (int) Math.round(bw * (1 - rem)), y + 5, Theme.GOOD);
+			}
+			if (eta >= 0) Ui.textRight(g, font, "Boss zurück ~" + Fmt.timeShort(eta), w, y, 1, Theme.TEXT_2);
+		}
 		g.pose().popMatrix();
 	}
 

@@ -115,6 +115,14 @@ public final class BlazeConfig {
 		c.features.put("B14", true);  // Live-DPS im Boss-Panel
 		c.features.put("B15", true);  // Kill-Prognose
 		c.features.put("B33", true);  // Trefferquote
+		c.features.put("B16", false); // Attunement-Ring
+		c.features.put("B18", false); // Treffer-Feedback
+		c.features.put("B21", true);  // Dämonen-Fortschritt + Prognose
+		c.features.put("B25", true);  // Säulen-Rettungshinweis
+		c.features.put("B32", true);  // Boss nicht sichtbar
+		c.features.put("B34", false); // Phasen-Tipps
+		c.features.put("M5", true);   // Erstkontakt-Tipps
+		c.features.put("I11", false); // Countdown-Ticken
 		c.features.put("I8", true);   // Taskleiste blinkt bei Boss-Spawn, wenn das Fenster nicht aktiv ist
 		c.features.put("K1", true);   // Preis/Chance im Tooltip von Blaze-Drops
 		c.features.put("J1", true);   // Carry-Erkennung (nur aktiv, wenn Kunden eingetragen sind)

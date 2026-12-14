@@ -25,6 +25,8 @@ public final class RecordStore {
 	public List<RunEntry> history = new ArrayList<>();
 	/** L4: freigeschaltete Erfolge. */
 	public java.util.Set<String> achievements = new java.util.LinkedHashSet<>();
+	/** M5: schon gezeigte Erstkontakt-Tipps. */
+	public java.util.Set<String> tipsSeen = new java.util.LinkedHashSet<>();
 	/** L5: Runs in Folge ohne Fail. */
 	public int noFailStreak;
 	public boolean rareDropEver;

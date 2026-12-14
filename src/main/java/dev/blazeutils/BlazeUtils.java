@@ -54,6 +54,13 @@ public final class BlazeUtils {
 	public static final long SESSION_SPLIT_MS = 30 * 60_000L;
 	/** B24: Säulen des laufenden Kampfes. */
 	public static final dev.blazeutils.core.state.PillarTracker PILLARS = new dev.blazeutils.core.state.PillarTracker();
+	/** B18/B21/B25/B32/I11: kleine Kampf-Helfer. */
+	public static final dev.blazeutils.core.state.CombatCues.HitFeedback HIT_FEEDBACK = new dev.blazeutils.core.state.CombatCues.HitFeedback();
+	public static final dev.blazeutils.core.state.CombatCues.DemonProgress DEMON_PROGRESS = new dev.blazeutils.core.state.CombatCues.DemonProgress();
+	public static final dev.blazeutils.core.state.CombatCues.PillarRescue PILLAR_RESCUE = new dev.blazeutils.core.state.CombatCues.PillarRescue();
+	public static final dev.blazeutils.core.state.CombatCues.BossVisibility BOSS_VIS = new dev.blazeutils.core.state.CombatCues.BossVisibility();
+	private static final dev.blazeutils.core.state.CombatCues.CountdownTick TICK_PILLAR = new dev.blazeutils.core.state.CombatCues.CountdownTick();
+	private static final dev.blazeutils.core.state.CombatCues.CountdownTick TICK_TIMER = new dev.blazeutils.core.state.CombatCues.CountdownTick();
 	private static long[] pendingPillarMs = new long[0];
 	private static int pendingPillarExploded;
 	public static int correctHits;
@@ -173,6 +180,14 @@ public final class BlazeUtils {
 
 			@Override
 			public void onDemonPhase(Run run, int index, boolean started) {
+				DEMON_PROGRESS.reset();
+				if (started) tip("demons");
+				// B34: Phasen-Tipp einmal pro Kampf und Phase
+				if (config.feature("B34") && run.tier() != null) {
+					int phase = started ? 0 : index + 2;
+					String t = dev.blazeutils.core.coach.Tips.phaseTip(run.tier().number, phase);
+					if (t != null && once("phasetip" + phase)) flash(t, 4_000);
+				}
 				if (!config.feature("B31")) return;
 				if (started) alert("DÄMONEN", 0xFFC084FC, 1_200);
 				else if (run.tier() != null) alert("PHASE " + (index + 2), 0xFFF4F4F5, 1_000);
@@ -346,7 +361,10 @@ public final class BlazeUtils {
 				flash("Fire Pits gleich", 3_000);
 				dev.blazeutils.mc.Sounds.play("info");
 			}
-			if (f <= 1.0 / 3.0 && SHOWN.add("pits")) alert("FIRE PITS!", 0xFFF87171, 2_000);
+			if (f <= 1.0 / 3.0 && SHOWN.add("pits")) {
+				alert("FIRE PITS!", 0xFFF87171, 2_000);
+				tip("firepits");
+			}
 		}
 		if (run != null && TRACKER.state() == dev.blazeutils.core.state.SlayerTracker.State.SPAWNING && config.feature("H13")
 				&& SPAWN_ETA.progress() >= 0.9 && SHOWN.add("spawn-soon")) {
@@ -412,12 +430,17 @@ public final class BlazeUtils {
 			}
 		}
 		if (e.type() == ChatParser.Type.MADDOX_TALK && TRACKER.blazeContext(now)) REMINDERS.onMaddox(now);
+		if (e.type() == ChatParser.Type.WRONG_ATTUNEMENT && TRACKER.current() != null) {
+			HIT_FEEDBACK.onWrong(now); // B18
+			tip("wrong");
+		}
 		if (e.type() == ChatParser.Type.LEVEL_UP && "Blaze".equals(e.name())) records.slayerLevel = (int) e.number();
 		// E5: Miniboss-Alarm (Zähler läuft im Tracker, Anzeige im Spawn-Element)
 		if (e.type() == ChatParser.Type.MINIBOSS_SPAWNED && TRACKER.current() != null) {
 			minibossDone(MINIBOSS.poll(now, true));
 			MINIBOSS.onSpawned(e.name(), now);
 			SPAWN_SPLITS.onMiniboss();
+			tip("miniboss");
 			if (records.allTime != null) records.allTime.recordMiniboss(e.name()); // H6
 		}
 		if (e.type() == ChatParser.Type.MINIBOSS_SPAWNED && config.feature("E5") && TRACKER.current() != null) {
@@ -464,6 +487,14 @@ public final class BlazeUtils {
 		if (kills == 0) return;
 		Messages.info("Gestern: " + kills + " Bosse" + (bestT4 > 0 ? " · beste T4 " + dev.blazeutils.core.text.Fmt.time(bestT4) : "")
 				+ (profit != 0 ? " · Profit " + dev.blazeutils.core.text.Fmt.shortNumber(profit, config.germanNumbers) : ""));
+	}
+
+	/** M5: Erstkontakt-Tipp einmal überhaupt (gemerkt in runs.json). */
+	static void tip(String key) {
+		if (config == null || records == null || !config.feature("M5")) return;
+		if (records.tipsSeen == null) records.tipsSeen = new java.util.LinkedHashSet<>();
+		String t = dev.blazeutils.core.coach.Tips.firstContact(key, records.tipsSeen);
+		if (t != null) Messages.info("Tipp: " + t);
 	}
 
 	/** Einmaliger Hinweis pro Run, z. B. Smoldering-Warnung beim Betreten des Gebiets. */
@@ -707,7 +738,31 @@ public final class BlazeUtils {
 			run.markEvent(dev.blazeutils.core.state.FightTimeline.Type.PILLAR, now);
 		}
 		pillarVisible = pillarNow;
-		if (run != null && TRACKER.state() == SlayerTracker.State.BOSS) PILLARS.observe(now, SCAN.pillarSeconds);
+		boolean ownBoss = run != null && TRACKER.state() == SlayerTracker.State.BOSS;
+		if (ownBoss) PILLARS.observe(now, SCAN.pillarSeconds);
+		if (ownBoss && pillarNow) tip("pillar");
+		// B25: Säule bei deinem Tempo nicht mehr zu schaffen → einmal pro Säule warnen
+		PILLAR_RESCUE.observe(now, ownBoss ? SCAN.pillarSeconds : -1, SCAN.pillarHits);
+		if (!pillarNow) SHOWN.remove("pillar-rescue");
+		if (ownBoss && config.feature("B25") && PILLAR_RESCUE.impossible(SCAN.pillarSeconds, SCAN.pillarHits) && once("pillar-rescue")) {
+			alert("SÄULE NICHT ZU SCHAFFEN", 0xFFF87171, 1_500);
+			flash("Wither Cloak / Mithril Coat bereithalten!", 2_500);
+		}
+		// I11: Countdown-Ticken (Säule und Zeitlimit, letzte 3 s)
+		if (config.feature("I11")) {
+			float pp = TICK_PILLAR.observe(ownBoss ? SCAN.pillarSeconds : -1);
+			if (!Float.isNaN(pp)) dev.blazeutils.mc.Sounds.play("tick", pp);
+			float tp = TICK_TIMER.observe(ownBoss ? SCAN.timerSeconds : -1);
+			if (!Float.isNaN(tp)) dev.blazeutils.mc.Sounds.play("tick", tp);
+		}
+		// B21: Dämonen-Fortschritt
+		if (ownBoss && SCAN.demonsVisible && run.tier() != null) DEMON_PROGRESS.observe(now, SCAN.quaziiHp, SCAN.typhoeusHp, run.tier().demonHp);
+		// B32: Boss-Namensschild verschwunden (ohne Dämonenphase)
+		if (BOSS_VIS.observe(now, ownBoss, ownBoss && run.inDemonPhase(), SCAN.bossFound) && config.feature("B32")) {
+			flash("Boss nicht mehr sichtbar (Lag/Despawn?)", 3_000);
+		}
+		// B18: Treffer-Feedback aus dem ♨-Zähler
+		if (ownBoss) HIT_FEEDBACK.observe(SCAN.attunement, SCAN.hitsLeft, now);
 		if (SCAN.demonsVisible) SEEN_SIGNALS.add("Dämonen");
 		boolean fighting = run != null && TRACKER.state() == SlayerTracker.State.BOSS && SCAN.bossFound && SCAN.bossHp >= 0;
 		if (!fighting || run.inDemonPhase()) {

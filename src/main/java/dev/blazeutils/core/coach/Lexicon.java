@@ -41,6 +41,19 @@ public final class Lexicon {
 					"In der Spawnphase: Flare Demon (T3+, 8,75 M HP), Kindleheart Demon (T4, 17,5 M), Burningsoul Demon (T4, 35 M). Geben Derelict Ashe und Combat XP.",
 					"Miniboss-Panel (H5) zeigt die HP; der Alarm (E5) meldet den Spawn."));
 
+	/** M8: Glossar – Begriff → kurze Erklärung. */
+	public static final List<String[]> GLOSSARY = List.of(
+			new String[]{"Attunement", "Element des Boss-Schilds (Ashen, Spirit, Auric, Crystal). Nur der passende Dolch macht Schaden."},
+			new String[]{"Hellion Shield", "Schild ab T2: 99 % weniger Schaden, außer mit Dolch im richtigen Attunement."},
+			new String[]{"Demonsplit", "Der Boss teilt sich in Quazii und Typhoeus; danach kommt er zurück."},
+			new String[]{"Quazii", "Erster Dämon – zuerst töten. Ab T3 mit ROFLcopter-Strahl."},
+			new String[]{"Typhoeus", "Zweiter Dämon, immun solange Quazii lebt. T4: Trail of Fire."},
+			new String[]{"Derelict Ashe", "Garantierter Drop (64–96 bei T4), taucht nie im Chat auf."},
+			new String[]{"RNG Meter", "Sammelt Slayer-XP für einen gewählten seltenen Drop, bis er garantiert kommt."},
+			new String[]{"Magic Find", "Erhöht Drop-Chancen; steht am Ende jeder Drop-Meldung."},
+			new String[]{"Smoldering", "Effekt aus dem Re-heated Gummy Polar Bear (1 h), nötig in den Blaze-Gebieten."},
+			new String[]{"Fire Pillar", "Säule nach einem Feuerball: 8 Treffer in 7 s, sonst Explosion."});
+
 	private Lexicon() {
 	}
 
