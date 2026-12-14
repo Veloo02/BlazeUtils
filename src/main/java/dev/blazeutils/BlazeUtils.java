@@ -71,6 +71,13 @@ public final class BlazeUtils {
 	public static final dev.blazeutils.core.state.Reactions REACTIONS = new dev.blazeutils.core.state.Reactions();
 	public static final dev.blazeutils.core.state.ComboTracker COMBO = new dev.blazeutils.core.state.ComboTracker();
 	public static long lastPurse = -1;
+	/** E4: Quest aktiv, falsches Gebiet. */
+	public static final dev.blazeutils.core.state.Debounce WRONG_AREA = new dev.blazeutils.core.state.Debounce(10_000);
+
+	/** M10: Neuling = weniger als 25 Blaze-Kills seit Installation. */
+	public static boolean newbie() {
+		return records != null && records.allTime != null && records.allTime.totalKills() < 25;
+	}
 	private static long pendingPillarReact = -1, pendingAttReact = -1;
 	private static dev.blazeutils.core.model.Attunement lastToneAtt;
 	public static int correctHits;

@@ -28,6 +28,9 @@ public final class BlazeConfig {
 	public int palette = 0;
 	/** B30: Warnung unter diesem Prozentsatz der eigenen HP. */
 	public int lowHpPercent = 35;
+	/** E11: mindestens so viele freie Inventarplätze; E12: mindestens so viel Twilight Arrow Poison (0 = nicht prüfen). */
+	public int minFreeSlots = 3;
+	public int minPoison = 0;
 	/** C14: Wunschzeit je Tier (Tier-Name → ms). */
 	public Map<String, Long> targetTimes = new LinkedHashMap<>();
 	/** L3: Session-Ziel in Bossen, 0 = aus. */
@@ -148,6 +151,11 @@ public final class BlazeConfig {
 		c.features.put("E13", true);  // Coins-Check
 		c.features.put("C30", true);  // DPS-Verlauf
 		c.features.put("K13", true);  // Profit-Verlauf
+		c.features.put("B29", true);  // Aura-Schaden
+		c.features.put("E4", true);   // Falsches-Gebiet-Hinweis
+		c.features.put("E11", true);  // freie Plätze
+		c.features.put("E12", false); // Poison-Check
+		c.features.put("M10", true);  // Neuling-Modus (aus nach 25 Kills)
 		c.features.put("I8", true);   // Taskleiste blinkt bei Boss-Spawn, wenn das Fenster nicht aktiv ist
 		c.features.put("K1", true);   // Preis/Chance im Tooltip von Blaze-Drops
 		c.features.put("J1", true);   // Carry-Erkennung (nur aktiv, wenn Kunden eingetragen sind)

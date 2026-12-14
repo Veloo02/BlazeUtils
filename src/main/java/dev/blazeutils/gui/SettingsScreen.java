@@ -334,6 +334,7 @@ public class SettingsScreen extends Screen {
 				l.add(feature("B15", "Kill-Prognose", "„Kill ~0:44“: Rest-HP ÷ DPS + Ø-Dauer der kommenden Dämonenphasen, geglättet"));
 				l.add(feature("B35", "Kampf-Zeitleiste", "Dünne Leiste unter dem Boss-Panel: Säulen, Dämonen, Phasen, Fire Pits, Tode, falsche Treffer"));
 				l.add(feature("B33", "Trefferquote", "Anteil richtiger Treffer (♨-Zähler) gegen falsche Treffer"));
+				l.add(feature("B29", "Aura-Schaden", "„Aura 575/s“ im Boss-Panel: True Damage der Immolate-Aura in dieser Phase (Wiki-Werte)"));
 				l.add(feature("C30", "DPS-Verlauf", "Runs-Seite → Run aufklappen: DPS über den Kampf als Balkenzeile, │ = Phasengrenze"));
 				l.add(header("Kampf-Helfer"));
 				l.add(feature("B16", "Attunement-Ring", "Vier Kästchen unter dem Attunement: aktuelles groß, nächstes umrandet"));
@@ -547,6 +548,11 @@ public class SettingsScreen extends Screen {
 				l.add(feature("E2", "Gummy-Timer", "Restzeit von Smoldering (Re-heated Gummy Polar Bear) in der Session-Anzeige"));
 				l.add(feature("E15", "Warnung ohne Smoldering", "Hinweis beim Betreten von Smoldering Tomb / Stronghold ohne aktiven Effekt"));
 				l.add(feature("E13", "Coins-Check", "Beim Quest-Start: Hinweis, wenn die Purse nur noch für weniger als 3 Quests reicht"));
+				l.add(feature("E4", "Falsches Gebiet", "Quest läuft, aber du bist 10 s lang nicht in einem Blaze-Gebiet → Hinweis"));
+				l.add(feature("E11", "Freie Inventarplätze", "Checkliste der Spawnphase meldet zu wenig freie Plätze"));
+				l.add(cycle("Mindestens frei", "", () -> Integer.toString(cfg.minFreeSlots), () -> cfg.minFreeSlots = cfg.minFreeSlots >= 10 ? 1 : cfg.minFreeSlots + 1));
+				l.add(feature("E12", "Twilight Arrow Poison", "Checkliste meldet, wenn weniger Poison im Inventar ist als eingestellt"));
+				l.add(cycle("Mindestens Poison", "", () -> Integer.toString(cfg.minPoison), () -> cfg.minPoison = cfg.minPoison >= 256 ? 0 : cfg.minPoison + 32));
 				if (BlazeUtils.lastPurse >= 0) {
 					StringBuilder cb = new StringBuilder("Purse reicht für: ");
 					for (Tier t : Tier.values()) cb.append("T").append(t.number).append(" ")
@@ -951,6 +957,8 @@ public class SettingsScreen extends Screen {
 				}
 				// M1: Attunement-Trainer
 				l.add(header("Training"));
+				l.add(feature("M10", "Neuling-Modus", "Erklärzeile über dem Attunement („SPIRIT = Twilight-Linie“), geht nach 25 Kills von selbst aus"));
+				l.add(text("Wiki: /blazeutils wiki <Begriff> schreibt einen Link in den Chat (öffnet erst nach Klick)."));
 				l.add(button("Säulen-Trainer starten", "Übungsspiel offline: 8 Treffer in 7 s auf ein wanderndes Ziel – " + PillarTrainerScreen.bestText(),
 						() -> Minecraft.getInstance().gui.setScreen(new PillarTrainerScreen())));
 				l.add(button("Attunement-Trainer starten", "Übungsspiel offline: Dolch wählen, umschalten, zuschlagen – " + TrainerScreen.bestText(),

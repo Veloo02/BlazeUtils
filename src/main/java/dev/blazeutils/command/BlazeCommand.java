@@ -104,6 +104,10 @@ public final class BlazeCommand {
 										Messages.info(t.isEmpty() ? "Setup-Tag entfernt" : "Setup-Tag „" + t + "“ gilt ab dem nächsten Run");
 										return Command.SINGLE_SUCCESS;
 									})))
+					.then(ClientCommands.literal("wiki")
+							.executes(ctx -> wiki(""))
+							.then(ClientCommands.argument("begriff", com.mojang.brigadier.arguments.StringArgumentType.greedyString())
+									.executes(ctx -> wiki(com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "begriff")))))
 					.then(ClientCommands.literal("report").executes(ctx -> {
 						dev.blazeutils.config.Exporter.reportWithButton(); // Q3
 						return Command.SINGLE_SUCCESS;
@@ -161,6 +165,18 @@ public final class BlazeCommand {
 	}
 
 	/** A13: alle Befehle, gruppiert. Alles läuft lokal. */
+	/** M9: klickbarer Wiki-Link; der Browser öffnet sich erst nach Klick und Rückfrage von Minecraft. */
+	private static int wiki(String term) {
+		String url = dev.blazeutils.core.coach.Wiki.url(term);
+		try {
+			Messages.infoWith("Wiki: " + (term.isBlank() ? "Inferno Demonlord" : term.strip()),
+					Messages.button("[Öffnen]", url, new net.minecraft.network.chat.ClickEvent.OpenUrl(java.net.URI.create(url))));
+		} catch (IllegalArgumentException e) {
+			Messages.info("Ungültiger Begriff");
+		}
+		return Command.SINGLE_SUCCESS;
+	}
+
 	private static int help() {
 		Messages.info("BlazeUtils – Befehle (auch kurz /bu, alles geht auch im Menü):");
 		String[][] cmds = {
@@ -175,6 +191,7 @@ public final class BlazeCommand {
 				{"/blazeutils note <Text>", "Notiz an den letzten Run hängen"},
 				{"/blazeutils trainer", "Attunement-Trainer (Übungsspiel, offline)"},
 				{"/blazeutils report", "HTML-Bericht mit Diagrammen (lokale Datei)"},
+				{"/blazeutils wiki <Begriff>", "Link ins Hypixel-Wiki (öffnet erst nach Klick)"},
 				{"/blazeutils tag <Name>", "Setup-Tag für die folgenden Runs (aus: /blazeutils tag aus)"},
 				{"/blazeutils runs", "Menü direkt auf der Runs-Seite öffnen"},
 				{"/blazeutils undo", "letzten Reset (Session/PB) rückgängig – 30 s lang"},

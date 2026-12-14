@@ -289,6 +289,11 @@ public final class HudRenderer {
 		long next = tier.nextSplitHp(hp, max);
 		String info = next > 0 ? "Dämonen bei " + Fmt.shortNumber(next, cfg.germanNumbers)
 				: tier.hasFirePits() ? "Fire Pits aktiv" : "letzte Phase";
+		// B29: Immolate-Aura (True DMG/s) dieser Phase
+		if (cfg.feature("B29") && !(run != null && run.inDemonPhase())) {
+			int aura = dev.blazeutils.core.model.Aura.dps(tier.number, (double) hp / max);
+			if (aura > 0) info += " · Aura " + aura + "/s";
+		}
 		Ui.textCentered(g, font, info, w / 2f, 17, 1, Theme.TEXT_3);
 		// C13: Ghost-Vergleich mit dem HP-Verlauf der PB
 		var ghost = BlazeUtils.records().ghosts.get(tier.name());
@@ -642,6 +647,10 @@ public final class HudRenderer {
 		BOUNDS.put("attunement", new int[]{at[0], at[1], at[0] + w, at[1] + h});
 		int cx = at[0] + w / 2;
 		Ui.textCentered(g, font, main, cx, at[1], s, a.color);
+		// M10: Neuling-Modus – Erklärzeile über dem Attunement (bis 25 Kills)
+		if (cfg.feature("M10") && (previewAll || BlazeUtils.newbie())) {
+			Ui.textCentered(g, font, dev.blazeutils.core.coach.Wiki.attunementHint(a), cx, at[1] - 11, 1, Theme.TEXT_3);
+		}
 		// B18: kurzes Treffer-Feedback rechts neben dem Attunement
 		String fb = cfg.feature("B18") ? BlazeUtils.HIT_FEEDBACK.current(BlazeUtils.now()) : (previewAll ? "−1" : null);
 		if (fb != null) {

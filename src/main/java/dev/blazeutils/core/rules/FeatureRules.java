@@ -69,6 +69,11 @@ public final class FeatureRules {
 		green("E13", "liest die sichtbare Purse in der Sidebar");
 		green("C30", "eigene Statistik aus sichtbaren Boss-HP");
 		green("K13", "eigene Statistik, rein lokal");
+		green("B29", "feste Werte aus dem Wiki, nur Anzeige");
+		green("E4", "liest das sichtbare Gebiet in der Sidebar");
+		green("E11", "liest das eigene Inventar");
+		green("E12", "liest das eigene Inventar");
+		green("M10", "zusätzliche Erklärtexte");
 		green("B35", "zeichnet nur auf, was im Kampf sichtbar passiert ist");
 		// Splits & Session
 		green("C1", "eigene Stoppuhr aus Chat und Sidebar, ändert am Spiel nichts");

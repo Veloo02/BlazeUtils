@@ -50,6 +50,19 @@ public final class Checklist {
 		if (!twilight) out.add("Twilight-Dolch");
 		if (!firedust) out.add("Firedust-Dolch");
 		if (cfg.feature("E2") && BlazeUtils.GUMMY.remaining(now) < 5 * 60_000) out.add("Smoldering");
+		// E11/E12: freie Plätze und Twilight Arrow Poison im ganzen Inventar
+		if (cfg.feature("E11") || cfg.feature("E12")) {
+			List<String> inv = new ArrayList<>(36);
+			List<Integer> counts = new ArrayList<>(36);
+			for (int i = 0; i < 36; i++) {
+				ItemStack st = mc.player.getInventory().getItem(i);
+				boolean empty = st == null || st.isEmpty();
+				inv.add(empty ? "" : Text.clean(st.getHoverName().getString()));
+				counts.add(empty ? 0 : st.getCount());
+			}
+			out.addAll(dev.blazeutils.core.prep.InventoryCheck.missing(inv, counts,
+					cfg.feature("E11") ? cfg.minFreeSlots : 0, cfg.feature("E12") ? cfg.minPoison : 0));
+		}
 		for (String want : cfg.checklistItems) {
 			if (want == null || want.isBlank()) continue;
 			String w = want.toLowerCase(Locale.ROOT);

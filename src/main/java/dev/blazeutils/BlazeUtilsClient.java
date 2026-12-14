@@ -177,6 +177,12 @@ public class BlazeUtilsClient implements ClientModInitializer {
 						BlazeUtils.alert("Kein Smoldering!", 0xFFFBBF24, 2_500);
 					}
 					if (info.purse() >= 0) BlazeUtils.lastPurse = info.purse(); // E13
+					// E4: Blaze-Quest läuft, aber das Gebiet ist kein Blaze-Gebiet (10 s am Stück)
+					boolean wrongArea = BlazeUtils.TRACKER.current() != null && BlazeUtils.TRACKER.state() == dev.blazeutils.core.state.SlayerTracker.State.SPAWNING
+							&& info.area().isPresent() && !SidebarParser.isBlazeArea(info.area().get());
+					if (BlazeUtils.WRONG_AREA.observe(now, wrongArea) && BlazeUtils.config().feature("E4")) {
+						BlazeUtils.flash("Hier spawnen keine Blazes für deine Quest", 4_000);
+					}
 					if (info.isBlazeQuest() && info.state() == SidebarParser.QuestState.SPAWNING) {
 						BlazeUtils.SPAWN_ETA.add(now, info.xpCurrent(), info.xpMax());
 						BlazeUtils.MOBS.observe(info.xpCurrent()); // H2
