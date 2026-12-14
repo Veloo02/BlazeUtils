@@ -105,5 +105,16 @@ Checkliste:
 ## 6 · Offene Punkte
 _(Claude Code trägt hier ein, was beim echten Build nicht ging oder später zu klären ist.)_
 
+**Schritt 1 erledigt (14.12.2026):** Der erste echte Build gegen MC 26.2 ist grün, alle 64 Tests auch, die Jar liegt in `build/libs/`. Gegenüber der Platzhalter-Version wurde nur angepasst:
+- `mc.options.hideGui` gibt es in 26.2 nicht mehr. F1 (HUD ausblenden) steckt jetzt in der neuen Klasse `Hud`: `mc.gui.hud.isHidden()` (HudRenderer, 2 Stellen; belegt per `javap` auf `Gui`/`Hud`).
+- Fabric `Screens.getButtons` heißt jetzt `Screens.getWidgets` (PauseMenuButton; belegt per `javap` auf fabric-screen-api-v1 5.2.2).
+- Alle übrigen Aufrufe aus der Tabelle in CLAUDE.md kompilieren unverändert. Ob sie **zur Laufzeit** das Richtige tun, zeigt erst der Test in Schritt 2.
+
+**Offen:**
+- [ ] Schritt 2 (`runClient`) muss auf dem PC des Nutzers laufen, weil der Cloud-Container kein Spielfenster hat.
+- [ ] Preis-IDs in `PriceService.ID_OVERRIDES` sind weiter ungeprüft (❓).
+- [ ] Umbenennung in **BlazeUtils** (Wunsch des Nutzers): Umfang noch zu klären.
+
+
 ## 7 · Lokaler Testlauf ohne Gradle (nur zur Info)
 Die Kern-Tests wurden ohne Maven-Zugang mit einem kleinen JUnit-Ersatz ausgeführt. Mit Gradle laufen sie ganz normal über `./gradlew test` – der Ersatz wird nicht gebraucht und liegt nicht im Projekt.

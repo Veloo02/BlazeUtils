@@ -10,7 +10,7 @@ import net.minecraft.network.chat.Component;
 
 /**
  * F11: kleiner Knopf „Inferno Kit“ oben links im Pausenmenü – Menü ohne Taste/Befehl erreichbar.
- * ❓ API: {@code Screens.getButtons}/{@code Button.builder(...).bounds(...)} in 26.2 prüfen (bei Fabric ggf. {@code getWidgets}).
+ * API 26.2: {@code Screens.getWidgets} (Fabric), {@code Button.builder(...).bounds(...)}.
  */
 public final class PauseMenuButton {
 	private PauseMenuButton() {
@@ -20,7 +20,7 @@ public final class PauseMenuButton {
 		ScreenEvents.AFTER_INIT.register((client, screen, width, height) -> {
 			if (!(screen instanceof PauseScreen) || InfernoKit.config() == null || !InfernoKit.config().feature("F11")) return;
 			try {
-				Screens.getButtons(screen).add(Button.builder(Component.literal("Inferno Kit"), b -> dev.infernokit.InfernoKitClient.open(new SettingsScreen()))
+				Screens.getWidgets(screen).add(Button.builder(Component.literal("Inferno Kit"), b -> dev.infernokit.InfernoKitClient.open(new SettingsScreen()))
 						.bounds(4, 4, 80, 20).build());
 			} catch (Throwable t) {
 				InfernoKit.LOG.warn("Pausenmenü-Knopf konnte nicht hinzugefügt werden", t);

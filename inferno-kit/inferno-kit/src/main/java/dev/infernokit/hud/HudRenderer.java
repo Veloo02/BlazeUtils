@@ -40,7 +40,7 @@ public final class HudRenderer {
 	public static void render(GuiGraphicsExtractor g, DeltaTracker delta) {
 		Minecraft mc = Minecraft.getInstance();
 		InfernoConfig cfg = InfernoKit.config();
-		if (cfg == null || !cfg.hudEnabled || mc.player == null || mc.options.hideGui) return;
+		if (cfg == null || !cfg.hudEnabled || mc.player == null || mc.gui.hud.isHidden()) return;
 		if (!previewAll && !Simulation.active() && !SidebarReader.onSkyBlock(mc)) return;
 		try {
 			Font font = mc.font;
@@ -356,7 +356,7 @@ public final class HudRenderer {
 	 */
 	private static void crosshairRing(GuiGraphicsExtractor g, Minecraft mc, InfernoConfig cfg) {
 		Attunement a = InfernoKit.SCAN.attunement;
-		if (a == null || !a.isShield() || mc.options.hideGui) return;
+		if (a == null || !a.isShield() || mc.gui.hud.isHidden()) return;
 		DaggerLine.Check check = HeldItem.daggerCheck(a);
 		int col = switch (check) {
 			case CORRECT -> a.color;
