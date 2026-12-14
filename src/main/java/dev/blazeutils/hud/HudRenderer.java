@@ -242,7 +242,9 @@ public final class HudRenderer {
 		HudPos p = cfg.pos("boss");
 		float s = p.scale;
 		boolean extra = cfg.feature("B14") || cfg.feature("B15") || cfg.feature("B33");
-		int w = 140, h = extra ? 52 : 42;
+		boolean timeline = cfg.feature("B35");
+		int baseH = extra ? 52 : 42;
+		int w = 140, h = baseH + (timeline ? 6 : 0);
 		int[] at = place(p, Math.round(w * s), Math.round(h * s));
 		BOUNDS.put("boss", new int[]{at[0], at[1], at[0] + Math.round(w * s), at[1] + Math.round(h * s)});
 		background(g, cfg, at[0], at[1], Math.round(w * s), Math.round(h * s));
@@ -287,7 +289,48 @@ public final class HudRenderer {
 				Ui.textRight(g, font, Math.round(acc * 100) + " %", w, 39, 1, acc >= 0.95 ? Theme.GOOD : acc >= 0.85 ? Theme.TEXT_3 : Theme.WARN);
 			}
 		}
+		if (timeline) timelineBar(g, run, tier, w, baseH + 1);
 		g.pose().popMatrix();
+	}
+
+	/**
+	 * B35: dünne Zeitleiste. Breite = erwartete Kampfdauer (Kill-PB, mindestens die bisherige Zeit).
+	 * Säulen orange, Dämonen violett, Phasengrenzen weiß, Fire Pits rot, Tode rot und hoch, falsche Treffer kurz und rot.
+	 */
+	private static void timelineBar(GuiGraphicsExtractor g, Run run, Tier tier, int w, int y) {
+		List<dev.blazeutils.core.state.FightTimeline.Event> events;
+		long elapsed;
+		if (run != null && run.spawnAt() >= 0) {
+			events = run.timeline().events();
+			elapsed = BlazeUtils.now() - run.spawnAt();
+		} else if (previewAll) {
+			var demo = new dev.blazeutils.core.state.FightTimeline();
+			demo.add(dev.blazeutils.core.state.FightTimeline.Type.PILLAR, 9_000);
+			demo.add(dev.blazeutils.core.state.FightTimeline.Type.DEMONS_START, 24_000);
+			demo.add(dev.blazeutils.core.state.FightTimeline.Type.WRONG_HIT, 27_000);
+			demo.add(dev.blazeutils.core.state.FightTimeline.Type.DEMONS_END, 36_000);
+			events = demo.events();
+			elapsed = 41_000;
+		} else {
+			return;
+		}
+		long pbKill = BlazeUtils.records().forTier(tier).pbKill;
+		long span = Math.max(Math.max(elapsed, pbKill > 0 ? pbKill : 90_000), 1);
+		Ui.hair(g, 0, w, y + 2, Theme.HAIR);
+		for (var e : events) {
+			int x = (int) Math.min(w - 1, e.atMs() * w / span);
+			switch (e.type()) {
+				case PILLAR -> g.fill(x, y, x + 1, y + 4, 0xFFFB923C);
+				case DEMONS_START -> g.fill(x, y, x + 1, y + 4, 0xFFC084FC);
+				case DEMONS_END -> g.fill(x, y, x + 1, y + 4, 0xFFF4F4F5);
+				case FIRE_PITS -> g.fill(x, y, x + 1, y + 4, Theme.BAD);
+				case DEATH -> g.fill(x, y - 1, x + 2, y + 5, Theme.BAD);
+				case WRONG_HIT -> g.fill(x, y + 2, x + 1, y + 4, Theme.BAD);
+			}
+		}
+		// Jetzt-Marker
+		int now = (int) Math.min(w - 1, elapsed * w / span);
+		g.fill(now, y + 1, now + 1, y + 3, main);
 	}
 
 	// ------------------------------------------------------------------ C4/H1 Spawnphase (an der Boss-Position)

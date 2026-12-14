@@ -37,6 +37,8 @@ public final class RecordStore {
 		public String outcome;
 		public long[] segmentEnds;
 		public int wrongHits;
+		/** B35: Kampf-Zeitleiste, kodiert (siehe {@code FightTimeline#encode}); null bei alten Einträgen. */
+		public List<String> timeline;
 		/** C5: falsche Treffer je Abschnitt (null bei alten Einträgen). */
 		public int[] wrongBySegment;
 		public int reducedHits;
@@ -72,6 +74,7 @@ public final class RecordStore {
 		e.segmentEnds = run.segmentEnds();
 		e.wrongHits = run.wrongHits();
 		e.wrongBySegment = run.wrongHitsBySegment();
+		e.timeline = run.timeline().events().isEmpty() ? null : run.timeline().encode();
 		e.reducedHits = run.reducedHits();
 		e.lag = run.lag();
 		e.partial = run.partial;

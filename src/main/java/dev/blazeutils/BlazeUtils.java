@@ -333,6 +333,8 @@ public final class BlazeUtils {
 
 	private static long lastLowHpAlert;
 	private static long lastInvCheck;
+	/** B35: Säule war beim letzten Tick sichtbar. */
+	private static boolean pillarVisible;
 
 	/** Jeden Tick nach dem Entity-Scan. */
 	static void combatTick() {
@@ -356,6 +358,12 @@ public final class BlazeUtils {
 			}
 			if (full && once("inventar")) alert("INVENTAR VOLL", 0xFFFBBF24, 2_000);
 		}
+		// B35: neue Säule auf der Zeitleiste markieren (Säulen-Tag taucht auf)
+		boolean pillarNow = SCAN.pillarSeconds >= 0;
+		if (pillarNow && !pillarVisible && run != null && TRACKER.state() == SlayerTracker.State.BOSS) {
+			run.markEvent(dev.blazeutils.core.state.FightTimeline.Type.PILLAR, now);
+		}
+		pillarVisible = pillarNow;
 		boolean fighting = run != null && TRACKER.state() == SlayerTracker.State.BOSS && SCAN.bossFound && SCAN.bossHp >= 0;
 		if (!fighting || run.inDemonPhase()) {
 			DPS.pause();

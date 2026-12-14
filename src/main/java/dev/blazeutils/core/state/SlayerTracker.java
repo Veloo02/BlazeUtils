@@ -110,6 +110,7 @@ public final class SlayerTracker {
 			case WRONG_ATTUNEMENT -> {
 				if (current != null && state == State.BOSS) {
 					current.wrongHits++;
+					current.markEvent(FightTimeline.Type.WRONG_HIT, now);
 					int seg = current.currentSegment();
 					if (seg >= 0 && seg < current.wrongHitsBySegment.length) current.wrongHitsBySegment[seg]++;
 				}
@@ -121,7 +122,10 @@ public final class SlayerTracker {
 				if (current != null) current.minibosses++;
 			}
 			case DEATH -> {
-				if (current != null) current.deaths++;
+				if (current != null) {
+					current.deaths++;
+					current.markEvent(FightTimeline.Type.DEATH, now);
+				}
 			}
 			case AUTO_SLAYER_COST -> {
 				if (current != null && e.number() > 0) current.questCost = e.number();
@@ -202,12 +206,17 @@ public final class SlayerTracker {
 		Tier tier = current.tier;
 		if (tier == null || current.maxHp <= 0) return;
 		double frac = (double) hp / current.maxHp;
+		// B35: Fire Pits ab 1/3 HP (nur T3/T4)
+		if (tier.hasFirePits() && frac <= 1.0 / 3.0 && current.timeline.count(FightTimeline.Type.FIRE_PITS) == 0) {
+			current.markEvent(FightTimeline.Type.FIRE_PITS, now);
+		}
 		double[] splits = tier.splitFractions();
 		for (int i = 0; i < splits.length; i++) {
 			if (current.thresholdAt[i] < 0 && frac <= splits[i] + 1e-9) {
 				// vorherige Dämonenphase muss vorbei sein, sonst jetzt abschließen
 				if (i > 0 && current.demonsEndAt[i - 1] < 0) endDemons(i - 1, now);
 				current.thresholdAt[i] = now;
+				current.markEvent(FightTimeline.Type.DEMONS_START, now);
 				fireSegment(i == 0 ? 1 : 3);
 				final int phaseIndex = i;
 				final Run run = current;
@@ -268,6 +277,7 @@ public final class SlayerTracker {
 
 	private void endDemons(int i, long now) {
 		current.demonsEndAt[i] = now;
+		current.markEvent(FightTimeline.Type.DEMONS_END, now);
 		fireSegment(i == 0 ? 2 : 4);
 		listeners.forEach(l -> l.onDemonPhase(current, i, false));
 	}

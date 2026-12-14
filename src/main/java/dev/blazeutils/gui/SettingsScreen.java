@@ -207,6 +207,7 @@ public class SettingsScreen extends Screen {
 				l.add(header("Boss-Panel: untere Zeile"));
 				l.add(feature("B14", "Live-DPS", "Schaden pro Sekunde, gleitend über 3 s (Dämonenphasen pausieren)"));
 				l.add(feature("B15", "Kill-Prognose", "„Kill ~0:44“: Rest-HP ÷ DPS + Ø-Dauer der kommenden Dämonenphasen, geglättet"));
+				l.add(feature("B35", "Kampf-Zeitleiste", "Dünne Leiste unter dem Boss-Panel: Säulen, Dämonen, Phasen, Fire Pits, Tode, falsche Treffer"));
 				l.add(feature("B33", "Trefferquote", "Anteil richtiger Treffer (♨-Zähler) gegen falsche Treffer"));
 			}
 			case 2 -> {
@@ -410,6 +411,10 @@ public class SettingsScreen extends Screen {
 					final long key = e.dateMillis;
 					l.add(new Item(Kind.BUTTON, "T" + tn + "   " + res + "   ·   " + when, desc, null, null,
 							() -> expandedRun = expandedRun == key ? -1 : key, () -> expandedRun == key ? "▾" : "▸"));
+					if (expandedRun == key && e.timeline != null && !e.timeline.isEmpty()) {
+						// B35: Zeitleiste des Kampfs
+						l.add(text("      " + dev.blazeutils.core.state.FightTimeline.decode(e.timeline).summary(Fmt::timeShort)));
+					}
 					if (expandedRun == key && tn > 0 && e.segmentEnds != null) {
 						Tier t = Tier.fromNumber(tn).orElseThrow();
 						long[] d = SplitRecords.durations(e.segmentEnds);
