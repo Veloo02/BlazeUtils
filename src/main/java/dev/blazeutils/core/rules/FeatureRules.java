@@ -46,6 +46,8 @@ public final class FeatureRules {
 		green("C16", "misst nur, wie schnell die Weltzeit vom Server ankommt");
 		green("C17", "eigene Bestzeiten, rein lokal");
 		green("C19", "eigene Statistik, rein lokal");
+		green("D11", "liest Magic Find aus der Drop-Meldung im Chat");
+		green("C8", "eigene Session-Statistik als lokale Chatzeile");
 		green("F7", "Knöpfe in eigenen Chatzeilen: öffnen nur das Menü oder kopieren in die Zwischenablage – du klickst selbst");
 		green("B13", "zeigt Boss-Namensschild-Werte kompakt in einer Zeile");
 		green("L3", "eigene Ziele aus eigener Statistik, rein lokal");

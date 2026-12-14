@@ -132,6 +132,8 @@ public final class BlazeConfig {
 		c.hud.put("miniboss", new HudPos(Anchor.TOP_CENTER, 0, 78, 1.0f));
 		c.features.put("B35", true);  // Kampf-Zeitleiste unter dem Boss-Panel
 		c.features.put("C17", true);  // getrennte Bestzeiten Kill/Spawn im Splits-Panel
+		c.features.put("D11", true);  // Hinweis bei ungewöhnlich wenig Magic Find
+		c.features.put("C8", true);   // Session-Abschlusskarte im Chat
 		c.features.put("F7", true);   // Knöpfe in eigenen Chatzeilen
 		c.features.put("B13", false); // Boss-Kompaktzeile (Alternative zum Boss-Panel)
 		c.hud.put("bossline", new HudPos(Anchor.TOP_CENTER, 0, 4, 1.0f));

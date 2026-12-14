@@ -307,6 +307,7 @@ public class SettingsScreen extends Screen {
 						() -> cfg.slayerXpMultiplier = cfg.slayerXpMultiplier < 1.2 ? 1.25 : cfg.slayerXpMultiplier < 1.4 ? 1.5 : 1.0));
 				l.add(choiceAfk(cfg));
 				addGoals(l);
+				addSessions(l, cfg);
 				l.add(danger("Session zurücksetzen", "Zählt die aktuelle Session neu (30 s rückgängig machbar)", "session", BlazeUtils::resetSession));
 				String undoLabel = BlazeUtils.UNDO.pending(BlazeUtils.now());
 				if (undoLabel != null) l.add(button("Rückgängig: " + undoLabel + " zurücksetzen", "Noch " + BlazeUtils.UNDO.secondsLeft(BlazeUtils.now()) + " s möglich", () -> BlazeUtils.flash(BlazeUtils.undo(), 3_000)));
@@ -750,6 +751,46 @@ public class SettingsScreen extends Screen {
 
 	private static Item cycle(String label, String desc, Supplier<String> value, Runnable next) {
 		return new Item(Kind.CYCLE, label, desc, null, null, next, value);
+	}
+
+	// ------------------------------------------------------------------ C32/F10 Sessions
+
+	private static String sessionRow(String label, dev.blazeutils.core.stats.SessionSummary x, boolean german) {
+		if (x == null) return label + ":  –";
+		String perH = String.format(Locale.GERMANY, "%.1f", x.killsPerHour());
+		String pph = Double.isNaN(x.profitPerHour()) ? "–" : Fmt.shortNumber(x.profitPerHour(), german);
+		String wrong = Double.isNaN(x.wrongPerKill()) ? "–" : String.format(Locale.GERMANY, "%.1f", x.wrongPerKill());
+		return label + ":  " + x.kills + " Bosse · " + perH + "/h · Ø Kill " + Fmt.time(x.avgKillMs) + " · Profit/h " + pph + " · falsche Treffer Ø " + wrong;
+	}
+
+	private void addSessions(List<Item> l, BlazeConfig cfg) {
+		var store = BlazeUtils.records();
+		if (store.sessions == null) store.sessions = new java.util.ArrayList<>();
+		var all = store.sessions;
+		l.add(header("Sessions"));
+		l.add(feature("D11", "Magic-Find-Hinweis", "Einmal pro Session, wenn dein Magic Find unter 80 % deines üblichen Werts liegt (Pet vergessen?)"));
+		l.add(feature("C8", "Abschlusskarte", "Beim Session-Ende (Reset oder 30 min Pause vor der nächsten Quest) eine Zusammenfassung im Chat"));
+		var current = BlazeUtils.SESSION.hasRuns() ? BlazeUtils.summarize(BlazeUtils.SESSION) : null;
+		l.add(text(sessionRow("Jetzt", current, cfg.germanNumbers)));
+		l.add(text(sessionRow("Letzte", all.isEmpty() ? null : all.get(all.size() - 1), cfg.germanNumbers)));
+		var best = dev.blazeutils.core.stats.SessionSummary.best(all);
+		l.add(text(sessionRow("Beste" + (best == null ? "" : " (" + best.name + ")"), best, cfg.germanNumbers)));
+		if (all.isEmpty()) {
+			l.add(text("Noch keine abgeschlossene Session im Archiv."));
+			return;
+		}
+		l.add(text("Archiv (neueste zuerst, " + all.size() + " gespeichert):"));
+		for (int i = all.size() - 1, shown = 0; i >= 0 && shown < 10; i--, shown++) {
+			var x = all.get(i);
+			String mf = Double.isNaN(x.avgMagicFind) ? "" : " · MF Ø " + Math.round(x.avgMagicFind) + " %";
+			String drop = x.bestDrop.isEmpty() ? "" : " · " + x.bestDrop;
+			l.add(danger(x.name + "  ·  " + x.kills + " Bosse" + (x.mainTier.isEmpty() ? "" : " T" + tierNumber(x.mainTier))
+							+ " · " + String.format(Locale.GERMANY, "%.1f", x.killsPerHour()) + "/h" + drop + mf,
+					"2× klicken löscht diese Session aus dem Archiv", "sess-" + x.startMillis, () -> {
+						all.remove(x);
+						store.save();
+					}));
+		}
 	}
 
 	// ------------------------------------------------------------------ L3 Ziele

@@ -92,8 +92,35 @@ public final class Session implements SlayerTracker.Listener {
 		return c;
 	}
 
+	/** Monotone Startzeit oder -1. */
+	public long startedAt() {
+		return start;
+	}
+
+	public long lastActivity() {
+		return lastActivity;
+	}
+
+	/** true, wenn schon etwas gezählt wurde (Kill oder Fail). */
+	public boolean hasRuns() {
+		return kills + fails > 0;
+	}
+
+	private long autoSplitMs = -1;
+	private java.util.function.Consumer<Session> onEnded;
+
+	/** C8/F10: Nach so langer Pause beginnt beim nächsten Quest-Start eine neue Session; die alte geht an {@code ended}. */
+	public void setAutoSplit(long gapMs, java.util.function.Consumer<Session> ended) {
+		this.autoSplitMs = gapMs;
+		this.onEnded = ended;
+	}
+
 	@Override
 	public void onQuestStarted(Run run) {
+		if (autoSplitMs > 0 && start >= 0 && hasRuns() && run.questStart - lastActivity > autoSplitMs) {
+			if (onEnded != null) onEnded.accept(snapshot());
+			reset();
+		}
 		activity(run.questStart);
 		if (lastKillAt >= 0 && run.questStart >= lastKillAt) {
 			long idle = run.questStart - lastKillAt;

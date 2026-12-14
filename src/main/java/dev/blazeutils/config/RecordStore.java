@@ -17,6 +17,8 @@ public final class RecordStore {
 	public static final int MAX_HISTORY = 500;
 	/** P5: Detaildaten (Zeitleiste, Treffer je Abschnitt, Säulen) nur für die letzten so vielen Runs. */
 	public static final int DETAIL_RUNS = 200;
+	/** F10: so viele Sessions bleiben im Archiv. */
+	public static final int MAX_SESSIONS = 100;
 
 	public int schemaVersion = 1;
 	public Map<String, SplitRecords> records = new LinkedHashMap<>();
@@ -37,6 +39,8 @@ public final class RecordStore {
 	public dev.blazeutils.core.stats.AllTime allTime = new dev.blazeutils.core.stats.AllTime();
 	/** L3: eigene Ziele. */
 	public dev.blazeutils.core.goals.Goals goals = new dev.blazeutils.core.goals.Goals();
+	/** F10: abgeschlossene Sessions. */
+	public List<dev.blazeutils.core.stats.SessionSummary> sessions = new ArrayList<>();
 
 	/** Kompakter Run für Historie, Analyse (C2) und Export (C7). */
 	public static final class RunEntry {
@@ -173,6 +177,7 @@ public final class RecordStore {
 		RecordStore s = ConfigManager.read(file(), RecordStore.class);
 		if (s == null) return new RecordStore();
 		if (s.goals == null) s.goals = new dev.blazeutils.core.goals.Goals();
+		if (s.sessions == null) s.sessions = new ArrayList<>();
 		if (s.allTime == null) s.allTime = new dev.blazeutils.core.stats.AllTime();
 		s.seedAllTime();
 		return s;

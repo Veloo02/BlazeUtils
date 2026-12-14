@@ -43,6 +43,15 @@ public final class BlazeUtils {
 	public static final dev.blazeutils.core.stats.KillForecast FORECAST = new dev.blazeutils.core.stats.KillForecast();
 	public static long killEtaMs = -1;
 	private static int pendingTimerLeft = -1;
+	/** C8/F10: Zusatzwerte der laufenden Session für die Abschlusskarte. */
+	private static int sessionPbs;
+	private static String sessionBestDrop = "";
+	private static double sessionBestDropValue;
+	private static double sessionMfSum;
+	private static int sessionMfCount;
+	private static boolean mfWarned;
+	/** C8: neue Session nach so langer Pause. */
+	public static final long SESSION_SPLIT_MS = 30 * 60_000L;
 	/** B24: Säulen des laufenden Kampfes. */
 	public static final dev.blazeutils.core.state.PillarTracker PILLARS = new dev.blazeutils.core.state.PillarTracker();
 	private static long[] pendingPillarMs = new long[0];
@@ -118,6 +127,8 @@ public final class BlazeUtils {
 		if (config.feature("D2")) PRICES.start();
 		var carry = ConfigManager.read(ConfigManager.dataDir().resolve("carry.json"), dev.blazeutils.core.carry.CarryBook.class);
 		if (carry != null) CARRY = carry;
+		if (records.sessions == null) records.sessions = new java.util.ArrayList<>();
+		SESSION.setAutoSplit(SESSION_SPLIT_MS, old -> archiveSession(old, true));
 		TRACKER.addListener(SESSION);
 		TRACKER.addListener(new SlayerTracker.Listener() {
 			@Override
@@ -251,6 +262,24 @@ public final class BlazeUtils {
 				var rec = records.forTier(run.tier());
 				if (rec.lastNewKillPb) flash("Neue Kill-PB T" + run.tier().number + ": " + dev.blazeutils.core.text.Fmt.time(rec.pbKill), 5_000);
 				else if (rec.lastNewSpawnPb) flash("Neue Spawn-PB T" + run.tier().number + ": " + dev.blazeutils.core.text.Fmt.time(rec.pbSpawn), 4_000);
+			}
+			if (pb) sessionPbs++;
+			for (Run.Drop d : run.drops()) {
+				if (d.magicFind() > 0) {
+					sessionMfSum += d.magicFind();
+					sessionMfCount++;
+					double usual = dev.blazeutils.core.stats.SessionSummary.usualMagicFind(records.sessions, 10);
+					if (config.feature("D11") && !mfWarned && dev.blazeutils.core.stats.SessionSummary.lowMagicFind(d.magicFind(), usual)) {
+						mfWarned = true;
+						Messages.info("Magic Find nur " + Math.round(d.magicFind()) + " % (sonst ~" + Math.round(usual) + " %) – Pet oder Ausrüstung vergessen?");
+					}
+				}
+				var price = PRICES.price(d.item());
+				double v = price.isPresent() ? price.getAsDouble() * d.amount() : 0;
+				if (sessionBestDrop.isEmpty() || v > sessionBestDropValue) {
+					sessionBestDrop = (d.amount() > 1 ? d.amount() + "x " : "") + d.item();
+					sessionBestDropValue = v;
+				}
 			}
 			if (pb) {
 				flash("Neue Bestzeit T" + run.tier().number + "!", 5_000);
@@ -438,12 +467,72 @@ public final class BlazeUtils {
 	public static void resetSession() {
 		var copy = SESSION.snapshot();
 		double profit = sessionProfit;
+		int pbs = sessionPbs;
+		String bestDrop = sessionBestDrop;
+		double bestValue = sessionBestDropValue, mfSum = sessionMfSum;
+		int mfCount = sessionMfCount;
+		var archived = archiveSession(copy, true);
 		SESSION.reset();
-		sessionProfit = 0;
 		offerUndo("Session", () -> {
 			SESSION.copyFrom(copy);
 			sessionProfit = profit;
+			sessionPbs = pbs;
+			sessionBestDrop = bestDrop;
+			sessionBestDropValue = bestValue;
+			sessionMfSum = mfSum;
+			sessionMfCount = mfCount;
+			if (archived != null) records.sessions.remove(archived);
+			records.save();
 		});
+	}
+
+	/** C8/C32: aktuelle Session als Zusammenfassung (für Vergleich und Archiv). */
+	public static dev.blazeutils.core.stats.SessionSummary summarize(Session s) {
+		var sum = new dev.blazeutils.core.stats.SessionSummary();
+		long nowMono = now(), nowWall = System.currentTimeMillis();
+		sum.endMillis = s.lastActivity() >= 0 ? nowWall - (nowMono - s.lastActivity()) : nowWall;
+		sum.startMillis = s.startedAt() >= 0 ? nowWall - (nowMono - s.startedAt()) : nowWall;
+		sum.name = dev.blazeutils.core.stats.SessionSummary.autoName(sum.startMillis, sum.endMillis, java.time.ZoneId.systemDefault());
+		sum.kills = s.kills();
+		sum.fails = s.fails();
+		sum.activeMs = s.activeMs();
+		sum.avgKillMs = s.averageKillMs();
+		java.util.Map<String, Integer> tiers = new java.util.HashMap<>();
+		for (Run r : s.runs()) {
+			if (r.outcome() != Run.Outcome.KILLED) continue;
+			sum.wrongHits += r.wrongHits();
+			long t = r.totalMs();
+			if (t > 0 && (sum.bestKillMs < 0 || t < sum.bestKillMs)) sum.bestKillMs = t;
+			if (r.tier() != null) tiers.merge(r.tier().name(), 1, Integer::sum);
+		}
+		sum.mainTier = tiers.entrySet().stream().max(java.util.Map.Entry.comparingByValue()).map(java.util.Map.Entry::getKey).orElse("");
+		sum.profit = sessionProfit == 0 ? Double.NaN : sessionProfit;
+		sum.newPbs = sessionPbs;
+		sum.bestDrop = sessionBestDrop;
+		sum.bestDropValue = sessionBestDropValue;
+		sum.avgMagicFind = sessionMfCount == 0 ? Double.NaN : sessionMfSum / sessionMfCount;
+		return sum;
+	}
+
+	/** F10: Session ins Archiv, C8: Abschlusskarte im Chat. Setzt die Zusatzwerte zurück. @return Eintrag oder null */
+	public static dev.blazeutils.core.stats.SessionSummary archiveSession(Session s, boolean card) {
+		dev.blazeutils.core.stats.SessionSummary sum = null;
+		if (s.hasRuns()) {
+			sum = summarize(s);
+			if (records.sessions == null) records.sessions = new java.util.ArrayList<>();
+			records.sessions.add(sum);
+			while (records.sessions.size() > dev.blazeutils.config.RecordStore.MAX_SESSIONS) records.sessions.remove(0);
+			records.save();
+			if (card && config.feature("C8")) for (String line : sum.card(config.germanNumbers)) Messages.info(line);
+		}
+		sessionProfit = 0;
+		sessionPbs = 0;
+		sessionBestDrop = "";
+		sessionBestDropValue = 0;
+		sessionMfSum = 0;
+		sessionMfCount = 0;
+		mfWarned = false;
+		return sum;
 	}
 
 	/** F9: PB eines Tiers löschen, 30 s rückgängig machbar. */
@@ -516,6 +605,10 @@ public final class BlazeUtils {
 
 	public static void saveAll() {
 		if (config != null) ConfigManager.saveConfig(config);
+		if (records != null && SESSION.hasRuns()) {
+			archiveSession(SESSION, false); // F10: beim Beenden die Session sichern
+			SESSION.reset();
+		}
 		if (records != null) records.save();
 		saveCarry();
 	}
