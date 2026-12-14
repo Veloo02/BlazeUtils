@@ -65,6 +65,8 @@ public final class ChatFilter {
 			case BOSS_SPAWNED -> rule(s, Keys.BOSS_SPAWNED, questScope);
 			case KILL_COMBO, COMBO_EXPIRED -> rule(s, Keys.KILL_COMBO, questScope);
 			case SACKS -> rule(s, Keys.SACKS, true);
+			case SLAYER_HEAL -> rule(s, Keys.SLAYER_HEAL, true);
+			case AUTOPET -> rule(s, Keys.AUTOPET, true);
 			case DROP -> dropRule(e, s, blazeContext);
 			case SEPARATOR -> s.hideAdjacentSeparators && now - lastHiddenAt <= SEPARATOR_WINDOW_MS
 					? new Decision(true, "Trennzeile") : Decision.SHOW;

@@ -24,7 +24,7 @@ public final class ChatParser {
 	private static final Pattern BOSS_SPAWNED = Pattern.compile("^SLAYER BOSS! The .* spawned!");
 	private static final Pattern DROP = Pattern.compile(
 			"^(PRAY TO RNGESUS|INSANE|CRAZY RARE|VERY RARE|UNCOMMON|SLAYER RARE|RARE) DROP!\\s*(.+)$");
-	private static final Pattern MAGIC_FIND = Pattern.compile("\\(\\+\\s*([0-9][0-9,]*(?:\\.[0-9]+)?)%\\s*✯?\\s*Magic Find\\)\\s*$");
+	private static final Pattern MAGIC_FIND = Pattern.compile("\\(\\+\\s*([0-9][0-9,]*(?:\\.[0-9]+)?)%?\\s*✯?\\s*Magic Find\\)\\s*$");
 	private static final Pattern AMOUNT_PREFIX = Pattern.compile("^(\\d+)x\\s+(.+)$");
 	private static final Pattern COMBO = Pattern.compile("^\\+(\\d+) Kill Combo");
 	private static final Pattern COMBO_END = Pattern.compile("^Your Kill Combo has expired! You reached a (\\d+) Kill Combo!");
@@ -35,7 +35,7 @@ public final class ChatParser {
 	public enum Type {
 		QUEST_STARTED, QUEST_GOAL, QUEST_COMPLETE, BOSS_SLAIN, BOSS_SPAWNED, QUEST_FAILED, QUEST_CANCELLED, COCOONED,
 		MINIBOSS_SPAWNED, MINIBOSS_CREDIT, WRONG_ATTUNEMENT, HELLION_REDUCED, SLAYER_LEVEL, LEVEL_UP, RNG_METER,
-		MADDOX_TALK, MADDOX_RING, AUTO_SLAYER_COST, DROP, GUMMY_EATEN, KILL_COMBO, COMBO_EXPIRED, SACKS, DEATH, SEPARATOR, OTHER
+		MADDOX_TALK, MADDOX_RING, AUTO_SLAYER_COST, DROP, GUMMY_EATEN, KILL_COMBO, COMBO_EXPIRED, SACKS, DEATH, SLAYER_HEAL, AUTOPET, SEPARATOR, OTHER
 	}
 
 	/**
@@ -137,6 +137,14 @@ public final class ChatParser {
 		// C26: „☠ You were killed by Inferno Demonlord.“ / „☠ You burned to death.“ (❓ genaue Varianten per Dump prüfen)
 		if (t.startsWith("☠ You ")) {
 			return ChatEvent.of(Type.DEATH, t);
+		}
+		// „Your Slayer Kill gave you 160 HP healing for 10 seconds!“
+		if (t.startsWith("Your Slayer Kill gave you ")) {
+			return ChatEvent.of(Type.SLAYER_HEAL, t);
+		}
+		// „Autopet equipped your [Lvl 100] Subzero Wisp! VIEW RULE“
+		if (t.startsWith("Autopet equipped your ")) {
+			return ChatEvent.of(Type.AUTOPET, t);
 		}
 		if (t.startsWith("[Sacks] ")) {
 			return ChatEvent.of(Type.SACKS, t);

@@ -43,6 +43,8 @@ public final class ChatFilterSettings {
 		s.hide.put(Keys.KILL_COMBO, false);
 		s.hide.put(Keys.SACKS, false);
 		s.hide.put(Keys.DROPS, true);
+		s.hide.put(Keys.SLAYER_HEAL, true);
+		s.hide.put(Keys.AUTOPET, true);
 		return s;
 	}
 
@@ -79,6 +81,10 @@ public final class ChatFilterSettings {
 		public static final String SACKS = "sacks";
 		/** Gruppen-Schalter für den Drop-Filter insgesamt (aus = alle Drops anzeigen). */
 		public static final String DROPS = "drops";
+		/** „Your Slayer Kill gave you 160 HP healing …“ */
+		public static final String SLAYER_HEAL = "slayerHeal";
+		/** „Autopet equipped your [Lvl 100] … VIEW RULE“ – überall. */
+		public static final String AUTOPET = "autopet";
 
 		private Keys() {
 		}

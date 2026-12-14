@@ -513,6 +513,8 @@ public class SettingsScreen extends Screen {
 				l.add(group(chat, Keys.MADDOX_RING, "Maddox-Anruf (✆ RING...)", ""));
 				l.add(group(chat, Keys.KILL_COMBO, "Kill-Combo-Meldungen", "„+5 Kill Combo …“ und „Kill Combo has expired“"));
 				l.add(group(chat, Keys.SACKS, "Sack-Meldungen", "„[Sacks] +12 items.“ – überall, nicht nur bei Blaze"));
+				l.add(group(chat, Keys.SLAYER_HEAL, "Slayer-Heilung", "„Your Slayer Kill gave you 160 HP healing for 10 seconds!“"));
+				l.add(group(chat, Keys.AUTOPET, "Autopet-Meldungen", "„Autopet equipped your [Lvl 100] … VIEW RULE“ – überall"));
 				l.add(group(chat, Keys.AUTO_SLAYER_COST, "Auto-Slayer-Kosten", "„Took … coins from your bank …“"));
 				l.add(group(chat, Keys.MINIBOSS_SPAWN, "Miniboss gespawnt", "„MINIBOSS! The … spawned!“"));
 				l.add(header("Optionen"));
