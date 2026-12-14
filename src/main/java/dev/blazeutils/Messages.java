@@ -25,6 +25,28 @@ public final class Messages {
 		if (mc.player != null) mc.player.sendSystemMessage(c);
 	}
 
+	/** F7: klickbarer Knopf. Klick führt nur einen BlazeUtils-Befehl aus bzw. kopiert Text – nie etwas an den Server. */
+	public static MutableComponent button(String label, String hover, net.minecraft.network.chat.ClickEvent click) {
+		return Component.literal(" [" + label + "]").withStyle(st -> st.withColor(0x60A5FA)
+				.withClickEvent(click)
+				.withHoverEvent(new net.minecraft.network.chat.HoverEvent.ShowText(Component.literal(hover))));
+	}
+
+	public static MutableComponent commandButton(String label, String hover, String command) {
+		return button(label, hover, new net.minecraft.network.chat.ClickEvent.RunCommand(command));
+	}
+
+	public static MutableComponent copyButton(String label, String hover, String text) {
+		return button(label, hover, new net.minecraft.network.chat.ClickEvent.CopyToClipboard(text));
+	}
+
+	/** Info-Zeile mit Knöpfen (F7), ohne Knöpfe, wenn F7 aus ist. */
+	public static void infoWith(String text, MutableComponent... buttons) {
+		MutableComponent c = prefix().append(Component.literal(text).withStyle(ChatFormatting.GRAY));
+		if (BlazeUtils.config().feature("F7")) for (MutableComponent b : buttons) c.append(b);
+		send(c);
+	}
+
 	/** Kompakte Zeile nach dem Run (G5-Grundform). */
 	static void runSummary(Run run, boolean pb, double profit, double avgWrong) {
 		if (run.tier() == null) return;
@@ -52,6 +74,11 @@ public final class Messages {
 			case ABORTED -> c.append(Component.literal("abgebrochen (" + run.endReason() + ")").withStyle(ChatFormatting.GRAY));
 			default -> {
 			}
+		}
+		// F7: Knöpfe – Details öffnet die Runs-Seite, Teilen kopiert nur in die Zwischenablage
+		if (BlazeUtils.config().feature("F7")) {
+			c.append(commandButton("Details", "Runs-Seite im Menü öffnen", "/blazeutils runs"));
+			if (run.outcome() == Run.Outcome.KILLED) c.append(copyButton("Teilen", "Zeit + Bosse/h in die Zwischenablage kopieren", BlazeUtils.shareText()));
 		}
 		send(c);
 	}

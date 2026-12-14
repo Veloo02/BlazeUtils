@@ -459,7 +459,8 @@ public final class BlazeUtils {
 
 	private static void offerUndo(String label, Runnable restore) {
 		UNDO.offer(label, restore, now());
-		Messages.info(label + " zurückgesetzt – 30 s lang mit /blazeutils undo oder im Menü rückgängig machbar.");
+		Messages.infoWith(label + " zurückgesetzt – 30 s lang rückgängig machbar (/blazeutils undo).",
+				Messages.commandButton("Rückgängig", "Reset zurücknehmen", "/blazeutils undo"));
 	}
 
 	/** @return Rückmeldung für den Spieler */

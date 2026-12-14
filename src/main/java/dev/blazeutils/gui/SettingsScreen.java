@@ -281,6 +281,7 @@ public class SettingsScreen extends Screen {
 				}
 				l.add(feature("I8", "Taskleiste blinken", "Boss spawnt, während du in einem anderen Fenster bist → Minecraft blinkt in der Taskleiste"));
 				l.add(feature("C21", "Tagesrückblick", "Beim ersten Login des Tages: Bosse, beste Zeit und Profit von gestern"));
+				l.add(feature("F7", "Knöpfe im Chat", "[Details], [Teilen] und [Rückgängig] hinter eigenen Meldungen"));
 				l.add(feature("M6", "Fehler-Coach", "Nach dem Kill bis zu zwei konkrete Tipps im Chat"));
 				l.add(feature("L4", "Erfolge", "Kleine Meilensteine (Übersicht zeigt alle)"));
 				l.add(button("Runs als CSV exportieren (Excel)", "Eine Datei pro Tier in config/blazeutils/export/", () -> {
