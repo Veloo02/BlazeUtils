@@ -5,6 +5,8 @@ Diese Datei ist der Startpunkt für Claude Code. Sie sagt, **was schon da ist**,
 ---
 
 ## 1 · So startest du (für den Nutzer)
+> Stand 14.12.2026 Nacht: Schritt 1 erledigt, viele Features aus Schritt 4 dazu. Als Nächstes: Schritt 2 (im Spiel testen).
+
 1. Repo klonen (`git clone https://github.com/Veloo02/BlazeUtils`). Das Gradle-Projekt liegt direkt im Repo-Ordner.
 2. **JDK 25** installieren (z. B. Temurin 25), falls noch nicht vorhanden.
 3. Im Ordner Claude Code starten und diese Nachricht schicken:
@@ -19,11 +21,11 @@ Diese Datei ist der Startpunkt für Claude Code. Sie sagt, **was schon da ist**,
 |---|---|---|
 | Doku: Features (284), Signale, Mechaniken, Design, Referenz-Mods | fertig | Quellen in den Dateien |
 | Mockups `docs/mockups/` (HUD v1 + v2, Menü Chat-Filter, Menü Drops, HUD-Editor) | fertig | – |
-| `core/` – Logik ohne Minecraft | fertig | **64 JUnit-Tests grün** (lokal mit JUnit-Ersatz) |
-| Minecraft-Schicht (HUD, Menü, HUD-Editor, Chat-Hook, Scanner, Tooltips, Pausenmenü-Knopf, Dump, Simulation, Befehle, Config) | geschrieben | **nur gegen Platzhalter kompiliert** – echter Build steht aus |
+| `core/` – Logik ohne Minecraft | fertig | **109 JUnit-Tests grün** (Gradle) |
+| Minecraft-Schicht (HUD, Menü, HUD-Editor, Assistent, Chat-Hook, Scanner, Tooltips, Pausenmenü-Knopf, Dump, Simulation, Befehle, Config) | geschrieben | **Build gegen echtes MC 26.2 grün** – im Spiel noch nicht getestet |
 | Gradle-Projekt, Wrapper, CI (GitHub Actions) | fertig | Versionen identisch mit Kaiser's Slayers (läuft auf 26.2) |
 
-Rund **90 Features** sind umgesetzt – Liste in `CLAUDE.md` → „Schon umgesetzte Features“.
+Rund **115 Features** sind umgesetzt – Liste in `CLAUDE.md` → „Schon umgesetzte Features“.
 
 **Wünsche des Nutzers, die gelten:**
 - Alles über ein **GUI** einstellbar (Taste **I**, Knopf im Esc-Menü oder `/blazeutils`), Befehle nur zusätzlich.
@@ -37,11 +39,11 @@ Rund **90 Features** sind umgesetzt – Liste in `CLAUDE.md` → „Schon umgese
 
 ## 3 · Aufgaben für Claude Code (in dieser Reihenfolge)
 
-### Schritt 1 – Build reparieren
+### Schritt 1 – Build reparieren ✅ (erledigt, siehe Offene Punkte)
 - `gradlew.bat build` (Windows) bzw. `./gradlew build`.
 - Kompilierfehler der Minecraft-Schicht beheben. Die wahrscheinlichsten Stellen stehen in `CLAUDE.md` → „Stand des Codes“ (Tabelle). Richtige Namen im Minecraft-Quellcode (`./gradlew genSources`) oder in Kaiser's Slayers / NoFrills (beide 26.2, siehe `docs/REFERENZ-MODS.md`) nachsehen.
 - Gibt es eine API in 26.2 nicht (z. B. Pausenmenü-Knopf, Taskleisten-Blinken): Aufruf auskommentieren, Feature bleibt hinter seinem Schalter, hier unten unter „Offene Punkte“ eintragen. Nicht den ganzen Build daran hängen lassen.
-- **Fertig, wenn:** Build grün, alle 64 Tests grün, Jar in `build/libs/`.
+- **Fertig, wenn:** Build grün, alle Tests grün (jetzt 109), Jar in `build/libs/`.
 
 ### Schritt 2 – Im Einzelspieler testen (ohne Hypixel)
 `gradlew.bat runClient` → Welt erstellen → Taste **I** → Oberfläche → „Kampf simulieren (T4, 4× schnell)“ (oder `/blazeutils sim 4`).
@@ -61,7 +63,19 @@ Checkliste:
 - [ ] HUD-Editor (Taste oder Menü → Oberfläche → HUD bearbeiten): jedes Element ziehen, Mausrad, Rechtsklick, Liste rechts (an/aus), Eigenschaften
 - [ ] Alle Menüseiten durchklicken, Suche ausprobieren, Einstellungen bleiben nach Neustart (`config/blazeutils.json`)
 - Screenshots mit `docs/mockups/hud-kampf-v2.png` vergleichen; Abweichungen ans Design anpassen.
-- **Hinweis:** Das HUD zeigt sich nur auf SkyBlock oder während der Simulation.
+- [ ] Beim allerersten Start: Einrichtungs-Assistent (3 Seiten, Layout-Vorschau auf Seite 2)
+- [ ] `/bu test`: alle Anzeigen 10 s mit Beispieldaten (auch Miniboss, Zeitleiste, Signal-Monitor falls an)
+- [ ] Boss-Panel: dünne Zeitleiste unten (Dämonen violett, Phasengrenze weiß, Fire Pits rot)
+- [ ] Spawnphase der Simulation (T3/T4): Miniboss-Panel „Burningsoul Demon“ mit HP-Balken
+- [ ] Splits: unter der Gesamtzeit „PB Kill … · Spawn …“
+- [ ] Nach dem Kill: „falsche Treffer: X (Ø Y)“ im Chat; Runs-Seite → Run aufklappen → Zeitleiste
+- [ ] Menü: grüner Punkt vor jedem Feature-Schalter, Maus drüber → „Erlaubt: …“ unten
+- [ ] Menü → Oberfläche: Profil wechseln (Minimal/Alles/…), Fokus-Modus; Taste „Fokus-Modus“ unter Steuerung
+- [ ] Menü → Übersicht: Schnellschalter, Statistik (alle Runs)
+- [ ] Menü → Regeln & Hilfe: Muster-Tester (Zeile mit Strg+V einfügen), Signal-Monitor an → Liste oben rechts
+- [ ] `/bu help`, `/bu share` (Zwischenablage), `/bu regex NICE! SLAYER BOSS SLAIN!`, `/bu profile minimal`
+- [ ] Menü → Splits & Session: „Alles exportieren“ → Datei in `config/blazeutils/export/`
+- **Hinweis:** Das HUD zeigt sich nur auf SkyBlock, während der Simulation oder im Demo-Modus.
 
 ### Schritt 3 – Echte Daten vom Nutzer
 - Nutzer bitten: auf Hypixel einen Blaze-Boss machen und währenddessen Menü → Übersicht → „Debug-Dump speichern“ (oder `/blazeutils dump`). Datei liegt in `config/blazeutils/dumps/`.
@@ -113,6 +127,11 @@ _(Claude Code trägt hier ein, was beim echten Build nicht ging oder später zu 
 **Offen:**
 - [ ] Schritt 2 (`runClient`) muss auf dem PC des Nutzers laufen, weil der Cloud-Container kein Spielfenster hat.
 - [ ] Preis-IDs in `PriceService.ID_OVERRIDES` sind weiter ungeprüft (❓).
+- [ ] A9 Signal-Bus: größerer Umbau (alle Leser auf einen zentralen Verteiler) – erst mit dem Nutzer absprechen. R1 nutzt vorerst ein einfaches `SignalLog`.
+- [ ] D10 Sack-Meldungen: Hover-Text von `[Sacks] +80 items` noch unbekannt (S46 ❓) – braucht Dump.
+- [ ] H5 Miniboss-Namensschild (S20c ❓): angenommen „Name + HP❤“ – mit Dump prüfen.
+- [ ] P7: Mod-IDs aus den fabric.mod.json der Projekte (skyhanni, skyblocker, nofrills, kaisers_slayers, blazeslayerhelper).
+- [ ] P10: Verlassen von SkyBlock bricht den laufenden Run ab („SkyBlock verlassen“/„Server verlassen“). Kurzes Fehlen der Sidebar (Inselwechsel) zählt nicht.
 - [x] Umbenennung in **BlazeUtils** komplett erledigt: Paket `dev.blazeutils`, Mod-ID `blazeutils`, Befehle `/blazeutils` + `/bu`, Config `config/blazeutils.json` + `config/blazeutils/`. Alte `infernokit`-Einstellungen werden nicht übernommen. Die Mockups in `docs/mockups/` zeigen noch den alten Namen.
 
 

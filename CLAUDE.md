@@ -2,31 +2,11 @@
 
 Ein clientseitiger Fabric-Mod für **Hypixel SkyBlock**, komplett auf den **Blaze Slayer (Inferno Demonlord)** ausgelegt.
 
-## Stand des Codes (14.12.2026, Abend) – ZUERST LESEN
-Der Code wurde in einer Umgebung **ohne Zugriff auf Minecraft/Fabric-Maven** geschrieben:
-- **`dev.blazeutils.core.*`** (reines Java, keine Minecraft-Imports): vollständig, **64 JUnit-Tests grün** (lokal mit einem JUnit-Ersatz ausgeführt). Parser, Zustandsautomat, Splits (+ Vergleichsmodi), Session, Chat-Filter, Drop-Tabelle, Statistik, Auswertungen, DPS/Kill-Prognose, Carry-Buchhaltung, Level, Ziele, Backups.
-- **Minecraft-Schicht** (`BlazeUtilsClient`, `BlazeUtils`, `mc/`, `hud/`, `gui/`, `command/`, `config/`): geschrieben nach dem Vorbild von Kaiser's Slayers und NoFrills (beide MC 26.2), **nur gegen Platzhalter-Klassen kompiliert** – noch nie gegen das echte Minecraft gebaut.
-
-**Deine erste Aufgabe:** `./gradlew build` ausführen und Kompilierfehler der Minecraft-Schicht beheben. Wahrscheinlichste Stellen (Signatur nicht 100 % sicher):
-| Aufruf | Datei | Vorbild/Beleg |
-|---|---|---|
-| `mc.options.hideGui`, `mc.getUser().getName()`, `mc.gui.setScreen(…)` | HudRenderer, EntityScanner, BlazeUtilsClient | KS / NF nutzen getUser/gui.setScreen |
-| `Component.literal(..).withColor(int)`, `withStyle(ChatFormatting)` | Messages, Tooltips | – |
-| `player.sendSystemMessage(Component)` für lokale Meldungen | Messages | KS |
-| `KeyMapping.Category.register`, `KeyMappingHelper.registerKeyMapping` | BlazeUtilsClient | KS |
-| `Screen.extractBackground/extractRenderState`, `mouseClicked(MouseButtonEvent, boolean)`, `charTyped(CharacterEvent)` + `codepointAsString()`, `keyPressed(KeyEvent)` + `key()` | gui/* | KS `KsScreen` |
-| `GuiGraphicsExtractor.enableScissor/disableScissor`, `text(Font, Component, …)`, `pose()` | gui/*, hud/Ui | Fabric-Doku 26.2, KS `Ui` |
-| `ItemLore.lines()`, `DataComponents.LORE`, `getMainHandItem()` | DumpWriter, HeldItem | NF `Utils.getLoreLines` |
-| `player.getInventory().getItem(i)`, `player.getHealth()/getMaxHealth()` | hud/Checklist, BlazeUtils.combatTick | Vanilla |
-| `PlayerScoreEntry.isHidden/value/owner`, `PlayerTeam.formatNameForTeam` | SidebarReader | KS `ScoreboardReader` |
-| `ClientReceiveMessageEvents.ALLOW_GAME` (Rückgabe false = ausblenden) | ChatHook | Fabric-API-Quellen |
-| `ItemTooltipCallback.EVENT` (stack, context, flag, lines) | mc/Tooltips | Fabric API |
-| `ScreenEvents.AFTER_INIT`, `Screens.getButtons(screen)` (evtl. `getWidgets`), `Button.builder(..).bounds(..).build()`, `PauseScreen` | mc/PauseMenuButton | Fabric API |
-| `mc.getWindow().handle()` + `GLFW.glfwRequestWindowAttention`, `mc.isWindowActive()` | mc/WindowAttention | LWJGL |
-| `mc.keyboardHandler.setClipboard(String)` | gui/SettingsScreen (Carry-Quittung) | Vanilla |
-| `mc.level.getGameTime()` | BlazeUtilsClient (Lag) | KS `WorldRender` |
-| Preis-IDs für Bücher/Runen (`PriceService.ID_OVERRIDES`) | PriceService | ❓ geraten – im Spiel prüfen |
-Bei Abweichungen: im Minecraft-Quellcode (`./gradlew genSources`) oder in Kaiser's Slayers/NoFrills nachsehen – **nicht raten**. Wenn eine API in 26.2 gar nicht existiert: Feature hinter seinem Schalter lassen, Aufruf auskommentieren, in `UEBERGABE.md` notieren – nicht den ganzen Mod blockieren.
+## Stand des Codes (14.12.2026, Nacht) – ZUERST LESEN
+- **Build grün gegen echtes MC 26.2** (Fabric Loader 0.20.1, Fabric API 0.161.2+26.2), **109 JUnit-Tests grün**.
+- 26.2-Abweichungen, die schon korrigiert sind: `mc.options.hideGui` → `mc.gui.hud.isHidden()`, `mc.screen` → `mc.gui.screen()`, Fabric `Screens.getButtons` → `Screens.getWidgets`. Weitere Namen bei Bedarf per `javap` im Loom-Cache nachsehen (`~/.gradle/caches/fabric-loom/minecraftMaven/.../minecraft-merged-deobf-26.2.jar`).
+- **Im Spiel noch nicht getestet** – Nutzer testet mit `/blazeutils sim 4` und `/blazeutils test` (Checkliste in UEBERGABE.md Schritt 2).
+- Preis-IDs für Bücher/Runen (`PriceService.ID_OVERRIDES`) weiter ❓.
 
 **Danach testen ohne Hypixel:** `./gradlew runClient` → Einzelspielerwelt → Taste **I** (Menü) → Oberfläche → „Kampf simulieren“ oder `/blazeutils sim 4`. Die Simulation füttert alle Anzeigen mit einem künstlichen Kampf (inkl. Miniboss, Rare Drop, Level-Zeile).
 
@@ -41,15 +21,18 @@ Bei Abweichungen: im Minecraft-Quellcode (`./gradlew genSources`) oder in Kaiser
 - **Carry:** J1–J5/J11 (Kunden im Menü, Kills automatisch zählen, offener Betrag, Quittung in Zwischenablage, Carry-HUD-Element)
 - **Ziele:** L1 (Slayer-Level + Bosse bis Level-Up), L3 (Session-Ziel mit Balken + Restzeit), L4 (12 Erfolge), L5 (Serie ohne Fail), M6 (Fehler-Coach)
 - **Oberfläche/Technik:** N1, N2, N6, N9, N11, N12, O1 (Farbenblind-Paletten), P3, P4
+- **Neu (14.12. Nacht):** A5 (Demo `/blazeutils test`), A13 (`/blazeutils help`), A15 (Erst-Start-Assistent `SetupScreen`, `/blazeutils setup`), A16 (Profile Standard/Minimal/Alles/Carry/Streamer/Eigenes, `/blazeutils profile`), B35 (Kampf-Zeitleiste), C5 (Dolch-Disziplin je Abschnitt + Verlauf), C17 (PB Kill/Spawn), C23/C31/N14 (Dashboard, Schnellschalter, Hinweise), F2 (Fokus-Modus), F4 (`/blazeutils share`), H5 (Miniboss-Panel ❓ Namensschild), J8 (Kunden-Bosse im Carry-Panel), N15 (Ampel + „Warum erlaubt?“), P1 (adaptives Scan-Budget), P2 (Sidebar-Cache), P7 (Hinweise auf SkyHanni/Skyblocker/NoFrills/KS/BlazeOverlay), P8 (Selbsttest + Signal-Wächter), P9 (Preis-Cache offline), P10 (Aufräumen beim Verlassen), Q1 (Komplett-Export/-Import), R1 (Signal-Monitor), R2 (Muster-Tester `/blazeutils regex` + Menüfeld)
+- **Bewusst offen:** A9 (Signal-Bus – größerer Umbau, erst mit Nutzer absprechen), D10 (Sack-Meldungen – braucht Dump)
 Alles andere aus FEATURES.md ist offen – Reihenfolge laut Meilensteinen.
 
-**Tests:** `src/test/java/dev/blazeutils/core/**` (JUnit 5, 64 Tests).
+**Tests:** `src/test/java/dev/blazeutils/core/**` (JUnit 5, 109 Tests).
 
 **Ungeprüft im Spiel (❓) – mit `/blazeutils dump` klären:**
 - Carry-Kill-Erkennung (fremder Boss-Tag 0❤ oder Verschwinden bei < 5 % HP)
 - Todeszeile `☠ You …` (C26), Sack-Zeile `[Sacks] …`, Level-Zeile `Blaze Slayer LVL 8 - Next LVL in … XP!` (L1)
 - Level-Schwellen in `core/goals/SlayerLevel` (wie Wolf/Enderman angenommen)
 - Zeitlimit-Erkennung bei FAILED (Timer-Tag ≤ 3 s beim Ende)
+- Miniboss-Namensschild mit HP (S20c, H5)
 
 Neue Logik immer zuerst in `core/` mit Test, dann anbinden, dann Schalter im GUI.
 
@@ -117,7 +100,9 @@ dev.blazeutils
 │   ├── splits/        SplitRecords (PB, Gold, Sum of Best, Live-Delta)
 │   ├── chat/          ChatFilter, ChatFilterSettings
 │   ├── loot/          DropTable, DropStats, LuckMath
-│   └── stats/         Stats
+│   ├── stats/         Stats, Dashboard, DaggerDiscipline, …
+│   ├── perf/          ScanBudget (P1), SignalWatch (P8), SignalLog (R1)
+│   └── rules/         FeatureRules (N15), ModCompat (P7)
 ├── mc/                Minecraft lesen: SidebarReader, EntityScanner, ChatHook, DumpWriter, Simulation, ScanState
 ├── hud/               Theme, Ui, HudRenderer, HeldItem
 ├── gui/               SettingsScreen (Menü), HudEditorScreen
