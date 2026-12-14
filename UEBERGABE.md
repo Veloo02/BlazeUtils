@@ -101,6 +101,12 @@ Checkliste:
 - [ ] Carry: Einnahmen, Preisrechner mit Rabatt + „Angebot kopieren“, Kunden-Notiz (auch im Carry-Panel), „Kill-Protokoll kopieren“
 - [ ] Vorbereitung: eigene Checkliste (Punkte hinzufügen, abhaken, Reset täglich/pro Session)
 - [ ] Profit: Shard-Tracker; Regeln & Hilfe: Performance-Overlay (R8) → µs-Werte oben links
+- [ ] Splits & Session: Zielzeit je Tier (Klick = PB − 3 %), Reaktionszeiten nach ein paar Runs; Boss-Panel „· Aura 575/s“
+- [ ] Runs: Run aufklappen → „DPS ▂▄▆│▃▅“; Profit: Profit-Verlauf, Verbrauchskosten, Preis-Alarm anlegen/entfernen, Tooltip mit „▲ x % (24 h)“ (erst nach 12 h Verlauf)
+- [ ] Regeln & Hilfe → Säulen-Trainer (Klicks auf die Säule), Neuling-Modus-Zeile über dem Attunement; `/bu wiki inferno demonlord` → [Öffnen] fragt vor dem Browser
+- [ ] `/bu report` (oder Splits & Session → „HTML-Bericht erstellen“) → [Öffnen] im Chat zeigt die Seite im Browser
+- [ ] Oberfläche: „Hoher Kontrast“ → deckende Panels mit Rahmen; Kampf: Rand-Puls (Standard aus), Ton je Attunement (Standard aus)
+- [ ] Vorbereitung: freie Plätze / Poison erscheinen rot in der Spawn-Checkliste; Purse-Zeile „reicht für T4 7×“
 - **Hinweis:** Das HUD zeigt sich nur auf SkyBlock, während der Simulation oder im Demo-Modus.
 
 ### Schritt 3 – Echte Daten vom Nutzer
@@ -164,6 +170,9 @@ _(Claude Code trägt hier ein, was beim echten Build nicht ging oder später zu 
 - [ ] B32 „Boss nicht sichtbar“: verlässt sich darauf, dass das Boss-Namensschild sonst durchgehend sichtbar ist – im Spiel prüfen, ob es Fehlalarme gibt.
 - [ ] B25 Säulen-Rettung: Tempo = eigene Treffer/s an der aktuellen Säule (Start 2/s) – Schwelle evtl. nachjustieren.
 - [ ] G8 (gleiche Chatmeldungen stapeln) bewusst nicht gebaut: dafür müsste der Mod bereits angezeigte Chatzeilen verändern – erst mit dem Nutzer absprechen.
+- [ ] E4 „Falsches Gebiet“ nutzt die Gebietsliste aus `SidebarParser.isBlazeArea` – fehlt ein Blaze-Gebiet, kommt ein Fehlalarm.
+- [ ] K9: Gummy-Preis über den Namen „Re-heated Gummy Polar Bear“ – falls die Preis-ID anders heißt, in `PriceService.ID_OVERRIDES` ergänzen.
+- [ ] Q3/M9: Klick auf [Öffnen] (Datei/URL) – prüfen, dass Minecraft die Rückfrage zeigt und der Browser aufgeht.
 - [x] Umbenennung in **BlazeUtils** komplett erledigt: Paket `dev.blazeutils`, Mod-ID `blazeutils`, Befehle `/blazeutils` + `/bu`, Config `config/blazeutils.json` + `config/blazeutils/`. Alte `infernokit`-Einstellungen werden nicht übernommen. Die Mockups in `docs/mockups/` zeigen noch den alten Namen.
 
 

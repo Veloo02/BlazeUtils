@@ -90,6 +90,10 @@ public final class RecordStore {
 		public String tag = "";
 	}
 
+	/** K4: lokaler Preisverlauf, K5: Preis-Alarme. */
+	public dev.blazeutils.core.loot.PriceHistory priceHistory = new dev.blazeutils.core.loot.PriceHistory();
+	public dev.blazeutils.core.loot.PriceAlerts priceAlerts = new dev.blazeutils.core.loot.PriceAlerts();
+
 	/** E14: eigene Checkliste mit Haken. */
 	public dev.blazeutils.core.prep.OwnChecklist ownChecklist = new dev.blazeutils.core.prep.OwnChecklist();
 

@@ -47,6 +47,14 @@ public final class Tooltips {
 			int count = Math.max(1, stack.getCount());
 			String line = "Wert " + Fmt.shortNumber(price.getAsDouble(), cfg.germanNumbers)
 					+ (count > 1 ? "  ·  Stapel " + Fmt.shortNumber(price.getAsDouble() * count, cfg.germanNumbers) : "");
+			// K4: Trend gegen gestern aus dem lokalen Preisverlauf
+			if (cfg.feature("K4") && BlazeUtils.records().priceHistory != null) {
+				var ph = BlazeUtils.records().priceHistory;
+				String arrow = dev.blazeutils.core.loot.PriceHistory.arrow(ph.changePercent(drop.get().name(), price.getAsDouble(), System.currentTimeMillis()));
+				var vals = ph.values(drop.get().name());
+				if (!arrow.isEmpty()) line += "  ·  " + arrow + " (24 h)";
+				if (vals.size() >= 3) line += "  " + dev.blazeutils.core.stats.Sparkline.of(dev.blazeutils.core.stats.Sparkline.shrink(vals, 14));
+			}
 			lines.add(Component.literal(line).withColor(0xFFFF6A1A));
 		}
 		double chance = drop.get().chancePercentT4();

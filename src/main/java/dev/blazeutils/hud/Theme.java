@@ -19,7 +19,13 @@ public final class Theme {
 	// Text
 	public static final int TEXT = 0xFFF4F4F5;
 	public static final int TEXT_2 = 0xFFB4B4BC;
-	public static final int TEXT_3 = 0xFF7C7C86;
+	/** Nicht final: O3 (hoher Kontrast) hebt gedämpften Text an. */
+	public static int TEXT_3 = 0xFF7C7C86;
+
+	/** O3: hoher Kontrast an/aus. */
+	public static void applyContrast(boolean high) {
+		TEXT_3 = high ? 0xFFB4B4BC : 0xFF7C7C86;
+	}
 	public static final int TEXT_OFF = 0xFF45454C;
 
 	// Akzent & Status

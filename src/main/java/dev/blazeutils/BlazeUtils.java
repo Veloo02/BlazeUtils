@@ -74,6 +74,30 @@ public final class BlazeUtils {
 	/** E4: Quest aktiv, falsches Gebiet. */
 	public static final dev.blazeutils.core.state.Debounce WRONG_AREA = new dev.blazeutils.core.state.Debounce(10_000);
 
+	/** K4/K5: nach jedem Preis-Update (Haupt-Thread). */
+	public static void onPricesUpdated() {
+		if (records == null || config == null) return;
+		if (records.priceHistory == null) records.priceHistory = new dev.blazeutils.core.loot.PriceHistory();
+		if (records.priceAlerts == null) records.priceAlerts = new dev.blazeutils.core.loot.PriceAlerts();
+		long nowMs = System.currentTimeMillis();
+		boolean changed = false;
+		if (config.feature("K4")) {
+			for (var d : dev.blazeutils.core.loot.DropTable.DROPS) {
+				var p = PRICES.price(d.name());
+				if (p.isPresent()) changed |= records.priceHistory.record(d.name(), p.getAsDouble(), nowMs);
+			}
+		}
+		if (config.feature("K5")) {
+			for (var a : records.priceAlerts.check(n -> PRICES.price(n).orElse(Double.NaN))) {
+				Messages.info("Preis-Alarm: " + a.title() + dev.blazeutils.core.text.Fmt.shortNumber(a.price, config.germanNumbers)
+						+ " – jetzt " + dev.blazeutils.core.text.Fmt.shortNumber(PRICES.price(a.item).orElse(0), config.germanNumbers));
+				dev.blazeutils.mc.Sounds.play("info");
+				changed = true;
+			}
+		}
+		if (changed) records.save();
+	}
+
 	/** M10: Neuling = weniger als 25 Blaze-Kills seit Installation. */
 	public static boolean newbie() {
 		return records != null && records.allTime != null && records.allTime.totalKills() < 25;
@@ -160,6 +184,7 @@ public final class BlazeUtils {
 		if (selfTestFailures.isEmpty()) LOG.info("Selbsttest: alle {} Muster in Ordnung", dev.blazeutils.core.parse.SelfTest.size());
 		else LOG.warn("Selbsttest: {} Muster erkennen ihre Beispielzeile nicht: {}", selfTestFailures.size(), selfTestFailures);
 		dev.blazeutils.hud.Theme.applyPalette(config.palette);
+		dev.blazeutils.hud.Theme.applyContrast(config.highContrast);
 		records = RecordStore.load();
 		if (records.signalWatch == null) records.signalWatch = new dev.blazeutils.core.perf.SignalWatch();
 		otherMods = dev.blazeutils.core.rules.ModCompat.installed(net.fabricmc.loader.api.FabricLoader.getInstance()::isModLoaded);
@@ -775,6 +800,7 @@ public final class BlazeUtils {
 		ConfigManager.saveConfig(config);
 		config = ConfigManager.loadConfig();   // ergänzt fehlende Werte wie beim Start
 		dev.blazeutils.hud.Theme.applyPalette(config.palette);
+		dev.blazeutils.hud.Theme.applyContrast(config.highContrast);
 		records = rec;
 		if (records.signalWatch == null) records.signalWatch = new dev.blazeutils.core.perf.SignalWatch();
 		CARRY = carry != null ? carry : new dev.blazeutils.core.carry.CarryBook();

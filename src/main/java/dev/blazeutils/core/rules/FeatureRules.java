@@ -74,6 +74,9 @@ public final class FeatureRules {
 		green("E11", "liest das eigene Inventar");
 		green("E12", "liest das eigene Inventar");
 		green("M10", "zusätzliche Erklärtexte");
+		green("K4", "speichert öffentliche Preise lokal");
+		green("K5", "lokale Meldung, handelt nicht");
+		green("K9", "eigene Rechnung, rein lokal");
 		green("B35", "zeichnet nur auf, was im Kampf sichtbar passiert ist");
 		// Splits & Session
 		green("C1", "eigene Stoppuhr aus Chat und Sidebar, ändert am Spiel nichts");

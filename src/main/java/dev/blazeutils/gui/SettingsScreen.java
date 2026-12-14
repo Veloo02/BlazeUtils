@@ -84,6 +84,9 @@ public class SettingsScreen extends Screen {
 	private final TextInput carryNoteInput = new TextInput(40, "[^§]");
 	private final TextInput ownCheckInput = new TextInput(40, "[^§]");
 	private int quoteTier = 4;
+	/** K5: Auswahl im Preis-Alarm. */
+	private int alertItem;
+	private int alertStep = 3;
 	private int quoteCount = 10;
 	/** C22: Setup-Tag. */
 	private final TextInput tagInput = new TextInput(20, "[^§]");
@@ -618,6 +621,10 @@ public class SettingsScreen extends Screen {
 				l.add(toggle("Großschrift", "Alle Anzeigen eine Stufe größer (×1,25), deine eigenen Größen bleiben gespeichert (O2)",
 						() -> cfg.largeText, v -> cfg.largeText = v));
 				l.add(toggle("Animationen reduzieren", "Kein Ein-/Ausblenden, nichts blinkt (O4)", () -> cfg.reduceMotion, v -> cfg.reduceMotion = v));
+				l.add(toggle("Hoher Kontrast", "Deckende Panels mit Rahmen, hellere Nebentexte (O3)", () -> cfg.highContrast, v -> {
+					cfg.highContrast = v;
+					Theme.applyContrast(v);
+				}));
 				// N8: Layout-Vorlagen (nur Positionen/Größen)
 				l.add(cycle("Layout-Vorlage", "Standard · Zentriert (nah am Fadenkreuz) · Streamer (große Splits rechts) · Minimal – Farben/Schalter bleiben",
 						() -> cfg.layout, () -> {
@@ -680,6 +687,49 @@ public class SettingsScreen extends Screen {
 						() -> cfg.sellTaxPercent = cfg.sellTaxPercent < 1 ? 1.25 : cfg.sellTaxPercent < 1.5 ? 2.0 : 0));
 				l.add(toggle("Derelict Ashe schätzen", "Kommt nie im Chat – Ø Menge je Tier × Magic Find", () -> cfg.includeDerelict, v -> cfg.includeDerelict = v));
 				l.add(text("Session-Profit: " + Fmt.shortNumber(BlazeUtils.sessionProfit, cfg.germanNumbers)));
+				// K9: Verbrauchskosten pro Stunde
+				l.add(feature("K9", "Verbrauchskosten", "Gummy (1 pro Stunde, aktueller Preis) und eigene Kosten pro Stunde vom Profit/h abziehen"));
+				if (cfg.feature("K9")) {
+					l.add(toggle("Gummy einrechnen", "Re-heated Gummy Polar Bear: 1 Stück pro Stunde", () -> cfg.consumptionIncludeGummy, v -> cfg.consumptionIncludeGummy = v));
+					l.add(cycle("Weitere Kosten pro Stunde", "Tränke, Pfeile, Poison … grob geschätzt", () -> Fmt.shortNumber(cfg.consumptionPerHour, cfg.germanNumbers), () -> {
+						long[] steps = {0, 100_000, 250_000, 500_000, 1_000_000, 2_000_000};
+						int i = 0;
+						while (i < steps.length && steps[i] != cfg.consumptionPerHour) i++;
+						cfg.consumptionPerHour = steps[(i + 1) % steps.length];
+					}));
+					double gummy = cfg.consumptionIncludeGummy ? BlazeUtils.PRICES.price("Re-heated Gummy Polar Bear").orElse(Double.NaN) : Double.NaN;
+					long cost = dev.blazeutils.core.loot.Consumption.perHour(gummy, cfg.consumptionPerHour);
+					double hours = BlazeUtils.SESSION.activeMs(BlazeUtils.now()) / 3_600_000.0;
+					double pph = hours > 0.05 && BlazeUtils.sessionProfit != 0 ? BlazeUtils.sessionProfit / hours : Double.NaN;
+					double net = dev.blazeutils.core.loot.Consumption.netPerHour(pph, cost);
+					l.add(text("Verbrauch " + Fmt.shortNumber(cost, cfg.germanNumbers) + "/h"
+							+ (Double.isNaN(net) ? "" : "  ·  Profit/h " + Fmt.shortNumber(pph, cfg.germanNumbers) + " → nach Verbrauch " + Fmt.shortNumber(net, cfg.germanNumbers))));
+				}
+				// K4/K5: Preisverlauf und Preis-Alarme
+				l.add(feature("K4", "Preisverlauf", "Preise der Blaze-Drops 14 Tage lokal merken → Trend ▲▼ im Tooltip"));
+				l.add(feature("K5", "Preis-Alarm", "Chat-Meldung mit Ton, wenn ein Drop über/unter deine Grenze fällt"));
+				if (cfg.feature("K5")) {
+					var drops = DropTable.DROPS;
+					l.add(cycle("Item", "", () -> drops.get(Math.floorMod(alertItem, drops.size())).name(), () -> alertItem = (alertItem + 1) % drops.size()));
+					String an = drops.get(Math.floorMod(alertItem, drops.size())).name();
+					double cur = BlazeUtils.PRICES.price(an).orElse(Double.NaN);
+					int[] pct = {-25, -10, 10, 25, 50};
+					int pc = pct[Math.floorMod(alertStep, pct.length)];
+					l.add(cycle("Grenze", Double.isNaN(cur) ? "Preis noch unbekannt" : "aktuell " + Fmt.shortNumber(cur, cfg.germanNumbers),
+							() -> (pc > 0 ? "+" : "") + pc + " %" + (Double.isNaN(cur) ? "" : " = " + Fmt.shortNumber(cur * (1 + pc / 100.0), cfg.germanNumbers)),
+							() -> alertStep = (alertStep + 1) % pct.length));
+					l.add(button("Alarm hinzufügen", Double.isNaN(cur) ? "Erst Preise laden" : (pc > 0 ? "über " : "unter ") + Fmt.shortNumber(cur * (1 + pc / 100.0), cfg.germanNumbers), () -> {
+						if (Double.isNaN(cur)) return;
+						BlazeUtils.records().priceAlerts.alerts.add(new dev.blazeutils.core.loot.PriceAlerts.Alert(an, pc > 0, Math.round(cur * (1 + pc / 100.0))));
+						BlazeUtils.records().save();
+					}));
+					for (var a : List.copyOf(BlazeUtils.records().priceAlerts.alerts)) {
+						l.add(button("✘ " + a.title() + Fmt.shortNumber(a.price, cfg.germanNumbers), "Klick entfernt den Alarm", () -> {
+							BlazeUtils.records().priceAlerts.alerts.remove(a);
+							BlazeUtils.records().save();
+						}));
+					}
+				}
 				long last = BlazeUtils.PRICES.lastUpdateMillis();
 				l.add(text("Preise: " + (last < 0 ? "noch nicht geladen" : BlazeUtils.PRICES.known() + " Items, Stand vor "
 						+ Fmt.timeShort(System.currentTimeMillis() - last)) + (BlazeUtils.PRICES.lastError().isEmpty() ? "" : " · " + BlazeUtils.PRICES.lastError())));

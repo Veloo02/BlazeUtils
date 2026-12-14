@@ -149,6 +149,12 @@ public final class HudRenderer {
 
 	private static void background(GuiGraphicsExtractor g, BlazeConfig cfg, int x, int y, int w, int h) {
 		int a = panelBg >= 0 ? panelBg : cfg.panelBackgroundAlpha;
+		if (cfg.highContrast) {
+			// O3: deckender Hintergrund mit Rahmen
+			g.fill(x - 5, y - 4, x + w + 5, y + h + 4, Theme.TEXT_2);
+			g.fill(x - 4, y - 3, x + w + 4, y + h + 3, 0xFF0F0F11);
+			return;
+		}
 		if (a > 0) Ui.pixelRect(g, x - 4, y - 3, x + w + 4, y + h + 3, Theme.panel(a));
 	}
 

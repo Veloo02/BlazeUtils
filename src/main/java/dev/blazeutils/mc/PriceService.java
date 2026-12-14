@@ -136,6 +136,8 @@ public final class PriceService {
 			c.prices = names;
 			dev.blazeutils.config.ConfigManager.save(cacheFile(), c);
 			lastError = binFailed ? "Lowest BIN nicht erreichbar" : "";
+			// K4/K5: Verlauf und Alarme im Haupt-Thread (RecordStore wird dort gespeichert)
+			net.minecraft.client.Minecraft.getInstance().execute(BlazeUtils::onPricesUpdated);
 		} catch (Exception e) {
 			lastError = byName.isEmpty() ? "Preise nicht erreichbar" : "offline – letzter Stand wird genutzt";
 			if (!errorLogged) {

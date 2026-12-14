@@ -43,6 +43,11 @@ public final class BlazeConfig {
 	public String layout = "Standard";
 	/** O4: Animationen reduzieren (kein Ein-/Ausblenden). */
 	public boolean reduceMotion;
+	/** O3: hoher Kontrast (deckende Panels, hellere Nebentexte). */
+	public boolean highContrast;
+	/** K9: eigene Verbrauchskosten pro Stunde (Tränke, Pfeile, Poison …), Gummy-Preis kommt automatisch dazu. */
+	public long consumptionPerHour = 0;
+	public boolean consumptionIncludeGummy = true;
 	/** Optionaler Panel-Hintergrund 0–255 (Minimal-Stil: 0). */
 	public int panelBackgroundAlpha = 0;
 
@@ -156,6 +161,9 @@ public final class BlazeConfig {
 		c.features.put("E11", true);  // freie Plätze
 		c.features.put("E12", false); // Poison-Check
 		c.features.put("M10", true);  // Neuling-Modus (aus nach 25 Kills)
+		c.features.put("K4", true);   // Preisverlauf
+		c.features.put("K5", true);   // Preis-Alarm
+		c.features.put("K9", true);   // Verbrauchskosten
 		c.features.put("I8", true);   // Taskleiste blinkt bei Boss-Spawn, wenn das Fenster nicht aktiv ist
 		c.features.put("K1", true);   // Preis/Chance im Tooltip von Blaze-Drops
 		c.features.put("J1", true);   // Carry-Erkennung (nur aktiv, wenn Kunden eingetragen sind)
