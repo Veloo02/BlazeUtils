@@ -70,6 +70,7 @@ public final class FeatureRules {
 		green("I1", "große Anzeige von Ereignissen, die das Spiel meldet");
 		green("I1b", "kleine Hinweise aus Ereignissen, die das Spiel meldet");
 		green("J1", "zählt Kills über das sichtbare Namensschild des Kunden-Bosses");
+		green("R1", "zeigt nur, was der Mod selbst erkannt hat – zur Fehlersuche");
 		green("J3", "eigene Carry-Buchhaltung, rein lokal");
 		// 🟡 – nicht gebaut, aber falls doch: standardmäßig aus
 		yellow("B11", "verändert, was du siehst – Graubereich, auf eigenes Risiko");

@@ -82,6 +82,7 @@ public final class HudRenderer {
 						case "boss" -> boss(g, font, cfg);
 						case "spawn" -> spawn(g, font, cfg);
 						case "miniboss" -> miniboss(g, font, cfg);
+						case "signals" -> signals(g, font, cfg);
 						case "attunement" -> attunement(g, font, cfg);
 						case "demons" -> demons(g, font, cfg);
 						case "pillar" -> pillar(g, font, cfg);
@@ -376,6 +377,41 @@ public final class HudRenderer {
 				Ui.textRight(g, font, "✘ " + miss, w, y, 1, Theme.BAD);
 				y += 10;
 			}
+		}
+		g.pose().popMatrix();
+	}
+
+	// ------------------------------------------------------------------ R1 Signal-Monitor
+
+	private static void signals(GuiGraphicsExtractor g, Font font, BlazeConfig cfg) {
+		var list = BlazeUtils.SIGNALS.entries();
+		if (list.isEmpty() && !previewAll) return;
+		if (list.isEmpty()) {
+			var demo = new dev.blazeutils.core.perf.SignalLog();
+			demo.add(BlazeUtils.now() - 4_000, "Chat", "QUEST_STARTED");
+			demo.add(BlazeUtils.now() - 2_000, "Sidebar", "SPAWNING T4");
+			demo.add(BlazeUtils.now(), "Tag", "Attunement ASHEN ♨8");
+			list = demo.entries();
+		}
+		HudPos p = cfg.pos("signals");
+		float s = p.scale;
+		int w = 170, lh = 9, h = lh * (list.size() + 1);
+		int[] at = place(p, Math.round(w * s), Math.round(h * s));
+		BOUNDS.put("signals", new int[]{at[0], at[1], at[0] + Math.round(w * s), at[1] + Math.round(h * s)});
+		background(g, cfg, at[0], at[1], Math.round(w * s), Math.round(h * s));
+		g.pose().pushMatrix();
+		g.pose().translate(at[0], at[1]);
+		g.pose().scale(s, s);
+		Ui.text(g, font, "Signale", 0, 0, 1, Theme.TEXT_3, Ui.shadow);
+		long now = BlazeUtils.now();
+		int y = lh;
+		for (var e : list) {
+			String age = Math.max(0, (now - e.at()) / 1000) + "s";
+			String text = e.kind() + ": " + e.text() + (e.repeats() > 1 ? " ×" + e.repeats() : "");
+			if (font.width(text) > w - 24) text = font.plainSubstrByWidth(text, w - 30) + "…";
+			Ui.text(g, font, text, 0, y, 1, main, Ui.shadow);
+			Ui.textRight(g, font, age, w, y, 1, Theme.TEXT_3);
+			y += lh;
 		}
 		g.pose().popMatrix();
 	}

@@ -159,7 +159,11 @@ public class BlazeUtilsClient implements ClientModInitializer {
 				}
 				if (onSkyBlock) {
 					BlazeUtils.dailyRecap();
+					int parsesBefore = SIDEBAR.parses();
 					SidebarParser.SidebarInfo info = SIDEBAR.get(lines);
+					if (SIDEBAR.parses() != parsesBefore && info.isBlazeQuest()) {
+						BlazeUtils.SIGNALS.add(BlazeUtils.now(), "Sidebar", info.state() + info.tier().map(t -> " T" + t.number).orElse(""));
+					}
 					long now = BlazeUtils.now();
 					if (info.serverId().isPresent() && lastServerId.isPresent() && !info.serverId().equals(lastServerId)) {
 						BlazeUtils.TRACKER.onLobbyChange(now); // A8

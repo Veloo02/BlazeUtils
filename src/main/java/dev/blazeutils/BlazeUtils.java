@@ -43,6 +43,8 @@ public final class BlazeUtils {
 	private static int lastHitsLeft = -1;
 	private static dev.blazeutils.core.model.Attunement lastAtt;
 
+	/** R1: letzte erkannte Signale für den Signal-Monitor. */
+	public static final dev.blazeutils.core.perf.SignalLog SIGNALS = new dev.blazeutils.core.perf.SignalLog();
 	/** H5: aktueller Miniboss in der Spawnphase. */
 	public static final dev.blazeutils.core.state.MinibossTracker MINIBOSS = new dev.blazeutils.core.state.MinibossTracker();
 	/** J: Carry-Buchhaltung (config/blazeutils/carry.json). */
@@ -140,6 +142,7 @@ public final class BlazeUtils {
 
 			@Override
 			public void onRunFinished(Run run) {
+				SIGNALS.add(now(), "Run", run.outcome() + (run.endReason().isEmpty() ? "" : " (" + run.endReason() + ")"));
 				checkSignals(run);
 				// C25: Zeitlimit erkennen – Timer-Tag stand zuletzt auf ≤ 3 s
 				pendingTimerLeft = SCAN.timerSeconds;
@@ -150,6 +153,9 @@ public final class BlazeUtils {
 
 			@Override
 			public void onSegmentCompleted(Run run, int segment) {
+				if (run.tier() != null && segment < run.tier().segmentNames().size()) {
+					SIGNALS.add(now(), "Split", run.tier().segmentNames().get(segment) + " fertig");
+				}
 				if (!run.eligibleForRecords()) return;
 				var rec = records.forTier(run.tier());
 				if (rec.isGold(run.segmentEnds(), segment)) {

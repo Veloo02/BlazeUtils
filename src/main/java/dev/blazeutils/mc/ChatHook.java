@@ -28,6 +28,9 @@ public final class ChatHook {
 			if (!SidebarReader.onSkyBlock(Minecraft.getInstance())) return true;
 			long now = BlazeUtils.now();
 			ChatEvent event = ChatParser.parse(raw);
+			if (event.type() != ChatParser.Type.OTHER && event.type() != ChatParser.Type.SEPARATOR) {
+				BlazeUtils.SIGNALS.add(now, "Chat", event.type() + (event.name().isEmpty() ? "" : " " + event.name()));
+			}
 			BlazeUtils.TRACKER.onChat(event, now);
 			BlazeUtils.onChatEvent(event, now);
 			ChatFilter.Decision d = BlazeUtils.CHAT_FILTER.decide(event, BlazeUtils.config().chat,

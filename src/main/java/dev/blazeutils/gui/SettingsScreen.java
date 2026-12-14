@@ -524,6 +524,8 @@ public class SettingsScreen extends Screen {
 					l.add(header("Andere Mods"));
 					for (var m : BlazeUtils.otherMods) l.add(text(dev.blazeutils.core.rules.ModCompat.hint(m)));
 				}
+				l.add(header("Fehlersuche"));
+				l.add(feature("R1", "Signal-Monitor", "Kleine Liste oben rechts: die letzten 15 erkannten Signale (Chat, Sidebar, Namensschilder)"));
 				l.add(header("Muster-Tester"));
 				l.add(input("Zeile testen", "Chat- oder Namensschild-Text einfügen (Strg+V) – zeigt, was erkannt und gefiltert wird", patternInput));
 				if (!patternInput.text.isBlank()) {

@@ -26,6 +26,10 @@ public final class EntityScanner {
 	private static final double PILLAR_RANGE = 22;
 
 	private Vec3 lastOwnerPos;
+	private final dev.blazeutils.core.perf.SignalLog.Change watchBoss = new dev.blazeutils.core.perf.SignalLog.Change();
+	private final dev.blazeutils.core.perf.SignalLog.Change watchAtt = new dev.blazeutils.core.perf.SignalLog.Change();
+	private final dev.blazeutils.core.perf.SignalLog.Change watchDemons = new dev.blazeutils.core.perf.SignalLog.Change();
+	private final dev.blazeutils.core.perf.SignalLog.Change watchPillar = new dev.blazeutils.core.perf.SignalLog.Change();
 
 	private record Tag(Entity entity, String text) {
 	}
@@ -143,6 +147,15 @@ public final class EntityScanner {
 
 		// 5) An den Zustandsautomaten melden
 		long now = BlazeUtils.now();
+		// R1: nur Änderungen in den Signal-Monitor
+		if (watchBoss.changed(s.bossFound ? "da" : null) && s.bossFound) BlazeUtils.SIGNALS.add(now, "Tag", "eigener Boss gefunden");
+		if (watchAtt.changed(s.attunement == null ? null : s.attunement.name()) && s.attunement != null) {
+			BlazeUtils.SIGNALS.add(now, "Tag", "Attunement " + s.attunement + (s.hitsLeft >= 0 ? " ♨" + s.hitsLeft : ""));
+		}
+		if (watchDemons.changed(s.demonsVisible ? "ja" : "nein")) BlazeUtils.SIGNALS.add(now, "Tag", s.demonsVisible ? "Dämonen sichtbar" : "Dämonen weg");
+		if (watchPillar.changed(s.pillarSeconds >= 0 ? "ja" : null) && s.pillarSeconds >= 0) {
+			BlazeUtils.SIGNALS.add(now, "Tag", "Fire Pillar " + s.pillarSeconds + " s");
+		}
 		SlayerTracker tracker = BlazeUtils.TRACKER;
 		if (s.bossFound && s.bossHp > 0) tracker.onBossHp(s.bossHp, now);
 		tracker.onDemonsVisible(s.demonsVisible, now);

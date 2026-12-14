@@ -116,6 +116,8 @@ public final class BlazeConfig {
 		c.features.put("H1", true);   // Spawn-Anzeige
 		c.features.put("I1", true);   // große Warnungen
 		c.features.put("I1b", true);  // kleine Hinweise oben rechts
+		c.features.put("R1", false);  // Signal-Monitor (Fehlersuche, Standard aus)
+		c.hud.put("signals", new HudPos(Anchor.TOP_RIGHT, -6, 60, 1.0f));
 		c.features.put("H5", true);   // Miniboss-Panel in der Spawnphase
 		c.hud.put("miniboss", new HudPos(Anchor.TOP_CENTER, 0, 78, 1.0f));
 		c.features.put("B35", true);  // Kampf-Zeitleiste unter dem Boss-Panel
@@ -154,6 +156,7 @@ public final class BlazeConfig {
 		HUD_ELEMENTS.put("carry", new String[]{"J3", "Carry"});
 		HUD_ELEMENTS.put("hint", new String[]{"I1b", "Hinweise"});
 		HUD_ELEMENTS.put("alert", new String[]{"I1", "Große Warnungen"});
+		HUD_ELEMENTS.put("signals", new String[]{"R1", "Signal-Monitor"});
 	}
 
 	public HudPos pos(String panel) {
