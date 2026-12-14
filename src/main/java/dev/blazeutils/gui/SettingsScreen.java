@@ -764,6 +764,8 @@ public class SettingsScreen extends Screen {
 				l.add(feature("B15", "Kill-Prognose", "„Kill ~0:44“: Rest-HP ÷ DPS + Ø-Dauer der kommenden Dämonenphasen, geglättet"));
 				l.add(feature("B35", "Kampf-Zeitleiste", "Dünne Leiste unter dem Boss-Panel: Säulen, Dämonen, Phasen, Fire Pits, Tode, falsche Treffer"));
 				l.add(feature("B33", "Trefferquote", "Anteil richtiger Treffer (♨-Zähler) gegen falsche Treffer"));
+				l.add(feature("B19", "Ziel-Anzeige", "Name, Level, HP und Attunement des Mobs unter deinem Fadenkreuz (nur sichtbare Mobs in Reichweite)"));
+				l.add(feature("B9", "Poison-Timer", "„ᛤ 14s“ im Boss-Panel: wie lange dein Twilight-Arrow-Poison noch wirkt (ab Erscheinen des Symbols, ca. 20 s)"));
 				l.add(feature("B29", "Aura-Schaden", "„Aura 575/s“ im Boss-Panel: True Damage der Immolate-Aura in dieser Phase (Wiki-Werte)"));
 				l.add(feature("C30", "DPS-Verlauf", "Runs-Seite → Run aufklappen: DPS über den Kampf als Balkenzeile, │ = Phasengrenze"));
 				l.add(header("Kampf-Helfer"));
@@ -1120,6 +1122,39 @@ public class SettingsScreen extends Screen {
 					var w = BlazeUtils.INV_WORTH;
 					l.add(text("Gerade im Inventar: " + Fmt.shortNumber(w.total(), cfg.germanNumbers)
 							+ (w.unknown() > 0 ? "  (" + w.unknown() + " Posten ohne Preis)" : "")));
+				}
+				// D4/D12: RNG-Meter
+				l.add(feature("D4", "RNG-Meter", "Session-Anzeige: gewähltes Item, Fortschritt und ca. Bosse bis zur Garantie (aus der Chatzeile nach jedem Kill)"));
+				if (cfg.feature("D4")) {
+					var rng = BlazeUtils.RNG;
+					var keys = new java.util.ArrayList<>(dev.blazeutils.core.loot.RngMeter.TARGETS.keySet());
+					l.add(cycle("Gewähltes Item", "Wird automatisch aus „You set your … RNG Meter to drop …“ erkannt – hier nur falls das verpasst wurde",
+							() -> rng.item().isEmpty() ? "unbekannt" : rng.item().replace("Enchanted Book (", "").replace(")", ""),
+							() -> {
+								int i = keys.indexOf(rng.item());
+								rng.onSelected(keys.get((i + 1) % keys.size()));
+								BlazeUtils.records().rngItem = rng.item();
+							}));
+					if (rng.stored() >= 0) {
+						long target = rng.target(0);
+						int left = BlazeUtils.rngBossesLeft();
+						l.add(text("Gespeichert: " + Fmt.shortNumber(rng.stored(), cfg.germanNumbers)
+								+ (target > 0 ? " / " + Fmt.shortNumber(target, cfg.germanNumbers) + String.format(Locale.GERMANY, " (%.0f %%)", rng.progress(0) * 100) : "")
+								+ (left >= 0 ? " · ca. " + left + " Bosse" : "")));
+					} else {
+						l.add(text("Noch keine RNG-Zeile gesehen – kommt nach dem nächsten Kill."));
+					}
+					// D12: Planer – Wert pro Boss je Item
+					double per = rng.xpPerKill() > 0 ? rng.xpPerKill() : Tier.IV.slayerXp;
+					var plan = dev.blazeutils.core.loot.RngMeter.plan(n -> BlazeUtils.PRICES.price(n).orElse(Double.NaN), per);
+					if (!plan.isEmpty()) {
+						l.add(text(String.format(Locale.GERMANY, "Planer (%.0f XP/Kill): lohnt am meisten pro Boss –", per)));
+						for (int i = 0; i < Math.min(4, plan.size()); i++) {
+							var pl = plan.get(i);
+							l.add(text("  " + (i + 1) + ". " + pl.item().replace("Enchanted Book (", "").replace(")", "") + "  "
+									+ Fmt.shortNumber(pl.coinsPerBoss(), cfg.germanNumbers) + "/Boss · " + Math.round(pl.bosses()) + " Bosse"));
+						}
+					}
 				}
 				l.add(feature("D2", "Profit-Tracker", "Wert der Drops − Questkosten; Preise von der Hypixel-Bazaar-API (alle 5 min)"));
 				l.add(cycle("Verkaufsgebühr", "Wird vom Verkaufswert abgezogen", () -> String.format(Locale.GERMANY, "%.2f %%", cfg.sellTaxPercent),

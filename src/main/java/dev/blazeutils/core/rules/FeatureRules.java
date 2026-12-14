@@ -70,6 +70,10 @@ public final class FeatureRules {
 		green("C30", "eigene Statistik aus sichtbaren Boss-HP");
 		green("K13", "eigene Statistik, rein lokal");
 		green("B29", "feste Werte aus dem Wiki, nur Anzeige");
+		green("D4", "liest die RNG-Meter-Chatzeile, rechnet Fortschritt, nur Anzeige");
+		green("D12", "Empfehlung aus Preisen + XP-Zielen, Auswahl macht der Spieler");
+		green("B19", "Vanilla-Fadenkreuz-Ziel + dessen sichtbares Namensschild, nur Anzeige");
+		green("B9", "Restzeit des sichtbaren Poison-Symbols am Boss-Nametag");
 		green("E4", "liest das sichtbare Gebiet in der Sidebar");
 		green("E11", "liest das eigene Inventar");
 		green("E12", "liest das eigene Inventar");

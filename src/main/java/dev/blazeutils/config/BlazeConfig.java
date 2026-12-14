@@ -167,6 +167,9 @@ public final class BlazeConfig {
 		c.features.put("C30", true);  // DPS-Verlauf
 		c.features.put("K13", true);  // Profit-Verlauf
 		c.features.put("B29", true);  // Aura-Schaden
+		c.features.put("B9", true);   // Poison-Timer am Boss
+		c.features.put("D4", true);   // RNG-Meter in der Session
+		c.features.put("B19", true);  // Ziel-Anzeige (Panel standardmäßig aus)
 		c.features.put("E4", true);   // Falsches-Gebiet-Hinweis
 		c.features.put("E11", true);  // freie Plätze
 		c.features.put("E12", false); // Poison-Check
@@ -212,6 +215,7 @@ public final class BlazeConfig {
 		c.features.put("K6", true);   // Questkosten mit Mayor-Rabatt (Schalter im Menü)
 		c.features.put("K10", true);  // Mob-Coins in der Session-Anzeige
 		c.hud.put("invworth", new HudPos(Anchor.CENTER_RIGHT, -6, 40, 1.0f));
+		c.hud.put("target", new HudPos(Anchor.CENTER, 100, 0, 1.0f));
 		panelsOff(c);
 		return c;
 	}
@@ -261,6 +265,7 @@ public final class BlazeConfig {
 		HUD_ELEMENTS.put("status", new String[]{"F12", "Statuszeile"});
 		HUD_ELEMENTS.put("perf", new String[]{"R8", "Performance-Overlay"});
 		HUD_ELEMENTS.put("invworth", new String[]{"K2", "Inventarwert"});
+		HUD_ELEMENTS.put("target", new String[]{"B19", "Ziel-Anzeige"});
 		HUD_ELEMENTS.put("subtitle", new String[]{"O6", "Untertitel für Töne"});
 		HUD_ELEMENTS.put("signals", new String[]{"R1", "Signal-Monitor"});
 	}

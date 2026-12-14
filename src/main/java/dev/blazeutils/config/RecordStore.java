@@ -114,6 +114,9 @@ public final class RecordStore {
 	/** L1: Blaze-Slayer-Level (-1 = unbekannt) und XP bis zum nächsten. */
 	public int slayerLevel = -1;
 	public long xpToNext = -1;
+	/** D4: RNG-Meter – gewähltes Item und gespeicherte XP (zuletzt gesehen). */
+	public String rngItem = "";
+	public long rngStored = -1;
 
 	public SplitRecords forTier(Tier tier) {
 		return records.computeIfAbsent(tier.name(), k -> new SplitRecords(tier.segmentNames().size()));

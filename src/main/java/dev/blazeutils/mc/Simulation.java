@@ -73,6 +73,7 @@ public final class Simulation {
 				BlazeUtils.SCAN.attunement = att;
 				BlazeUtils.SCAN.hitsLeft = hits;
 				BlazeUtils.SCAN.timerSeconds = Math.max(0, 240 - tick / 20);
+				BlazeUtils.SCAN.poison = (tick / 20) % 40 < 20; // B9: alle 40 s neu aufgetragen
 				BlazeUtils.TRACKER.onBossHp(hp, BlazeUtils.now());
 			});
 			for (double f : splits) {

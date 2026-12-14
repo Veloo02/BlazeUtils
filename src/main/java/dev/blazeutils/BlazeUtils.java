@@ -58,6 +58,10 @@ public final class BlazeUtils {
 	public static final long SESSION_SPLIT_MS = 30 * 60_000L;
 	/** B24: Säulen des laufenden Kampfes. */
 	public static final dev.blazeutils.core.state.PillarTracker PILLARS = new dev.blazeutils.core.state.PillarTracker();
+	/** B9: Twilight-Arrow-Poison am Boss. */
+	/** D4/D12: RNG-Meter. */
+	public static final dev.blazeutils.core.loot.RngMeter RNG = new dev.blazeutils.core.loot.RngMeter();
+	public static final dev.blazeutils.core.state.PoisonTimer POISON = new dev.blazeutils.core.state.PoisonTimer();
 	/** B18/B21/B25/B32/I11: kleine Kampf-Helfer. */
 	public static final dev.blazeutils.core.state.CombatCues.HitFeedback HIT_FEEDBACK = new dev.blazeutils.core.state.CombatCues.HitFeedback();
 	public static final dev.blazeutils.core.state.CombatCues.DemonProgress DEMON_PROGRESS = new dev.blazeutils.core.state.CombatCues.DemonProgress();
@@ -185,6 +189,7 @@ public final class BlazeUtils {
 		else LOG.warn("Selbsttest: {} Muster erkennen ihre Beispielzeile nicht: {}", selfTestFailures.size(), selfTestFailures);
 		applyTheme();
 		records = RecordStore.load();
+		RNG.restore(records.rngItem, records.rngStored);
 		if (records.signalWatch == null) records.signalWatch = new dev.blazeutils.core.perf.SignalWatch();
 		otherMods = dev.blazeutils.core.rules.ModCompat.installed(net.fabricmc.loader.api.FabricLoader.getInstance()::isModLoaded);
 		if (config.feature("D2")) PRICES.start();
@@ -221,6 +226,7 @@ public final class BlazeUtils {
 				minibossDone(MINIBOSS.poll(now(), true));
 				MINIBOSS.reset();
 				PILLARS.reset();
+				POISON.reset();
 			}
 
 			@Override
@@ -269,6 +275,7 @@ public final class BlazeUtils {
 				pendingAttReact = REACTIONS.attunementMean();
 				REACTIONS.reset();
 				PILLARS.reset();
+				POISON.reset();
 				pendingSummary = run;
 				pendingGhost = currentGhost;
 				pendingAt = now() + SUMMARY_DELAY_MS;
@@ -514,6 +521,15 @@ public final class BlazeUtils {
 				records.xpToNext = e.number();
 			} catch (NumberFormatException ignored) {
 			}
+		}
+		// D4: RNG-Meter (Zeile kommt nach jedem Slayer-Kill – nur im Blaze-Kontext übernehmen)
+		if (e.type() == ChatParser.Type.RNG_METER && TRACKER.blazeContext(now)) {
+			RNG.onStored(e.number());
+			records.rngStored = RNG.stored();
+		}
+		if (e.type() == ChatParser.Type.RNG_SET) {
+			RNG.onSelected(e.name());
+			records.rngItem = RNG.item();
 		}
 		if (e.type() == ChatParser.Type.MADDOX_TALK && TRACKER.blazeContext(now)) REMINDERS.onMaddox(now);
 		if (e.type() == ChatParser.Type.WRONG_ATTUNEMENT && TRACKER.current() != null) {
@@ -875,6 +891,7 @@ public final class BlazeUtils {
 		config = ConfigManager.loadConfig();   // ergänzt fehlende Werte wie beim Start
 		applyTheme();
 		records = rec;
+		RNG.restore(records.rngItem, records.rngStored);
 		if (records.signalWatch == null) records.signalWatch = new dev.blazeutils.core.perf.SignalWatch();
 		CARRY = carry != null ? carry : new dev.blazeutils.core.carry.CarryBook();
 		saveAll();
@@ -925,6 +942,7 @@ public final class BlazeUtils {
 		pillarVisible = pillarNow;
 		boolean ownBoss = run != null && TRACKER.state() == SlayerTracker.State.BOSS;
 		if (ownBoss) PILLARS.observe(now, SCAN.pillarSeconds);
+		POISON.observe(ownBoss && SCAN.poison, now);
 		if (ownBoss && pillarNow) tip("pillar");
 		// B25: Säule bei deinem Tempo nicht mehr zu schaffen → einmal pro Säule warnen
 		PILLAR_RESCUE.observe(now, ownBoss ? SCAN.pillarSeconds : -1, SCAN.pillarHits);
@@ -1004,5 +1022,12 @@ public final class BlazeUtils {
 	/** Monotone Uhr in ms für alle Zeitmessungen (A20). */
 	public static long now() {
 		return System.nanoTime() / 1_000_000L;
+	}
+
+	/** D4: Bosse bis zur RNG-Garantie (Schnitt gemessen, sonst Slayer-XP des aktuellen/letzten Tiers). */
+	public static int rngBossesLeft() {
+		var t = TRACKER.current() != null && TRACKER.current().tier() != null ? TRACKER.current().tier() : null;
+		double fallback = t != null ? t.slayerXp : 0;
+		return RNG.bossesLeft(0, fallback);
 	}
 }

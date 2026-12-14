@@ -102,6 +102,7 @@ public final class HudRenderer {
 						case "status" -> status(g, font, cfg);
 						case "perf" -> perf(g, font, cfg);
 						case "invworth" -> invWorth(g, font, cfg);
+						case "target" -> target(g, font, cfg);
 						default -> {
 						}
 					}
@@ -314,7 +315,20 @@ public final class HudRenderer {
 			int aura = dev.blazeutils.core.model.Aura.dps(tier.number, (double) hp / max);
 			if (aura > 0) info += " · Aura " + aura + "/s";
 		}
-		Ui.textCentered(g, font, info, w / 2f, 17, 1, Theme.TEXT_3);
+		// B9: Twilight-Arrow-Poison – Restzeit vorne, Aura weicht bei Platzmangel
+		int poisonLeft = BlazeUtils.POISON.secondsLeft(BlazeUtils.now());
+		if (previewAll && poisonLeft < 0) poisonLeft = 14;
+		if (cfg.feature("B9") && poisonLeft >= 0) {
+			String pz = "ᛤ " + (poisonLeft > 0 ? poisonLeft + "s" : "läuft");
+			if (font.width(pz + " · " + info) > w) info = next > 0 ? "Dämonen " + Fmt.shortNumber(next, cfg.germanNumbers) : info.split(" · ")[0];
+			int pw = font.width(pz + " · ");
+			int total = pw + font.width(info);
+			float x0 = w / 2f - total / 2f;
+			Ui.text(g, font, pz, x0, 17, 1, poisonLeft <= 3 ? Theme.WARN : Theme.GOOD, Ui.shadow);
+			Ui.text(g, font, " · " + info, x0 + font.width(pz), 17, 1, Theme.TEXT_3, Ui.shadow);
+		} else {
+			Ui.textCentered(g, font, info, w / 2f, 17, 1, Theme.TEXT_3);
+		}
 		// C13: Ghost-Vergleich mit dem HP-Verlauf der PB
 		var ghost = BlazeUtils.records().ghosts.get(tier.name());
 		if (cfg.feature("C13") && ghost != null && run != null && run.spawnAt() >= 0 && !run.inDemonPhase()) {
@@ -472,6 +486,42 @@ public final class HudRenderer {
 			b.append("◆ Miniboss möglich");
 		}
 		return b.toString();
+	}
+
+	/** B19: Mob unter dem Fadenkreuz – Name, Level, HP-Balken, Attunement. */
+	private static void target(GuiGraphicsExtractor g, Font font, BlazeConfig cfg) {
+		var t = dev.blazeutils.mc.TargetReader.visible() ? dev.blazeutils.mc.TargetReader.tag : null;
+		Attunement att = dev.blazeutils.mc.TargetReader.attunement;
+		int hits = dev.blazeutils.mc.TargetReader.hitsLeft;
+		if (t == null && previewAll) {
+			t = new dev.blazeutils.core.parse.MobTag(250, "Flare Demon", 4_500_000, 6_000_000);
+			att = Attunement.CRYSTAL;
+			hits = 6;
+		}
+		if (t == null) {
+			BOUNDS.remove("target");
+			return;
+		}
+		HudPos p = pos(cfg, "target");
+		String name = (t.level() > 0 ? "Lv" + t.level() + " " : "") + t.name();
+		String hp = Fmt.shortNumber(t.hp(), cfg.germanNumbers) + (t.maxHp() > 0 ? "/" + Fmt.shortNumber(t.maxHp(), cfg.germanNumbers) : "") + " ❤";
+		String attText = att == null ? null : att.name() + (hits >= 0 && att.isShield() ? " " + hits : "");
+		int w = Math.max(90, Math.max(font.width(name), font.width(hp) + (attText != null ? font.width(attText) + 8 : 0)));
+		int h = 9 + 4 + 10;
+		int sw = Math.round(w * p.scale), sh = Math.round(h * p.scale);
+		int[] at = place(p, sw, sh);
+		BOUNDS.put("target", new int[]{at[0], at[1], at[0] + sw, at[1] + sh});
+		background(g, cfg, at[0], at[1], sw, sh);
+		g.pose().pushMatrix();
+		g.pose().translate(at[0], at[1]);
+		g.pose().scale(p.scale, p.scale);
+		Ui.text(g, font, name, 0, 0, 1, p.color != 0 ? p.color : Theme.TEXT, Ui.shadow);
+		double f = t.fraction();
+		int col = f < 0 ? Theme.ACCENT : f < 0.25 ? Theme.BAD : f < 0.5 ? Theme.WARN : Theme.GOOD;
+		if (f >= 0) Ui.hairBar(g, 0, 10, w, f, col);
+		Ui.text(g, font, hp, 0, 13, 1, col, Ui.shadow);
+		if (attText != null) Ui.textRight(g, font, attText, w, 13, 1, att.color);
+		g.pose().popMatrix();
 	}
 
 	// ------------------------------------------------------------------ R8 Performance-Overlay
@@ -867,7 +917,9 @@ public final class HudRenderer {
 		boolean lvl = cfg.feature("L1") && (BlazeUtils.records().slayerLevel >= 0 || previewAll);
 		long mobCoins = previewAll && BlazeUtils.MOB_COINS.session() == 0 ? 84_200 : BlazeUtils.MOB_COINS.session();
 		boolean coins = cfg.feature("K10") && mobCoins > 0;
-		int lh = 10, w = 120, h = lh * (7 + (cfg.sessionGoal > 0 || previewAll ? 2 : 0) + (lvl ? 1 : 0) + (coins ? 1 : 0)) + 6;
+		var rng = BlazeUtils.RNG;
+		boolean rngRow = cfg.feature("D4") && (previewAll || !rng.item().isEmpty() && rng.progress(0) >= 0);
+		int lh = 10, w = 120, h = lh * (7 + (cfg.sessionGoal > 0 || previewAll ? 2 : 0) + (lvl ? 1 : 0) + (coins ? 1 : 0) + (rngRow ? 1 : 0)) + 6;
 		int[] at = place(p, Math.round(w * s), Math.round(h * s));
 		BOUNDS.put("session", new int[]{at[0], at[1], at[0] + Math.round(w * s), at[1] + Math.round(h * s)});
 		background(g, cfg, at[0], at[1], Math.round(w * s), Math.round(h * s));
@@ -896,6 +948,18 @@ public final class HudRenderer {
 			row(g, font, "Profit/h", Fmt.shortNumber(perHour, cfg.germanNumbers), w, y += lh);
 		}
 		if (coins) row(g, font, "Mob-Coins", Fmt.shortNumber(mobCoins, cfg.germanNumbers), w, y += lh); // K10
+		// D4: RNG-Meter „RNG Duplex I   62 % ~38“
+		if (rngRow) {
+			boolean demo = previewAll && rng.item().isEmpty();
+			String item = demo ? "Duplex I" : rng.item().replace("Enchanted Book (", "").replace(")", "");
+			double pr = demo ? 0.62 : rng.progress(0);
+			int left = demo ? 38 : BlazeUtils.rngBossesLeft();
+			String val = Math.round(pr * 100) + " %" + (left >= 0 ? " ~" + left : "");
+			String label = font.plainSubstrByWidth("RNG " + item, w - font.width(val) - 6);
+			y += lh;
+			Ui.text(g, font, label, 0, y, 1, Theme.TEXT_2, Ui.shadow);
+			Ui.textRight(g, font, val, w, y, 1, pr >= 1 ? Theme.GOOD : 0xFFE879F9);
+		}
 		long gummy = BlazeUtils.GUMMY.remaining(BlazeUtils.now());
 		if (gummy > 0 && cfg.feature("E2")) {
 			Ui.text(g, font, "Smoldering", 0, y + lh, 1, Theme.TEXT_2, Ui.shadow);
