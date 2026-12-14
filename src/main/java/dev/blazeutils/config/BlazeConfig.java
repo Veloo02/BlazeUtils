@@ -10,7 +10,7 @@ import java.util.Map;
  * Bei Änderungen am Aufbau {@link #schemaVersion} erhöhen und in {@link ConfigManager#migrate} nachziehen (A11).
  */
 public final class BlazeConfig {
-	public static final int CURRENT_SCHEMA = 1;
+	public static final int CURRENT_SCHEMA = 2;
 
 	public int schemaVersion = CURRENT_SCHEMA;
 
@@ -198,7 +198,18 @@ public final class BlazeConfig {
 		c.features.put("F7", true);   // Knöpfe in eigenen Chatzeilen
 		c.features.put("B13", false); // Boss-Kompaktzeile (Alternative zum Boss-Panel)
 		c.hud.put("bossline", new HudPos(Anchor.TOP_CENTER, 0, 4, 1.0f));
+		panelsOff(c);
 		return c;
+	}
+
+	/** Große Warnungen und Hinweise sind keine Panels: sie erscheinen nur, wenn eine Warnung eingeschaltet ist. */
+	public static final java.util.Set<String> ALWAYS_ON = java.util.Set.of("I1", "I1b");
+
+	/** Wunsch des Nutzers: alle HUD-Panels standardmäßig aus – man schaltet einzeln ein, was man sehen will. */
+	public static void panelsOff(BlazeConfig c) {
+		for (String[] e : HUD_ELEMENTS.values()) {
+			if (!ALWAYS_ON.contains(e[0])) c.features.put(e[0], false);
+		}
 	}
 
 	public boolean feature(String id) {

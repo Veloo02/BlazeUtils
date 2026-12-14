@@ -15,6 +15,8 @@ public final class Profiles {
 	/** Werden von Profilen nie verändert (Wunsch des Nutzers bzw. Geschmackssache). */
 	static final List<String> KEEP = List.of("B6", "B17");
 	/** Minimal: nur Attunement, Phase (Boss-Panel) und große Warnungen. */
+	/** Empfohlene Panels für „Standard“: Attunement, Boss, Dämonen, Splits, Spawn, Session. */
+	public static final List<String> RECOMMENDED = List.of("B1", "B3", "B4", "C1", "H1", "C3");
 	static final List<String> MINIMAL_ON = List.of("B1", "B2", "B3", "I1", "G0", "B7", "B31", "E15", "E2");
 
 	private Profiles() {
@@ -25,17 +27,15 @@ public final class Profiles {
 		BlazeConfig def = BlazeConfig.defaults();
 		Map<String, Boolean> next = new LinkedHashMap<>(def.features);
 		switch (name) {
-			case "Standard" -> {
-			}
+			case "Standard" -> RECOMMENDED.forEach(id -> next.put(id, true));
 			case "Minimal" -> next.replaceAll((id, v) -> MINIMAL_ON.contains(id));
 			case "Alles" -> next.replaceAll((id, v) -> true);
 			case "Carry" -> {
+				RECOMMENDED.forEach(id -> next.put(id, true));
 				next.put("J1", true);
 				next.put("J3", true);
 			}
-			case "Streamer" -> {
-				// wie Standard, nur größer (siehe unten)
-			}
+			case "Streamer" -> RECOMMENDED.forEach(id -> next.put(id, true)); // wie Standard, nur größer (siehe unten)
 			case CUSTOM -> {
 				if (cfg.customProfile == null || cfg.customProfile.isEmpty()) return false;
 				next.putAll(cfg.customProfile);

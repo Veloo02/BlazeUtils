@@ -33,6 +33,8 @@ public final class HudRenderer {
 	private static final long SHOW_AFTER_RUN_MS = 15_000;
 	/** Im HUD-Editor alle Panels mit Beispieldaten zeigen. */
 	public static boolean previewAll;
+	/** Einrichtungs-Assistent: Vorschau mit Beispieldaten, aber nur für eingeschaltete Elemente. */
+	public static boolean previewOnlyEnabled;
 	/** F2 Fokus-Modus: nur diese Elemente bleiben sichtbar. */
 	public static final java.util.Set<String> FOCUS_ELEMENTS = java.util.Set.of("attunement", "pillar", "boss", "bossline", "alert");
 	/** F2: per Taste umgeschaltet. */
@@ -73,10 +75,12 @@ public final class HudRenderer {
 			for (var e : BlazeConfig.HUD_ELEMENTS.entrySet()) {
 				String name = e.getKey();
 				boolean on = cfg.feature(e.getValue()[0]) && (!focus || FOCUS_ELEMENTS.contains(name));
-				if (!on && !previewAll) {
+				if (!on && (!previewAll || previewOnlyEnabled)) {
 					BOUNDS.remove(name);
 					continue;
 				}
+				// Spawn- und Boss-Panel teilen sich den Platz (nie gleichzeitig) – in der Vorschau nur das Boss-Panel
+				if (previewOnlyEnabled && name.equals("spawn") && cfg.feature("B3")) continue;
 				style(pos(cfg, name));
 				long t0 = System.nanoTime();
 				try {

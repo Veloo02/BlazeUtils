@@ -18,28 +18,28 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * A15 Erst-Start-Assistent: (1) Willkommen + Regel-Hinweis, (2) Layout wählen mit Vorschau, (3) Chat-Filter und Zahlenformat.
+ * A15 Erst-Start-Assistent: (1) Willkommen + Regel-Hinweis, (2) Anzeigen einzeln wählen mit Vorschau, (3) Chat-Filter und Zahlenformat.
  * Erscheint einmal beim ersten Betreten einer Welt; später über {@code /blazeutils setup} oder das Menü.
  */
 public class SetupScreen extends Screen {
 	private static final int W = 260, H = 170;
-	private static final String[] LAYOUTS = {"Standard", "Minimal", "Alles"};
-	private static final String[] LAYOUT_DESC = {
-			"Splits, Boss-Panel, Attunement, Session – empfohlen",
-			"Nur Attunement, Phase und große Warnungen",
-			"Jede Anzeige an (Fire Pillar bleibt, wie du sie hast)"};
+	/** Auswählbare Panels: Feature-ID, Name. */
+	private static final String[][] CHOICES = {
+			{"B1", "Attunement"}, {"B3", "Boss-HP & Phase"},
+			{"B4", "Dämonen"}, {"B6", "Fire Pillar"},
+			{"H1", "Spawn-Fortschritt"}, {"C1", "Splits"},
+			{"C3", "Session"}, {"F12", "Statuszeile"},
+			{"B13", "Boss-Kompaktzeile"}, {"H5", "Miniboss"},
+			{"J3", "Carry"}};
 
 	private record Hit(int x1, int y1, int x2, int y2, Runnable action) {
 	}
 
 	private final List<Hit> hits = new ArrayList<>();
 	private int page;
-	private int layout;
 
 	public SetupScreen() {
 		super(Component.literal("BlazeUtils einrichten"));
-		String current = BlazeUtils.config().profile;
-		for (int i = 0; i < LAYOUTS.length; i++) if (LAYOUTS[i].equals(current)) layout = i;
 	}
 
 	@Override
@@ -55,9 +55,11 @@ public class SetupScreen extends Screen {
 		Font font = Minecraft.getInstance().font;
 		BlazeConfig cfg = BlazeUtils.config();
 		HudRenderer.previewAll = page == 1;
+		HudRenderer.previewOnlyEnabled = page == 1;
 
-		int x1 = (width - W) / 2, y1 = page == 1 ? height - H - 8 : (height - H) / 2;
-		int x2 = x1 + W, y2 = y1 + H;
+		int w = page == 1 ? 290 : W, h = page == 1 ? 196 : H;
+		int x1 = (width - w) / 2, y1 = page == 1 ? height - h - 8 : (height - h) / 2;
+		int x2 = x1 + w, y2 = y1 + h;
 		Ui.pixelRect(g, x1, y1, x2, y2, Theme.BG_RAISED);
 		Ui.text(g, font, "BLAZE", x1 + 10, y1 + 9, 1, Theme.ACCENT, true);
 		Ui.text(g, font, "UTILS", x1 + 10 + font.width("BLAZE"), y1 + 9, 1, Theme.TEXT, true);
@@ -82,21 +84,26 @@ public class SetupScreen extends Screen {
 				}
 			}
 			case 1 -> {
-				Ui.text(g, font, "Welche Anzeigen? (Vorschau oben)", x1 + 10, y, 1, Theme.TEXT, false);
-				y += 16;
-				for (int i = 0; i < LAYOUTS.length; i++) {
-					boolean sel = i == layout;
-					boolean hover = Ui.inside(mx, my, x1 + 8, y, x2 - 8, y + 24);
-					Ui.pixelRect(g, x1 + 8, y, x2 - 8, y + 24, sel ? Theme.ACCENT_DIM : hover ? Theme.BG_HOVER : Theme.BG_INPUT);
-					Ui.text(g, font, LAYOUTS[i], x1 + 14, y + 3, 1, sel ? Theme.TEXT : Theme.TEXT_2, false);
-					Ui.text(g, font, LAYOUT_DESC[i], x1 + 14, y + 13, 1, Theme.TEXT_3, false);
-					final int idx = i;
-					hits.add(new Hit(x1 + 8, y, x2 - 8, y + 24, () -> {
-						layout = idx;
-						Profiles.apply(cfg, LAYOUTS[idx]);
-					}));
-					y += 27;
+				Ui.text(g, font, "Welche Anzeigen willst du sehen?", x1 + 10, y, 1, Theme.TEXT, false);
+				Ui.text(g, font, "Vorschau oben · später: Menü › Einstellungen › HUD", x1 + 10, y + 11, 1, Theme.TEXT_3, false);
+				y += 26;
+				int colW = (x2 - x1 - 20) / 2;
+				for (int i = 0; i < CHOICES.length; i++) {
+					String id = CHOICES[i][0];
+					int cx = x1 + 8 + (i % 2) * (colW + 4), cy = y + (i / 2) * 17;
+					boolean on = cfg.feature(id);
+					boolean hover = Ui.inside(mx, my, cx, cy, cx + colW, cy + 15);
+					Ui.pixelRect(g, cx, cy, cx + colW, cy + 15, on ? Theme.ACCENT_DIM : hover ? Theme.BG_HOVER : Theme.BG_INPUT);
+					g.fill(cx + 4, cy + 4, cx + 11, cy + 11, on ? Theme.ACCENT : Theme.LINE_STRONG);
+					Ui.text(g, font, CHOICES[i][1], cx + 15, cy + 4, 1, on ? Theme.TEXT : Theme.TEXT_2, false);
+					hits.add(new Hit(cx, cy, cx + colW, cy + 15, () -> cfg.features.put(id, !cfg.feature(id))));
 				}
+				y += ((CHOICES.length + 1) / 2) * 17 + 2;
+				button(g, font, mx, my, x1 + 8, y, x1 + 98, y + 14, "Empfohlen", false, () -> {
+					BlazeConfig.panelsOff(cfg);
+					for (String id : Profiles.RECOMMENDED) cfg.features.put(id, true);
+				});
+				button(g, font, mx, my, x1 + 102, y, x1 + 172, y + 14, "Keine", false, () -> BlazeConfig.panelsOff(cfg));
 			}
 			default -> {
 				Ui.text(g, font, "Chat und Zahlen", x1 + 10, y, 1, Theme.TEXT, false);
@@ -159,6 +166,7 @@ public class SetupScreen extends Screen {
 	@Override
 	public void onClose() {
 		HudRenderer.previewAll = false;
+		HudRenderer.previewOnlyEnabled = false;
 		// Auch mit ESC gilt der Assistent als gesehen – er soll nicht bei jedem Start wiederkommen
 		BlazeUtils.config().setupDone = true;
 		ConfigManager.saveConfig(BlazeUtils.config());

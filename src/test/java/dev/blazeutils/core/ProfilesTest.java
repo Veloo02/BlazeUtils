@@ -65,4 +65,20 @@ class ProfilesTest {
 		assertFalse(Profiles.apply(c, "Quatsch"));
 		assertEquals(before, c.features);
 	}
+
+	@Test
+	void allPanelsOffByDefault() {
+		BlazeConfig c = BlazeConfig.defaults();
+		for (String[] e : BlazeConfig.HUD_ELEMENTS.values()) {
+			assertEquals(BlazeConfig.ALWAYS_ON.contains(e[0]), c.feature(e[0]), e[1]);
+		}
+	}
+
+	@Test
+	void standardTurnsOnRecommendedPanels() {
+		BlazeConfig c = BlazeConfig.defaults();
+		Profiles.apply(c, "Standard");
+		for (String id : Profiles.RECOMMENDED) assertTrue(c.feature(id), id);
+		assertFalse(c.feature("F12"));
+	}
 }

@@ -68,8 +68,11 @@ public final class SidebarParser {
 			Matcher sm = SERVER.matcher(line);
 			if (sm.find()) server = Optional.of(sm.group(1));
 
-			if (line.equals(QUEST_HEADER) && i + 1 < rawLines.size()) {
-				String bossLine = Text.clean(rawLines.get(i + 1));
+			if (line.startsWith(QUEST_HEADER) && boss.isEmpty()) {
+				// Bossname steht direkt darunter; zur Sicherheit leere Zeilen überspringen.
+				int j = i + 1;
+				while (j < rawLines.size() && Text.clean(rawLines.get(j)).isEmpty()) j++;
+				String bossLine = j < rawLines.size() ? Text.clean(rawLines.get(j)) : "";
 				for (String b : SLAYER_BOSSES) {
 					if (bossLine.startsWith(b)) {
 						boss = Optional.of(b);
@@ -78,23 +81,26 @@ public final class SidebarParser {
 						break;
 					}
 				}
-				String progress = i + 2 < rawLines.size() ? Text.clean(rawLines.get(i + 2)) : "";
 				if (boss.isPresent()) {
 					state = QuestState.UNKNOWN;
-					Matcher xm = PROGRESS.matcher(progress);
-					Matcher km = KILLS.matcher(progress);
-					if (progress.equals("Slay the boss!")) {
-						state = QuestState.BOSS;
-					} else if (progress.equals("Boss slain!")) {
-						state = QuestState.SLAIN;
-					} else if (xm.find()) {
-						state = QuestState.SPAWNING;
-						cur = Numbers.parseShortLong(xm.group(1), -1);
-						max = Numbers.parseShortLong(xm.group(2), -1);
-					} else if (km.find()) {
-						state = QuestState.SPAWNING;
-						cur = Numbers.parseShortLong(km.group(1), -1);
-						max = Numbers.parseShortLong(km.group(2), -1);
+					// Fortschritt: in den nächsten Zeilen suchen (meist direkt danach).
+					for (int k = j + 1; k < Math.min(rawLines.size(), j + 4) && state == QuestState.UNKNOWN; k++) {
+						String progress = Text.clean(rawLines.get(k));
+						Matcher xm = PROGRESS.matcher(progress);
+						Matcher km = KILLS.matcher(progress);
+						if (progress.startsWith("Slay the boss")) {
+							state = QuestState.BOSS;
+						} else if (progress.startsWith("Boss slain")) {
+							state = QuestState.SLAIN;
+						} else if (xm.find()) {
+							state = QuestState.SPAWNING;
+							cur = Numbers.parseShortLong(xm.group(1), -1);
+							max = Numbers.parseShortLong(xm.group(2), -1);
+						} else if (km.find()) {
+							state = QuestState.SPAWNING;
+							cur = Numbers.parseShortLong(km.group(1), -1);
+							max = Numbers.parseShortLong(km.group(2), -1);
+						}
 					}
 				}
 			}

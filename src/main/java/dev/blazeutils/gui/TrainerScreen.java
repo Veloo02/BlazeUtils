@@ -159,7 +159,7 @@ public class TrainerScreen extends Screen {
 
 	@Override
 	public void onClose() {
-		Minecraft.getInstance().gui.setScreen(new SettingsScreen(10));
+		Minecraft.getInstance().gui.setScreen(new SettingsScreen(SettingsScreen.PAGE_EXTRAS, 0));
 	}
 
 	/** Für die Statuszeile im Menü. */

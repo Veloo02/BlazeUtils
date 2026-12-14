@@ -41,7 +41,7 @@ public class SettingsScreen extends Screen {
 	private static final int ROW_H = 26;
 	private static final int HEADER_ROW_H = 18;
 
-	private enum Kind { HEADER, TOGGLE, BUTTON, CYCLE, TEXT, INPUT }
+	private enum Kind { HEADER, FOLD, TOGGLE, BUTTON, CYCLE, TEXT, INPUT }
 
 	private record Item(Kind kind, String label, String desc, BooleanSupplier get, Consumer<Boolean> set,
 						Runnable action, Supplier<String> value) {
@@ -55,9 +55,29 @@ public class SettingsScreen extends Screen {
 	private static int chanceIdx = 2;
 	/** M3: Tier-Filter im Lexikon (0 = alle). */
 	private static int lexiconTier = 4;
-	private static final String[] CATEGORIES = {"Übersicht", "Kampf", "Splits & Session", "Chat-Filter", "Drops im Chat", "Vorbereitung", "Oberfläche", "Profit", "Runs", "Carry", "Regeln & Hilfe"};
+	/** Alte Bereichs-Nummern (vor dem Umbau), nur noch intern für die Inhalte. */
+	private static final int OLD_OVERVIEW = 0, OLD_FIGHT = 1, OLD_SPLITS = 2, OLD_CHAT = 3, OLD_DROPS = 4, OLD_PREP = 5, OLD_UI = 6,
+			OLD_PROFIT = 7, OLD_RUNS = 8, OLD_CARRY = 9, OLD_HELP = 10;
+
+	/** Hauptseiten links, je Seite optionale Unter-Tabs oben. */
+	private static final String[] PAGES = {"Kampf", "Spawn", "Chat", "Statistik", "Einstellungen", "Extras"};
+	private static final String[] PAGE_ICONS = {"⚔", "⌛", "✉", "☰", "⚙", "★"};
+	private static final String[][] TABS = {
+			{},
+			{},
+			{"Meldungen", "Drops"},
+			{"Überblick", "Splits & Session", "Profit", "Runs"},
+			{"Allgemein", "HUD", "Diagnose", "Regeln & Hilfe"},
+			{"Training", "Carry"},
+	};
+	public static final int PAGE_KAMPF = 0, PAGE_SPAWN = 1, PAGE_CHAT = 2, PAGE_STATS = 3, PAGE_SETTINGS = 4, PAGE_EXTRAS = 5;
 
 	private int category;
+	private int tab;
+	/** Aufgeklappte „Mehr …“-Bereiche (Schlüssel: Seite/Tab/Titel), bleiben für die Spielsitzung gemerkt. */
+	private static final java.util.Set<String> EXPANDED = new java.util.HashSet<>();
+	/** Beschreibung der Zeile unter der Maus (unten eingeblendet, falls abgeschnitten). */
+	private String hoveredDesc;
 	/** C11: Filter und aufgeklappter Run in der Run-Historie. */
 	private int runTierFilter;
 	private long expandedRun = -1;
@@ -110,14 +130,287 @@ public class SettingsScreen extends Screen {
 		super(Component.literal("BlazeUtils"));
 	}
 
-	public SettingsScreen(int category) {
+	public SettingsScreen(int page) {
+		this(page, 0);
+	}
+
+	public SettingsScreen(int page, int tab) {
 		this();
-		this.category = Math.max(0, Math.min(CATEGORIES.length - 1, category));
+		this.category = Math.max(0, Math.min(PAGES.length - 1, page));
+		this.tab = Math.max(0, Math.min(Math.max(0, TABS[this.category].length - 1), tab));
+	}
+
+	// ------------------------------------------------------------------ Seiten (neuer Aufbau)
+
+	/** Inhalt einer Seite/eines Tabs: Wichtiges oben, Seltenes unter „Mehr …“ eingeklappt. */
+	private List<Item> items(int page, int t) {
+		BlazeConfig cfg = BlazeUtils.config();
+		List<Item> l = new ArrayList<>();
+		String key = page + "/" + t + "/";
+		switch (page) {
+			case PAGE_KAMPF -> {
+				List<Item> f = legacy(OLD_FIGHT);
+				l.add(header("Anzeigen"));
+				l.addAll(pick(f, "Attunement groß + Vorschau", "Boss-HP & Phase", "Dämonen-Panel", "Dolch-Hinweis", "Fire-Pillar-Countdown"));
+				l.add(more("Mehr Anzeigen"));
+				l.addAll(pick(f, "Statuszeile", "Boss-Kompaktzeile", "Säulen-Trefferbalken"));
+				l.add(header("Warnungen"));
+				l.addAll(pick(f, "Fire-Pits-Warnung", "Phasenwechsel-Banner", "Wenig Leben", "Grenze für „Wenig Leben“"));
+				l.add(more("Mehr Warnungen"));
+				l.addAll(pick(f, "Rare-Drop-Feier", "Inventar voll", "Fadenkreuz-Markierung", "Bildschirmrand-Puls"));
+				l.addAll(section(f, "Boss-Panel"));
+				l.addAll(section(f, "Kampf-Helfer"));
+				return folds(l, key, "Boss-Panel", "Kampf-Helfer");
+			}
+			case PAGE_SPAWN -> {
+				List<Item> f = legacy(OLD_FIGHT);
+				l.add(header("Anzeigen"));
+				l.addAll(pick(f, "Boss gleich da", "Spawn-Zwischenzeiten", "Mob-Zähler"));
+				l.add(more("Mehr Anzeigen"));
+				l.addAll(pick(f, "Spawn-Kompaktbalken", "Kill-Combo", "Spawn-Tempo-Trend", "„Miniboss möglich“"));
+				List<Item> prep = legacy(OLD_PREP);
+				l.addAll(moreAfter(prep, "Warnung ohne Smoldering", "Mehr Vorbereitung"));
+				return folds(l, key, "Eigene Checkliste");
+			}
+			case PAGE_CHAT -> {
+				if (t == 0) return folds(legacy(OLD_CHAT), key, "Vorschau", "Optionen");
+				return folds(legacy(OLD_DROPS), key, "Chance auf");
+			}
+			case PAGE_STATS -> {
+				switch (t) {
+					case 0 -> {
+						List<Item> o = legacy(OLD_OVERVIEW);
+						l.addAll(intro(o));
+						for (String h : new String[]{"Aktuelle Session", "Bestzeiten", "Letzte Runs", "Statistik (alle", "Seit Installation", "Wann du",
+								"Drops pro 100", "Drop-Chronik", "Jahresrückblick", "Trockenphasen", "Erfolge"}) l.addAll(section(o, h));
+						return folds(l, key, "Statistik (alle", "Seit Installation", "Wann du", "Drops pro 100", "Drop-Chronik", "Jahresrückblick",
+								"Trockenphasen", "Erfolge");
+					}
+					case 1 -> {
+						List<Item> sp = legacy(OLD_SPLITS);
+						sp = moreAfter(sp, "Layout", "Mehr Splits-Optionen");
+						sp = moreAfter(sp, "Slayer-Level", "Mehr Session-Optionen");
+						return folds(sp, key, "Analyse", "Fail-Analyse", "Sessions", "Ziele", "Sicherung", "Bestzeiten zurücksetzen");
+					}
+					case 2 -> {
+						List<Item> pr = legacy(OLD_PROFIT);
+						pr = moreAfter(pr, "Profit-Tracker", "Mehr Profit-Optionen");
+						return folds(pr, key, "Tier-Vergleich", "Loot dieser Session");
+					}
+					default -> {
+						return folds(legacy(OLD_RUNS), key, "Setups", "Top 10");
+					}
+				}
+			}
+			case PAGE_SETTINGS -> {
+				switch (t) {
+					case 0 -> {
+						ChatFilterSettings chat = cfg.chat;
+						List<Item> ui = legacy(OLD_UI);
+						List<Item> f = legacy(OLD_FIGHT);
+						l.add(header("Schnellschalter"));
+						l.add(toggle("HUD anzeigen", "Alle BlazeUtils-Anzeigen an/aus", () -> cfg.hudEnabled, v -> cfg.hudEnabled = v));
+						l.add(toggle("Chat-Filter", "Slayer-Meldungen und häufige Drops ausblenden", () -> chat.enabled, v -> chat.enabled = v));
+						l.addAll(pick(f, "Töne", "Lautstärke", "Töne testen"));
+						l.add(header("Darstellung"));
+						l.addAll(pick(ui, "Farben für gut/schlecht", "Deutsches Zahlenformat", "Knopf im Pausenmenü"));
+						l.add(more("Barrierefreiheit"));
+						l.addAll(pick(ui, "Großschrift", "Hoher Kontrast", "Animationen reduzieren", "Untertitel für Töne"));
+						l.addAll(section(ui, "Profil"));
+						l.addAll(section(ui, "Fokus-Modus"));
+						return folds(l, key, "Fokus-Modus");
+					}
+					case 1 -> {
+						List<Item> ui = legacy(OLD_UI);
+						l.add(header("HUD"));
+						l.add(button("HUD bearbeiten", "Elemente verschieben (ziehen), Größe (Mausrad), Farbe, an/aus", () -> BlazeUtilsClient.open(new HudEditorScreen(this))));
+						l.addAll(pick(ui, "Layout-Vorlage", "Hintergrund hinter Panels"));
+						l.add(button("Alle HUD-Elemente aus", "Danach einzeln einschalten, was du willst", () -> {
+							for (var e : BlazeConfig.HUD_ELEMENTS.values()) cfg.features.put(e[0], false);
+						}));
+						l.addAll(section(ui, "HUD-Elemente"));
+						l.add(header("Ausprobieren (ohne Boss)"));
+						l.addAll(pick(ui, "Alle Anzeigen 10 s zeigen (Demo)", "Kampf simulieren (T4, 4× schnell)"));
+						l.add(more("Mehr Tests"));
+						l.addAll(pick(ui, "Warnung testen", "Rare-Drop-Feier testen"));
+						return folds(l, key);
+					}
+					case 2 -> {
+						addDiagnosis(l);
+						List<Item> h = legacy(OLD_HELP);
+						l.addAll(section(h, "Fehlersuche"));
+						l.addAll(section(h, "Letzte Warnungen"));
+						l.addAll(section(h, "Muster-Tester"));
+						return folds(l, key, "Letzte Warnungen", "Muster-Tester");
+					}
+					default -> {
+						List<Item> h = legacy(OLD_HELP);
+						for (String s : new String[]{"Hilfe", "Was der Mod darf", "Andere Mods", "Warum ist das erlaubt?"}) l.addAll(section(h, s));
+						return folds(l, key, "Warum ist das erlaubt?");
+					}
+				}
+			}
+			default -> {
+				if (t == 0) {
+					List<Item> h = legacy(OLD_HELP);
+					for (String s : new String[]{"Training", "Mechanik-Lexikon", "Glossar"}) l.addAll(section(h, s));
+					return folds(l, key, "Mechanik-Lexikon", "Glossar");
+				}
+				List<Item> c = legacy(OLD_CARRY);
+				c = moreAfter(c, "Carry-Bosse automatisch zählen", "Mehr Carry-Funktionen");
+				return folds(c, key, "Carry-Einnahmen", "Preisrechner");
+			}
+		}
+	}
+
+	/** „Was sieht die Mod?“ – live, damit man ohne Dump sieht, warum ein HUD fehlt. */
+	private static void addDiagnosis(List<Item> l) {
+		Minecraft mc = Minecraft.getInstance();
+		l.add(header("Was sieht die Mod gerade?"));
+		if (mc.level == null) {
+			l.add(text("Keine Welt geladen."));
+			return;
+		}
+		String title = dev.blazeutils.mc.SidebarReader.title(mc);
+		List<String> lines = dev.blazeutils.mc.SidebarReader.rawLines(mc);
+		boolean sb = dev.blazeutils.mc.SidebarReader.onSkyBlock(mc);
+		var info = dev.blazeutils.core.parse.SidebarParser.parse(lines);
+		BlazeConfig cfg = BlazeUtils.config();
+		l.add(text(ok(sb) + " SkyBlock erkannt" + (title.isBlank() ? "  (keine Sidebar)" : "  (Titel: „" + dev.blazeutils.core.text.Text.clean(title) + "“)")));
+		l.add(text(ok(cfg.hudEnabled) + " HUD eingeschaltet"));
+		int on = 0;
+		for (var e : BlazeConfig.HUD_ELEMENTS.values()) if (cfg.feature(e[0])) on++;
+		l.add(text(ok(on > 0) + " HUD-Elemente an: " + on + " von " + BlazeConfig.HUD_ELEMENTS.size() + (on == 0 ? "  → Einstellungen › HUD" : "")));
+		l.add(text(ok(info.bossName().isPresent()) + " Slayer-Quest in der Sidebar"
+				+ info.bossName().map(b -> ": " + b + info.tier().map(x -> " T" + x.number).orElse("")).orElse("")));
+		if (info.bossName().isPresent()) {
+			l.add(text(ok(info.isBlazeQuest()) + " Blaze-Quest  ·  Zustand: " + switch (info.state()) {
+				case SPAWNING -> "Spawnphase" + (info.xpMax() > 0 ? " " + info.xpCurrent() + "/" + info.xpMax() : "");
+				case BOSS -> "Boss lebt";
+				case SLAIN -> "Boss besiegt";
+				case UNKNOWN -> "unbekannt (Zeile unter dem Boss nicht erkannt)";
+				default -> "–";
+			}));
+		}
+		var run = BlazeUtils.TRACKER.current();
+		l.add(text(ok(run != null) + " Tracker: " + BlazeUtils.TRACKER.state() + (run == null ? "  (startet mit der Blaze-Quest)" : "")));
+		l.add(text("Gebiet: " + info.area().orElse("–") + "   ·   Sidebar-Zeilen: " + lines.size()));
+		l.add(more("Sidebar-Zeilen (bereinigt)"));
+		for (String line : lines) {
+			String c = dev.blazeutils.core.text.Text.clean(line);
+			if (!c.isEmpty()) l.add(text("   " + c));
+		}
+		l.add(header("Für Fehlerberichte"));
+		l.add(button("Debug-Dump speichern", "Sidebar, Namensschilder, Chat → config/blazeutils/dumps/ (am besten während einer Blaze-Quest)", () -> {
+			var file = DumpWriter.write(Minecraft.getInstance());
+			BlazeUtils.flash(file != null ? "Dump gespeichert" : "Dump fehlgeschlagen", 3_000);
+		}));
+		l.add(button("Diagnose kopieren", "Versionen, aktive Features, andere Mods, letzte Fehler → Zwischenablage (ohne Spielername)", () -> {
+			Minecraft.getInstance().keyboardHandler.setClipboard(BlazeUtils.diagnoseText());
+			BlazeUtils.flash("Diagnose kopiert", 3_000);
+		}));
+	}
+
+	private static String ok(boolean b) {
+		return b ? "✔" : "✘";
+	}
+
+	/** Einklappbarer Bereich; alles bis zur nächsten Überschrift gehört dazu. */
+	private static Item more(String label) {
+		return new Item(Kind.FOLD, label, "", null, null, null, null);
+	}
+
+	/** Items vor der ersten Überschrift. */
+	private static List<Item> intro(List<Item> src) {
+		List<Item> out = new ArrayList<>();
+		for (Item it : src) {
+			if (it.kind == Kind.HEADER || it.kind == Kind.FOLD) break;
+			out.add(it);
+		}
+		return out;
+	}
+
+	/** Überschrift (Anfang passt) samt Inhalt bis zur nächsten Überschrift, leer wenn nicht vorhanden. */
+	private static List<Item> section(List<Item> src, String headerPrefix) {
+		List<Item> out = new ArrayList<>();
+		boolean in = false;
+		for (Item it : src) {
+			if (it.kind == Kind.HEADER) {
+				if (in) break;
+				in = it.label.startsWith(headerPrefix);
+			}
+			if (in) out.add(it);
+		}
+		return out;
+	}
+
+	/** Einzelne Bedien-Zeilen nach Namen, in der angegebenen Reihenfolge. */
+	private static List<Item> pick(List<Item> src, String... labels) {
+		List<Item> out = new ArrayList<>();
+		for (String label : labels) {
+			for (Item it : src) {
+				if (it.kind != Kind.HEADER && it.kind != Kind.TEXT && it.label.equals(label)) {
+					out.add(it);
+					break;
+				}
+			}
+		}
+		return out;
+	}
+
+	/** Fügt nach der Zeile {@code label} ein „Mehr …“ ein: der Rest dieses Abschnitts ist eingeklappt. */
+	private static List<Item> moreAfter(List<Item> src, String label, String moreLabel) {
+		List<Item> out = new ArrayList<>(src.size() + 1);
+		boolean done = false;
+		for (int i = 0; i < src.size(); i++) {
+			Item it = src.get(i);
+			out.add(it);
+			if (!done && it.kind != Kind.HEADER && it.label.equals(label)) {
+				done = true;
+				boolean restInSection = i + 1 < src.size() && src.get(i + 1).kind != Kind.HEADER;
+				if (restInSection) out.add(more(moreLabel));
+			}
+		}
+		return out;
+	}
+
+	/**
+	 * Wandelt die genannten Überschriften in einklappbare Bereiche und blendet eingeklappte Inhalte aus.
+	 * Aufklapp-Zustand pro Seite/Tab/Titel in {@link #EXPANDED}.
+	 */
+	private List<Item> folds(List<Item> src, String key, String... foldPrefixes) {
+		if (flat) return src;
+		List<Item> out = new ArrayList<>(src.size());
+		boolean hidden = false;
+		for (Item it : src) {
+			boolean fold = it.kind == Kind.FOLD;
+			if (it.kind == Kind.HEADER) {
+				for (String p : foldPrefixes) if (it.label.startsWith(p)) fold = true;
+			}
+			if (fold) {
+				String id = key + foldKey(it.label);
+				boolean open = EXPANDED.contains(id);
+				hidden = !open;
+				out.add(new Item(Kind.FOLD, it.label, it.kind == Kind.HEADER ? "section" : "", () -> open, null, () -> {
+					if (!EXPANDED.remove(id)) EXPANDED.add(id);
+				}, null));
+				continue;
+			}
+			if (it.kind == Kind.HEADER) hidden = false;
+			if (!hidden) out.add(it);
+		}
+		return out;
+	}
+
+	/** Zähler wie „(3/12)“ aus dem Titel entfernen, damit der Aufklapp-Zustand stabil bleibt. */
+	private static String foldKey(String label) {
+		int i = label.indexOf(" (");
+		return i > 0 ? label.substring(0, i) : label;
 	}
 
 	// ------------------------------------------------------------------ Inhalt
 
-	private List<Item> items(int cat) {
+	private List<Item> legacy(int cat) {
 		BlazeConfig cfg = BlazeUtils.config();
 		ChatFilterSettings chat = cfg.chat;
 		List<Item> l = new ArrayList<>();
@@ -1036,7 +1329,7 @@ public class SettingsScreen extends Screen {
 				}));
 				l.add(header("Hilfe"));
 				l.add(text("Menü öffnen: Taste (Steuerung → BlazeUtils) oder /blazeutils · alle Befehle: /blazeutils help"));
-				l.add(text("Probleme? „Debug-Dump speichern“ in der Übersicht und die Datei weitergeben."));
+				l.add(text("Probleme? Einstellungen › Diagnose › „Debug-Dump speichern“ und die Datei weitergeben."));
 			}
 		}
 		return l;
@@ -1381,71 +1674,164 @@ public class SettingsScreen extends Screen {
 	public void extractRenderState(GuiGraphicsExtractor g, int mx, int my, float delta) {
 		super.extractRenderState(g, mx, my, delta);
 		hits.clear();
+		hoveredDesc = null;
 		Font font = Minecraft.getInstance().font;
 
 		// Kopfzeile
 		Ui.text(g, font, "BLAZE", 10, 9, 1, Theme.ACCENT, true);
 		Ui.text(g, font, "UTILS", 10 + font.width("BLAZE"), 9, 1, Theme.TEXT, true);
-		int sx1 = width / 2 - 90, sx2 = width / 2 + 90;
+		int sw = Math.min(180, Math.max(100, width - SIDEBAR_W - 120));
+		int sx1 = SIDEBAR_W + 12, sx2 = sx1 + sw;
 		g.fill(sx1, 5, sx2, 21, searchFocused ? Theme.ACCENT : Theme.LINE);
 		g.fill(sx1 + 1, 6, sx2 - 1, 20, Theme.BG_INPUT);
 		String shown = search.isEmpty() && !searchFocused ? "Suchen …" : search + (searchFocused && (System.currentTimeMillis() / 500) % 2 == 0 ? "_" : "");
-		Ui.text(g, font, shown, sx1 + 5, 9, 1, search.isEmpty() ? Theme.TEXT_3 : Theme.TEXT, false);
+		Ui.text(g, font, fit(font, shown, sw - 10), sx1 + 5, 9, 1, search.isEmpty() ? Theme.TEXT_3 : Theme.TEXT, false);
 		hits.add(new Hit(sx1, 5, sx2, 21, () -> searchFocused = true));
-		Ui.textRight(g, font, "ESC schließt", width - 10, 9, 1, Theme.TEXT_3);
+		if (sx2 + 70 < width) Ui.textRight(g, font, "ESC schließt", width - 10, 9, 1, Theme.TEXT_3);
 		Ui.hair(g, 0, width, HEADER_H - 1, Theme.LINE);
 
 		// Seitenleiste
 		g.fill(0, HEADER_H, SIDEBAR_W, height, 0xFF0D0D0F);
 		g.fill(SIDEBAR_W - 1, HEADER_H, SIDEBAR_W, height, Theme.LINE);
-		int y = HEADER_H + 6;
-		for (int i = 0; i < CATEGORIES.length; i++) {
+		int y = HEADER_H + 8;
+		for (int i = 0; i < PAGES.length; i++) {
 			boolean active = i == category && search.isEmpty();
-			boolean hover = Ui.inside(mx, my, 0, y, SIDEBAR_W - 1, y + 18);
-			if (active || hover) g.fill(0, y, SIDEBAR_W - 1, y + 18, active ? Theme.BG_RAISED : Theme.BG_HOVER);
-			if (active) g.fill(0, y, 2, y + 18, Theme.ACCENT);
-			Ui.text(g, font, CATEGORIES[i], 10, y + 5, 1, active ? Theme.TEXT : Theme.TEXT_2, false);
+			boolean hover = Ui.inside(mx, my, 0, y, SIDEBAR_W - 1, y + 20);
+			if (active || hover) g.fill(0, y, SIDEBAR_W - 1, y + 20, active ? Theme.BG_RAISED : Theme.BG_HOVER);
+			if (active) g.fill(0, y, 2, y + 20, Theme.ACCENT);
+			Ui.text(g, font, PAGE_ICONS[i], 10, y + 6, 1, active ? Theme.ACCENT : Theme.TEXT_3, false);
+			Ui.text(g, font, PAGES[i], 24, y + 6, 1, active ? Theme.TEXT : Theme.TEXT_2, false);
 			final int idx = i;
-			hits.add(new Hit(0, y, SIDEBAR_W - 1, y + 18, () -> {
+			hits.add(new Hit(0, y, SIDEBAR_W - 1, y + 20, () -> {
 				category = idx;
+				tab = 0;
 				search = "";
 				scroll = 0;
 			}));
-			y += 20;
+			y += 22;
 		}
+		Ui.text(g, font, "BlazeUtils " + VERSION, 10, height - 12, 1, Theme.TEXT_OFF, false);
+
+		// Tabs
+		int cx1 = SIDEBAR_W + 12, cx2 = width - 12;
+		int top = HEADER_H + 6;
+		String[] tabs = TABS[category];
+		if (search.isEmpty() && tabs.length > 0) {
+			int tx = cx1;
+			for (int i = 0; i < tabs.length; i++) {
+				int w = font.width(tabs[i]) + 14;
+				boolean active = i == tab;
+				boolean hover = Ui.inside(mx, my, tx, top, tx + w, top + 16);
+				if (active || hover) g.fill(tx, top, tx + w, top + 16, active ? Theme.BG_RAISED : Theme.BG_HOVER);
+				if (active) g.fill(tx, top + 15, tx + w, top + 16, Theme.ACCENT);
+				Ui.text(g, font, tabs[i], tx + 7, top + 4, 1, active ? Theme.TEXT : Theme.TEXT_2, false);
+				final int idx = i;
+				hits.add(new Hit(tx, top, tx + w, top + 16, () -> {
+					tab = idx;
+					scroll = 0;
+				}));
+				tx += w + 2;
+			}
+			Ui.hair(g, cx1, cx2, top + 16, Theme.LINE);
+			top += 22;
+		}
+		contentTop = top;
 
 		// Inhalt
 		List<Item> list = visibleItems();
-		int cx1 = SIDEBAR_W + 12, cx2 = width - 12;
-		int top = HEADER_H + 6;
-		g.enableScissor(SIDEBAR_W, HEADER_H, width, height);
+		contentHitStart = hits.size();
+		g.enableScissor(SIDEBAR_W, top, width, height);
 		int cy = top - (int) Math.round(scroll);
+		int textW = cx2 - cx1;
 		for (Item it : list) {
-			int h = it.kind == Kind.HEADER ? HEADER_ROW_H : it.kind == Kind.TEXT ? 13 : ROW_H;
-			if (cy + h >= HEADER_H && cy <= height) drawItem(g, font, it, cx1, cy, cx2, h, mx, my);
+			List<String> wrapped = it.kind == Kind.TEXT ? wrap(font, it.label, textW) : null;
+			int h = switch (it.kind) {
+				case HEADER -> HEADER_ROW_H;
+				case FOLD -> 18;
+				case TEXT -> 11 * wrapped.size() + 2;
+				default -> ROW_H;
+			};
+			if (cy + h >= top && cy <= height) drawItem(g, font, it, wrapped, cx1, cy, cx2, h, mx, my);
 			cy += h + (it.kind == Kind.HEADER || it.kind == Kind.TEXT ? 0 : 3);
 		}
 		g.disableScissor();
 		contentHeight = cy + (int) Math.round(scroll) - top;
-		// N15: „Warum erlaubt?“ für den Schalter unter der Maus
+		if (list.isEmpty()) Ui.text(g, font, search.isEmpty() ? "Hier ist noch nichts." : "Nichts gefunden.", cx1, top + 4, 1, Theme.TEXT_3, false);
+
+		// Fußzeile: volle Beschreibung bzw. „Warum erlaubt?“ (N15) für die Zeile unter der Maus
+		String tip = hoveredDesc;
 		if (hoveredFeature != null) {
-			String tip = dev.blazeutils.core.rules.FeatureRules.tooltip(hoveredFeature);
-			if (!tip.isEmpty()) {
-				g.fill(SIDEBAR_W, height - 14, width, height, 0xF00D0D0F);
-				Ui.hair(g, SIDEBAR_W, width, height - 14, Theme.LINE);
-				Ui.text(g, font, tip, SIDEBAR_W + 12, height - 10, 1, Theme.TEXT_2, false);
-			}
+			String why = dev.blazeutils.core.rules.FeatureRules.tooltip(hoveredFeature);
+			if (!why.isEmpty()) tip = tip == null ? why : tip + "  ·  " + why;
 			hoveredFeature = null;
 		}
-		if (list.isEmpty()) Ui.text(g, font, "Nichts gefunden.", cx1, top + 4, 1, Theme.TEXT_3, false);
+		if (tip != null && !tip.isEmpty()) {
+			List<String> tl = wrap(font, tip, width - SIDEBAR_W - 24);
+			if (tl.size() > 3) tl = tl.subList(0, 3);
+			int fh = tl.size() * 10 + 6;
+			g.fill(SIDEBAR_W, height - fh, width, height, 0xF50D0D0F);
+			Ui.hair(g, SIDEBAR_W, width, height - fh, Theme.LINE);
+			for (int i = 0; i < tl.size(); i++) Ui.text(g, font, tl.get(i), SIDEBAR_W + 12, height - fh + 4 + i * 10, 1, Theme.TEXT_2, false);
+		}
 	}
 
-	private void drawItem(GuiGraphicsExtractor g, Font font, Item it, int x1, int y, int x2, int h, int mx, int my) {
+	private int contentTop = HEADER_H + 6;
+	private int contentHitStart;
+	private static final String VERSION = net.fabricmc.loader.api.FabricLoader.getInstance().getModContainer("blazeutils")
+			.map(c -> c.getMetadata().getVersion().getFriendlyString()).orElse("");
+
+	/** Text auf Breite kürzen (mit „…“). */
+	private static String fit(Font font, String s, int w) {
+		if (font.width(s) <= w) return s;
+		return font.plainSubstrByWidth(s, Math.max(0, w - font.width("…"))) + "…";
+	}
+
+	/** Text an Wortgrenzen auf Breite umbrechen; führende Einrückung bleibt für Folgezeilen. */
+	private static List<String> wrap(Font font, String s, int w) {
+		List<String> out = new ArrayList<>();
+		if (font.width(s) <= w) {
+			out.add(s);
+			return out;
+		}
+		String indent = s.startsWith("   ") ? "   " : "";
+		String rest = s;
+		while (!rest.isEmpty()) {
+			if (font.width(rest) <= w) {
+				out.add(rest);
+				break;
+			}
+			String cut = font.plainSubstrByWidth(rest, w);
+			int sp = cut.lastIndexOf(' ');
+			if (sp > indent.length() + 4) cut = cut.substring(0, sp);
+			if (cut.isEmpty()) cut = rest.substring(0, 1);
+			out.add(cut);
+			rest = indent + rest.substring(cut.length()).stripLeading();
+			if (rest.isBlank()) break;
+			if (out.size() > 20) break;
+		}
+		return out;
+	}
+
+	private void drawItem(GuiGraphicsExtractor g, Font font, Item it, List<String> wrapped, int x1, int y, int x2, int h, int mx, int my) {
+		boolean hover = Ui.inside(mx, my, x1, y, x2, y + h) && my > contentTop;
 		switch (it.kind) {
-			case HEADER -> Ui.text(g, font, it.label.toUpperCase(Locale.ROOT), x1, y + 7, 1, Theme.TEXT_3, false);
-			case TEXT -> Ui.text(g, font, it.label, x1, y + 2, 1, Theme.TEXT_2, false);
+			case HEADER -> {
+				Ui.text(g, font, fit(font, it.label.toUpperCase(Locale.ROOT), x2 - x1), x1, y + 7, 1, Theme.ACCENT, false);
+			}
+			case FOLD -> {
+				boolean open = it.get != null && it.get.getAsBoolean();
+				boolean section = "section".equals(it.desc);
+				if (hover) g.fill(x1, y, x2, y + h, Theme.BG_HOVER);
+				String arrow = open ? "▾ " : "▸ ";
+				String label = section ? it.label.toUpperCase(Locale.ROOT) : it.label + (open ? "" : " …");
+				Ui.text(g, font, arrow + fit(font, label, x2 - x1 - 20), x1 + 2, y + 5, 1, section ? Theme.ACCENT : Theme.TEXT_2, false);
+				Ui.hair(g, x1, x2, y + h - 1, Theme.LINE);
+				if (it.action != null) hits.add(new Hit(x1, y, x2, y + h, it.action));
+			}
+			case TEXT -> {
+				for (int i = 0; i < wrapped.size(); i++) Ui.text(g, font, wrapped.get(i), x1, y + 2 + i * 11, 1, Theme.TEXT_2, false);
+			}
 			default -> {
-				boolean hover = Ui.inside(mx, my, x1, y, x2, y + h) && my > HEADER_H;
 				Ui.pixelRect(g, x1, y, x2, y + h, hover ? Theme.BG_HOVER : Theme.BG_RAISED);
 				String fid = FEATURE_ID.get(it);
 				if (fid != null) {
@@ -1455,8 +1841,21 @@ public class SettingsScreen extends Screen {
 					g.fill(x1 + 3, y + h / 2 - 1, x1 + 5, y + h / 2 + 1, dot);
 					if (hover) hoveredFeature = fid;
 				}
-				Ui.text(g, font, it.label, x1 + 8, y + (it.desc.isEmpty() ? 9 : 4), 1, Theme.TEXT, false);
-				if (!it.desc.isEmpty()) Ui.text(g, font, it.desc, x1 + 8, y + 15, 1, Theme.TEXT_3, false);
+				// Rechts: Schalter / Wert / Eingabefeld – Breite reservieren, damit nichts überlappt
+				int right;
+				if (it.kind == Kind.TOGGLE) right = 34;
+				else if (it.kind == Kind.INPUT) right = Math.min(150, (x2 - x1) / 2) + 12;
+				else if (it.kind == Kind.CYCLE) right = Math.min(font.width(it.value.get() + "  ›") + 16, (x2 - x1) / 2);
+				else {
+					String v = it.value != null ? it.value.get() : "";
+					right = Math.min(font.width(v.isEmpty() ? "›" : v) + 16, (x2 - x1) / 3);
+				}
+				int textW = x2 - x1 - 8 - right;
+				Ui.text(g, font, fit(font, it.label, textW), x1 + 8, y + (it.desc.isEmpty() ? 9 : 4), 1, Theme.TEXT, false);
+				if (!it.desc.isEmpty()) {
+					Ui.text(g, font, fit(font, it.desc, textW), x1 + 8, y + 15, 1, Theme.TEXT_3, false);
+					if (hover && font.width(it.desc) > textW) hoveredDesc = it.desc;
+				}
 				if (it.kind == Kind.TOGGLE) {
 					boolean on = it.get.getAsBoolean();
 					int tx = x2 - 26, ty = y + h / 2 - 4;
@@ -1464,37 +1863,54 @@ public class SettingsScreen extends Screen {
 					g.fill(on ? tx + 9 : tx + 1, ty + 1, on ? tx + 15 : tx + 7, ty + 7, on ? Theme.ACCENT : Theme.TEXT_3);
 					hits.add(new Hit(x1, y, x2, y + h, () -> it.set.accept(!it.get.getAsBoolean())));
 				} else if (it.kind == Kind.INPUT) {
-					int fx1 = x2 - 150, fx2 = x2 - 8;
+					int fx1 = x2 - right + 4, fx2 = x2 - 8;
 					TextInput in = inputs.get(it);
 					boolean f = in != null && in == focused;
 					g.fill(fx1, y + 5, fx2, y + h - 5, f ? Theme.ACCENT : Theme.LINE);
 					g.fill(fx1 + 1, y + 6, fx2 - 1, y + h - 6, Theme.BG_INPUT);
-					Ui.text(g, font, it.value.get(), fx1 + 4, y + 9, 1, in == null || in.text.isEmpty() ? Theme.TEXT_3 : Theme.TEXT, false);
+					String val = it.value.get();
+					// Beim Tippen das Ende zeigen
+					int fw = fx2 - fx1 - 8;
+					if (font.width(val) > fw) val = "…" + new StringBuilder(font.plainSubstrByWidth(new StringBuilder(val).reverse().toString(), fw - 6)).reverse();
+					Ui.text(g, font, val, fx1 + 4, y + 9, 1, in == null || in.text.isEmpty() ? Theme.TEXT_3 : Theme.TEXT, false);
 					hits.add(new Hit(x1, y, x2, y + h, it.action));
 				} else if (it.kind == Kind.CYCLE) {
-					Ui.textRight(g, font, it.value.get() + "  ›", x2 - 8, y + 9, 1, Theme.ACCENT);
+					Ui.textRight(g, font, fit(font, it.value.get(), right - 22) + "  ›", x2 - 8, y + 9, 1, Theme.ACCENT);
 					hits.add(new Hit(x1, y, x2, y + h, it.action));
 				} else {
 					String v = it.value != null ? it.value.get() : "";
 					int vc = v.startsWith("Nochmal") ? Theme.BAD : Theme.TEXT_3;
-					Ui.textRight(g, font, v.isEmpty() ? "›" : v, x2 - 8, y + 9, 1, vc);
+					Ui.textRight(g, font, v.isEmpty() ? "›" : fit(font, v, right - 12), x2 - 8, y + 9, 1, vc);
 					hits.add(new Hit(x1, y, x2, y + h, it.action));
 				}
 			}
 		}
 	}
 
+	/** Bei der Suche: alle Seiten ohne Einklappen durchsuchen. */
+	private boolean flat;
+
 	private List<Item> visibleItems() {
 		inputs.clear();
 		FEATURE_ID.clear();
-		if (search.isEmpty()) return items(category);
+		if (search.isEmpty()) return items(category, tab);
 		String q = search.toLowerCase(Locale.ROOT);
 		List<Item> out = new ArrayList<>();
-		for (int c = 0; c < CATEGORIES.length; c++) {
-			for (Item it : items(c)) {
-				if (it.kind == Kind.HEADER || it.kind == Kind.TEXT) continue;
-				if (it.label.toLowerCase(Locale.ROOT).contains(q) || it.desc.toLowerCase(Locale.ROOT).contains(q)) out.add(it);
+		java.util.Set<String> seen = new java.util.HashSet<>();
+		flat = true;
+		try {
+			for (int c = 0; c < PAGES.length; c++) {
+				int n = Math.max(1, TABS[c].length);
+				for (int t = 0; t < n; t++) {
+					for (Item it : items(c, t)) {
+						if (it.kind == Kind.HEADER || it.kind == Kind.TEXT || it.kind == Kind.FOLD) continue;
+						if (!(it.label.toLowerCase(Locale.ROOT).contains(q) || it.desc.toLowerCase(Locale.ROOT).contains(q))) continue;
+						if (seen.add(it.kind + "|" + it.label)) out.add(it);
+					}
+				}
 			}
+		} finally {
+			flat = false;
 		}
 		return out;
 	}
@@ -1508,7 +1924,8 @@ public class SettingsScreen extends Screen {
 		focused = null;
 		for (int i = hits.size() - 1; i >= 0; i--) {
 			Hit h = hits.get(i);
-			if (Ui.inside(mx, my, h.x1, h.y1, h.x2, h.y2) && (my > HEADER_H || h.y2 <= HEADER_H)) {
+			boolean visibleHit = i < contentHitStart || my > contentTop;
+			if (Ui.inside(mx, my, h.x1, h.y1, h.x2, h.y2) && visibleHit) {
 				h.action.run();
 				return true;
 			}
@@ -1518,7 +1935,7 @@ public class SettingsScreen extends Screen {
 
 	@Override
 	public boolean mouseScrolled(double x, double y, double h, double v) {
-		int visible = height - HEADER_H - 12;
+		int visible = height - contentTop - 12;
 		scroll = Math.max(0, Math.min(Math.max(0, contentHeight - visible), scroll - v * 24));
 		return true;
 	}

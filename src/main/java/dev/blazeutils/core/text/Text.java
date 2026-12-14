@@ -8,6 +8,7 @@ import java.util.regex.Pattern;
  */
 public final class Text {
 	private static final Pattern FORMAT_CODES = Pattern.compile("(?i)§[0-9A-FK-ORX]");
+	private static final Pattern INVISIBLE = Pattern.compile("[\\u200B-\\u200F\\uFEFF\\u2060]");
 	private static final Pattern MULTI_SPACE = Pattern.compile("[ \\t\\u00A0\\u2007\\u202F]+");
 
 	private Text() {
@@ -25,6 +26,7 @@ public final class Text {
 	 */
 	public static String clean(String raw) {
 		String s = stripFormatting(raw);
+		s = INVISIBLE.matcher(s).replaceAll("");
 		s = MULTI_SPACE.matcher(s).replaceAll(" ");
 		return s.strip();
 	}

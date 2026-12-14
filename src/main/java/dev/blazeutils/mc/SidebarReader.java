@@ -33,8 +33,14 @@ public final class SidebarReader {
 		entries.sort(Comparator.comparingInt(PlayerScoreEntry::value).reversed());
 		List<String> lines = new ArrayList<>(entries.size());
 		for (PlayerScoreEntry e : entries) {
-			PlayerTeam team = board.getPlayersTeam(e.owner());
-			Component name = PlayerTeam.formatNameForTeam(team, Component.literal(e.owner()));
+			// Neuere Server setzen den Zeilentext direkt als Anzeige-Namen; ältere über Team-Präfix/-Suffix.
+			Component name;
+			if (e.display() != null) {
+				name = e.display();
+			} else {
+				PlayerTeam team = board.getPlayersTeam(e.owner());
+				name = PlayerTeam.formatNameForTeam(team, Component.literal(e.owner()));
+			}
 			lines.add(removeJunk(name.getString()));
 		}
 		return lines;
@@ -48,8 +54,35 @@ public final class SidebarReader {
 
 	/** A7: nur auf Hypixel SkyBlock aktiv. */
 	public static boolean onSkyBlock(Minecraft mc) {
-		String t = dev.blazeutils.core.text.Text.clean(title(mc)).toUpperCase(Locale.ROOT);
+		Objective obj = sidebar(mc);
+		if (obj == null) return false;
+		if (isSkyBlockTitle(title(mc))) return true;
+		// Fallback: SkyBlock-typische Zeilen (Gebiet ⏣, Purse/Piggy), falls der Titel anders aussieht.
+		// Höchstens alle 500 ms neu prüfen (wird auch beim Rendern abgefragt).
+		long now = System.currentTimeMillis();
+		if (now - fallbackAt > 500) {
+			fallbackAt = now;
+			fallback = looksLikeSkyBlock(rawLines(mc));
+		}
+		return fallback;
+	}
+
+	private static long fallbackAt;
+	private static boolean fallback;
+
+	/** Titel enthält „SKYBLOCK“ (auch mit Leerzeichen/Formatcodes dazwischen). */
+	public static boolean isSkyBlockTitle(String rawTitle) {
+		String t = dev.blazeutils.core.text.Text.clean(removeJunk(rawTitle)).toUpperCase(Locale.ROOT).replace(" ", "");
 		return t.contains("SKYBLOCK");
+	}
+
+	public static boolean looksLikeSkyBlock(List<String> lines) {
+		for (String raw : lines) {
+			String l = dev.blazeutils.core.text.Text.clean(raw);
+			if (l.startsWith("⏣") || l.startsWith("ф") || l.startsWith("Purse:") || l.startsWith("Piggy:")
+					|| l.startsWith(dev.blazeutils.core.parse.SidebarParser.QUEST_HEADER)) return true;
+		}
+		return false;
 	}
 
 	private static Objective sidebar(Minecraft mc) {
@@ -63,7 +96,8 @@ public final class SidebarReader {
 	static String removeJunk(String s) {
 		StringBuilder b = new StringBuilder(s.length());
 		s.codePoints().forEach(cp -> {
-			boolean emoji = cp >= 0x1F000 || (cp >= 0x2600 && cp <= 0x26FF) || (cp >= 0xFE00 && cp <= 0xFE0F);
+			boolean emoji = cp >= 0x1F000 || (cp >= 0x2600 && cp <= 0x26FF) || (cp >= 0xFE00 && cp <= 0xFE0F)
+					|| (cp >= 0x200B && cp <= 0x200F) || cp == 0xFEFF || (cp >= 0xE000 && cp <= 0xF8FF);
 			if (!emoji) b.appendCodePoint(cp);
 		});
 		return b.toString();

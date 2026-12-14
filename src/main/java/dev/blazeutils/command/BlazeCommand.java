@@ -117,7 +117,7 @@ public final class BlazeCommand {
 						return Command.SINGLE_SUCCESS;
 					}))
 					.then(ClientCommands.literal("runs").executes(ctx -> {
-						BlazeUtilsClient.open(new SettingsScreen(8)); // Runs-Seite (F7 [Details])
+						BlazeUtilsClient.open(new SettingsScreen(dev.blazeutils.gui.SettingsScreen.PAGE_STATS, 3)); // Runs-Seite (F7 [Details])
 						return Command.SINGLE_SUCCESS;
 					}))
 					.then(ClientCommands.literal("undo").executes(ctx -> {

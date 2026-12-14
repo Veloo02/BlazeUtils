@@ -60,7 +60,12 @@ public final class ConfigManager {
 
 	/** Migrationsschritte je Schema-Version (A11). */
 	static void migrate(BlazeConfig cfg) {
-		// Version 1 ist die erste – künftige Schritte hier: if (cfg.schemaVersion < 2) { … cfg.schemaVersion = 2; }
+		if (cfg.schemaVersion < 2) {
+			// 2: HUD-Panels standardmäßig aus (Nutzerwunsch) – einmalig auch für bestehende Configs
+			if (cfg.features == null) cfg.features = new java.util.LinkedHashMap<>();
+			BlazeConfig.panelsOff(cfg);
+			cfg.setupDone = false; // Assistent einmal zeigen, damit man die Anzeigen auswählt
+		}
 		cfg.schemaVersion = BlazeConfig.CURRENT_SCHEMA;
 	}
 
