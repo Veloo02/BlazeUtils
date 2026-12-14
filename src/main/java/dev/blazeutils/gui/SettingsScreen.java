@@ -988,7 +988,7 @@ public class SettingsScreen extends Screen {
 				if (BlazeUtils.lastPurse >= 0) {
 					StringBuilder cb = new StringBuilder("Purse reicht für: ");
 					for (Tier t : Tier.values()) cb.append("T").append(t.number).append(" ")
-							.append(dev.blazeutils.core.prep.CoinsCheck.questsLeft(BlazeUtils.lastPurse, t.questCost)).append("×  ");
+							.append(dev.blazeutils.core.prep.CoinsCheck.questsLeft(BlazeUtils.lastPurse, BlazeUtils.questCost(t))).append("×  ");
 					l.add(text(cb.toString().strip()));
 				}
 				l.add(button("Gummy-Timer starten (60 min)", "Falls der Mod das Essen verpasst hat", () -> BlazeUtils.GUMMY.add(BlazeUtils.now(), BlazeUtils.GUMMY_MS)));
@@ -1112,6 +1112,9 @@ public class SettingsScreen extends Screen {
 			case 7 -> {
 				l.add(feature("K1", "Preis im Tooltip", "Blaze-Drops: Wert pro Stück/Stapel, T4-Chance, Bosse seit letztem Drop"));
 				l.add(feature("K3", "Beste Verkaufsart", "Tooltip: sofort verkaufen, Verkaufsangebot (+X %), NPC oder Auktionshaus – nur Hinweis"));
+				l.add(feature("K10", "Mob-Coins", "Purse-Zuwachs in der Spawnphase (Coins von normalen Mobs) – eigene Zeile in der Session-Anzeige"));
+				l.add(toggle("Aatrox: Slashed Pricing", "Mayor-Perk aktiv → Questkosten halb (nur falls die echte Abbuchung nicht im Chat erkannt wird, K6)",
+						() -> cfg.slashedPricing, v -> cfg.slashedPricing = v));
 				l.add(feature("K2", "Inventarwert", "HUD-Element: Wert des Blaze-Loots in deinem Inventar, wertvollste Posten zuerst"));
 				if (cfg.feature("K2") && BlazeUtils.INV_WORTH.total() > 0) {
 					var w = BlazeUtils.INV_WORTH;

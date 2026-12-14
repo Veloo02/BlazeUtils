@@ -865,7 +865,9 @@ public final class HudRenderer {
 		HudPos p = pos(cfg, "session");
 		float s = p.scale;
 		boolean lvl = cfg.feature("L1") && (BlazeUtils.records().slayerLevel >= 0 || previewAll);
-		int lh = 10, w = 120, h = lh * (7 + (cfg.sessionGoal > 0 || previewAll ? 2 : 0) + (lvl ? 1 : 0)) + 6;
+		long mobCoins = previewAll && BlazeUtils.MOB_COINS.session() == 0 ? 84_200 : BlazeUtils.MOB_COINS.session();
+		boolean coins = cfg.feature("K10") && mobCoins > 0;
+		int lh = 10, w = 120, h = lh * (7 + (cfg.sessionGoal > 0 || previewAll ? 2 : 0) + (lvl ? 1 : 0) + (coins ? 1 : 0)) + 6;
 		int[] at = place(p, Math.round(w * s), Math.round(h * s));
 		BOUNDS.put("session", new int[]{at[0], at[1], at[0] + Math.round(w * s), at[1] + Math.round(h * s)});
 		background(g, cfg, at[0], at[1], Math.round(w * s), Math.round(h * s));
@@ -893,6 +895,7 @@ public final class HudRenderer {
 			double perHour = se.activeMs() > 0 ? BlazeUtils.sessionProfit * 3_600_000.0 / se.activeMs() : 0;
 			row(g, font, "Profit/h", Fmt.shortNumber(perHour, cfg.germanNumbers), w, y += lh);
 		}
+		if (coins) row(g, font, "Mob-Coins", Fmt.shortNumber(mobCoins, cfg.germanNumbers), w, y += lh); // K10
 		long gummy = BlazeUtils.GUMMY.remaining(BlazeUtils.now());
 		if (gummy > 0 && cfg.feature("E2")) {
 			Ui.text(g, font, "Smoldering", 0, y + lh, 1, Theme.TEXT_2, Ui.shadow);

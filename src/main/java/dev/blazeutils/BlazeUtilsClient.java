@@ -179,6 +179,9 @@ public class BlazeUtilsClient implements ClientModInitializer {
 						BlazeUtils.alert("Kein Smoldering!", 0xFFFBBF24, 2_500);
 					}
 					if (info.purse() >= 0) BlazeUtils.lastPurse = info.purse(); // E13
+					// K10: Purse-Zuwachs in der eigenen Spawnphase = Mob-Coins
+					BlazeUtils.MOB_COINS.observe(info.purse(), BlazeUtils.TRACKER.current() != null
+							&& BlazeUtils.TRACKER.state() == dev.blazeutils.core.state.SlayerTracker.State.SPAWNING);
 					// E4: Blaze-Quest läuft, aber das Gebiet ist kein Blaze-Gebiet (10 s am Stück)
 					boolean wrongArea = BlazeUtils.TRACKER.current() != null && BlazeUtils.TRACKER.state() == dev.blazeutils.core.state.SlayerTracker.State.SPAWNING
 							&& info.area().isPresent() && !SidebarParser.isBlazeArea(info.area().get());

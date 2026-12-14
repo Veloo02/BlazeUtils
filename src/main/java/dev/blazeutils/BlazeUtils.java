@@ -203,7 +203,7 @@ public final class BlazeUtils {
 				DPS_TRACE.reset();
 				// E13: Reicht das Geld für die nächsten Quests? (einmal pro Session bei < 3)
 				if (config.feature("E13") && run.tier() != null) {
-					long left = dev.blazeutils.core.prep.CoinsCheck.questsLeft(lastPurse, run.tier().questCost);
+					long left = dev.blazeutils.core.prep.CoinsCheck.questsLeft(lastPurse, questCost(run.tier()));
 					if (left >= 0 && left < 3 && once("coins")) flash("Purse reicht nur noch für " + left + " T" + run.tier().number + "-Quests", 4_000);
 				}
 				SPAWN_ETA.reset();
@@ -330,7 +330,7 @@ public final class BlazeUtils {
 				var items = run.drops().stream().map(d -> new dev.blazeutils.core.loot.ProfitCalc.Item(d.item(), d.amount())).toList();
 				double mf = run.drops().stream().mapToDouble(Run.Drop::magicFind).filter(x -> x > 0).average().orElse(-1);
 				var r = dev.blazeutils.core.loot.ProfitCalc.run(run.tier(), items, PRICES::price, config.sellTaxPercent,
-						run.questCost(), mf, config.includeDerelict);
+						questCost(run), mf, config.includeDerelict);
 				profit = r.profit();
 				sessionProfit += profit;
 				// K13: Profit-Verlauf, seltene Drops markieren
@@ -614,6 +614,20 @@ public final class BlazeUtils {
 		dev.blazeutils.hud.Theme.apply(config.palette, config.highContrast, config.hudColors);
 	}
 
+	/** K10: Coins von normalen Mobs in der Spawnphase. */
+	public static final dev.blazeutils.core.loot.MobCoins MOB_COINS = new dev.blazeutils.core.loot.MobCoins();
+
+	/** K6: echte Abbuchung, sonst Tier-Preis (mit Aatrox „Slashed Pricing“ halbiert). */
+	public static long questCost(Run run) {
+		if (run.questCost() >= 0) return run.questCost();
+		if (run.tier() == null) return -1;
+		return questCost(run.tier());
+	}
+
+	public static long questCost(dev.blazeutils.core.model.Tier tier) {
+		return config.feature("K6") && config.slashedPricing ? tier.questCost / 2 : tier.questCost;
+	}
+
 	/** K2: Wert des Blaze-Loots im Inventar (1×/s neu berechnet). */
 	public static volatile dev.blazeutils.core.loot.SellAdvice.Worth INV_WORTH = new dev.blazeutils.core.loot.SellAdvice.Worth(0, java.util.List.of(), 0);
 	private static long lastWorthAt;
@@ -732,6 +746,7 @@ public final class BlazeUtils {
 		int mfCount = sessionMfCount;
 		var archived = archiveSession(copy, true);
 		SESSION.reset();
+		MOB_COINS.resetSession();
 		if (records.ownChecklist != null) records.ownChecklist.onSessionStart(); // E14
 		offerUndo("Session", () -> {
 			SESSION.copyFrom(copy);

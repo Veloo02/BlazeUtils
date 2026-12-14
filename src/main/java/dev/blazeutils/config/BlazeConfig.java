@@ -72,6 +72,8 @@ public final class BlazeConfig {
 	public Map<String, Float> soundVolumes = new LinkedHashMap<>();
 	/** Eigene HUD-Farben (Schlüssel aus Theme.CUSTOM), fehlend = Standard. */
 	public Map<String, Integer> hudColors = new LinkedHashMap<>();
+	/** K6: Mayor Aatrox „Slashed Pricing“ aktiv → Questkosten halb (nur wenn keine echte Abbuchung erkannt). */
+	public boolean slashedPricing;
 	/** Name der gewählten Farb-Vorlage („Eigene“ nach Änderungen). */
 	public String hudColorPreset = "Standard";
 	/** Zuletzt gewählte Ton-Vorlage, „Eigene“ nach Änderungen. */
@@ -207,6 +209,8 @@ public final class BlazeConfig {
 		c.features.put("B13", false); // Boss-Kompaktzeile (Alternative zum Boss-Panel)
 		c.hud.put("bossline", new HudPos(Anchor.TOP_CENTER, 0, 4, 1.0f));
 		c.features.put("K3", true);   // Beste Verkaufsart im Tooltip
+		c.features.put("K6", true);   // Questkosten mit Mayor-Rabatt (Schalter im Menü)
+		c.features.put("K10", true);  // Mob-Coins in der Session-Anzeige
 		c.hud.put("invworth", new HudPos(Anchor.CENTER_RIGHT, -6, 40, 1.0f));
 		panelsOff(c);
 		return c;
