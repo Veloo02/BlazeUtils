@@ -123,6 +123,21 @@ public final class EntityScanner {
 			}
 		}
 
+		// 4a) H5: Miniboss der Spawnphase (Namensschild im Umkreis des Spielers)
+		if (BlazeUtils.MINIBOSS.waiting()) {
+			double bestMb = Double.MAX_VALUE;
+			for (Tag t : tags) {
+				var mb = NameplateParser.miniboss(t.text);
+				if (mb.isEmpty()) continue;
+				var hp = NameplateParser.hp(t.text);
+				double d = t.entity.position().distanceTo(playerPos);
+				if (hp.present() && d < bestMb) {
+					bestMb = d;
+					BlazeUtils.MINIBOSS.onSeen(mb.get(), hp.value(), BlazeUtils.now());
+				}
+			}
+		}
+
 		// 4b) J2: Bosse von Carry-Kunden – Kill zählt, wenn der Boss-Tag auf 0❤ fällt oder bei < 5 % HP verschwindet (❓ im Spiel prüfen)
 		if (BlazeUtils.config().feature("J1") && !BlazeUtils.CARRY.customers.isEmpty()) scanCustomers(tags, me);
 

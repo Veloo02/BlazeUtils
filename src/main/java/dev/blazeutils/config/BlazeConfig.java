@@ -116,6 +116,8 @@ public final class BlazeConfig {
 		c.features.put("H1", true);   // Spawn-Anzeige
 		c.features.put("I1", true);   // große Warnungen
 		c.features.put("I1b", true);  // kleine Hinweise oben rechts
+		c.features.put("H5", true);   // Miniboss-Panel in der Spawnphase
+		c.hud.put("miniboss", new HudPos(Anchor.TOP_CENTER, 0, 78, 1.0f));
 		c.features.put("B35", true);  // Kampf-Zeitleiste unter dem Boss-Panel
 		c.features.put("C17", true);  // getrennte Bestzeiten Kill/Spawn im Splits-Panel
 		return c;
@@ -144,6 +146,7 @@ public final class BlazeConfig {
 		HUD_ELEMENTS.put("splits", new String[]{"C1", "Splits"});
 		HUD_ELEMENTS.put("boss", new String[]{"B3", "Boss-HP & Phase"});
 		HUD_ELEMENTS.put("spawn", new String[]{"H1", "Spawn-Fortschritt"});
+		HUD_ELEMENTS.put("miniboss", new String[]{"H5", "Miniboss"});
 		HUD_ELEMENTS.put("attunement", new String[]{"B1", "Attunement"});
 		HUD_ELEMENTS.put("demons", new String[]{"B4", "Dämonen"});
 		HUD_ELEMENTS.put("pillar", new String[]{"B6", "Fire Pillar"});

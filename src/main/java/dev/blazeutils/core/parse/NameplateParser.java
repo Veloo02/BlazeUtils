@@ -123,6 +123,16 @@ public final class NameplateParser {
 		return OptionalInt.of(Integer.parseInt(m.group(1)) * 60 + Integer.parseInt(m.group(2)));
 	}
 
+	/** S20b: Blaze-Minibosses (Namen belegt, Form des Namensschilds ❓ – per Dump prüfen). */
+	public static final java.util.List<String> MINIBOSSES = java.util.List.of("Flare Demon", "Kindleheart Demon", "Burningsoul Demon");
+
+	/** H5: Name des Minibosses, wenn das Namensschild einen enthält und eine HP-Angabe hat. */
+	public static Optional<String> miniboss(String cleaned) {
+		if (cleaned == null || !cleaned.contains("❤")) return Optional.empty();
+		for (String n : MINIBOSSES) if (cleaned.contains(n)) return Optional.of(n);
+		return Optional.empty();
+	}
+
 	/** Kleiner Ersatz für OptionalLong mit lesbaren Feldern. */
 	public record OptionalLongHolder(boolean present, long value) {
 		public static final OptionalLongHolder EMPTY = new OptionalLongHolder(false, 0);

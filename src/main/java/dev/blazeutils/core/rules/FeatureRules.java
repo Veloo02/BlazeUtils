@@ -62,6 +62,7 @@ public final class FeatureRules {
 		green("E5", "reagiert auf die Miniboss-Meldung im Chat");
 		green("E15", "Hinweis aus Sidebar-Gebiet und eigenem Gummy-Timer");
 		green("H1", "Fortschritt steht ohnehin in der Sidebar");
+		green("H5", "liest HP vom sichtbaren Miniboss-Namensschild, Start aus der Chatmeldung");
 		green("H13", "Hinweis aus dem Sidebar-Fortschritt");
 		// Oberfläche, Chat, Carry
 		green("F11", "zusätzlicher Knopf im eigenen Esc-Menü");

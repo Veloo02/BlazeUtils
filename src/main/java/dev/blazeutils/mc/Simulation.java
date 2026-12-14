@@ -44,7 +44,15 @@ public final class Simulation {
 			int xp = tier.spawnCombatXp * i / 10;
 			sidebar(2 + spawnTicks * i / 10, roman, "(" + xp + "/" + tier.spawnCombatXp + ") Combat XP");
 		}
-		if (tier.number >= 3) chat(2 + spawnTicks / 2, "MINIBOSS! The Burningsoul Demon spawned!");
+		if (tier.number >= 3) {
+			int mt = 2 + spawnTicks / 2;
+			chat(mt, "MINIBOSS! The Burningsoul Demon spawned!");
+			// H5: Miniboss verliert in ein paar Sekunden seine HP
+			for (int i = 0; i <= 5; i++) {
+				final long hp = 2_000_000L * (5 - i) / 5;
+				at(mt + 1 + i * 20 / sp, () -> BlazeUtils.MINIBOSS.onSeen("Burningsoul Demon", hp, BlazeUtils.now()));
+			}
+		}
 		int t0 = 2 + spawnTicks + 1;
 		sidebar(t0, roman, "Slay the boss!");
 		int fight = 100 * 20 / sp;

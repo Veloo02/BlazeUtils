@@ -81,6 +81,7 @@ public final class HudRenderer {
 						case "splits" -> splits(g, font, cfg);
 						case "boss" -> boss(g, font, cfg);
 						case "spawn" -> spawn(g, font, cfg);
+						case "miniboss" -> miniboss(g, font, cfg);
 						case "attunement" -> attunement(g, font, cfg);
 						case "demons" -> demons(g, font, cfg);
 						case "pillar" -> pillar(g, font, cfg);
@@ -376,6 +377,31 @@ public final class HudRenderer {
 				y += 10;
 			}
 		}
+		g.pose().popMatrix();
+	}
+
+	// ------------------------------------------------------------------ H5 Miniboss
+
+	private static void miniboss(GuiGraphicsExtractor g, Font font, BlazeConfig cfg) {
+		var mb = BlazeUtils.MINIBOSS;
+		long now = BlazeUtils.now();
+		boolean live = mb.active(now);
+		if (!live && !previewAll) return;
+		String name = live ? mb.name() : "Burningsoul Demon";
+		long hp = live ? mb.hp() : 1_200_000, max = live ? mb.maxHp() : 2_000_000;
+		long age = live ? mb.ageMs(now) : 7_000;
+		HudPos p = cfg.pos("miniboss");
+		float s = p.scale;
+		int w = 140, h = 16;
+		int[] at = place(p, Math.round(w * s), Math.round(h * s));
+		BOUNDS.put("miniboss", new int[]{at[0], at[1], at[0] + Math.round(w * s), at[1] + Math.round(h * s)});
+		background(g, cfg, at[0], at[1], Math.round(w * s), Math.round(h * s));
+		g.pose().pushMatrix();
+		g.pose().translate(at[0], at[1]);
+		g.pose().scale(s, s);
+		Ui.text(g, font, name.isEmpty() ? "Miniboss" : name, 0, 0, 1, Theme.WARN, Ui.shadow);
+		Ui.textRight(g, font, (hp >= 0 ? Fmt.shortNumber(hp, cfg.germanNumbers) + "  ·  " : "") + Fmt.timeShort(Math.max(0, age)), w, 0, 1, main);
+		if (hp >= 0 && max > 0) Ui.hairBar(g, 0, 12, w, (double) hp / max, Theme.WARN);
 		g.pose().popMatrix();
 	}
 

@@ -327,6 +327,7 @@ public class SettingsScreen extends Screen {
 				l.add(button("Gummy-Timer stoppen", "", BlazeUtils.GUMMY::clear));
 				l.add(header("Checkliste in der Spawnphase"));
 				l.add(feature("E1", "Checkliste", "Zeigt im Spawn-Element rot, was fehlt: beide Dolch-Linien in der Hotbar, Smoldering, eigene Items"));
+				l.add(feature("H5", "Miniboss-Panel", "Name, HP und Zeit seit Spawn des aktuellen Minibosses"));
 				l.add(feature("E5", "Miniboss-Alarm", "Kurzer Hinweis bei Miniboss-Spawn + Zähler im Spawn-Element"));
 				l.add(input("Eigenes Item", "Teil des Namens reicht, z. B. „Wither Cloak“ – muss in der Hotbar sein", checklistInput));
 				l.add(button("Zur Checkliste hinzufügen", checklistInput.text.isBlank() ? "" : "„" + checklistInput.text.strip() + "“", () -> {

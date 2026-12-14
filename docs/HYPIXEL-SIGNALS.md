@@ -73,6 +73,7 @@ Quellen-Kürzel: **SH** = SkyHanni (`hannibal002/SkyHanni`), **SB** = Skyblocker
 | S40 | Beispiel kompletter Boss-Tag | `☠ Inferno Demonlord 45M❤ ASHEN ♨8` (Attunement kann im selben Tag stehen) · Dämon: `ⓉⓎⓅⒽⓄⒺⓊⓈ 2M❤` | ✅ | KS Tests |
 | S7-Falle | Namensvergleich | `Kaiserlingo2's SLAYER BOSS` und `xKaiserlingo's SLAYER BOSS` dürfen **nicht** als „Kaiserlingo“ zählen → exakter Vergleich, nicht `contains` | ✅ | KS Tests |
 | S20b | Minibosses | `Flare Demon`, `Kindleheart Demon`, `Burningsoul Demon` | ✅ | SH (`SlayerMiniBossType.INFERNAL`), SB |
+| S20c | Miniboss-Namensschild mit HP (H5) | angenommen: `[Lv…] Flare Demon 1.5M❤` – Name + Zahl vor ❤ | ❓ | Dump nötig |
 
 Suche im Umkreis: SB nimmt die Bounding Box des Entities, vergrößert um `0.1, 1.5, 0.1`; NF sucht `1 × 3 × 1` Blöcke um den Spawner-Stand. Säulen anderer Spieler ausfiltern: SB akzeptiert nur Säulen ≤ 22 Blöcke vom eigenen Boss-Stand (Fallback: Spieler, falls der Boss in der Dämonenphase kurz weg ist).
 

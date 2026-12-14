@@ -43,6 +43,8 @@ public final class BlazeUtils {
 	private static int lastHitsLeft = -1;
 	private static dev.blazeutils.core.model.Attunement lastAtt;
 
+	/** H5: aktueller Miniboss in der Spawnphase. */
+	public static final dev.blazeutils.core.state.MinibossTracker MINIBOSS = new dev.blazeutils.core.state.MinibossTracker();
 	/** J: Carry-Buchhaltung (config/blazeutils/carry.json). */
 	public static dev.blazeutils.core.carry.CarryBook CARRY = new dev.blazeutils.core.carry.CarryBook();
 	/** D2/K11: Preise im Hintergrund. */
@@ -118,13 +120,16 @@ public final class BlazeUtils {
 				lastHitsLeft = -1;
 				currentGhost = new dev.blazeutils.core.splits.Ghost();
 				SEEN_SIGNALS.clear();
+				MINIBOSS.reset();
 			}
 
 			@Override
 			public void onBossSpawned(Run run) {
+				MINIBOSS.reset();
 				// I8: Fenster blinkt in der Taskleiste, wenn du gerade woanders bist
 				if (config.feature("I8")) dev.blazeutils.mc.WindowAttention.requestIfUnfocused();
 			}
+
 
 			@Override
 			public void onDemonPhase(Run run, int index, boolean started) {
@@ -304,6 +309,7 @@ public final class BlazeUtils {
 		}
 		if (e.type() == ChatParser.Type.LEVEL_UP && "Blaze".equals(e.name())) records.slayerLevel = (int) e.number();
 		// E5: Miniboss-Alarm (Zähler läuft im Tracker, Anzeige im Spawn-Element)
+		if (e.type() == ChatParser.Type.MINIBOSS_SPAWNED && TRACKER.current() != null) MINIBOSS.onSpawned(e.name(), now);
 		if (e.type() == ChatParser.Type.MINIBOSS_SPAWNED && config.feature("E5") && TRACKER.current() != null) {
 			alert("MINIBOSS", 0xFFFBBF24, 1_500);
 			if (!e.name().isBlank()) flash(e.name(), 2_500);
