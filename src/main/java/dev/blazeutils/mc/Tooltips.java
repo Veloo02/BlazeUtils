@@ -55,7 +55,19 @@ public final class Tooltips {
 				if (!arrow.isEmpty()) line += "  ·  " + arrow + " (24 h)";
 				if (vals.size() >= 3) line += "  " + dev.blazeutils.core.stats.Sparkline.of(dev.blazeutils.core.stats.Sparkline.shrink(vals, 14));
 			}
-			lines.add(Component.literal(line).withColor(0xFFFF6A1A));
+			lines.add(Component.literal(line).withColor(dev.blazeutils.hud.Theme.ACCENT));
+		}
+		// K3: beste Verkaufsart (nur Info)
+		if (cfg.feature("K3")) {
+			var q = BlazeUtils.PRICES.quote(name);
+			if (q != null) {
+				var adv = dev.blazeutils.core.loot.SellAdvice.best(q, cfg.sellTaxPercent);
+				if (adv.method() != dev.blazeutils.core.loot.SellAdvice.Method.UNKNOWN) {
+					String extra = q.onBazaar() && !Double.isNaN(q.sellOffer()) && !Double.isNaN(q.instantSell())
+							? "  (sofort " + Fmt.shortNumber(q.instantSell(), cfg.germanNumbers) + " · Angebot " + Fmt.shortNumber(q.sellOffer(), cfg.germanNumbers) + ")" : "";
+					lines.add(Component.literal("Tipp: " + adv.text() + extra).withColor(0xFF67E8F9));
+				}
+			}
 		}
 		double chance = drop.get().chancePercentT4();
 		if (chance > 0) {

@@ -110,6 +110,8 @@ public final class FeatureRules {
 		green("D3", "reagiert auf die Drop-Meldung im Chat");
 		green("D14", "prüft nur dein eigenes Inventar");
 		green("K1", "ergänzt den Tooltip um Preis und Chance – rein optisch");
+		green("K2", "rechnet nur dein eigenes Inventar mit öffentlichen Bazaar-Preisen zusammen");
+		green("K3", "Hinweis im Tooltip, wie man am besten verkauft – verkaufen machst du selbst");
 		// Vorbereitung
 		green("E1", "prüft nur deine eigene Hotbar und zeigt, was fehlt");
 		green("E2", "Timer startet, wenn der Chat das Essen meldet");

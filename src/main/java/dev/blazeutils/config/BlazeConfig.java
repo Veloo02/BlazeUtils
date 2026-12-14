@@ -206,6 +206,8 @@ public final class BlazeConfig {
 		c.features.put("F7", true);   // Knöpfe in eigenen Chatzeilen
 		c.features.put("B13", false); // Boss-Kompaktzeile (Alternative zum Boss-Panel)
 		c.hud.put("bossline", new HudPos(Anchor.TOP_CENTER, 0, 4, 1.0f));
+		c.features.put("K3", true);   // Beste Verkaufsart im Tooltip
+		c.hud.put("invworth", new HudPos(Anchor.CENTER_RIGHT, -6, 40, 1.0f));
 		panelsOff(c);
 		return c;
 	}
@@ -254,6 +256,7 @@ public final class BlazeConfig {
 		HUD_ELEMENTS.put("alert", new String[]{"I1", "Große Warnungen"});
 		HUD_ELEMENTS.put("status", new String[]{"F12", "Statuszeile"});
 		HUD_ELEMENTS.put("perf", new String[]{"R8", "Performance-Overlay"});
+		HUD_ELEMENTS.put("invworth", new String[]{"K2", "Inventarwert"});
 		HUD_ELEMENTS.put("subtitle", new String[]{"O6", "Untertitel für Töne"});
 		HUD_ELEMENTS.put("signals", new String[]{"R1", "Signal-Monitor"});
 	}

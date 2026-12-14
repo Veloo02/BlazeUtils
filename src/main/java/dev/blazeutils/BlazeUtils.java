@@ -614,6 +614,30 @@ public final class BlazeUtils {
 		dev.blazeutils.hud.Theme.apply(config.palette, config.highContrast, config.hudColors);
 	}
 
+	/** K2: Wert des Blaze-Loots im Inventar (1×/s neu berechnet). */
+	public static volatile dev.blazeutils.core.loot.SellAdvice.Worth INV_WORTH = new dev.blazeutils.core.loot.SellAdvice.Worth(0, java.util.List.of(), 0);
+	private static long lastWorthAt;
+
+	public static void inventoryTick(net.minecraft.client.Minecraft mc) {
+		if (config == null || mc.player == null || !config.feature("K2")) return;
+		long now = System.currentTimeMillis();
+		if (now - lastWorthAt < 1_000) return;
+		lastWorthAt = now;
+		java.util.List<dev.blazeutils.core.loot.SellAdvice.Stack> stacks = new java.util.ArrayList<>();
+		var inv = mc.player.getInventory();
+		for (int i = 0; i < 36; i++) {
+			var st = inv.getItem(i);
+			if (st == null || st.isEmpty()) continue;
+			stacks.add(new dev.blazeutils.core.loot.SellAdvice.Stack(dev.blazeutils.core.text.Text.clean(st.getHoverName().getString()), st.getCount()));
+		}
+		double tax = 1 - config.sellTaxPercent / 100.0;
+		INV_WORTH = dev.blazeutils.core.loot.SellAdvice.worth(stacks, n -> dev.blazeutils.core.loot.DropTable.find(n).isPresent(),
+				n -> {
+					var p = PRICES.price(n);
+					return p.isPresent() ? p.getAsDouble() * tax : Double.NaN;
+				});
+	}
+
 	/** Kleine Warteschlange für verzögerte Aktionen im Client-Thread (z. B. Töne nacheinander anhören). */
 	private static final java.util.List<Object[]> LATER = new java.util.ArrayList<>();
 

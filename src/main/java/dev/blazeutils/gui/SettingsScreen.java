@@ -1111,6 +1111,13 @@ public class SettingsScreen extends Screen {
 			}
 			case 7 -> {
 				l.add(feature("K1", "Preis im Tooltip", "Blaze-Drops: Wert pro Stück/Stapel, T4-Chance, Bosse seit letztem Drop"));
+				l.add(feature("K3", "Beste Verkaufsart", "Tooltip: sofort verkaufen, Verkaufsangebot (+X %), NPC oder Auktionshaus – nur Hinweis"));
+				l.add(feature("K2", "Inventarwert", "HUD-Element: Wert des Blaze-Loots in deinem Inventar, wertvollste Posten zuerst"));
+				if (cfg.feature("K2") && BlazeUtils.INV_WORTH.total() > 0) {
+					var w = BlazeUtils.INV_WORTH;
+					l.add(text("Gerade im Inventar: " + Fmt.shortNumber(w.total(), cfg.germanNumbers)
+							+ (w.unknown() > 0 ? "  (" + w.unknown() + " Posten ohne Preis)" : "")));
+				}
 				l.add(feature("D2", "Profit-Tracker", "Wert der Drops − Questkosten; Preise von der Hypixel-Bazaar-API (alle 5 min)"));
 				l.add(cycle("Verkaufsgebühr", "Wird vom Verkaufswert abgezogen", () -> String.format(Locale.GERMANY, "%.2f %%", cfg.sellTaxPercent),
 						() -> cfg.sellTaxPercent = cfg.sellTaxPercent < 1 ? 1.25 : cfg.sellTaxPercent < 1.5 ? 2.0 : 0));
@@ -2033,7 +2040,24 @@ public class SettingsScreen extends Screen {
 	/** Bei der Suche: alle Seiten ohne Einklappen durchsuchen. */
 	private boolean flat;
 
+	/** Zwischenspeicher: Inhalte (inkl. Statistiken über alle Runs) nicht jedes Bild neu berechnen. */
+	private List<Item> cached;
+	private String cachedKey = "";
+	private long cachedAt;
+	private boolean dirty = true;
+
 	private List<Item> visibleItems() {
+		String k = category + "/" + tab + "/" + search;
+		long now = System.currentTimeMillis();
+		if (!dirty && cached != null && k.equals(cachedKey) && now - cachedAt < 500) return cached;
+		cached = buildItems();
+		cachedKey = k;
+		cachedAt = now;
+		dirty = false;
+		return cached;
+	}
+
+	private List<Item> buildItems() {
 		inputs.clear();
 		ALT.clear();
 		SWATCH.clear();
@@ -2064,6 +2088,7 @@ public class SettingsScreen extends Screen {
 
 	@Override
 	public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+		dirty = true;
 		double mx = event.x(), my = event.y();
 		if (event.button() == 1) {
 			// Rechtsklick: Auswahl zurückblättern
@@ -2097,6 +2122,7 @@ public class SettingsScreen extends Screen {
 
 	@Override
 	public boolean keyPressed(KeyEvent event) {
+		dirty = true;
 		if (focused != null) {
 			int key = event.key();
 			// Strg+V (GLFW: V = 86, Strg = Bit 0x2 in modifiers): Zwischenablage einfügen, unerlaubte Zeichen weglassen
@@ -2135,6 +2161,7 @@ public class SettingsScreen extends Screen {
 
 	@Override
 	public boolean charTyped(CharacterEvent event) {
+		dirty = true;
 		if (focused != null) {
 			String c = event.codepointAsString();
 			if (focused.text.length() < focused.max && c.matches(focused.allowed)) focused.text += c;

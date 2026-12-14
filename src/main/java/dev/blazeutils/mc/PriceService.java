@@ -49,6 +49,8 @@ public final class PriceService {
 	private final HttpClient http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build();
 	private ScheduledExecutorService scheduler;
 	private volatile Map<String, Double> byName = Map.of();
+	/** K3: Verkaufsarten je Item (Anzeigename klein). */
+	private volatile Map<String, dev.blazeutils.core.loot.SellAdvice.Quote> quotes = Map.of();
 	private volatile long lastUpdate = -1;
 	private volatile String lastError = "";
 	/** P9: Fehler nur einmal loggen, bis wieder ein Abruf klappt. */
@@ -58,6 +60,8 @@ public final class PriceService {
 	static final class Cache {
 		long savedAt;
 		Map<String, Double> prices = new HashMap<>();
+		/** K3: [sofort, Angebot, Woche, LowestBIN, NPC] (NaN = unbekannt). */
+		Map<String, double[]> quotes = new HashMap<>();
 	}
 
 	private static java.nio.file.Path cacheFile() {
@@ -71,6 +75,7 @@ public final class PriceService {
 			if (c != null && c.prices != null && !c.prices.isEmpty() && byName.isEmpty()) {
 				byName = Map.copyOf(c.prices);
 				lastUpdate = c.savedAt;
+				if (c.quotes != null) quotes = fromArrays(c.quotes);
 			}
 		} catch (Exception e) {
 			BlazeUtils.LOG.debug("Preis-Cache nicht lesbar: {}", e.toString());
@@ -89,6 +94,21 @@ public final class PriceService {
 		return p == null ? OptionalDouble.empty() : OptionalDouble.of(p);
 	}
 
+	/** K3: Preise je Verkaufsart oder null. */
+	public dev.blazeutils.core.loot.SellAdvice.Quote quote(String displayName) {
+		return quotes.get(normalize(displayName));
+	}
+
+	private static Map<String, dev.blazeutils.core.loot.SellAdvice.Quote> fromArrays(Map<String, double[]> m) {
+		Map<String, dev.blazeutils.core.loot.SellAdvice.Quote> out = new HashMap<>();
+		for (var e : m.entrySet()) {
+			double[] a = e.getValue();
+			if (a == null || a.length < 5) continue;
+			out.put(e.getKey(), new dev.blazeutils.core.loot.SellAdvice.Quote(a[0], a[1], a[2], a[3], a[4]));
+		}
+		return out;
+	}
+
 	public long lastUpdateMillis() {
 		return lastUpdate;
 	}
@@ -105,35 +125,59 @@ public final class PriceService {
 		try {
 			CompletableFuture<String> bz = get(BAZAAR), items = get(ITEMS), bin = get(LOWEST_BIN);
 			Map<String, Double> idPrice = new HashMap<>();
+			Map<String, double[]> idQuote = new HashMap<>(); // [sofort, Angebot, Woche, BIN, NPC]
 			boolean binFailed = false;
 			try {
 				JsonObject bins = JsonParser.parseString(bin.get(15, TimeUnit.SECONDS)).getAsJsonObject();
-				for (Map.Entry<String, JsonElement> e : bins.entrySet()) idPrice.put(e.getKey(), e.getValue().getAsDouble());
+				for (Map.Entry<String, JsonElement> e : bins.entrySet()) {
+					double v = e.getValue().getAsDouble();
+					idPrice.put(e.getKey(), v);
+					idQuote.put(e.getKey(), new double[]{Double.NaN, Double.NaN, Double.NaN, v, Double.NaN});
+				}
 			} catch (Exception e) {
 				binFailed = true;
 			}
 			JsonObject products = JsonParser.parseString(bz.get(15, TimeUnit.SECONDS)).getAsJsonObject().getAsJsonObject("products");
 			for (Map.Entry<String, JsonElement> e : products.entrySet()) {
 				JsonObject qs = e.getValue().getAsJsonObject().getAsJsonObject("quick_status");
-				if (qs != null && qs.has("sellPrice")) idPrice.put(e.getKey(), qs.get("sellPrice").getAsDouble()); // Bazaar gewinnt
+				if (qs != null && qs.has("sellPrice")) {
+					idPrice.put(e.getKey(), qs.get("sellPrice").getAsDouble()); // Bazaar gewinnt
+					idQuote.put(e.getKey(), new double[]{qs.get("sellPrice").getAsDouble(),
+							qs.has("buyPrice") ? qs.get("buyPrice").getAsDouble() : Double.NaN,
+							qs.has("sellMovingWeek") ? qs.get("sellMovingWeek").getAsDouble() : Double.NaN, Double.NaN, Double.NaN});
+				}
 			}
 			Map<String, Double> names = new HashMap<>();
+			Map<String, double[]> nameQuotes = new HashMap<>();
 			for (JsonElement el : JsonParser.parseString(items.get(15, TimeUnit.SECONDS)).getAsJsonObject().getAsJsonArray("items")) {
 				JsonObject o = el.getAsJsonObject();
 				String id = o.get("id").getAsString();
+				if (!o.has("name")) continue;
+				String n = normalize(o.get("name").getAsString());
 				Double p = idPrice.get(id);
-				if (p != null && o.has("name")) names.put(normalize(o.get("name").getAsString()), p);
+				if (p != null) names.put(n, p);
+				double npc = o.has("npc_sell_price") ? o.get("npc_sell_price").getAsDouble() : Double.NaN;
+				double[] q = idQuote.get(id);
+				if (q != null || !Double.isNaN(npc)) {
+					double[] a = q != null ? q.clone() : new double[]{Double.NaN, Double.NaN, Double.NaN, Double.NaN, Double.NaN};
+					a[4] = npc;
+					nameQuotes.put(n, a);
+				}
 			}
 			for (Map.Entry<String, String> e : ID_OVERRIDES.entrySet()) {
 				Double p = idPrice.get(e.getValue());
 				if (p != null) names.put(normalize(e.getKey()), p);
+				double[] q = idQuote.get(e.getValue());
+				if (q != null) nameQuotes.put(normalize(e.getKey()), q);
 			}
 			byName = names;
+			quotes = fromArrays(nameQuotes);
 			lastUpdate = System.currentTimeMillis();
 			errorLogged = false;
 			Cache c = new Cache();
 			c.savedAt = lastUpdate;
 			c.prices = names;
+			c.quotes = nameQuotes;
 			dev.blazeutils.config.ConfigManager.save(cacheFile(), c);
 			lastError = binFailed ? "Lowest BIN nicht erreichbar" : "";
 			// K4/K5: Verlauf und Alarme im Haupt-Thread (RecordStore wird dort gespeichert)

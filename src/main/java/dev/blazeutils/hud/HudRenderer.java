@@ -101,6 +101,7 @@ public final class HudRenderer {
 						case "subtitle" -> subtitle(g, font, cfg);
 						case "status" -> status(g, font, cfg);
 						case "perf" -> perf(g, font, cfg);
+						case "invworth" -> invWorth(g, font, cfg);
 						default -> {
 						}
 					}
@@ -241,14 +242,23 @@ public final class HudRenderer {
 
 	/** C9: Ziel-Enden für den gewählten Vergleich (Ø10 aus den letzten getöteten Runs). */
 	private static long[] compareTarget(BlazeConfig cfg, Tier tier, SplitRecords rec, int segments) {
+		// Pro Bild aufgerufen: Ergebnis merken, bis sich Historie, Tier, Modus oder Bestzeiten ändern
+		var hist = BlazeUtils.records().history;
+		String key = cfg.splitCompare + "/" + tier + "/" + segments + "/" + hist.size() + "/" + System.identityHashCode(rec) + "/" + rec.pbTotal() + "/" + rec.sumOfBest();
+		if (key.equals(targetKey)) return targetCache;
 		List<long[]> recent = new java.util.ArrayList<>();
 		if (cfg.splitCompare == dev.blazeutils.core.splits.SplitCompare.Mode.AVERAGE_10) {
-			for (var e : BlazeUtils.records().history) {
+			for (var e : hist) {
 				if ("KILLED".equals(e.outcome) && tier.name().equals(e.tier) && !e.partial && e.segmentEnds != null) recent.add(e.segmentEnds);
 			}
 		}
-		return dev.blazeutils.core.splits.SplitCompare.target(cfg.splitCompare, rec, recent, segments);
+		targetCache = dev.blazeutils.core.splits.SplitCompare.target(cfg.splitCompare, rec, recent, segments);
+		targetKey = key;
+		return targetCache;
 	}
+
+	private static String targetKey = "";
+	private static long[] targetCache;
 
 	/** Mini-Layout: Δ des letzten fertigen Abschnitts bzw. Live-Δ. */
 	private static Long lastDelta(long[] ends, long[] target, int current, long elapsed) {
@@ -465,6 +475,44 @@ public final class HudRenderer {
 	}
 
 	// ------------------------------------------------------------------ R8 Performance-Overlay
+
+	/** K2: Blaze-Loot im Inventar mit Wert, die drei wertvollsten Posten darunter. */
+	private static void invWorth(GuiGraphicsExtractor g, Font font, BlazeConfig cfg) {
+		var w = BlazeUtils.INV_WORTH;
+		List<String[]> rows = new java.util.ArrayList<>();
+		double total = w.total();
+		if (previewAll && total <= 0) {
+			total = 14_350_000;
+			rows.add(new String[]{"Kelvin Inverter", Fmt.shortNumber(9_800_000, cfg.germanNumbers)});
+			rows.add(new String[]{"Blaze Rod Distillate", Fmt.shortNumber(3_100_000, cfg.germanNumbers)});
+			rows.add(new String[]{"Glowstone Distillate", Fmt.shortNumber(1_450_000, cfg.germanNumbers)});
+		} else {
+			if (total <= 0) {
+				BOUNDS.remove("invworth");
+				return;
+			}
+			for (int i = 0; i < w.rows().size() && i < 3; i++) {
+				var r = w.rows().get(i);
+				rows.add(new String[]{r.getKey(), Fmt.shortNumber(r.getValue(), cfg.germanNumbers)});
+			}
+		}
+		HudPos p = pos(cfg, "invworth");
+		String head = "Loot im Inventar  " + Fmt.shortNumber(total, cfg.germanNumbers);
+		int wdt = font.width(head);
+		for (String[] r : rows) wdt = Math.max(wdt, font.width(r[0] + "  " + r[1]));
+		int h = 10 + rows.size() * 10;
+		int sw = Math.round(wdt * p.scale), sh = Math.round(h * p.scale);
+		int[] at = place(p, sw, sh);
+		BOUNDS.put("invworth", new int[]{at[0], at[1], at[0] + sw, at[1] + sh});
+		background(g, cfg, at[0], at[1], sw, sh);
+		Ui.text(g, font, "Loot im Inventar", at[0], at[1], p.scale, Theme.TEXT_2, Ui.shadow);
+		Ui.textRight(g, font, Fmt.shortNumber(total, cfg.germanNumbers), at[0] + sw, at[1], p.scale, p.color != 0 ? p.color : Theme.GOLD);
+		for (int i = 0; i < rows.size(); i++) {
+			float y = at[1] + (i + 1) * 10 * p.scale;
+			Ui.text(g, font, rows.get(i)[0], at[0], y, p.scale, Theme.TEXT_3, Ui.shadow);
+			Ui.textRight(g, font, rows.get(i)[1], at[0] + sw, y, p.scale, main);
+		}
+	}
 
 	private static void perf(GuiGraphicsExtractor g, Font font, BlazeConfig cfg) {
 		var pm = BlazeUtils.PERF;
