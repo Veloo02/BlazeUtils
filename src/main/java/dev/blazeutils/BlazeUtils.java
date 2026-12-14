@@ -284,6 +284,15 @@ public final class BlazeUtils {
 				}
 			}
 			checkGoals();
+			// L9: Wochen-Aufgaben
+			if (config.feature("L9") && run.tier() != null) {
+				records.ensureChallenges(java.time.LocalDate.now(), System.currentTimeMillis());
+				for (var c : records.challenges.onRun(new dev.blazeutils.core.goals.Challenges.Run(run.tier().name(),
+						run.outcome() == Run.Outcome.KILLED, run.totalMs(), run.wrongHits()))) {
+					Messages.info("Wochen-Aufgabe geschafft: " + c.title(dev.blazeutils.core.text.Fmt::time));
+					flash("Wochen-Aufgabe geschafft!", 3_000);
+				}
+			}
 			updateStreaksAndAchievements(run);
 			records.save();
 			Messages.runSummary(run, pb, profit, avgWrong);

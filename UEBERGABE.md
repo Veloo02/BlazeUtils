@@ -84,6 +84,7 @@ Checkliste:
 - [ ] Chat-Filter-Seite: Vorschau „✔ sichtbar / ✖ ausgeblendet“ ändert sich sofort mit den Schaltern
 - [ ] Übersicht: „Seit Installation“ und „Säulen“, Button „Diagnose kopieren“ (auch `/bu diag`)
 - [ ] Regeln & Hilfe → Training: Attunement-Trainer (1/2, R, Leertaste), Ergebnis + Rekord; „Letzte Warnungen“ nach einem Sim-Kampf
+- [ ] Splits & Session → Ziele: Wochen-Aufgaben sichtbar (ab 10 T4-Kills mit Zeit-/Treffer-Aufgabe)
 - [ ] Splits & Session → Sessions: „Session zurücksetzen“ zeigt eine Abschlusskarte im Chat und legt sie ins Archiv; Vergleich Jetzt/Letzte/Beste
 - [ ] Spawnphase (Sim): Zeile „25% … 50% …“ und ggf. „◆ Miniboss möglich“ im Spawn-Panel
 - [ ] Kampf → Statuszeile an → unten links eine Zeile; Oberfläche → Untertitel an → „♪ Warnung“ bei Tönen

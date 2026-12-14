@@ -41,6 +41,8 @@ public final class RecordStore {
 	public dev.blazeutils.core.goals.Goals goals = new dev.blazeutils.core.goals.Goals();
 	/** H12: beste Zeiten (seit Quest-Start) bis 25/50/75 % Spawn-Fortschritt je Tier. */
 	public Map<String, long[]> spawnQuarters = new LinkedHashMap<>();
+	/** L9: Aufgaben dieser Woche. */
+	public dev.blazeutils.core.goals.Challenges challenges = new dev.blazeutils.core.goals.Challenges();
 	/** M1: bester Trainer-Wert (Punkte, kleiner = besser), -1 = keiner. */
 	public long trainerBest = -1;
 	public int trainerRuns;
@@ -130,6 +132,24 @@ public final class RecordStore {
 		}
 	}
 
+	/** L9: neue Woche → Aufgaben aus den bisherigen Werten bauen. */
+	public void ensureChallenges(java.time.LocalDate today, long nowMillis) {
+		if (challenges == null) challenges = new dev.blazeutils.core.goals.Challenges();
+		long sum = 0;
+		int n = 0, lastWeek = 0;
+		double wrongSum = 0;
+		long weekAgo = nowMillis - 7L * 24 * 3_600_000, twoWeeks = nowMillis - 14L * 24 * 3_600_000;
+		for (RunEntry e : history) {
+			boolean killed = "KILLED".equals(e.outcome);
+			if (killed && e.dateMillis >= twoWeeks && e.dateMillis < weekAgo) lastWeek++;
+			if (!killed || !"IV".equals(e.tier) || e.segmentEnds == null || e.segmentEnds.length == 0) continue;
+			sum += e.segmentEnds[e.segmentEnds.length - 1];
+			wrongSum += e.wrongHits;
+			n++;
+		}
+		if (challenges.ensureWeek(today, n >= 10 ? sum / n : -1, n >= 10 ? wrongSum / n : Double.NaN, lastWeek)) save();
+	}
+
 	/** F8: Notiz an den letzten Run hängen. @return false ohne Runs */
 	public boolean noteLast(String note) {
 		if (history.isEmpty()) return false;
@@ -193,6 +213,7 @@ public final class RecordStore {
 		if (s == null) return new RecordStore();
 		if (s.goals == null) s.goals = new dev.blazeutils.core.goals.Goals();
 		if (s.sessions == null) s.sessions = new ArrayList<>();
+		if (s.challenges == null) s.challenges = new dev.blazeutils.core.goals.Challenges();
 		if (s.allTime == null) s.allTime = new dev.blazeutils.core.stats.AllTime();
 		s.seedAllTime();
 		return s;

@@ -998,6 +998,14 @@ public class SettingsScreen extends Screen {
 					}));
 		}
 		if (goals.active.isEmpty()) l.add(text("Noch keine Ziele – unten zusammenstellen und hinzufügen."));
+		// L9: Wochen-Aufgaben
+		l.add(feature("L9", "Wochen-Aufgaben", "Jede Woche bis zu 3 Aufgaben aus deiner eigenen Statistik"));
+		if (BlazeUtils.config().feature("L9")) {
+			store.ensureChallenges(java.time.LocalDate.now(), System.currentTimeMillis());
+			for (var c : store.challenges.list) {
+				l.add(text((c.done ? "✔ " : "· ") + c.title(Fmt::time) + "   ·   " + Math.min(c.progress, c.target) + "/" + c.target));
+			}
+		}
 		l.add(cycle("Neues Ziel: Art", "Was du erreichen willst", () -> GOAL_TYPE_NAMES[goalType], () -> {
 			goalType = (goalType + 1) % GOAL_TYPES.length;
 			goalTarget = 0;

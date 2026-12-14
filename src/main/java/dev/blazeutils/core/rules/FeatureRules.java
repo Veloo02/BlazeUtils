@@ -51,6 +51,7 @@ public final class FeatureRules {
 		green("F12", "eigene Werte in einer Zeile");
 		green("E3", "lokaler Hinweis, startet nichts selbst");
 		green("E17", "reagiert auf die Maddox-Zeile im Chat, klickt nichts");
+		green("L9", "Aufgaben aus eigener Statistik, rein lokal");
 		green("C15", "eigene Bestzeit, lokaler Ton");
 		green("L6", "eigene Statistik, rein lokal");
 		green("O6", "Text zu eigenen, lokalen Tönen");
