@@ -339,6 +339,10 @@ public class SettingsScreen extends Screen {
 					BlazeUtils.alert("HIGH CLASS ARCHFIEND DICE!", 0xFFFACC15, 3_500);
 					BlazeUtils.flash("nach 1.337 Bossen", 5_000);
 				}));
+				l.add(button("Alle Anzeigen 10 s zeigen (Demo)", "Jedes HUD-Element mit Beispieldaten – auch ohne Boss, auch /blazeutils test", () -> {
+					onClose();
+					dev.blazeutils.hud.HudRenderer.demo(10_000);
+				}));
 				l.add(button("Kampf simulieren (T4, 4× schnell)", "Spielt einen ganzen Boss ab – zum Ausprobieren aller Anzeigen", () -> {
 					onClose();
 					dev.blazeutils.mc.Simulation.start(Tier.IV, 4);

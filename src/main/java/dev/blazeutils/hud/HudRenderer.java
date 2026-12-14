@@ -33,6 +33,14 @@ public final class HudRenderer {
 	private static final long SHOW_AFTER_RUN_MS = 15_000;
 	/** Im HUD-Editor alle Panels mit Beispieldaten zeigen. */
 	public static boolean previewAll;
+	/** A5 Demo-Modus: bis zu diesem Zeitpunkt (System-ms) alle Panels mit Beispieldaten zeigen, 0 = aus. */
+	private static long demoUntil;
+
+	/** A5: alle HUDs für {@code ms} mit Beispieldaten zeigen (/blazeutils test). */
+	public static void demo(long ms) {
+		demoUntil = System.currentTimeMillis() + ms;
+		previewAll = true;
+	}
 
 	private HudRenderer() {
 	}
@@ -40,6 +48,10 @@ public final class HudRenderer {
 	public static void render(GuiGraphicsExtractor g, DeltaTracker delta) {
 		Minecraft mc = Minecraft.getInstance();
 		BlazeConfig cfg = BlazeUtils.config();
+		if (demoUntil > 0 && System.currentTimeMillis() > demoUntil) {
+			demoUntil = 0;
+			if (!(mc.gui.screen() instanceof dev.blazeutils.gui.HudEditorScreen)) previewAll = false;
+		}
 		if (cfg == null || !cfg.hudEnabled || mc.player == null || mc.gui.hud.isHidden()) return;
 		if (!previewAll && !Simulation.active() && !SidebarReader.onSkyBlock(mc)) return;
 		try {

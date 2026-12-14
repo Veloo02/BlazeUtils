@@ -44,6 +44,11 @@ public final class BlazeCommand {
 							.executes(ctx -> sim(4))
 							.then(ClientCommands.argument("tier", IntegerArgumentType.integer(1, 4))
 									.executes(ctx -> sim(IntegerArgumentType.getInteger(ctx, "tier")))))
+					.then(ClientCommands.literal("test").executes(ctx -> {
+						dev.blazeutils.hud.HudRenderer.demo(10_000);   // A5
+						Messages.info("Demo: alle Anzeigen 10 Sekunden mit Beispieldaten");
+						return Command.SINGLE_SUCCESS;
+					}))
 					.then(ClientCommands.literal("state").executes(ctx -> {
 						Messages.info("Zustand: " + BlazeUtils.TRACKER.state() + " · Run: " + BlazeUtils.TRACKER.current());
 						return Command.SINGLE_SUCCESS;
