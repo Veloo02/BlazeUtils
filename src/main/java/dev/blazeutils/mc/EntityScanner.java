@@ -2,6 +2,7 @@ package dev.blazeutils.mc;
 
 import dev.blazeutils.BlazeUtils;
 import dev.blazeutils.core.parse.NameplateParser;
+import dev.blazeutils.core.perf.ScanBudget;
 import dev.blazeutils.core.state.SlayerTracker;
 import dev.blazeutils.core.text.Text;
 import net.minecraft.client.Minecraft;
@@ -14,15 +15,16 @@ import java.util.List;
 
 /**
  * Sucht den eigenen Boss und seine Namensschilder (A2, B1, B3, B4, B6, B8, B9, B36). Nur lesend.
- * Läuft nur bei aktiver Blaze-Quest und nur alle {@link #INTERVAL_TICKS} Ticks (P1).
+ * Läuft nur bei aktiver Blaze-Quest (oder mit eingetragenen Carry-Kunden) und nur so oft, wie das
+ * {@link ScanBudget} erlaubt: alle 2–5 Ticks, langsamer, wenn ein Scan über 1 ms braucht (P1).
  */
 public final class EntityScanner {
-	public static final int INTERVAL_TICKS = 3;
+	/** P1: Intervall passt sich der gemessenen Scan-Dauer an. */
+	public static final ScanBudget BUDGET = new ScanBudget();
 	private static final double RANGE = 40;
 	private static final double DEMON_RANGE = 15;
 	private static final double PILLAR_RANGE = 22;
 
-	private int tick;
 	private Vec3 lastOwnerPos;
 
 	private record Tag(Entity entity, String text) {
@@ -36,14 +38,16 @@ public final class EntityScanner {
 			lastOwnerPos = null;
 			return;
 		}
-		if (++tick % INTERVAL_TICKS != 0) return;
+		if (!BUDGET.due()) return;
 		long start = System.nanoTime();
 		try {
 			scan(mc);
 		} catch (Exception e) {
 			BlazeUtils.LOG.warn("Entity-Scan fehlgeschlagen", e);
 		}
-		BlazeUtils.SCAN.lastScan = (System.nanoTime() - start) / 1000; // µs, für R8
+		long micros = (System.nanoTime() - start) / 1000;
+		BlazeUtils.SCAN.lastScan = micros; // µs, für R8
+		BUDGET.record(micros);
 	}
 
 	private void scan(Minecraft mc) {
@@ -183,6 +187,9 @@ public final class EntityScanner {
 
 	public void reset() {
 		lastOwnerPos = null;
+		BUDGET.reset();
+		customerHp.clear();
+		customerMax.clear();
 		BlazeUtils.SCAN.clear();
 	}
 }

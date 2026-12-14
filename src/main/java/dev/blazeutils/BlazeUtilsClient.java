@@ -2,6 +2,7 @@ package dev.blazeutils;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import dev.blazeutils.command.BlazeCommand;
+import dev.blazeutils.core.parse.SidebarCache;
 import dev.blazeutils.core.parse.SidebarParser;
 import dev.blazeutils.gui.SettingsScreen;
 import dev.blazeutils.hud.HudRenderer;
@@ -40,6 +41,12 @@ public class BlazeUtilsClient implements ClientModInitializer {
 	private static KeyMapping editorKey;
 	private static int tick;
 	private static Optional<String> lastServerId = Optional.empty();
+	/** P2: Sidebar nur bei Änderung neu auswerten. */
+	private static final SidebarCache SIDEBAR = new SidebarCache();
+	/** P10: Wie viele Sidebar-Prüfungen hintereinander eine Nicht-SkyBlock-Sidebar (10 Ticks je Prüfung, 6 = 3 s). */
+	private static int offSkyBlockChecks;
+	private static boolean wasOnSkyBlock;
+	private static final int LEAVE_AFTER_CHECKS = 6;
 
 	public static Identifier id(String path) {
 		return Identifier.fromNamespaceAndPath(BlazeUtils.MOD_ID, path);
@@ -74,12 +81,23 @@ public class BlazeUtilsClient implements ClientModInitializer {
 		ClientTickEvents.END_CLIENT_TICK.register(BlazeUtilsClient::onTick);
 		ClientCommandRegistrationCallback.EVENT.register((dispatcher, buildContext) -> BlazeCommand.register(dispatcher));
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
-			BlazeUtils.TRACKER.onLobbyChange(BlazeUtils.now());
-			SCANNER.reset();
+			leave("Server verlassen");
 			BlazeUtils.saveAll();
 		});
 		ClientLifecycleEvents.CLIENT_STOPPING.register(client -> BlazeUtils.saveAll());
 		BlazeUtils.LOG.info("BlazeUtils geladen");
+	}
+
+	/** P10: Scans aus, Zustände zurücksetzen, offenen Run als abgebrochen speichern. */
+	private static void leave(String reason) {
+		BlazeUtils.TRACKER.onLeave(BlazeUtils.now(), reason);
+		SCANNER.reset();
+		SIDEBAR.clear();
+		BlazeUtils.SPAWN_ETA.reset();
+		BlazeUtils.LAG.reset();
+		lastServerId = Optional.empty();
+		wasOnSkyBlock = false;
+		offSkyBlockChecks = 0;
 	}
 
 	private static void onTick(Minecraft mc) {
@@ -120,9 +138,18 @@ public class BlazeUtilsClient implements ClientModInitializer {
 		if (++tick % SIDEBAR_INTERVAL_TICKS == 0) {
 			try {
 				List<String> lines = SidebarReader.rawLines(mc);
-				if (SidebarReader.onSkyBlock(mc)) {
+				boolean onSkyBlock = SidebarReader.onSkyBlock(mc);
+				if (onSkyBlock) {
+					offSkyBlockChecks = 0;
+					wasOnSkyBlock = true;
+				} else if (wasOnSkyBlock && !SidebarReader.title(mc).isBlank() && ++offSkyBlockChecks >= LEAVE_AFTER_CHECKS) {
+					// P10: Sidebar zeigt sichtbar etwas anderes (Lobby, anderes Spiel). Fehlt sie nur kurz
+					// (Insel-/Serverwechsel), läuft die Spawnphase weiter (A8).
+					leave("SkyBlock verlassen");
+				}
+				if (onSkyBlock) {
 					BlazeUtils.dailyRecap();
-					SidebarParser.SidebarInfo info = SidebarParser.parse(lines);
+					SidebarParser.SidebarInfo info = SIDEBAR.get(lines);
 					long now = BlazeUtils.now();
 					if (info.serverId().isPresent() && lastServerId.isPresent() && !info.serverId().equals(lastServerId)) {
 						BlazeUtils.TRACKER.onLobbyChange(now); // A8

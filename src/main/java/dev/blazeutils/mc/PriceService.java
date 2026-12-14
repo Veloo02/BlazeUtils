@@ -27,6 +27,8 @@ import java.util.concurrent.TimeUnit;
  *   <li>Lowest BIN: {@code https://moulberry.codes/lowestbin.json} (Fallback für Nicht-Bazaar-Items)</li>
  * </ul>
  * Vorbild: BlazeOverlay {@code PriceService} (MIT). Normale Webabrufe – keine Minecraft-Server-Kommunikation.
+ * P9: Verbindungs-Timeout 5 s, letzter Stand liegt in {@code config/blazeutils/prices.json} (Offline-Start),
+ * ein Fehler wird nur einmal geloggt, bis es wieder klappt.
  */
 public final class PriceService {
 	private static final String BAZAAR = "https://api.hypixel.net/v2/skyblock/bazaar";
@@ -49,9 +51,30 @@ public final class PriceService {
 	private volatile Map<String, Double> byName = Map.of();
 	private volatile long lastUpdate = -1;
 	private volatile String lastError = "";
+	/** P9: Fehler nur einmal loggen, bis wieder ein Abruf klappt. */
+	private volatile boolean errorLogged;
+
+	/** Auf Platte gespeicherter Stand (Gson). */
+	static final class Cache {
+		long savedAt;
+		Map<String, Double> prices = new HashMap<>();
+	}
+
+	private static java.nio.file.Path cacheFile() {
+		return dev.blazeutils.config.ConfigManager.dataDir().resolve("prices.json");
+	}
 
 	public synchronized void start() {
 		if (scheduler != null) return;
+		try {
+			Cache c = dev.blazeutils.config.ConfigManager.read(cacheFile(), Cache.class);
+			if (c != null && c.prices != null && !c.prices.isEmpty() && byName.isEmpty()) {
+				byName = Map.copyOf(c.prices);
+				lastUpdate = c.savedAt;
+			}
+		} catch (Exception e) {
+			BlazeUtils.LOG.debug("Preis-Cache nicht lesbar: {}", e.toString());
+		}
 		scheduler = Executors.newSingleThreadScheduledExecutor(r -> {
 			Thread t = new Thread(r, "BlazeUtils-Preise");
 			t.setDaemon(true);
@@ -82,11 +105,12 @@ public final class PriceService {
 		try {
 			CompletableFuture<String> bz = get(BAZAAR), items = get(ITEMS), bin = get(LOWEST_BIN);
 			Map<String, Double> idPrice = new HashMap<>();
+			boolean binFailed = false;
 			try {
 				JsonObject bins = JsonParser.parseString(bin.get(15, TimeUnit.SECONDS)).getAsJsonObject();
 				for (Map.Entry<String, JsonElement> e : bins.entrySet()) idPrice.put(e.getKey(), e.getValue().getAsDouble());
 			} catch (Exception e) {
-				lastError = "Lowest BIN nicht erreichbar";
+				binFailed = true;
 			}
 			JsonObject products = JsonParser.parseString(bz.get(15, TimeUnit.SECONDS)).getAsJsonObject().getAsJsonObject("products");
 			for (Map.Entry<String, JsonElement> e : products.entrySet()) {
@@ -106,11 +130,18 @@ public final class PriceService {
 			}
 			byName = names;
 			lastUpdate = System.currentTimeMillis();
-			if (lastError.equals("Lowest BIN nicht erreichbar")) return;
-			lastError = "";
+			errorLogged = false;
+			Cache c = new Cache();
+			c.savedAt = lastUpdate;
+			c.prices = names;
+			dev.blazeutils.config.ConfigManager.save(cacheFile(), c);
+			lastError = binFailed ? "Lowest BIN nicht erreichbar" : "";
 		} catch (Exception e) {
-			lastError = "Preise nicht erreichbar";
-			BlazeUtils.LOG.warn("Preis-Update fehlgeschlagen: {}", e.toString());
+			lastError = byName.isEmpty() ? "Preise nicht erreichbar" : "offline – letzter Stand wird genutzt";
+			if (!errorLogged) {
+				errorLogged = true;
+				BlazeUtils.LOG.warn("Preis-Update fehlgeschlagen (weitere Fehler werden nicht geloggt): {}", e.toString());
+			}
 		}
 	}
 

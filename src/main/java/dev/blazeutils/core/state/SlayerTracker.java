@@ -236,6 +236,16 @@ public final class SlayerTracker {
 		}
 	}
 
+	/**
+	 * P10: Server oder SkyBlock verlassen. Ein offener Run (egal in welcher Phase) wird als abgebrochen gespeichert,
+	 * damit er nicht als Leiche weiterläuft.
+	 */
+	public void onLeave(long now, String reason) {
+		if (current == null) return;
+		if (current.killAt >= 0) finish(Run.Outcome.KILLED, "", now);
+		else finish(Run.Outcome.ABORTED, reason, now);
+	}
+
 	// ------------------------------------------------------------------ intern
 
 	private void start(long now, boolean partial) {
