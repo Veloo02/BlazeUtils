@@ -1,0 +1,300 @@
+package dev.infernokit.core.state;
+
+import dev.infernokit.core.model.Tier;
+import dev.infernokit.core.parse.ChatParser.ChatEvent;
+import dev.infernokit.core.parse.SidebarParser.QuestState;
+import dev.infernokit.core.parse.SidebarParser.SidebarInfo;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Zustandsautomat für Blaze-Slayer-Quests (Feature A2). Ohne Minecraft-Code, mit Zeitstempeln von außen
+ * → vollständig per JUnit testbar.
+ *
+ * <p>Eingänge: Chat-Ereignisse, Sidebar-Schnappschüsse, Boss-HP und Dämonen-Sichtbarkeit (vom Entity-Scanner),
+ * Lobbywechsel. Ausgänge: {@link Listener}.
+ *
+ * <p>Regeln (siehe FEATURES A2):
+ * <ul>
+ *   <li>Sidebar ist die Hauptquelle, Chat liefert genaue Zeitpunkte.</li>
+ *   <li>Fehlende Zwischenzustände werden nachgezogen (Boss stirbt sofort nach dem Spawn).</li>
+ *   <li>„Keine Quest“ in der Sidebar beendet einen Run erst nach {@link #NO_QUEST_GRACE_MS}.</li>
+ * </ul>
+ */
+public final class SlayerTracker {
+	public static final long NO_QUEST_GRACE_MS = 10_000;
+	public static final long DROP_WINDOW_MS = 10_000;
+	public static final long MAX_RUN_MS = 30 * 60_000;
+	/** HP muss so weit unter die Schwelle fallen, bevor ohne gesehene Dämonen das Phasenende angenommen wird. */
+	static final double DEMON_FALLBACK_MARGIN = 0.01;
+
+	public enum State { IDLE, SPAWNING, BOSS }
+
+	public interface Listener {
+		default void onQuestStarted(Run run) {
+		}
+
+		default void onBossSpawned(Run run) {
+		}
+
+		/** Ein Abschnitt (Index in {@link Tier#segmentNames()}) ist abgeschlossen. */
+		default void onSegmentCompleted(Run run, int segment) {
+		}
+
+		default void onDemonPhase(Run run, int index, boolean started) {
+		}
+
+		default void onRunFinished(Run run) {
+		}
+
+		default void onRunUpdated(Run run) {
+		}
+	}
+
+	private final List<Listener> listeners = new ArrayList<>();
+	private State state = State.IDLE;
+	private Run current;
+	private Run lastFinished;
+	private long noQuestSince = -1;
+
+	public void addListener(Listener l) {
+		listeners.add(l);
+	}
+
+	public State state() {
+		return state;
+	}
+
+	/** Laufender Run oder null. */
+	public Run current() {
+		return current;
+	}
+
+	public Run lastFinished() {
+		return lastFinished;
+	}
+
+	/** True, wenn eine Blaze-Quest läuft oder gerade (≤ 15 s) geendet hat – für den Chat-Filter. */
+	public boolean blazeContext(long now) {
+		if (current != null && current.blazeConfirmed) return true;
+		return lastFinished != null && lastFinished.blazeConfirmed && now - lastFinished.endAt <= 15_000;
+	}
+
+	// ------------------------------------------------------------------ Chat
+
+	public void onChat(ChatEvent e, long now) {
+		switch (e.type()) {
+			case QUEST_STARTED -> {
+				if (current != null) finish(Run.Outcome.ABORTED, "neue Quest gestartet", now);
+				start(now, false);
+			}
+			case QUEST_GOAL -> {
+				if (current != null) {
+					if (e.name().toLowerCase().contains("blaze")) current.blazeConfirmed = true;
+					else discard();
+				}
+			}
+			case BOSS_SPAWNED -> {
+				if (current != null && current.spawnAt < 0) spawn(now);
+			}
+			case BOSS_SLAIN, QUEST_COMPLETE -> {
+				if (current != null) kill(now);
+			}
+			case QUEST_FAILED -> {
+				if (current != null) finish(Run.Outcome.FAILED, "Quest gescheitert", now);
+			}
+			case QUEST_CANCELLED -> {
+				if (current != null) finish(Run.Outcome.CANCELLED, "Quest abgebrochen", now);
+			}
+			case WRONG_ATTUNEMENT -> {
+				if (current != null && state == State.BOSS) current.wrongHits++;
+			}
+			case HELLION_REDUCED -> {
+				if (current != null && state == State.BOSS) current.reducedHits++;
+			}
+			case MINIBOSS_SPAWNED -> {
+				if (current != null) current.minibosses++;
+			}
+			case DEATH -> {
+				if (current != null) current.deaths++;
+			}
+			case AUTO_SLAYER_COST -> {
+				if (current != null && e.number() > 0) current.questCost = e.number();
+			}
+			case DROP -> onDrop(e, now);
+			default -> {
+			}
+		}
+	}
+
+	private void onDrop(ChatEvent e, long now) {
+		Run target = current;
+		boolean spawnPhase = current != null && state == State.SPAWNING;
+		if (target == null && lastFinished != null && now - lastFinished.endAt <= DROP_WINDOW_MS) {
+			target = lastFinished;
+			spawnPhase = false;
+		}
+		if (target == null) return;
+		target.drops.add(new Run.Drop(e.name(), Math.max(1, e.number()), e.rarity(), e.magicFind(), spawnPhase, now));
+		if (target == lastFinished) listeners.forEach(l -> l.onRunUpdated(lastFinished));
+	}
+
+	// ------------------------------------------------------------------ Sidebar
+
+	public void onSidebar(SidebarInfo info, long now) {
+		if (current != null && now - current.questStart > MAX_RUN_MS) {
+			finish(Run.Outcome.ABORTED, "zu lange ohne Ende", now);
+		}
+		boolean questVisible = info.bossName().isPresent();
+		if (!questVisible) {
+			if (current != null) {
+				if (noQuestSince < 0) noQuestSince = now;
+				else if (now - noQuestSince >= NO_QUEST_GRACE_MS) {
+					if (current.killAt >= 0) finish(Run.Outcome.KILLED, "", now);
+					else finish(Run.Outcome.ABORTED, "Quest nicht mehr sichtbar", now);
+				}
+			}
+			return;
+		}
+		noQuestSince = -1;
+		if (!info.isBlazeQuest()) {
+			if (current != null) discard();
+			return;
+		}
+		if (current == null) {
+			if (info.state() == QuestState.SLAIN) return; // alter Zustand, nichts zu tun
+			start(now, true);
+		}
+		current.blazeConfirmed = true;
+		if (current.tier == null) info.tier().ifPresent(t -> {
+			current.tier = t;
+			if (current.maxHp < t.bossHp) current.maxHp = t.bossHp;
+		});
+		switch (info.state()) {
+			case BOSS -> {
+				if (current.spawnAt < 0) spawn(now);
+			}
+			case SLAIN -> kill(now);
+			case SPAWNING -> {
+				// Sidebar zeigt wieder Spawnphase, obwohl wir „Boss“ dachten → Boss war schon tot (Auto-Slayer)
+				if (state == State.BOSS && current.killAt < 0 && current.spawnAt >= 0 && now - current.spawnAt > 1_000) {
+					kill(now);
+				}
+			}
+			default -> {
+			}
+		}
+	}
+
+	// ------------------------------------------------------------------ Boss
+
+	/** HP des eigenen Bosses (aus dem Boss-Nametag). */
+	public void onBossHp(long hp, long now) {
+		if (current == null || hp < 0) return;
+		if (current.spawnAt < 0) spawn(now);
+		if (hp > current.maxHp) current.maxHp = hp;
+		current.lastHp = hp;
+		Tier tier = current.tier;
+		if (tier == null || current.maxHp <= 0) return;
+		double frac = (double) hp / current.maxHp;
+		double[] splits = tier.splitFractions();
+		for (int i = 0; i < splits.length; i++) {
+			if (current.thresholdAt[i] < 0 && frac <= splits[i] + 1e-9) {
+				// vorherige Dämonenphase muss vorbei sein, sonst jetzt abschließen
+				if (i > 0 && current.demonsEndAt[i - 1] < 0) endDemons(i - 1, now);
+				current.thresholdAt[i] = now;
+				fireSegment(i == 0 ? 1 : 3);
+				final int phaseIndex = i;
+				final Run run = current;
+				listeners.forEach(l -> l.onDemonPhase(run, phaseIndex, true));
+			}
+			// Fallback: keine Dämonen gesehen, aber Boss verliert wieder HP → Dämonenphase vorbei
+			if (current.thresholdAt[i] >= 0 && current.demonsEndAt[i] < 0 && !current.demonsSeen[i]
+					&& frac < splits[i] - DEMON_FALLBACK_MARGIN) {
+				endDemons(i, now);
+			}
+		}
+	}
+
+	/** Vom Scanner: sind gerade Quazii/Typhoeus des eigenen Bosses sichtbar? */
+	public void onDemonsVisible(boolean visible, long now) {
+		if (current == null) return;
+		for (int i = 0; i < 2; i++) {
+			if (current.thresholdAt[i] >= 0 && current.demonsEndAt[i] < 0) {
+				if (visible) current.demonsSeen[i] = true;
+				else if (current.demonsSeen[i]) endDemons(i, now);
+				return;
+			}
+		}
+	}
+
+	/** Lobbywechsel (A8): Boss ist weg; Spawnphase darf weiterlaufen. */
+	public void onLobbyChange(long now) {
+		if (current != null && state == State.BOSS && current.killAt < 0) {
+			finish(Run.Outcome.ABORTED, "Lobbywechsel", now);
+		}
+	}
+
+	// ------------------------------------------------------------------ intern
+
+	private void start(long now, boolean partial) {
+		current = new Run(now, partial);
+		state = State.SPAWNING;
+		noQuestSince = -1;
+		listeners.forEach(l -> l.onQuestStarted(current));
+	}
+
+	private void spawn(long now) {
+		current.spawnAt = now;
+		state = State.BOSS;
+		fireSegment(0);
+		listeners.forEach(l -> l.onBossSpawned(current));
+	}
+
+	private void endDemons(int i, long now) {
+		current.demonsEndAt[i] = now;
+		fireSegment(i == 0 ? 2 : 4);
+		listeners.forEach(l -> l.onDemonPhase(current, i, false));
+	}
+
+	private void kill(long now) {
+		if (current.killAt >= 0) return;
+		if (current.spawnAt < 0) {
+			// Boss nie gesehen (sofort getötet) – Spawnzeit bleibt unbekannt
+			state = State.BOSS;
+		}
+		current.killAt = now;
+		finish(Run.Outcome.KILLED, "", now);
+	}
+
+	private void fireSegment(int segment) {
+		if (current.tier == null) return;
+		if (segment >= current.tier.segmentNames().size()) return;
+		listeners.forEach(l -> l.onSegmentCompleted(current, segment));
+	}
+
+	private void finish(Run.Outcome outcome, String reason, long now) {
+		Run run = current;
+		run.outcome = outcome;
+		run.endReason = reason;
+		run.endAt = now;
+		if (outcome == Run.Outcome.KILLED && run.tier != null) {
+			fireSegment(run.tier.segmentNames().size() - 1);
+		}
+		current = null;
+		state = State.IDLE;
+		noQuestSince = -1;
+		if (run.blazeConfirmed) {
+			lastFinished = run;
+			listeners.forEach(l -> l.onRunFinished(run));
+		}
+	}
+
+	/** Quest gehört zu einem anderen Slayer → ohne Meldung verwerfen. */
+	private void discard() {
+		current = null;
+		state = State.IDLE;
+		noQuestSince = -1;
+	}
+}

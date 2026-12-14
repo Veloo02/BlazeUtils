@@ -1,0 +1,20 @@
+{
+	"schemaVersion": 1,
+	"id": "infernokit",
+	"version": "${version}",
+	"name": "Inferno Kit",
+	"description": "Alles für den Blaze Slayer (Inferno Demonlord) auf Hypixel SkyBlock – nur Anzeige, keine Automatisierung.",
+	"authors": ["Du"],
+	"license": "MIT",
+	"icon": "assets/infernokit/icon.png",
+	"environment": "client",
+	"entrypoints": {
+		"client": ["dev.infernokit.InfernoKitClient"]
+	},
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"minecraft": "~26.2",
+		"java": ">=25",
+		"fabric-api": "*"
+	}
+}

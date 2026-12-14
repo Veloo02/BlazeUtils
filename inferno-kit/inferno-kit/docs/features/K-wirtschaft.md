@@ -1,0 +1,47 @@
+# K – Wirtschaft & Markt
+
+Teil des Feature-Katalogs von Inferno Kit · Übersicht: `FEATURES.md` · Signale `Sx`: `docs/HYPIXEL-SIGNALS.md`
+
+Preise kommen asynchron aus öffentlichen Quellen (Hypixel-Bazaar-API, Lowest-BIN von Moulberry bzw. `lb.tricked.pro`, Item-Namen über die Hypixel-Items-API – Vorbild BlazeOverlay). Keine Minecraft-Server-Kommunikation.
+
+### K1 · Preis-Tooltip 🟢 P2
+- Blaze-Drops im Inventar bekommen im Tooltip: Bazaar sofort verkaufen / Verkaufsangebot, Lowest BIN, Wert des Stapels. Nur für Blaze-relevante Items (abschaltbar), damit es sich nicht mit anderen Mods doppelt.
+
+### K2 · Inventarwert 🟢 P3
+- „Du trägst Blaze-Loot im Wert von 12,4M“ – Summe aller Blaze-Items in Inventar (und Säcken, falls auslesbar).
+
+### K3 · Beste Verkaufsart 🟢 P3
+- Pro Item Hinweis: Bazaar sofort, Bazaar-Angebot (mit Wartezeit-Hinweis), Auktionshaus oder NPC – nur Information.
+
+### K4 · Lokaler Preisverlauf ⭐ 🟢 P3
+- Alle 5 min abgerufene Preise werden 14 Tage lokal gespeichert → Trend ▲▼ und Mini-Diagramm im Tooltip.
+
+### K5 · Preis-Alarm 🟢 P3
+- Benachrichtigung, wenn ein Blaze-Drop über/unter einen eingestellten Preis fällt.
+
+### K6 · Questkosten mit Mayor-Rabatt 🟢 P3
+- Questkosten je Tier (BLAZE-MECHANIKEN) mit aktivem Mayor-Perk verrechnen (Quelle S22 ❓), sonst Auto-Slayer-Abbuchung (S28) als echte Kosten.
+
+### K7 · Tier-Vergleich ⭐ 🟢 P2
+- Profit/h und XP/h je Tier aus deiner eigenen Historie → „Bei deinem Tempo lohnt T3 für XP, T4 für Coins“.
+
+### K8 · Steuern 🟢 P2
+- Bazaar- und Auktionshaus-Gebühren einstellbar und in alle Profitrechnungen einbezogen (an/aus).
+
+### K9 · Verbrauchskosten ⭐ 🟢 P3
+- Gummys, Tränke, Pfeile, Poison als Kosten pro Stunde abziehen (Verbrauch aus E9/E12 oder fest eingestellt).
+
+### K10 · Mob-Coins 🟢 P3
+- Purse-Zuwachs in der Spawnphase ohne Drops = Coins von normalen Mobs (Vorbild SkyHanni), getrennt ausgewiesen.
+
+### K11 · Preisquellen-Status 🟢 P2
+- Letztes Update, Fehler, „offline“ – im Menü und als kleines Symbol im Profit-Panel, wenn Preise älter als 30 min sind.
+
+### K12 · Coins-Ziel 🟢 P3
+- Ziel „X Coins durch Blaze“ mit Fortschritt und Prognose (L3).
+
+### K13 · Profit-Diagramm 🟢 P3
+- Kumulierter Profit über die Session als Linie, Seltendrops als Punkte.
+
+### K14 · Wertvollster Drop 🟢 P3
+- Wertvollster Drop der Session und aller Zeiten (mit Datum) im Dashboard.

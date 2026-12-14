@@ -1,0 +1,196 @@
+package dev.infernokit.config;
+
+import dev.infernokit.core.chat.ChatFilterSettings;
+
+import java.util.LinkedHashMap;
+import java.util.Map;
+
+/**
+ * Alle Einstellungen (config/infernokit.json). Reines Datenobjekt für Gson; neue Felder immer mit Standardwert.
+ * Bei Änderungen am Aufbau {@link #schemaVersion} erhöhen und in {@link ConfigManager#migrate} nachziehen (A11).
+ */
+public final class InfernoConfig {
+	public static final int CURRENT_SCHEMA = 1;
+
+	public int schemaVersion = CURRENT_SCHEMA;
+
+	/** HUD komplett an/aus (Taste). */
+	public boolean hudEnabled = true;
+	/** Zahlen deutsch formatieren („1,2 Mio.“) statt Hypixel-Stil („1.2M“). */
+	public boolean germanNumbers = false;
+	/** C9: Vergleich für die Splits. */
+	public dev.infernokit.core.splits.SplitCompare.Mode splitCompare = dev.infernokit.core.splits.SplitCompare.Mode.PB;
+	/** C10: 0 = Detail, 1 = Kompakt, 2 = Mini. */
+	public int splitsLayout = 0;
+	/** E1: weitere Items, die in der Hotbar sein sollen (Teil des Namens reicht, z. B. „Wither Cloak“). */
+	public java.util.List<String> checklistItems = new java.util.ArrayList<>();
+	/** O1: Farbpalette für gut/schlecht (0 Standard, 1 Rot-Grün, 2 Blau-Gelb). */
+	public int palette = 0;
+	/** B30: Warnung unter diesem Prozentsatz der eigenen HP. */
+	public int lowHpPercent = 35;
+	/** L3: Session-Ziel in Bossen, 0 = aus. */
+	public int sessionGoal = 0;
+	/** Optionaler Panel-Hintergrund 0–255 (Minimal-Stil: 0). */
+	public int panelBackgroundAlpha = 0;
+
+	/** Feature-Schalter nach ID aus FEATURES.md (z. B. "B1" → true). Fehlende IDs = Standard aus {@link #defaults()}. */
+	public Map<String, Boolean> features = new LinkedHashMap<>();
+	/** HUD-Positionen: Anker + Versatz je Panel. */
+	public Map<String, HudPos> hud = new LinkedHashMap<>();
+
+	public ChatFilterSettings chat = ChatFilterSettings.defaults();
+
+	/** Bestzeiten nicht aus Runs mit Lag übernehmen (C16). */
+	public boolean ignoreLagRunsForPb = true;
+	/** I2/I4: lokale Töne. */
+	public boolean soundsEnabled = true;
+	public float soundVolume = 0.8f;
+	public Map<String, String> soundIds = new LinkedHashMap<>(Map.of(
+			"warn", "minecraft:block.note_block.bass",
+			"info", "minecraft:block.note_block.pling",
+			"rare", "minecraft:ui.toast.challenge_complete"));
+	public Map<String, Float> soundPitch = new LinkedHashMap<>(Map.of("warn", 0.8f, "info", 1.6f, "rare", 1.0f));
+	/** K8: Verkaufsgebühr in Prozent (Bazaar Standard 1,25). */
+	public double sellTaxPercent = 1.25;
+	/** D20: geschätzte Derelict Ashe einrechnen. */
+	public boolean includeDerelict = true;
+	/** Mayor-Bonus auf Slayer-XP (S36), 1.0 = keiner. */
+	public double slayerXpMultiplier = 1.0;
+
+	public static InfernoConfig defaults() {
+		InfernoConfig c = new InfernoConfig();
+		c.features.put("B1", true);   // Attunement XL + Vorschau
+		c.features.put("B3", true);   // Boss-HP & Phase
+		c.features.put("B6", false);  // Fire-Pillar-Countdown – Wunsch des Nutzers: aus
+		c.features.put("C1", true);   // Inferno Splits
+		c.features.put("C3", true);   // Session
+		c.features.put("G0", true);   // Chat-Filter
+		c.features.put("B2", true);   // Dolch-Hinweis
+		c.features.put("B7", true);   // Fire-Pits-Warnung
+		c.features.put("B31", true);  // Phasenwechsel-Banner
+		c.features.put("C16", true);  // Lag-Erkennung
+		c.features.put("E2", true);   // Gummy-Timer
+		c.features.put("E15", true);  // Smoldering-Warnung
+		c.features.put("H13", true);  // Boss gleich da
+		c.features.put("M6", true);   // Fehler-Coach
+		c.features.put("L4", true);   // Erfolge
+		c.features.put("D2", true);   // Profit (lädt Preise aus dem Netz)
+		c.hud.put("splits", new HudPos(Anchor.TOP_LEFT, 5, 5, 1.0f));
+		c.hud.put("boss", new HudPos(Anchor.TOP_CENTER, 0, 26, 1.0f));
+		c.hud.put("attunement", new HudPos(Anchor.CENTER, 0, 16, 2.0f));
+		c.hud.put("session", new HudPos(Anchor.BOTTOM_RIGHT, -6, -6, 1.0f));
+		c.hud.put("pillar", new HudPos(Anchor.CENTER, 0, -44, 2.0f));
+		c.hud.put("spawn", new HudPos(Anchor.TOP_CENTER, 0, 26, 1.0f));
+		c.hud.put("demons", new HudPos(Anchor.TOP_LEFT, 5, 125, 1.0f));
+		c.features.put("B4", true);   // Dämonen-Panel
+		c.features.put("C13", true);  // Ghost-Vergleich
+		c.features.put("D3", true);   // Rare-Drop-Feier
+		c.features.put("C19", true);  // Trendpfeil bei Bosse/h
+		c.features.put("F11", true);  // Knopf im Pausenmenü
+		c.features.put("B30", true);  // eigene HP niedrig
+		c.features.put("D14", true);  // Inventar voll
+		c.features.put("L1", true);   // Slayer-Level im Session-Element
+		c.features.put("E5", true);   // Miniboss-Alarm + Zähler
+		c.features.put("E1", true);   // Vorbereitungs-Checkliste in der Spawnphase
+		c.features.put("B17", false); // Fadenkreuz-Markierung (Standard aus, Geschmackssache)
+		c.features.put("B14", true);  // Live-DPS im Boss-Panel
+		c.features.put("B15", true);  // Kill-Prognose
+		c.features.put("B33", true);  // Trefferquote
+		c.features.put("I8", true);   // Taskleiste blinkt bei Boss-Spawn, wenn das Fenster nicht aktiv ist
+		c.features.put("K1", true);   // Preis/Chance im Tooltip von Blaze-Drops
+		c.features.put("J1", true);   // Carry-Erkennung (nur aktiv, wenn Kunden eingetragen sind)
+		c.features.put("J3", true);   // Carry-Panel
+		c.hud.put("carry", new HudPos(Anchor.CENTER_LEFT, 5, 0, 1.0f));
+		c.features.put("C21", true);  // Tagesrückblick
+		c.hud.put("hint", new HudPos(Anchor.TOP_RIGHT, -6, 30, 1.0f));
+		c.hud.put("alert", new HudPos(Anchor.CENTER, 0, -70, 3.0f));
+		c.features.put("H1", true);   // Spawn-Anzeige
+		c.features.put("I1", true);   // große Warnungen
+		c.features.put("I1b", true);  // kleine Hinweise oben rechts
+		return c;
+	}
+
+	public boolean feature(String id) {
+		Boolean v = features.get(id);
+		if (v != null) return v;
+		Boolean d = cachedDefaults().features.get(id);
+		return d != null && d;
+	}
+
+	private static InfernoConfig defaultsCache;
+
+	/** Einmal erzeugte Standardwerte (feature()/pos() laufen pro Frame – keine Neuanlage jedes Mal). */
+	private static InfernoConfig cachedDefaults() {
+		InfernoConfig d = defaultsCache;
+		if (d == null) defaultsCache = d = defaults();
+		return d;
+	}
+
+	/** Alle HUD-Elemente: Name → {Feature-ID, Anzeigename}. Reihenfolge = Liste im HUD-Editor. */
+	public static final java.util.LinkedHashMap<String, String[]> HUD_ELEMENTS = new java.util.LinkedHashMap<>();
+
+	static {
+		HUD_ELEMENTS.put("splits", new String[]{"C1", "Splits"});
+		HUD_ELEMENTS.put("boss", new String[]{"B3", "Boss-HP & Phase"});
+		HUD_ELEMENTS.put("spawn", new String[]{"H1", "Spawn-Fortschritt"});
+		HUD_ELEMENTS.put("attunement", new String[]{"B1", "Attunement"});
+		HUD_ELEMENTS.put("demons", new String[]{"B4", "Dämonen"});
+		HUD_ELEMENTS.put("pillar", new String[]{"B6", "Fire Pillar"});
+		HUD_ELEMENTS.put("session", new String[]{"C3", "Session"});
+		HUD_ELEMENTS.put("carry", new String[]{"J3", "Carry"});
+		HUD_ELEMENTS.put("hint", new String[]{"I1b", "Hinweise"});
+		HUD_ELEMENTS.put("alert", new String[]{"I1", "Große Warnungen"});
+	}
+
+	public HudPos pos(String panel) {
+		HudPos p = hud.get(panel);
+		if (p == null) {
+			HudPos d = defaults().hud.get(panel);   // frische Kopie, damit der Editor sie verändern darf
+			if (d != null) hud.put(panel, d);
+			p = d;
+		}
+		return p != null ? p : hud.computeIfAbsent(panel, k -> new HudPos(Anchor.TOP_LEFT, 5, 5, 1.0f));
+	}
+
+	public enum Anchor { TOP_LEFT, TOP_CENTER, TOP_RIGHT, CENTER_LEFT, CENTER, CENTER_RIGHT, BOTTOM_LEFT, BOTTOM_CENTER, BOTTOM_RIGHT }
+
+	/** Position relativ zum Anker in GUI-Pixeln (N6). */
+	public static final class HudPos {
+		public Anchor anchor = Anchor.TOP_LEFT;
+		public int dx;
+		public int dy;
+		public float scale = 1.0f;
+		/** Minecraft-Textschatten (Minimal-Stil: an). */
+		public boolean shadow = true;
+		/** Hauptfarbe für Werte (ARGB), 0 = Standard aus dem Theme. */
+		public int color;
+		/** Hintergrund-Deckkraft 0–255 nur für dieses Element, -1 = globale Einstellung. */
+		public int bgAlpha = -1;
+
+		public HudPos() {
+		}
+
+		public HudPos(Anchor anchor, int dx, int dy, float scale) {
+			this.anchor = anchor;
+			this.dx = dx;
+			this.dy = dy;
+			this.scale = scale;
+		}
+
+		/** Kopie mit neuer Position, Stil bleibt erhalten. */
+		public HudPos moved(int ndx, int ndy) {
+			HudPos p = copy();
+			p.dx = ndx;
+			p.dy = ndy;
+			return p;
+		}
+
+		public HudPos copy() {
+			HudPos p = new HudPos(anchor, dx, dy, scale);
+			p.shadow = shadow;
+			p.color = color;
+			p.bgAlpha = bgAlpha;
+			return p;
+		}
+	}
+}

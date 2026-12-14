@@ -1,0 +1,112 @@
+# G – Chat-Filter
+
+Teil des Feature-Katalogs von Inferno Kit · Übersicht: `FEATURES.md` · Signale `Sx`: `docs/HYPIXEL-SIGNALS.md`
+
+
+**Warum 🟢:** Nachrichten nur im **eigenen** Chat ausblenden ändert nichts am Spiel und verschafft keinen Vorteil – rein kosmetisch. SkyHanni, Skyblocker und NoFrills machen das seit Jahren. (Vorher als 🟡 eingestuft, nach nochmaliger Prüfung korrigiert.)
+
+**Technik-Pflicht für Claude Code:** Ausblenden über `ClientReceiveMessageEvents.ALLOW_GAME` (gibt `false` zurück). Ausgeblendete Nachrichten lösen **nicht** mehr `GAME` aus, sondern `GAME_CANCELED` → der Zustandsautomat (A2), Drop-Log (D1), Profit (D2), Dolch-Disziplin (C5) und RNG-Meter (D4) müssen die Nachricht **trotzdem** bekommen. Lösung: alle Signale an **einer** Stelle lesen, bevor der Filter entscheidet (z. B. in `ALLOW_GAME` zuerst an den Signal-Verteiler geben, dann filtern). Filter blendet nur aus – er verändert keine Pakete und schickt nichts.
+
+### G0 · Chat-Filter-Menü 🟢 P1
+- Eigene Seite im Einstellungsmenü „Chat-Filter“ mit **Haupt-Schalter „Chat-Filter an/aus“** (aus = alles wird normal angezeigt).
+- Darunter die Gruppen G1–G5, jede mit eigenem Schalter.
+- Knöpfe: **„Alle ausblenden“**, **„Alle anzeigen“**, **„Standard“** – für die ganze Seite und je Gruppe.
+- Befehle: `/inferno chat` (öffnet die Seite), `/inferno chat on|off` (Haupt-Schalter), `/inferno chat drops all on|off`.
+- Option „Nur während einer Blaze-Quest filtern“ (Standard: aus = immer filtern, weil die Slayer-Meldungen bei allen Slayern gleich aussehen).
+- Zähler „heute X Meldungen ausgeblendet“ unten auf der Seite (zur Kontrolle, dass der Filter greift).
+
+### G1 · Slayer-Meldungen ausblenden 🟢 P1 (Standard: an)
+Einzeln schaltbar, alle standardmäßig **ausgeblendet** (Quelle S1, S1b, S5a, S5b, S26, S41, S17):
+| Meldung (bereinigt) | Schalter |
+|---|---|
+| `SLAYER QUEST STARTED!` | Quest gestartet |
+| `» Slay 28,000 Combat XP worth of Blazes.` | Quest-Ziel |
+| `NICE! SLAYER BOSS SLAIN!` | Boss getötet |
+| `SLAYER QUEST COMPLETE!` | Quest abgeschlossen |
+| `Blaze Slayer LVL 7 - Next LVL in 81,500 XP!` / `… LVL MAXED OUT!` | Level-Zeile |
+| `» Talk to Maddox to claim your Blaze Slayer XP!` | Maddox-Hinweis |
+| `RNG Meter - 123,456 Stored XP` | RNG-Meter-Zeile (Standard: **anzeigen**, weil nützlich) |
+| `SLAYER QUEST FAILED!` / `Your Slayer Quest has been cancelled!` | Fehlschlag (Standard: **anzeigen**, damit man es merkt) |
+| `LVL UP! ➜ Blaze Slayer LVL 8` | Level-Up (Standard: **anzeigen**) |
+- Hypixel schickt den Quest-Block mit Leerzeilen/Trennlinien drumherum → leere oder reine Strich-Zeilen, die **direkt** vor/nach einer ausgeblendeten Meldung kommen (gleicher Tick), mit ausblenden, damit keine Lücken im Chat bleiben. Genaues Aussehen per Dump prüfen.
+
+### G2 · Drop-Filter mit Schalter pro Item ⭐ 🟢 P1
+**Was:** Jede Blaze-Drop-Meldung hat einen eigenen Schalter „anzeigen / ausblenden“. Standard: **nur die RNG-/Seltendrops anzeigen**, alles andere ausblenden.
+**Erkennung:** S16 – Präfix (`RARE DROP!`, `VERY RARE DROP!`, `CRAZY RARE DROP!`, `INSANE DROP!`, `PRAY TO RNGESUS DROP!`, …), danach Item in Klammern, evtl. mit Menge `(5x Item)`, am Ende `(+123% ✯ Magic Find)`. Zuordnung **über den Itemnamen**, nicht über das Präfix (das Präfix kann sich je nach Item ändern).
+
+| Item | Chance (T4) | Standard |
+|---|---|---|
+| Enchanted Blaze Powder | 5 % | ausblenden |
+| Bundle of Magma Arrows | 5 % | ausblenden |
+| Wisp's Ice-Flavored Water I Splash Potion | 2,5 % | ausblenden |
+| Lavatears Rune I | 2,5 % | ausblenden |
+| Mana Disintegrator | 2,5 % | ausblenden |
+| Scorched Books | 1 % | ausblenden |
+| Gabagool Distillate | 5 % | ausblenden |
+| Glowstone / Blaze Rod / Magma Cream / Nether Wart Distillate | (Spawnphase) | ausblenden |
+| Kelvin Inverter | 2,5 % | ausblenden |
+| Inferno Demonlord Shard | 2 % | ausblenden |
+| Scorched Power Crystal | 2,5 % | ausblenden |
+| Archfiend Dice | 1 % | ausblenden |
+| Fine Opal Gemstone | 2,5 % | ausblenden |
+| Enchanted Book (Duplex I) | 2 % | ausblenden |
+| Enchanted Book (Smoldering VI) | 0,25 % | **anzeigen** |
+| Fiery Burst Rune I | 0,25 % | **anzeigen** |
+| **High Class Archfiend Dice** | 0,25 % | **anzeigen** |
+| Subzero Inverter | 0,1 % | **anzeigen** |
+| Wilson's Engineering Plans | 0,1 % | **anzeigen** |
+| Paragon Shard | 0,1 % | **anzeigen** |
+| Enchanted Book (Sharpness VII) | 0,05 % | **anzeigen** |
+| Flame Dye | 0,0004 % | **anzeigen** |
+| Miniboss-Drops (Derelict Ashe von Minibosses) | – | ausblenden |
+| **Unbekannter Drop** (nicht in der Liste) | – | **anzeigen** (sicherer Standard, falls Hypixel neue Drops hinzufügt) |
+
+- Schwelle als Schnellwahl: „Alles unter X % anzeigen“ (Standard 0,25 %) – setzt die Schalter automatisch, einzelne Items bleiben danach trotzdem umschaltbar.
+- Die Liste steht in der Config (Itemname, Chance, Standard), damit neue Drops ohne Neubau ergänzt werden können.
+- Wichtig: Auch ausgeblendete Drops zählen weiter für Drop-Log (D1), Trockenphasen und Profit (D2).
+- Gilt nur für Drop-Meldungen, die während/kurz nach einer **Blaze**-Quest kommen (sonst würden gleichnamige Drops anderer Inhalte mitgefiltert) – Ausnahme abschaltbar.
+
+### G3 · Hellion-Shield-Spam ausblenden 🟢 P1 (Standard: an)
+`Strike using the … attunement on your dagger!` (S24) und `Your hit was reduced by Hellion Shield!` (S25). Werden trotzdem für C5 gezählt; optional stattdessen kleiner Zähler im Attunement-HUD (B1).
+
+### G4 · Sonstiger Slayer-Kram 🟢 P2 (Standard: an)
+- `You received kill credit for assisting on a slayer miniboss!` (S23)
+- `✆ RING... ` – Maddox-Anruf (S42)
+- `Took 1.9k coins from your bank for auto-slayer...` (S28) – Standard: anzeigen
+- Miniboss-Spawn im Chat (S20) – Standard: anzeigen (E5 zeigt ihn sowieso groß)
+
+### G5 · Kompakt-Zusammenfassung ⭐ 🟢 P2 (Standard: aus)
+Statt vieler Einzelzeilen nach dem Kill **eine** eigene Zeile:
+`✔ T4 · 2:58.4 · Drops: 2× Magma Arrows, Kelvin Inverter · RNG 62 %`
+Hover über die Zeile zeigt die ausgeblendeten Original-Meldungen. Damit verliert man keine Info, hat aber einen ruhigen Chat. Wird als **lokale** Client-Nachricht angezeigt, nicht gesendet.
+
+---
+
+## Weitere Features
+
+### G6 · Einheitliche Mod-Meldungen 🟢 P1
+- Alle eigenen Chatzeilen mit Präfix `◆ Inferno` (Akzentfarbe), Rest in `text.secondary`; Werte hervorgehoben. Immer lokale Client-Nachrichten, nie gesendet.
+
+### G7 · Drop-Zeilen verschönern ⭐ 🟢 P2 (Standard aus)
+- Originale Drop-Meldung durch kompakte Zeile ersetzen: `◆ VERY RARE · Kelvin Inverter · 1,2M · nach 38 Bossen` (Hover: Original-Text). Ausgeblendete Drops (G2) bleiben ausgeblendet.
+
+### G8 · Gleiche Meldungen stapeln 🟢 P3
+- Identische Folgemeldungen (z. B. Kill-Combo) werden zu einer Zeile mit `×3` zusammengefasst.
+
+### G9 · Schlüsselwörter hervorheben 🟢 P3
+- Eigener Name, „Inferno“, Carry-Kunden (J1) in Akzentfarbe hervorheben; Liste editierbar.
+
+### G10 · Filter-Vorschau 🟢 P2
+- Im Chat-Filter-Menü Beispielzeilen mit Markierung „wird angezeigt“ / „wird ausgeblendet“ – reagiert sofort auf Schalter.
+
+### G11 · Verlauf ausgeblendeter Meldungen ⭐ 🟢 P1
+- `/inferno chat log` zeigt die letzten 200 ausgeblendeten Zeilen mit Uhrzeit und Grund (Regel). Sicherheitsnetz, damit nie etwas Wichtiges verschwindet.
+
+### G12 · Eigene Filterregeln 🟢 P3
+- Regex + Aktion (ausblenden / hervorheben / in Kompakt-Zeile sammeln), Testfeld im Menü (R2).
+
+### G13 · Andere Slayer mitfiltern 🟢 P3
+- Option: Quest-Meldungen auch bei Revenant, Tarantula, Sven, Voidgloom, Vampire ausblenden (die Texte sind identisch). Standard: nur Blaze-Quests.
+
+### G14 · Ruhiger Chat im Bosskampf ⭐ 🟢 P3 (Standard aus)
+- Während `BOSS` werden öffentliche Chatzeilen (nicht Party/Gilde/Privat) zurückgehalten und nach dem Kill gesammelt angezeigt. Nur Anzeige, nichts geht verloren (G11).

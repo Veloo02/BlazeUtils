@@ -1,0 +1,86 @@
+package dev.infernokit.core.chat;
+
+import java.util.LinkedHashMap;
+import java.util.Map;
+
+/**
+ * Einstellungen des Chat-Filters (G0–G4). Reines Datenobjekt für Gson.
+ * {@code hide.get(key) == true} heißt: Meldung ausblenden.
+ */
+public final class ChatFilterSettings {
+	/** Haupt-Schalter (G0). Aus = nichts wird ausgeblendet. */
+	public boolean enabled = true;
+	/** Quest-Meldungen nur ausblenden, wenn es um eine Blaze-Quest geht. */
+	public boolean onlyDuringBlazeQuest = false;
+	/** Drop-Filter nur im Blaze-Kontext (Quest läuft oder gerade beendet). */
+	public boolean dropsOnlyInBlazeContext = true;
+	/** Leer-/Trennzeilen direkt nach einer ausgeblendeten Meldung mit ausblenden. */
+	public boolean hideAdjacentSeparators = true;
+	/** Unbekannte Drops (nicht in der Drop-Tabelle) anzeigen? */
+	public boolean showUnknownDrops = true;
+	/** Gruppen-Schalter, siehe {@link #defaults()}. */
+	public Map<String, Boolean> hide = new LinkedHashMap<>();
+	/** Pro Drop: true = anzeigen, false = ausblenden. Fehlt ein Eintrag, gilt der Standard der Drop-Tabelle. */
+	public Map<String, Boolean> showDrop = new LinkedHashMap<>();
+
+	public static ChatFilterSettings defaults() {
+		ChatFilterSettings s = new ChatFilterSettings();
+		s.hide.put(Keys.QUEST_STARTED, true);
+		s.hide.put(Keys.QUEST_GOAL, true);
+		s.hide.put(Keys.BOSS_SLAIN, true);
+		s.hide.put(Keys.QUEST_COMPLETE, true);
+		s.hide.put(Keys.LEVEL_LINE, true);
+		s.hide.put(Keys.MADDOX_TALK, true);
+		s.hide.put(Keys.RNG_METER, false);
+		s.hide.put(Keys.QUEST_FAILED, false);
+		s.hide.put(Keys.LEVEL_UP, false);
+		s.hide.put(Keys.HELLION_SPAM, true);
+		s.hide.put(Keys.MINIBOSS_CREDIT, true);
+		s.hide.put(Keys.MADDOX_RING, true);
+		s.hide.put(Keys.AUTO_SLAYER_COST, false);
+		s.hide.put(Keys.MINIBOSS_SPAWN, false);
+		s.hide.put(Keys.BOSS_SPAWNED, false);
+		s.hide.put(Keys.KILL_COMBO, false);
+		s.hide.put(Keys.SACKS, false);
+		s.hide.put(Keys.DROPS, true);
+		return s;
+	}
+
+	public boolean isHidden(String key) {
+		return hide.getOrDefault(key, false);
+	}
+
+	/** „Alle ausblenden“ / „Alle anzeigen“ für Gruppen und Drops (G0). */
+	public void setAll(boolean hideAll) {
+		hide.replaceAll((k, v) -> hideAll);
+		showDrop.replaceAll((k, v) -> !hideAll);
+	}
+
+	/** Schalter-Schlüssel – auch für Sprachdateien und das Menü. */
+	public static final class Keys {
+		public static final String QUEST_STARTED = "questStarted";
+		public static final String QUEST_GOAL = "questGoal";
+		public static final String BOSS_SLAIN = "bossSlain";
+		public static final String QUEST_COMPLETE = "questComplete";
+		public static final String LEVEL_LINE = "levelLine";
+		public static final String MADDOX_TALK = "maddoxTalk";
+		public static final String RNG_METER = "rngMeter";
+		public static final String QUEST_FAILED = "questFailed";
+		public static final String LEVEL_UP = "levelUp";
+		public static final String HELLION_SPAM = "hellionSpam";
+		public static final String MINIBOSS_CREDIT = "minibossCredit";
+		public static final String MADDOX_RING = "maddoxRing";
+		public static final String AUTO_SLAYER_COST = "autoSlayerCost";
+		public static final String MINIBOSS_SPAWN = "minibossSpawn";
+		public static final String BOSS_SPAWNED = "bossSpawned";
+		/** „+5 Kill Combo …“ und „Your Kill Combo has expired …“ */
+		public static final String KILL_COMBO = "killCombo";
+		/** „[Sacks] +12 items. (Last 30s.)“ – gilt überall, nicht nur bei Blaze. */
+		public static final String SACKS = "sacks";
+		/** Gruppen-Schalter für den Drop-Filter insgesamt (aus = alle Drops anzeigen). */
+		public static final String DROPS = "drops";
+
+		private Keys() {
+		}
+	}
+}

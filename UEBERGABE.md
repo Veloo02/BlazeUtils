@@ -1,0 +1,109 @@
+# Übergabe an Claude Code
+
+Diese Datei ist der Startpunkt für Claude Code. Sie sagt, **was schon da ist**, **was als Nächstes zu tun ist** und **wie man prüft, dass es funktioniert**. Ausführliche Regeln stehen in `CLAUDE.md` (liest Claude Code automatisch), alle Features in `FEATURES.md`.
+
+---
+
+## 1 · So startest du (für den Nutzer)
+1. ZIP entpacken, z. B. nach `C:\Users\<du>\Projekte\inferno-kit`.
+2. **JDK 25** installieren (z. B. Temurin 25), falls noch nicht vorhanden.
+3. Im Ordner Claude Code starten und diese Nachricht schicken:
+
+> Lies UEBERGABE.md und CLAUDE.md. Arbeite die Schritte in UEBERGABE.md Abschnitt 3 der Reihe nach ab. Fang mit Schritt 1 an (Build reparieren) und sag mir Bescheid, wenn ich im Spiel etwas testen soll.
+
+---
+
+## 2 · Was schon da ist
+
+| Teil | Stand | Geprüft? |
+|---|---|---|
+| Doku: Features (284), Signale, Mechaniken, Design, Referenz-Mods | fertig | Quellen in den Dateien |
+| Mockups `docs/mockups/` (HUD v1 + v2, Menü Chat-Filter, Menü Drops, HUD-Editor) | fertig | – |
+| `core/` – Logik ohne Minecraft | fertig | **64 JUnit-Tests grün** (lokal mit JUnit-Ersatz) |
+| Minecraft-Schicht (HUD, Menü, HUD-Editor, Chat-Hook, Scanner, Tooltips, Pausenmenü-Knopf, Dump, Simulation, Befehle, Config) | geschrieben | **nur gegen Platzhalter kompiliert** – echter Build steht aus |
+| Gradle-Projekt, Wrapper, CI (GitHub Actions) | fertig | Versionen identisch mit Kaiser's Slayers (läuft auf 26.2) |
+
+Rund **90 Features** sind umgesetzt – Liste in `CLAUDE.md` → „Schon umgesetzte Features“.
+
+**Wünsche des Nutzers, die gelten:**
+- Alles über ein **GUI** einstellbar (Taste **I**, Knopf im Esc-Menü oder `/inferno`), Befehle nur zusätzlich.
+- **Jedes HUD-Element** verschiebbar, skalierbar, an/aus schaltbar und anpassbar (Farbe, Schatten, Hintergrund, Anker) – im HUD-Editor.
+- Design **ultra-minimal, schwarz, Minecraft-Schrift**, keine Kästen (`docs/DESIGN.md` Abschnitt 0).
+- **Chat-Filter**: Slayer-Großbuchstaben-Meldungen weg, Drops nur RNG/Selten (z. B. High Class Archfiend Dice), Schalter pro Drop + „Alle an/aus“.
+- **Fire-Pillar-Anzeige standardmäßig aus.**
+- Keine Automatisierung, nichts, was Hypixel-Regeln verletzt.
+
+---
+
+## 3 · Aufgaben für Claude Code (in dieser Reihenfolge)
+
+### Schritt 1 – Build reparieren
+- `gradlew.bat build` (Windows) bzw. `./gradlew build`.
+- Kompilierfehler der Minecraft-Schicht beheben. Die wahrscheinlichsten Stellen stehen in `CLAUDE.md` → „Stand des Codes“ (Tabelle). Richtige Namen im Minecraft-Quellcode (`./gradlew genSources`) oder in Kaiser's Slayers / NoFrills (beide 26.2, siehe `docs/REFERENZ-MODS.md`) nachsehen.
+- Gibt es eine API in 26.2 nicht (z. B. Pausenmenü-Knopf, Taskleisten-Blinken): Aufruf auskommentieren, Feature bleibt hinter seinem Schalter, hier unten unter „Offene Punkte“ eintragen. Nicht den ganzen Build daran hängen lassen.
+- **Fertig, wenn:** Build grün, alle 64 Tests grün, Jar in `build/libs/`.
+
+### Schritt 2 – Im Einzelspieler testen (ohne Hypixel)
+`gradlew.bat runClient` → Welt erstellen → Taste **I** → Oberfläche → „Kampf simulieren (T4, 4× schnell)“ (oder `/inferno sim 4`).
+
+Checkliste:
+- [ ] Splits oben links laufen; Taste „Splits: Vergleich wechseln“ schaltet PB → SoB → Ø10; Layout im Menü (Detail/Kompakt/Mini)
+- [ ] Boss-Zeile oben Mitte: HP, Phase, Ghost, darunter **DPS · Kill ~0:44 · Trefferquote**
+- [ ] Attunement unter dem Fadenkreuz wechselt; mit B17 an: vier Striche ums Fadenkreuz
+- [ ] Spawnphase: Fortschritt, „1× Miniboss“, rote Checkliste (fehlender Dolch, Smoldering)
+- [ ] „DÄMONEN“-Banner, Dämonen-Panel
+- [ ] Session unten rechts: Bosse, pro Stunde (Trendpfeil erst ab 40 min), LVL-Zeile nach dem Kill, Session-Ziel (im Menü auf z. B. 10 stellen)
+- [ ] Nach dem Kill: Chatzeile mit Zeit, Rare-Drop-Feier
+- [ ] Menü → Carry: Kunde anlegen (Namensfeld anklicken, tippen), +1/−1, Quittung kopieren → Carry-Element erscheint
+- [ ] Menü → Oberfläche: „Warnung testen“, „Rare-Drop-Feier testen“, Farbpaletten
+- [ ] Esc-Menü: Knopf „Inferno Kit“ oben links
+- [ ] Tooltip eines Items mit Blaze-Drop-Namen (z. B. umbenannter Gegenstand „Magma Arrows“ per Amboss) zeigt Wert/Chance
+- [ ] HUD-Editor (Taste oder Menü → Oberfläche → HUD bearbeiten): jedes Element ziehen, Mausrad, Rechtsklick, Liste rechts (an/aus), Eigenschaften
+- [ ] Alle Menüseiten durchklicken, Suche ausprobieren, Einstellungen bleiben nach Neustart (`config/infernokit.json`)
+- Screenshots mit `docs/mockups/hud-kampf-v2.png` vergleichen; Abweichungen ans Design anpassen.
+- **Hinweis:** Das HUD zeigt sich nur auf SkyBlock oder während der Simulation.
+
+### Schritt 3 – Echte Daten vom Nutzer
+- Nutzer bitten: auf Hypixel einen Blaze-Boss machen und währenddessen Menü → Übersicht → „Debug-Dump speichern“ (oder `/inferno dump`). Datei liegt in `config/infernokit/dumps/`.
+- Mit dem Dump die ❓-Signale in `docs/HYPIXEL-SIGNALS.md` prüfen, Muster korrigieren, Status auf ✅ setzen, JUnit-Tests mit den echten Zeilen ergänzen.
+- Besonders prüfen: Besitzer-Tag `Name's SLAYER BOSS`, Boss-HP-Tag, Attunement-Tag (`ASHEN ♨8`), Dämonen-Tags, Zeitlimit-Tag, Drop-Zeilen, Sidebar-Zeilen (Emoji-Reste?).
+- Neu dazugekommen und ungeprüft: Todeszeile `☠ You …`, `[Sacks] …`, Level-Zeile `Blaze Slayer LVL …`, Carry-Erkennung (Dump neben dem Boss eines Mitspielers), Level-Schwellen.
+
+### Schritt 4 – Restliche Meilensteine
+- Weiter nach `FEATURES.md` → Meilensteine. Bereits umgesetzt: siehe `CLAUDE.md`.
+- Gute nächste Kandidaten: P1/P2 (Scan-Budget, Sidebar-Cache), P8–P10 (Robustheit, Netzwerk, Aufräumen), D10 (Sack-Meldungen auswerten → exakte Derelict Ashe), A15 (Erst-Start-Assistent), B35 (Kampf-Zeitleiste), H5 (Miniboss-Panel), J8 (mehrere Carry-Bosse parallel), N15 („Warum erlaubt?“ pro Schalter), Q1 (Export/Import), R1/R2 (Signal-Monitor, Muster-Tester).
+- Für jedes neue Feature: Logik zuerst in `core/` mit Test, dann Anbindung, dann Schalter im GUI (`SettingsScreen`) und – falls es ein HUD-Element ist – Eintrag in `InfernoConfig.HUD_ELEMENTS` + Fall in `HudRenderer`, damit es im Editor verschiebbar ist.
+
+### Schritt 5 – Veröffentlichen (optional)
+- Auf GitHub pushen; die Action `.github/workflows/build.yml` baut die Jar. Release per Tag.
+
+---
+
+## 4 · Wichtige Dateien
+
+| Datei | Wofür |
+|---|---|
+| `src/main/java/dev/infernokit/InfernoKitClient.java` | Einstieg: Events, Tasten, Tick (Sidebar, Scanner, Lag, Kampf-Tick) |
+| `InfernoKit.java` | zentrale Objekte, Run-Auswertung nach dem Kill (PB, Coach, Erfolge, Level), Warnungen, `combatTick()` (DPS, Prognose, Trefferquote, Wenig Leben, Inventar voll) |
+| `mc/ChatHook.java` | jede Chatzeile: erst Signal, dann Filter (ALLOW_GAME) |
+| `mc/EntityScanner.java` | eigener Boss, Attunement, Dämonen, Pillar, Zeitlimit, Carry-Bosse |
+| `mc/SidebarReader.java` | Sidebar in Anzeigereihenfolge |
+| `mc/Tooltips.java`, `mc/PauseMenuButton.java`, `mc/WindowAttention.java`, `mc/Sounds.java` | Tooltip, Esc-Menü-Knopf, Taskleiste, Töne |
+| `mc/Simulation.java` | künstlicher Kampf zum Testen |
+| `hud/HudRenderer.java` | alle HUD-Elemente (Minimal-Stil), Bounds für den Editor |
+| `hud/Checklist.java` | Hotbar-Checkliste der Spawnphase |
+| `gui/SettingsScreen.java` | Einstellungsmenü (alle Schalter, Carry, Runs, Auswertungen, Textfelder) |
+| `gui/HudEditorScreen.java` | Elemente verschieben/an-aus/anpassen |
+| `config/InfernoConfig.java` | alle Einstellungen + Liste der HUD-Elemente + Standardwerte |
+| `config/ConfigManager.java` | Laden/Speichern, Ergänzen neuer Einstellungen nach Updates |
+| `config/RecordStore.java` | PBs, Run-Verlauf, Erfolge, Level, Backups |
+| `core/**` | getestete Logik |
+
+## 5 · Gespeicherte Dateien im Spielordner
+`config/infernokit.json` (Einstellungen) · `config/infernokit/runs.json` (PBs, Verlauf) · `config/infernokit/carry.json` (Carry-Kunden) · `config/infernokit/backups/` (7 Tage) · `config/infernokit/dumps/` · `config/infernokit/export/` (CSV)
+
+## 6 · Offene Punkte
+_(Claude Code trägt hier ein, was beim echten Build nicht ging oder später zu klären ist.)_
+
+## 7 · Lokaler Testlauf ohne Gradle (nur zur Info)
+Die Kern-Tests wurden ohne Maven-Zugang mit einem kleinen JUnit-Ersatz ausgeführt. Mit Gradle laufen sie ganz normal über `./gradlew test` – der Ersatz wird nicht gebraucht und liegt nicht im Projekt.
