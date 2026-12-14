@@ -39,6 +39,9 @@ public final class RecordStore {
 	public dev.blazeutils.core.stats.AllTime allTime = new dev.blazeutils.core.stats.AllTime();
 	/** L3: eigene Ziele. */
 	public dev.blazeutils.core.goals.Goals goals = new dev.blazeutils.core.goals.Goals();
+	/** M1: bester Trainer-Wert (Punkte, kleiner = besser), -1 = keiner. */
+	public long trainerBest = -1;
+	public int trainerRuns;
 	/** F10: abgeschlossene Sessions. */
 	public List<dev.blazeutils.core.stats.SessionSummary> sessions = new ArrayList<>();
 

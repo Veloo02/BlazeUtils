@@ -630,6 +630,10 @@ public class SettingsScreen extends Screen {
 				if (!patternInput.text.isBlank()) {
 					for (String line : dev.blazeutils.core.parse.PatternTester.test(patternInput.text, chat)) l.add(text("   " + line));
 				}
+				// M1: Attunement-Trainer
+				l.add(header("Training"));
+				l.add(button("Attunement-Trainer starten", "Übungsspiel offline: Dolch wählen, umschalten, zuschlagen – " + TrainerScreen.bestText(),
+						() -> Minecraft.getInstance().gui.setScreen(new TrainerScreen())));
 				// M3: Mechanik-Lexikon
 				l.add(header("Mechanik-Lexikon"));
 				l.add(cycle("Tier", "Nur Fähigkeiten zeigen, die bei diesem Tier vorkommen", () -> lexiconTier == 0 ? "alle" : "T" + lexiconTier,
