@@ -35,6 +35,10 @@ public final class BlazeUtils {
 	public static final ScanState SCAN = new ScanState();
 	/** C4/H1: Spawn-Fortschritt und ETA. */
 	public static final SpawnEta SPAWN_ETA = new SpawnEta();
+	/** H2: Mob-Kills dieser Spawnphase; R8: Messwerte. */
+	public static final dev.blazeutils.core.state.MobCounter MOBS = new dev.blazeutils.core.state.MobCounter();
+	public static long spawnXpMax = -1;
+	public static final dev.blazeutils.core.perf.PerfMeter PERF = new dev.blazeutils.core.perf.PerfMeter();
 	/** E2: Smoldering durch Re-heated Gummy Polar Bear (1 h pro Gummy). */
 	public static final Countdown GUMMY = new Countdown();
 	public static final long GUMMY_MS = 60 * 60_000L;
@@ -153,6 +157,8 @@ public final class BlazeUtils {
 			@Override
 			public void onQuestStarted(Run run) {
 				SPAWN_ETA.reset();
+				MOBS.reset();
+				spawnXpMax = -1;
 				DPS.reset();
 				FORECAST.reset();
 				killEtaMs = -1;

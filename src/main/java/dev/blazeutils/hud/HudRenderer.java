@@ -68,6 +68,7 @@ public final class HudRenderer {
 			Font font = mc.font;
 			if (!previewAll && cfg.feature("B17")) crosshairRing(g, mc, cfg);
 			boolean focus = !previewAll && focusActive(cfg);
+			long frameUs = 0;
 			for (var e : BlazeConfig.HUD_ELEMENTS.entrySet()) {
 				String name = e.getKey();
 				boolean on = cfg.feature(e.getValue()[0]) && (!focus || FOCUS_ELEMENTS.contains(name));
@@ -76,6 +77,7 @@ public final class HudRenderer {
 					continue;
 				}
 				style(pos(cfg, name));
+				long t0 = System.nanoTime();
 				try {
 					switch (name) {
 						case "splits" -> splits(g, font, cfg);
@@ -93,6 +95,7 @@ public final class HudRenderer {
 						case "alert" -> alert(g, font, cfg);
 						case "subtitle" -> subtitle(g, font, cfg);
 						case "status" -> status(g, font, cfg);
+						case "perf" -> perf(g, font, cfg);
 						default -> {
 						}
 					}
@@ -100,7 +103,11 @@ public final class HudRenderer {
 					BlazeUtils.LOG.warn("HUD-Element {} fehlerhaft", name, ex);
 					dev.blazeutils.BlazeUtils.ERRORS.add(System.currentTimeMillis(), "HUD-Element fehlerhaft", ex);
 				}
+				long us = (System.nanoTime() - t0) / 1000;
+				frameUs += us;
+				if (cfg.feature("R8")) BlazeUtils.PERF.record(name, us);
 			}
+			if (cfg.feature("R8")) BlazeUtils.PERF.record("frame", frameUs);
 		} finally {
 			Ui.shadow = true;
 			main = Theme.TEXT;
@@ -356,6 +363,11 @@ public final class HudRenderer {
 		boolean spawning = BlazeUtils.TRACKER.current() != null && BlazeUtils.TRACKER.state() == SlayerTracker.State.SPAWNING;
 		double progress = spawning ? BlazeUtils.SPAWN_ETA.progress() : (previewAll ? 0.62 : -1);
 		if (progress < 0) return;
+		if (cfg.feature("H14") && !(Minecraft.getInstance().gui.screen() instanceof dev.blazeutils.gui.HudEditorScreen)) {
+			BOUNDS.remove("spawn");
+			spawnCompact(g, font, progress);
+			return;
+		}
 		HudPos p = pos(cfg, "spawn");
 		float s = p.scale;
 		Run curRun = BlazeUtils.TRACKER.current();
@@ -403,6 +415,15 @@ public final class HudRenderer {
 				b.append(Math.round(dev.blazeutils.core.state.SpawnSplits.MARKS[i] * 100)).append("% ").append(Fmt.delta(d));
 			}
 		}
+		// H2: Mob-Kills dieser Quest und Rest bis zum Boss
+		if (cfg.feature("H2")) {
+			int k = previewAll ? 17 : BlazeUtils.MOBS.kills();
+			int left = previewAll ? 26 : BlazeUtils.MOBS.killsLeft(BlazeUtils.spawnXpMax);
+			if (k > 0) {
+				if (b.length() > 0) b.append("  ·  ");
+				b.append(k).append(" Kills").append(left >= 0 ? " · ~" + left + " bis Boss" : "");
+			}
+		}
 		// H7: Spawn-Tempo der letzten Quests (XP/min) mit Pfeil
 		if (cfg.feature("H7")) {
 			var tr = previewAll ? List.of(900.0, 1000.0, 1150.0) : BlazeUtils.spawnTrend(dev.blazeutils.core.model.Tier.fromNumber(tier).orElse(null));
@@ -417,6 +438,41 @@ public final class HudRenderer {
 			b.append("◆ Miniboss möglich");
 		}
 		return b.toString();
+	}
+
+	// ------------------------------------------------------------------ R8 Performance-Overlay
+
+	private static void perf(GuiGraphicsExtractor g, Font font, BlazeConfig cfg) {
+		var pm = BlazeUtils.PERF;
+		List<String> lines = new java.util.ArrayList<>();
+		double frame = pm.mean("frame");
+		lines.add(String.format(java.util.Locale.ROOT, "HUD %.0f µs/Frame (max %.0f)", Double.isNaN(frame) ? 0 : frame, Double.isNaN(frame) ? 0 : pm.peak("frame")));
+		for (String k : pm.top(3, "frame")) lines.add(String.format(java.util.Locale.ROOT, "  %s %.0f µs", k, pm.mean(k)));
+		lines.add("Scan " + BlazeUtils.SCAN.lastScan + " µs · alle " + dev.blazeutils.mc.EntityScanner.interval() + " Ticks · "
+				+ dev.blazeutils.mc.EntityScanner.lastTags() + " Tags");
+		HudPos p = pos(cfg, "perf");
+		int w = 0;
+		for (String l : lines) w = Math.max(w, font.width(l));
+		int h = lines.size() * 10;
+		int[] at = place(p, Math.round(w * p.scale), Math.round(h * p.scale));
+		BOUNDS.put("perf", new int[]{at[0], at[1], at[0] + Math.round(w * p.scale), at[1] + Math.round(h * p.scale)});
+		background(g, cfg, at[0], at[1], Math.round(w * p.scale), Math.round(h * p.scale));
+		for (int i = 0; i < lines.size(); i++) Ui.text(g, font, lines.get(i), at[0], at[1] + Math.round(i * 10 * p.scale), p.scale, i == 0 ? main : Theme.TEXT_3, Ui.shadow);
+	}
+
+	// ------------------------------------------------------------------ H14 Spawn-Kompaktbalken
+
+	/** Dünner Balken über der Hotbar statt Panel. */
+	private static void spawnCompact(GuiGraphicsExtractor g, Font font, double progress) {
+		Minecraft mc = Minecraft.getInstance();
+		int sw = mc.getWindow().getGuiScaledWidth(), sh = mc.getWindow().getGuiScaledHeight();
+		int w = 182, x = sw / 2 - w / 2, y = sh - 22 - 14 - 6;
+		int col = progress >= 0.9 ? Theme.WARN : main;
+		g.fill(x, y, x + w, y + 2, Theme.HAIR_TRACK);
+		g.fill(x, y, x + (int) Math.round(w * Math.min(1, progress)), y + 2, col);
+		long eta = BlazeUtils.SPAWN_ETA.etaMs();
+		String t = Math.round(progress * 100) + " %" + (eta >= 0 ? "  ·  Boss ~" + Fmt.timeShort(eta) : "");
+		Ui.textCentered(g, font, t, sw / 2f, y - 10, 1, col);
 	}
 
 	// ------------------------------------------------------------------ F12 Statuszeile

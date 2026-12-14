@@ -178,6 +178,8 @@ public class BlazeUtilsClient implements ClientModInitializer {
 					}
 					if (info.isBlazeQuest() && info.state() == SidebarParser.QuestState.SPAWNING) {
 						BlazeUtils.SPAWN_ETA.add(now, info.xpCurrent(), info.xpMax());
+						BlazeUtils.MOBS.observe(info.xpCurrent()); // H2
+						BlazeUtils.spawnXpMax = info.xpMax();
 						var cur = BlazeUtils.TRACKER.current();
 						if (cur != null) BlazeUtils.SPAWN_SPLITS.onProgress(now - cur.questStart, info.progress()); // H12/H4
 					}

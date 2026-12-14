@@ -55,6 +55,10 @@ public final class FeatureRules {
 		green("J12", "Rechner, sendet nichts");
 		green("J13", "eigene Aufzeichnung, Kopieren macht der Spieler selbst");
 		green("E14", "Abhaken von Hand, keine Aktion im Spiel");
+		green("H2", "zählt die sichtbare Sidebar-Zahl mit");
+		green("H14", "andere Darstellung der Spawn-Anzeige");
+		green("D15", "eigene Statistik aus Drop-Meldungen");
+		green("R8", "misst nur den eigenen Mod");
 		green("B35", "zeichnet nur auf, was im Kampf sichtbar passiert ist");
 		// Splits & Session
 		green("C1", "eigene Stoppuhr aus Chat und Sidebar, ändert am Spiel nichts");

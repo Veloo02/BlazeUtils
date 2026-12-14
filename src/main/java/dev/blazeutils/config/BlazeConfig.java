@@ -132,6 +132,10 @@ public final class BlazeConfig {
 		c.features.put("J12", true);  // Preisrechner
 		c.features.put("J13", true);  // Kill-Protokoll
 		c.features.put("E14", true);  // eigene Checkliste
+		c.features.put("H2", true);   // Mob-Zähler
+		c.features.put("H14", false); // Spawn-Kompaktbalken
+		c.features.put("D15", true);  // Shard-Tracker
+		c.features.put("R8", false);  // Performance-Overlay
 		c.features.put("I8", true);   // Taskleiste blinkt bei Boss-Spawn, wenn das Fenster nicht aktiv ist
 		c.features.put("K1", true);   // Preis/Chance im Tooltip von Blaze-Drops
 		c.features.put("J1", true);   // Carry-Erkennung (nur aktiv, wenn Kunden eingetragen sind)
@@ -158,7 +162,8 @@ public final class BlazeConfig {
 		c.features.put("H12", true);  // Spawn-Zwischenzeiten 25/50/75 %
 		c.features.put("H4", true);   // „Miniboss möglich“
 		c.features.put("F12", false); // Statuszeile
-		c.hud.put("status", new HudPos(Anchor.BOTTOM_LEFT, 6, -6, 1.0f));   // Meilenstein-Feiern
+		c.hud.put("status", new HudPos(Anchor.BOTTOM_LEFT, 6, -6, 1.0f));
+		c.hud.put("perf", new HudPos(Anchor.TOP_LEFT, 6, 60, 0.75f));   // Meilenstein-Feiern
 		c.features.put("O6", false);  // Untertitel für Töne
 		c.hud.put("subtitle", new HudPos(Anchor.BOTTOM_CENTER, 0, -62, 1.0f));  // Hinweis bei ungewöhnlich wenig Magic Find
 		c.features.put("C8", true);   // Session-Abschlusskarte im Chat
@@ -201,6 +206,7 @@ public final class BlazeConfig {
 		HUD_ELEMENTS.put("hint", new String[]{"I1b", "Hinweise"});
 		HUD_ELEMENTS.put("alert", new String[]{"I1", "Große Warnungen"});
 		HUD_ELEMENTS.put("status", new String[]{"F12", "Statuszeile"});
+		HUD_ELEMENTS.put("perf", new String[]{"R8", "Performance-Overlay"});
 		HUD_ELEMENTS.put("subtitle", new String[]{"O6", "Untertitel für Töne"});
 		HUD_ELEMENTS.put("signals", new String[]{"R1", "Signal-Monitor"});
 	}

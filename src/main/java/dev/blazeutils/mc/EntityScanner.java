@@ -21,6 +21,16 @@ import java.util.List;
 public final class EntityScanner {
 	/** P1: Intervall passt sich der gemessenen Scan-Dauer an. */
 	public static final ScanBudget BUDGET = new ScanBudget();
+	/** R8: Anzahl Namensschilder im letzten Scan. */
+	private static int lastTags;
+
+	public static int interval() {
+		return BUDGET.interval();
+	}
+
+	public static int lastTags() {
+		return lastTags;
+	}
 	private static final double RANGE = 40;
 	private static final double DEMON_RANGE = 15;
 	private static final double PILLAR_RANGE = 22;
@@ -65,6 +75,7 @@ public final class EntityScanner {
 			tags.add(new Tag(e, Text.clean(e.getCustomName().getString())));
 		}
 
+		lastTags = tags.size();
 		ScanState s = BlazeUtils.SCAN;
 		s.clear();
 

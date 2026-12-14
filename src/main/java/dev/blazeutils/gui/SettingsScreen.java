@@ -302,6 +302,8 @@ public class SettingsScreen extends Screen {
 				l.add(feature("B3", "Boss-HP & Phase", "Phase, HP und wann die Dämonen kommen"));
 				l.add(feature("F12", "Statuszeile", "Eine Zeile: „T4 · 2:01.9 +1.2 · 17,8/h · 7,7M/h“ – frei platzierbar"));
 				l.add(feature("H12", "Spawn-Zwischenzeiten", "Bei 25/50/75 % Spawn-Fortschritt: Abstand zur besten Spawnphase"));
+				l.add(feature("H2", "Mob-Zähler", "Kills in der Spawnphase (jeder XP-Anstieg der Sidebar) und geschätzte Kills bis zum Boss"));
+				l.add(feature("H14", "Spawn-Kompaktbalken", "Statt Panel nur ein dünner Balken über der Hotbar"));
 				l.add(feature("H7", "Spawn-Tempo-Trend", "Mini-Balken: Combat-XP pro Minute der letzten 5 Spawnphasen, Pfeil = schneller/langsamer"));
 				l.add(feature("H4", "„Miniboss möglich“", "Ab T3: Hinweis, sobald seit dem letzten Miniboss 19 % Fortschritt dazukamen (Wiki-Regel)"));
 				l.add(feature("B13", "Boss-Kompaktzeile", "Alles in einer Zeile: „T4 · P2/3 · 61.2M · AURIC 5 · ⌛2:41“ – z. B. statt des Boss-Panels"));
@@ -636,6 +638,21 @@ public class SettingsScreen extends Screen {
 					case RARITY -> "Seltenheit";
 				}, () -> lootSort = dev.blazeutils.core.loot.SessionLoot.Sort.values()[(lootSort.ordinal() + 1) % 3]));
 				if (rows.isEmpty()) l.add(text("Noch keine Drops in dieser Session."));
+				// D15: Shards (Session und gesamt laut Historie)
+				l.add(feature("D15", "Shard-Tracker", "Inferno Demonlord Shard und Paragon Shard zählen, mit Wert"));
+				if (cfg.feature("D15")) {
+					List<String> sessionDrops = new java.util.ArrayList<>();
+					for (var r : BlazeUtils.SESSION.runs()) for (var d : r.drops()) sessionDrops.add(d.amount() + "x " + d.item());
+					List<String> allDrops = new java.util.ArrayList<>();
+					for (var e : BlazeUtils.records().history) allDrops.addAll(e.drops);
+					var se = dev.blazeutils.core.loot.Shards.count(sessionDrops);
+					var all = dev.blazeutils.core.loot.Shards.count(allDrops);
+					for (String n : dev.blazeutils.core.loot.Shards.NAMES) {
+						var pr = BlazeUtils.PRICES.price(n);
+						String val = pr.isPresent() && all.get(n) > 0 ? "  ·  Wert " + Fmt.shortNumber(pr.getAsDouble() * all.get(n), cfg.germanNumbers) : "";
+						l.add(text(n + ":  Session " + se.get(n) + "  ·  Historie (max. 500 Runs) " + all.get(n) + val));
+					}
+				}
 				for (var r : rows) {
 					l.add(text(r.amount() + "× " + r.item() + (r.drops() > 1 && r.amount() != r.drops() ? "  (" + r.drops() + " Drops)" : "")
 							+ (r.value() > 0 ? "   ·   " + Fmt.shortNumber(r.value(), cfg.germanNumbers) : "")));
@@ -844,6 +861,7 @@ public class SettingsScreen extends Screen {
 				}
 				l.add(header("Fehlersuche"));
 				l.add(feature("R1", "Signal-Monitor", "Kleine Liste oben rechts: die letzten 15 erkannten Signale (Chat, Sidebar, Namensschilder)"));
+				l.add(feature("R8", "Performance-Overlay", "µs pro Frame für die HUD-Elemente, Scan-Dauer und -Intervall, Anzahl Namensschilder"));
 				// I5: Warnungs-Verlauf
 				var alerts = BlazeUtils.ALERTS.entries();
 				if (!alerts.isEmpty()) {
