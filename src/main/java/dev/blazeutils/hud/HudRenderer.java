@@ -95,6 +95,7 @@ public final class HudRenderer {
 					}
 				} catch (Exception ex) {
 					BlazeUtils.LOG.warn("HUD-Element {} fehlerhaft", name, ex);
+					dev.blazeutils.BlazeUtils.ERRORS.add(System.currentTimeMillis(), "HUD-Element fehlerhaft", ex);
 				}
 			}
 		} finally {

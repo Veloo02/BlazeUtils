@@ -25,6 +25,7 @@ public final class Sounds {
 			Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(event, cfg.soundPitch.getOrDefault(kind, 1.0f), cfg.soundVolume));
 		} catch (Exception e) {
 			BlazeUtils.LOG.warn("Ton {} konnte nicht gespielt werden", id, e);
+			dev.blazeutils.BlazeUtils.ERRORS.add(System.currentTimeMillis(), "Ton konnte nicht gespielt werden", e);
 		}
 	}
 }

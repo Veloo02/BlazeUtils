@@ -24,6 +24,7 @@ public final class PauseMenuButton {
 						.bounds(4, 4, 80, 20).build());
 			} catch (Throwable t) {
 				BlazeUtils.LOG.warn("Pausenmenü-Knopf konnte nicht hinzugefügt werden", t);
+				dev.blazeutils.BlazeUtils.ERRORS.add(System.currentTimeMillis(), "Pausenmenü-Knopf konnte nicht hinzugefügt werden", t);
 			}
 		});
 	}

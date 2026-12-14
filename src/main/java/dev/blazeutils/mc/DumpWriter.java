@@ -90,6 +90,7 @@ public final class DumpWriter {
 			return file;
 		} catch (Exception e) {
 			BlazeUtils.LOG.warn("Dump fehlgeschlagen", e);
+			dev.blazeutils.BlazeUtils.ERRORS.add(System.currentTimeMillis(), "Dump fehlgeschlagen", e);
 			return null;
 		}
 	}

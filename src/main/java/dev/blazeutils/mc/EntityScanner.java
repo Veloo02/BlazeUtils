@@ -48,6 +48,7 @@ public final class EntityScanner {
 			scan(mc);
 		} catch (Exception e) {
 			BlazeUtils.LOG.warn("Entity-Scan fehlgeschlagen", e);
+			dev.blazeutils.BlazeUtils.ERRORS.add(System.currentTimeMillis(), "Entity-Scan fehlgeschlagen", e);
 		}
 		long micros = (System.nanoTime() - start) / 1000;
 		BlazeUtils.SCAN.lastScan = micros; // µs, für R8

@@ -43,6 +43,31 @@ public final class CsvExport {
 		return b.toString();
 	}
 
+	/** Q2: eine Zeile pro Drop (Datum, Tier, Ergebnis des Runs, Menge, Item). */
+	public record DropRow(long dateMillis, String tier, String outcome, String drop) {
+	}
+
+	public static String drops(List<DropRow> rows, boolean germanExcel) {
+		char sep = germanExcel ? ';' : ',';
+		StringBuilder b = new StringBuilder();
+		b.append("Datum").append(sep).append("Tier").append(sep).append("Ergebnis").append(sep).append("Menge").append(sep).append("Item").append('\n');
+		DateTimeFormatter f = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss").withZone(ZoneId.systemDefault());
+		for (DropRow r : rows) {
+			String d = r.drop() == null ? "" : r.drop().strip();
+			String amount = "1";
+			String item = d;
+			int x = d.indexOf("x ");
+			if (x > 0 && d.substring(0, x).chars().allMatch(Character::isDigit)) {
+				amount = d.substring(0, x);
+				item = d.substring(x + 2);
+			}
+			b.append(f.format(Instant.ofEpochMilli(r.dateMillis()))).append(sep)
+					.append(r.tier()).append(sep).append(r.outcome()).append(sep)
+					.append(amount).append(sep).append(escape(item, sep)).append('\n');
+		}
+		return b.toString();
+	}
+
 	static String seconds(long ms, boolean german) {
 		if (ms < 0) return "";
 		String s = String.format(Locale.ROOT, "%.1f", ms / 1000.0);

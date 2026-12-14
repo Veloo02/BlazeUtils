@@ -38,6 +38,7 @@ public final class ChatHook {
 			return !d.hide();
 		} catch (Exception e) {
 			BlazeUtils.LOG.warn("Fehler im Chat-Hook – Nachricht wird normal angezeigt", e);
+			dev.blazeutils.BlazeUtils.ERRORS.add(System.currentTimeMillis(), "Fehler im Chat-Hook", e);
 			return true;
 		}
 	}

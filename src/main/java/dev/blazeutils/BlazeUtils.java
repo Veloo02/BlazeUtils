@@ -23,6 +23,8 @@ import org.slf4j.LoggerFactory;
 public final class BlazeUtils {
 	public static final String MOD_ID = "blazeutils";
 	public static final Logger LOG = LoggerFactory.getLogger("BlazeUtils");
+	/** R4: letzte Fehler für den Diagnose-Bericht. */
+	public static final dev.blazeutils.core.perf.ErrorLog ERRORS = new dev.blazeutils.core.perf.ErrorLog();
 
 	public static final SlayerTracker TRACKER = new SlayerTracker();
 	public static final Session SESSION = new Session();
@@ -39,6 +41,10 @@ public final class BlazeUtils {
 	public static final dev.blazeutils.core.stats.KillForecast FORECAST = new dev.blazeutils.core.stats.KillForecast();
 	public static long killEtaMs = -1;
 	private static int pendingTimerLeft = -1;
+	/** B24: Säulen des laufenden Kampfes. */
+	public static final dev.blazeutils.core.state.PillarTracker PILLARS = new dev.blazeutils.core.state.PillarTracker();
+	private static long[] pendingPillarMs = new long[0];
+	private static int pendingPillarExploded;
 	public static int correctHits;
 	private static int lastHitsLeft = -1;
 	private static dev.blazeutils.core.model.Attunement lastAtt;
@@ -123,6 +129,7 @@ public final class BlazeUtils {
 				currentGhost = new dev.blazeutils.core.splits.Ghost();
 				SEEN_SIGNALS.clear();
 				MINIBOSS.reset();
+				PILLARS.reset();
 			}
 
 			@Override
@@ -146,6 +153,9 @@ public final class BlazeUtils {
 				checkSignals(run);
 				// C25: Zeitlimit erkennen – Timer-Tag stand zuletzt auf ≤ 3 s
 				pendingTimerLeft = SCAN.timerSeconds;
+				pendingPillarMs = PILLARS.destroyTimes();
+				pendingPillarExploded = PILLARS.exploded();
+				PILLARS.reset();
 				pendingSummary = run;
 				pendingGhost = currentGhost;
 				pendingAt = now() + SUMMARY_DELAY_MS;
@@ -214,6 +224,19 @@ public final class BlazeUtils {
 			if (!Double.isNaN(profit) && !records.history.isEmpty()) records.history.get(records.history.size() - 1).profit = profit;
 			if (run.outcome() == Run.Outcome.FAILED && run.deaths() == 0 && pendingTimerLeft >= 0 && pendingTimerLeft <= 3 && !records.history.isEmpty()) {
 				records.history.get(records.history.size() - 1).reason = "Zeitlimit";
+			}
+			if (!records.history.isEmpty()) {
+				var last = records.history.get(records.history.size() - 1);
+				last.pillarMs = pendingPillarMs.length == 0 ? null : pendingPillarMs;
+				last.pillarExploded = pendingPillarExploded;
+			}
+			// L11: Zähler seit Installation (nur echte Ergebnisse)
+			if (run.outcome() == Run.Outcome.KILLED || run.outcome() == Run.Outcome.FAILED) {
+				if (records.allTime == null) records.allTime = new dev.blazeutils.core.stats.AllTime();
+				int xp = run.tier() == null ? 0 : (int) Math.round(run.tier().slayerXp * Math.max(1.0, config.slayerXpMultiplier));
+				records.allTime.record(run.tier() == null ? "?" : run.tier().name(), run.outcome() == Run.Outcome.KILLED,
+						run.totalMs(), run.spawnAt() < 0 ? 0 : run.endAt() - run.spawnAt(), profit, xp, run.drops().size(), run.deaths(),
+						pendingPillarMs.length, pendingPillarExploded, run.wrongHits(), System.currentTimeMillis());
 			}
 			updateStreaksAndAchievements(run);
 			records.save();
@@ -383,6 +406,29 @@ public final class BlazeUtils {
 	}
 
 	/** F4: Text für die Zwischenablage aus dem letzten Run und der Session. */
+	/** R4: Diagnose-Bericht ohne persönliche Daten (für die Zwischenablage). */
+	public static String diagnoseText() {
+		var loader = net.fabricmc.loader.api.FabricLoader.getInstance();
+		java.util.function.Function<String, String> ver = id -> loader.getModContainer(id)
+				.map(c -> c.getMetadata().getVersion().getFriendlyString()).orElse("?");
+		java.util.List<String> on = new java.util.ArrayList<>();
+		for (var e : config.features.entrySet()) if (Boolean.TRUE.equals(e.getValue())) on.add(e.getKey());
+		java.util.List<String> mods = new java.util.ArrayList<>();
+		for (var m : otherMods) mods.add(m.name() + " " + ver.apply(m.id()));
+		java.util.List<String> errors = new java.util.ArrayList<>();
+		for (var e : ERRORS.entries()) errors.add(e.line());
+		java.util.List<String> silent = new java.util.ArrayList<>();
+		if (records.signalWatch != null) {
+			for (var e : records.signalWatch.misses.entrySet()) if (e.getValue() >= 5) silent.add(e.getKey() + " (" + e.getValue() + " Bosse)");
+		}
+		var b = dev.blazeutils.mc.EntityScanner.BUDGET;
+		return dev.blazeutils.core.export.Diagnose.build(new dev.blazeutils.core.export.Diagnose.Info(
+				ver.apply("blazeutils"), ver.apply("minecraft"), ver.apply("fabricloader"), ver.apply("fabric-api"),
+				System.getProperty("java.version", "?"), System.getProperty("os.name", "?"),
+				on, mods, errors, selfTestFailures, silent, config.profile,
+				"alle " + b.interval() + " Ticks, letzter Scan " + b.lastMicros() + " µs"));
+	}
+
 	public static String shareText() {
 		Run last = TRACKER.lastFinished();
 		int tier = last != null && last.tier() != null ? last.tier().number : 0;
@@ -444,6 +490,7 @@ public final class BlazeUtils {
 			run.markEvent(dev.blazeutils.core.state.FightTimeline.Type.PILLAR, now);
 		}
 		pillarVisible = pillarNow;
+		if (run != null && TRACKER.state() == SlayerTracker.State.BOSS) PILLARS.observe(now, SCAN.pillarSeconds);
 		if (SCAN.demonsVisible) SEEN_SIGNALS.add("Dämonen");
 		boolean fighting = run != null && TRACKER.state() == SlayerTracker.State.BOSS && SCAN.bossFound && SCAN.bossHp >= 0;
 		if (!fighting || run.inDemonPhase()) {

@@ -34,8 +34,18 @@ public final class Exporter {
 				Files.writeString(dir.resolve("runs-T" + t.number + "-" + LocalDate.now() + ".csv"), csv, StandardCharsets.UTF_8);
 				files++;
 			}
+			// Q2: eigene Datei für Drops
+			List<CsvExport.DropRow> drops = new ArrayList<>();
+			for (RecordStore.RunEntry e : BlazeUtils.records().history) {
+				for (String d : e.drops) drops.add(new CsvExport.DropRow(e.dateMillis, e.tier, e.outcome, d));
+			}
+			if (!drops.isEmpty()) {
+				Files.writeString(dir.resolve("drops-" + LocalDate.now() + ".csv"), "\uFEFF" + CsvExport.drops(drops, germanExcel), StandardCharsets.UTF_8);
+				files++;
+			}
 		} catch (Exception e) {
 			BlazeUtils.LOG.warn("CSV-Export fehlgeschlagen", e);
+			dev.blazeutils.BlazeUtils.ERRORS.add(System.currentTimeMillis(), "CSV-Export fehlgeschlagen", e);
 		}
 		return files;
 	}
@@ -55,6 +65,7 @@ public final class Exporter {
 			return file;
 		} catch (Exception e) {
 			BlazeUtils.LOG.warn("Komplett-Export fehlgeschlagen", e);
+			dev.blazeutils.BlazeUtils.ERRORS.add(System.currentTimeMillis(), "Komplett-Export fehlgeschlagen", e);
 			return null;
 		}
 	}
@@ -80,6 +91,7 @@ public final class Exporter {
 			return "";
 		} catch (Exception e) {
 			BlazeUtils.LOG.warn("Import fehlgeschlagen", e);
+			dev.blazeutils.BlazeUtils.ERRORS.add(System.currentTimeMillis(), "Import fehlgeschlagen", e);
 			return "Import fehlgeschlagen (siehe Log)";
 		}
 	}

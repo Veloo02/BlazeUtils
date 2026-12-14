@@ -20,6 +20,7 @@ public final class WindowAttention {
 			GLFW.glfwRequestWindowAttention(mc.getWindow().handle());
 		} catch (Throwable t) {
 			BlazeUtils.LOG.warn("Fenster-Hinweis fehlgeschlagen", t);
+			dev.blazeutils.BlazeUtils.ERRORS.add(System.currentTimeMillis(), "Fenster-Hinweis fehlgeschlagen", t);
 		}
 	}
 }

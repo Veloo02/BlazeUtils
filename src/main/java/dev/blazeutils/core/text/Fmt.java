@@ -35,6 +35,15 @@ public final class Fmt {
 	}
 
 	/** 61_200_000 → „61.2M“ (Hypixel-Stil) bzw. „61,2 Mio.“ (deutsch). */
+	/** Lange Dauer: „45 min“, „3 h 05 min“, „2 d 4 h“. */
+	public static String duration(long ms) {
+		long min = Math.max(0, ms) / 60_000;
+		if (min < 60) return min + " min";
+		long h = min / 60;
+		if (h < 48) return h + " h " + String.format(java.util.Locale.ROOT, "%02d", min % 60) + " min";
+		return (h / 24) + " d " + (h % 24) + " h";
+	}
+
 	public static String shortNumber(double v, boolean german) {
 		double a = Math.abs(v);
 		String suffix;

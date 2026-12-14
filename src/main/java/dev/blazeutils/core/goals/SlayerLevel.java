@@ -31,4 +31,18 @@ public final class SlayerLevel {
 		if (xpToNext <= 0) return xpToNext;
 		return Math.max(0, xpToNext - Math.round(xpPerBoss * Math.max(1.0, multiplier)));
 	}
+
+	/**
+	 * L7: Bosse bis zu einem Ziel-Level (aufgerundet). {@code xpToNext} ist der Rest bis zum nächsten Level laut S26.
+	 *
+	 * @return 0 wenn schon erreicht, -1 bei unbekanntem Stand
+	 */
+	public static int bossesToLevel(int level, long xpToNext, int target, int xpPerBoss, double multiplier) {
+		if (level < 0 || xpPerBoss <= 0 || target < 1 || target > MAX_LEVEL) return -1;
+		if (target <= level) return 0;
+		long current = level >= MAX_LEVEL ? CUMULATIVE_XP[MAX_LEVEL - 1] : CUMULATIVE_XP[level] - Math.max(0, xpToNext);
+		long need = CUMULATIVE_XP[target - 1] - current;
+		if (need <= 0) return 0;
+		return (int) Math.ceil(need / (xpPerBoss * Math.max(1.0, multiplier)));
+	}
 }

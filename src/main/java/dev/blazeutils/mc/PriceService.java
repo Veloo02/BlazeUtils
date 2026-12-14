@@ -141,6 +141,7 @@ public final class PriceService {
 			if (!errorLogged) {
 				errorLogged = true;
 				BlazeUtils.LOG.warn("Preis-Update fehlgeschlagen (weitere Fehler werden nicht geloggt): {}", e.toString());
+				BlazeUtils.ERRORS.add(System.currentTimeMillis(), "Preis-Update", e);
 			}
 		}
 	}

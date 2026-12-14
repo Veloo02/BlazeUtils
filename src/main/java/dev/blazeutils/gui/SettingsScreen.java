@@ -145,6 +145,25 @@ public class SettingsScreen extends Screen {
 								+ " " + Fmt.time(c.meanRecentMs()) + "   ·   Best " + Fmt.time(c.bestMs()) + "   ·   " + c.kills() + " Kills" + cons));
 					}
 				}
+				// L11: seit Installation (unabhängig von der Run-Historie)
+				var at = BlazeUtils.records().allTime;
+				if (at != null && at.totalKills() + at.totalFails() > 0) {
+					l.add(header("Seit Installation"));
+					StringBuilder perTier = new StringBuilder();
+					for (Tier t : Tier.values()) {
+						int k = at.kills.getOrDefault(t.name(), 0);
+						if (k > 0) perTier.append(perTier.length() == 0 ? "" : " · ").append("T").append(t.number).append(" ").append(k);
+					}
+					l.add(text("Bosse " + at.totalKills() + (perTier.length() > 0 ? " (" + perTier + ")" : "") + "   ·   nicht getötet " + at.totalFails()
+							+ "   ·   Kampfzeit " + Fmt.duration(at.fightMillis) + "   ·   Quest-Zeit " + Fmt.duration(at.questMillis)));
+					l.add(text("Slayer-XP ~" + Fmt.shortNumber(at.slayerXp, cfg.germanNumbers)
+							+ (at.profit != 0 ? "   ·   Profit " + Fmt.shortNumber(at.profit, cfg.germanNumbers) : "")
+							+ "   ·   Drops " + at.drops + "   ·   Tode " + at.deaths + "   ·   Säulen " + at.pillarsDestroyed
+							+ (at.pillarsExploded > 0 ? " (" + at.pillarsExploded + " explodiert)" : "")));
+				}
+				// B24: Säulen der letzten 20 Runs
+				var ps = BlazeUtils.records().pillarSummary(null, 20);
+				if (ps.runs() > 0) l.add(text("Säulen (letzte " + ps.runs() + " Runs): " + ps.line(cfg.germanNumbers)));
 				l.add(header("Letzte Runs"));
 				var hist = BlazeUtils.records().history;
 				int shown = 0;
@@ -181,6 +200,10 @@ public class SettingsScreen extends Screen {
 				l.add(button("Debug-Dump speichern", "Schreibt Sidebar, Namensschilder und Chat in eine Datei (für Fehlerberichte)", () -> {
 					var file = DumpWriter.write(Minecraft.getInstance());
 					BlazeUtils.flash(file != null ? "Dump gespeichert" : "Dump fehlgeschlagen", 3_000);
+				}));
+				l.add(button("Diagnose kopieren", "Mod-/MC-Version, aktive Features, andere Mods, letzte Fehler → Zwischenablage (ohne Spielername)", () -> {
+					Minecraft.getInstance().keyboardHandler.setClipboard(BlazeUtils.diagnoseText());
+					BlazeUtils.flash("Diagnose kopiert", 3_000);
 				}));
 			}
 			case 1 -> {
@@ -238,6 +261,21 @@ public class SettingsScreen extends Screen {
 				}));
 				l.add(feature("C19", "Trend bei Bosse/h", "↑/↓ wenn die letzten 30 min deutlich schneller/langsamer waren (ab 40 min Session)"));
 				l.add(feature("L1", "Slayer-Level", "„LVL 8 · noch 12× T4“ – Stand aus der Chatzeile nach dem Kill, dazwischen geschätzt"));
+				// L7: XP-Rechner – Bosse je Tier bis zu jedem Level
+				int lvl = BlazeUtils.records().slayerLevel;
+				if (lvl >= 0 && lvl < dev.blazeutils.core.goals.SlayerLevel.MAX_LEVEL) {
+					l.add(text("XP-Rechner (LVL " + lvl + ", Bonus ×" + cfg.slayerXpMultiplier + "):"));
+					for (int target = lvl + 1; target <= dev.blazeutils.core.goals.SlayerLevel.MAX_LEVEL; target++) {
+						StringBuilder row = new StringBuilder("  bis LVL " + target + ":");
+						for (Tier t : Tier.values()) {
+							int n = dev.blazeutils.core.goals.SlayerLevel.bossesToLevel(lvl, BlazeUtils.records().xpToNext, target, t.slayerXp, cfg.slayerXpMultiplier);
+							row.append("   T").append(t.number).append(" ").append(n < 0 ? "?" : n);
+						}
+						l.add(text(row.toString()));
+					}
+				} else if (lvl < 0) {
+					l.add(text("XP-Rechner: erscheint, sobald nach einem Kill die Level-Zeile im Chat kam."));
+				}
 				l.add(feature("I8", "Taskleiste blinken", "Boss spawnt, während du in einem anderen Fenster bist → Minecraft blinkt in der Taskleiste"));
 				l.add(feature("C21", "Tagesrückblick", "Beim ersten Login des Tages: Bosse, beste Zeit und Profit von gestern"));
 				l.add(feature("M6", "Fehler-Coach", "Nach dem Kill bis zu zwei konkrete Tipps im Chat"));

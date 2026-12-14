@@ -181,6 +181,7 @@ public class BlazeUtilsClient implements ClientModInitializer {
 				}
 			} catch (Exception e) {
 				BlazeUtils.LOG.warn("Sidebar konnte nicht gelesen werden", e);
+				dev.blazeutils.BlazeUtils.ERRORS.add(System.currentTimeMillis(), "Sidebar konnte nicht gelesen werden", e);
 			}
 		}
 		SCANNER.tick(mc);
