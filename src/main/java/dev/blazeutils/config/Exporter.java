@@ -50,6 +50,26 @@ public final class Exporter {
 		return files;
 	}
 
+	/** Q8: PB-Splits je Tier als LiveSplit-Datei. @return Anzahl Dateien */
+	public static int exportLiveSplit() {
+		int files = 0;
+		try {
+			Path dir = ConfigManager.dataDir().resolve("export");
+			Files.createDirectories(dir);
+			for (Tier t : Tier.values()) {
+				var rec = BlazeUtils.records().records.get(t.name());
+				if (rec == null || rec.pbTotal() <= 0) continue;
+				String lss = dev.blazeutils.core.export.LiveSplitExport.lss("Inferno Demonlord T" + t.number, t.segmentNames(), rec.pbEnds, rec.bestSegments);
+				Files.writeString(dir.resolve("blazeutils-T" + t.number + ".lss"), lss, StandardCharsets.UTF_8);
+				files++;
+			}
+		} catch (Exception e) {
+			BlazeUtils.LOG.warn("LiveSplit-Export fehlgeschlagen", e);
+			BlazeUtils.ERRORS.add(System.currentTimeMillis(), "LiveSplit-Export", e);
+		}
+		return files;
+	}
+
 	/** Q1: alles in export/blazeutils-backup-&lt;Zeit&gt;.json. @return Datei oder null */
 	public static Path exportAll(String prefix) {
 		try {

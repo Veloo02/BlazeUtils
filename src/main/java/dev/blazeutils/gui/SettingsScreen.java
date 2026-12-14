@@ -166,6 +166,60 @@ public class SettingsScreen extends Screen {
 							+ "   ·   Drops " + at.drops + "   ·   Tode " + at.deaths + "   ·   Säulen " + at.pillarsDestroyed
 							+ (at.pillarsExploded > 0 ? " (" + at.pillarsExploded + " explodiert)" : "")));
 				}
+				if (at != null && !at.bestDrop.isEmpty()) {
+					String when = java.time.Instant.ofEpochMilli(at.bestDropAt).atZone(java.time.ZoneId.systemDefault())
+							.format(java.time.format.DateTimeFormatter.ofPattern("dd.MM.yyyy"));
+					l.add(text("Wertvollster Drop: " + at.bestDrop + " (" + Fmt.shortNumber(at.bestDropValue, cfg.germanNumbers) + ", " + when + ")"));
+				}
+				// H6: Minibosses
+				if (at != null && at.minibosses != null && !at.minibosses.isEmpty()) {
+					StringBuilder mb = new StringBuilder("Minibosses: ");
+					boolean first = true;
+					for (var m : at.minibosses.entrySet()) {
+						long mean = at.minibossMean(m.getKey());
+						mb.append(first ? "" : "   ·   ").append(m.getKey().replace(" Demon", "")).append(' ').append(m.getValue()).append('×')
+								.append(mean > 0 ? " (Ø " + Fmt.timeShort(mean) + ")" : "");
+						first = false;
+					}
+					l.add(text(mb.toString()));
+				}
+				// C24: Tageszeit/Wochentag (T4-Kills)
+				{
+					List<dev.blazeutils.core.stats.Heatmap.Entry> hm = new java.util.ArrayList<>();
+					for (var e : BlazeUtils.records().history) {
+						if (!"IV".equals(e.tier) || !"KILLED".equals(e.outcome) || e.segmentEnds == null || e.segmentEnds.length == 0) continue;
+						hm.add(new dev.blazeutils.core.stats.Heatmap.Entry(e.dateMillis, e.segmentEnds[e.segmentEnds.length - 1]));
+					}
+					var heat = dev.blazeutils.core.stats.Heatmap.of(hm, java.time.ZoneId.systemDefault());
+					if (heat.runs() >= 10) {
+						l.add(header("Wann du am schnellsten bist (T4)"));
+						String insight = heat.insight();
+						if (insight != null) l.add(text(insight + "."));
+						for (String line : heat.lines(Fmt::time)) l.add(text(line));
+					}
+				}
+				// D18: Drops pro 100 T4-Bosse gegen die Wiki-Chance
+				{
+					int kills4 = 0;
+					java.util.Map<String, Integer> got = new java.util.HashMap<>();
+					for (var e : BlazeUtils.records().history) {
+						if (!"IV".equals(e.tier) || !"KILLED".equals(e.outcome)) continue;
+						kills4++;
+						for (String d : e.drops) {
+							int x = d.indexOf("x ");
+							String item = x > 0 && d.substring(0, x).chars().allMatch(Character::isDigit) ? d.substring(x + 2) : d;
+							DropTable.find(item).ifPresent(bd -> got.merge(bd.name(), 1, Integer::sum));
+						}
+					}
+					if (kills4 >= 50 && !got.isEmpty()) {
+						l.add(header("Drops pro 100 T4-Bosse (du / Wiki)"));
+						for (var d : DropTable.DROPS) {
+							int n = got.getOrDefault(d.name(), 0);
+							if (n == 0 && d.chancePercentT4() < 1.0) continue;
+							l.add(text(String.format(Locale.GERMANY, "%s:  %.1f / %s", d.name(), n * 100.0 / kills4, Fmt.percent(d.chancePercentT4()))));
+						}
+					}
+				}
 				// B24: Säulen der letzten 20 Runs
 				var ps = BlazeUtils.records().pillarSummary(null, 20);
 				if (ps.runs() > 0) l.add(text("Säulen (letzte " + ps.runs() + " Runs): " + ps.line(cfg.germanNumbers)));
@@ -293,6 +347,10 @@ public class SettingsScreen extends Screen {
 				l.add(button("Runs als CSV exportieren (Excel)", "Eine Datei pro Tier in config/blazeutils/export/", () -> {
 					int files = dev.blazeutils.config.Exporter.exportCsv(true);
 					BlazeUtils.flash(files > 0 ? files + " CSV-Datei(en) gespeichert" : "Noch keine Runs zum Exportieren", 4_000);
+				}));
+				l.add(button("PB-Splits für LiveSplit exportieren", "Eine .lss-Datei pro Tier mit PB und besten Abschnitten in config/blazeutils/export/", () -> {
+					int files = dev.blazeutils.config.Exporter.exportLiveSplit();
+					BlazeUtils.flash(files > 0 ? files + " LiveSplit-Datei(en) gespeichert" : "Noch keine PB zum Exportieren", 4_000);
 				}));
 				l.add(button("Ergebnis kopieren (zum Teilen)", "Letzte Zeit + Bosse/h in die Zwischenablage – senden machst du selbst", () -> {
 					String t = BlazeUtils.shareText();

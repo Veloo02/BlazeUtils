@@ -141,12 +141,14 @@ public final class BlazeUtils {
 				lastHitsLeft = -1;
 				currentGhost = new dev.blazeutils.core.splits.Ghost();
 				SEEN_SIGNALS.clear();
+				minibossDone(MINIBOSS.poll(now(), true));
 				MINIBOSS.reset();
 				PILLARS.reset();
 			}
 
 			@Override
 			public void onBossSpawned(Run run) {
+				minibossDone(MINIBOSS.poll(now(), true));
 				MINIBOSS.reset();
 				// I8: Fenster blinkt in der Taskleiste, wenn du gerade woanders bist
 				if (config.feature("I8")) dev.blazeutils.mc.WindowAttention.requestIfUnfocused();
@@ -204,6 +206,7 @@ public final class BlazeUtils {
 
 	/** Jeden Client-Tick: verzögerte Run-Auswertung (Drops kommen nach dem Kill). */
 	public static void tick() {
+		minibossDone(MINIBOSS.poll(now(), false));
 		if (!compatReported) {
 			compatReported = true;
 			String key = dev.blazeutils.core.rules.ModCompat.key(otherMods);
@@ -276,6 +279,7 @@ public final class BlazeUtils {
 				}
 				var price = PRICES.price(d.item());
 				double v = price.isPresent() ? price.getAsDouble() * d.amount() : 0;
+				if (records.allTime != null) records.allTime.offerBestDrop((d.amount() > 1 ? d.amount() + "x " : "") + d.item(), v, System.currentTimeMillis());
 				if (sessionBestDrop.isEmpty() || v > sessionBestDropValue) {
 					sessionBestDrop = (d.amount() > 1 ? d.amount() + "x " : "") + d.item();
 					sessionBestDropValue = v;
@@ -371,7 +375,11 @@ public final class BlazeUtils {
 		}
 		if (e.type() == ChatParser.Type.LEVEL_UP && "Blaze".equals(e.name())) records.slayerLevel = (int) e.number();
 		// E5: Miniboss-Alarm (Zähler läuft im Tracker, Anzeige im Spawn-Element)
-		if (e.type() == ChatParser.Type.MINIBOSS_SPAWNED && TRACKER.current() != null) MINIBOSS.onSpawned(e.name(), now);
+		if (e.type() == ChatParser.Type.MINIBOSS_SPAWNED && TRACKER.current() != null) {
+			minibossDone(MINIBOSS.poll(now, true));
+			MINIBOSS.onSpawned(e.name(), now);
+			if (records.allTime != null) records.allTime.recordMiniboss(e.name()); // H6
+		}
 		if (e.type() == ChatParser.Type.MINIBOSS_SPAWNED && config.feature("E5") && TRACKER.current() != null) {
 			alert("MINIBOSS", 0xFFFBBF24, 1_500);
 			if (!e.name().isBlank()) flash(e.name(), 2_500);
@@ -439,6 +447,12 @@ public final class BlazeUtils {
 	}
 
 	/** F4: Text für die Zwischenablage aus dem letzten Run und der Session. */
+	/** H6: gemessene Miniboss-Zeit merken. */
+	private static void minibossDone(dev.blazeutils.core.state.MinibossTracker.Finished f) {
+		if (f == null || records.allTime == null) return;
+		records.allTime.recordMinibossTime(f.name(), f.ms());
+	}
+
 	/** L3: was die Ziele zum Prüfen brauchen. */
 	public static dev.blazeutils.core.goals.Goals.Facts goalFacts() {
 		var at = records.allTime == null ? new dev.blazeutils.core.stats.AllTime() : records.allTime;

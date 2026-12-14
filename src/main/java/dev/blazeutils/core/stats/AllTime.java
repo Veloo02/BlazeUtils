@@ -25,6 +25,46 @@ public final class AllTime {
 	/** L3: wie oft welches Item gedroppt ist (für „HCAD droppen“). */
 	public Map<String, Integer> dropItems = new LinkedHashMap<>();
 
+	/** H6: Minibosses je Typ (Spawn-Meldungen) und gemessene Kampfzeiten. */
+	public Map<String, Integer> minibosses = new LinkedHashMap<>();
+	public Map<String, Long> minibossMs = new LinkedHashMap<>();
+	public Map<String, Integer> minibossTimed = new LinkedHashMap<>();
+
+	public void recordMiniboss(String name) {
+		if (name == null || name.isBlank()) return;
+		if (minibosses == null) minibosses = new LinkedHashMap<>();
+		minibosses.merge(name.strip(), 1, Integer::sum);
+	}
+
+	public void recordMinibossTime(String name, long ms) {
+		if (name == null || name.isBlank() || ms <= 0) return;
+		if (minibossMs == null) minibossMs = new LinkedHashMap<>();
+		if (minibossTimed == null) minibossTimed = new LinkedHashMap<>();
+		minibossMs.merge(name.strip(), ms, Long::sum);
+		minibossTimed.merge(name.strip(), 1, Integer::sum);
+	}
+
+	/** Ø Zeit eines Minibosses, -1 ohne Messung. */
+	public long minibossMean(String name) {
+		if (minibossTimed == null || minibossMs == null) return -1;
+		int n = minibossTimed.getOrDefault(name, 0);
+		return n == 0 ? -1 : minibossMs.getOrDefault(name, 0L) / n;
+	}
+
+	/** K14: wertvollster Drop aller Zeiten (Wert zum Zeitpunkt des Drops). */
+	public String bestDrop = "";
+	public double bestDropValue;
+	public long bestDropAt;
+
+	/** @return true bei neuem wertvollstem Drop */
+	public boolean offerBestDrop(String label, double value, long when) {
+		if (value <= 0 || value <= bestDropValue) return false;
+		bestDrop = label;
+		bestDropValue = value;
+		bestDropAt = when;
+		return true;
+	}
+
 	public void recordDrop(String item) {
 		if (item == null || item.isBlank()) return;
 		if (dropItems == null) dropItems = new LinkedHashMap<>();

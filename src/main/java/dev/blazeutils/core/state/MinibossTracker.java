@@ -16,10 +16,27 @@ public final class MinibossTracker {
 	private long lastSeen = -1;
 	private long hp = -1;
 	private long maxHp = -1;
+	private boolean reported;
+
+	/** H6: erledigter Miniboss mit Zeit vom Spawn bis zum letzten Sehen. */
+	public record Finished(String name, long ms) {
+	}
+
+	/**
+	 * H6: einmal melden, wenn ein gesehener Miniboss weg ist (getötet oder außer Sicht).
+	 * Mit {@code force} auch, wenn er noch als aktiv gilt (z. B. weil der Boss spawnt).
+	 */
+	public Finished poll(long now, boolean force) {
+		if (spawnedAt < 0 || reported || lastSeen < 0) return null;
+		if (!force && active(now)) return null;
+		reported = true;
+		return new Finished(name, lastSeen - spawnedAt);
+	}
 
 	public void onSpawned(String name, long now) {
 		this.name = name == null ? "" : name;
 		spawnedAt = now;
+		reported = false;
 		lastSeen = -1;
 		hp = -1;
 		maxHp = -1;
@@ -44,6 +61,7 @@ public final class MinibossTracker {
 
 	public void reset() {
 		spawnedAt = -1;
+		reported = false;
 		name = "";
 		lastSeen = -1;
 		hp = -1;
