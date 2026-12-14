@@ -39,4 +39,48 @@ public final class Exporter {
 		}
 		return files;
 	}
+
+	/** Q1: alles in export/blazeutils-backup-&lt;Zeit&gt;.json. @return Datei oder null */
+	public static Path exportAll(String prefix) {
+		try {
+			Path dir = ConfigManager.dataDir().resolve("export");
+			Files.createDirectories(dir);
+			FullBackup b = new FullBackup();
+			b.created = java.time.LocalDateTime.now().withNano(0).toString();
+			b.config = BlazeUtils.config();
+			b.records = BlazeUtils.records();
+			b.carry = BlazeUtils.CARRY;
+			Path file = dir.resolve(prefix + "-" + b.created.replace(':', '-') + ".json");
+			ConfigManager.save(file, b);
+			return file;
+		} catch (Exception e) {
+			BlazeUtils.LOG.warn("Komplett-Export fehlgeschlagen", e);
+			return null;
+		}
+	}
+
+	/** Q1: neueste export/blazeutils-backup-*.json lesen (vorher wird der aktuelle Stand gesichert). @return Fehlertext oder "" */
+	public static String importLatest() {
+		try {
+			Path dir = ConfigManager.dataDir().resolve("export");
+			if (!Files.isDirectory(dir)) return "Keine Sicherung in config/blazeutils/export/ gefunden";
+			Path newest = null;
+			try (var files = Files.list(dir)) {
+				for (Path p : (Iterable<Path>) files::iterator) {
+					String n = p.getFileName().toString();
+					if (!n.startsWith("blazeutils-backup-") || !n.endsWith(".json")) continue;
+					if (newest == null || Files.getLastModifiedTime(p).compareTo(Files.getLastModifiedTime(newest)) > 0) newest = p;
+				}
+			}
+			if (newest == null) return "Keine blazeutils-backup-*.json in config/blazeutils/export/ gefunden";
+			FullBackup b = ConfigManager.read(newest, FullBackup.class);
+			if (b == null || !b.valid()) return "Datei " + newest.getFileName() + " ist unvollständig oder aus einer neueren Version";
+			exportAll("vor-import");
+			BlazeUtils.replaceData(b.config, b.records, b.carry);
+			return "";
+		} catch (Exception e) {
+			BlazeUtils.LOG.warn("Import fehlgeschlagen", e);
+			return "Import fehlgeschlagen (siehe Log)";
+		}
+	}
 }

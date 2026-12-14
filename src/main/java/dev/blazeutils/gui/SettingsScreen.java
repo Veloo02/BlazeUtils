@@ -246,6 +246,20 @@ public class SettingsScreen extends Screen {
 					int files = dev.blazeutils.config.Exporter.exportCsv(true);
 					BlazeUtils.flash(files > 0 ? files + " CSV-Datei(en) gespeichert" : "Noch keine Runs zum Exportieren", 4_000);
 				}));
+				l.add(button("Ergebnis kopieren (zum Teilen)", "Letzte Zeit + Bosse/h in die Zwischenablage – senden machst du selbst", () -> {
+					String t = BlazeUtils.shareText();
+					Minecraft.getInstance().keyboardHandler.setClipboard(t);
+					BlazeUtils.flash("Kopiert: " + t, 4_000);
+				}));
+				l.add(header("Sicherung"));
+				l.add(button("Alles exportieren (Backup/Umzug)", "Einstellungen, Runs, PBs, Carry → eine Datei in config/blazeutils/export/", () -> {
+					var f = dev.blazeutils.config.Exporter.exportAll("blazeutils-backup");
+					BlazeUtils.flash(f != null ? "Gespeichert: " + f.getFileName() : "Export fehlgeschlagen", 5_000);
+				}));
+				l.add(danger("Neueste Sicherung einspielen", "Liest die neueste blazeutils-backup-*.json aus export/ – der jetzige Stand wird vorher gesichert", "import", () -> {
+					String err = dev.blazeutils.config.Exporter.importLatest();
+					BlazeUtils.flash(err.isEmpty() ? "Sicherung eingespielt" : err, 5_000);
+				}));
 				l.add(cycle("Slayer-XP-Bonus (Mayor)", "Für XP pro Stunde: ×1 / ×1,25 (Slayer XP Buff) / ×1,5 (Work Smarter)",
 						() -> "×" + String.format(Locale.GERMANY, "%.2f", cfg.slayerXpMultiplier),
 						() -> cfg.slayerXpMultiplier = cfg.slayerXpMultiplier < 1.2 ? 1.25 : cfg.slayerXpMultiplier < 1.4 ? 1.5 : 1.0));
@@ -488,13 +502,17 @@ public class SettingsScreen extends Screen {
 					if (r.light() != dev.blazeutils.core.rules.FeatureRules.Light.GREEN) continue;
 					l.add(text(r.id() + ":  " + r.why()));
 				}
+				if (!BlazeUtils.otherMods.isEmpty()) {
+					l.add(header("Andere Mods"));
+					for (var m : BlazeUtils.otherMods) l.add(text(dev.blazeutils.core.rules.ModCompat.hint(m)));
+				}
 				l.add(header("Muster-Tester"));
 				l.add(input("Zeile testen", "Chat- oder Namensschild-Text einfügen (Strg+V) – zeigt, was erkannt und gefiltert wird", patternInput));
 				if (!patternInput.text.isBlank()) {
 					for (String line : dev.blazeutils.core.parse.PatternTester.test(patternInput.text, chat)) l.add(text("   " + line));
 				}
 				l.add(header("Hilfe"));
-				l.add(text("Menü öffnen: Taste (Steuerung → BlazeUtils) oder /blazeutils"));
+				l.add(text("Menü öffnen: Taste (Steuerung → BlazeUtils) oder /blazeutils · alle Befehle: /blazeutils help"));
 				l.add(text("Probleme? „Debug-Dump speichern“ in der Übersicht und die Datei weitergeben."));
 			}
 		}

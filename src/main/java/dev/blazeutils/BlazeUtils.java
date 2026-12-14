@@ -72,6 +72,9 @@ public final class BlazeUtils {
 	/** P8: Ergebnis des Selbsttests beim Start (leer = alles ok), wird einmal im Spiel gemeldet. */
 	private static java.util.List<String> selfTestFailures = java.util.List.of();
 	private static boolean selfTestReported;
+	/** P7: Hinweise auf andere Mods mit ähnlichen Funktionen (einmal je Mod-Kombination). */
+	public static java.util.List<dev.blazeutils.core.rules.ModCompat.KnownMod> otherMods = java.util.List.of();
+	private static boolean compatReported;
 
 	private static BlazeConfig config;
 	private static RecordStore records;
@@ -98,6 +101,8 @@ public final class BlazeUtils {
 		else LOG.warn("Selbsttest: {} Muster erkennen ihre Beispielzeile nicht: {}", selfTestFailures.size(), selfTestFailures);
 		dev.blazeutils.hud.Theme.applyPalette(config.palette);
 		records = RecordStore.load();
+		if (records.signalWatch == null) records.signalWatch = new dev.blazeutils.core.perf.SignalWatch();
+		otherMods = dev.blazeutils.core.rules.ModCompat.installed(net.fabricmc.loader.api.FabricLoader.getInstance()::isModLoaded);
 		if (config.feature("D2")) PRICES.start();
 		var carry = ConfigManager.read(ConfigManager.dataDir().resolve("carry.json"), dev.blazeutils.core.carry.CarryBook.class);
 		if (carry != null) CARRY = carry;
@@ -165,6 +170,15 @@ public final class BlazeUtils {
 
 	/** Jeden Client-Tick: verzögerte Run-Auswertung (Drops kommen nach dem Kill). */
 	public static void tick() {
+		if (!compatReported) {
+			compatReported = true;
+			String key = dev.blazeutils.core.rules.ModCompat.key(otherMods);
+			if (!otherMods.isEmpty() && !key.equals(config.compatHintKey)) {
+				for (var m : otherMods) Messages.info(dev.blazeutils.core.rules.ModCompat.hint(m));
+				config.compatHintKey = key;
+				ConfigManager.saveConfig(config);
+			}
+		}
 		if (!selfTestReported && !selfTestFailures.isEmpty()) {
 			selfTestReported = true;
 			Messages.info("Selbsttest: " + selfTestFailures.size() + " Muster erkennen ihre Beispielzeile nicht ("
@@ -354,6 +368,29 @@ public final class BlazeUtils {
 	public static void flash(String text, long durationMs) {
 		flashText = text;
 		flashUntil = System.currentTimeMillis() + durationMs;
+	}
+
+	/** F4: Text für die Zwischenablage aus dem letzten Run und der Session. */
+	public static String shareText() {
+		Run last = TRACKER.lastFinished();
+		int tier = last != null && last.tier() != null ? last.tier().number : 0;
+		long ms = last != null && last.outcome() == Run.Outcome.KILLED ? last.totalMs() : -1;
+		boolean pb = ms > 0 && last.tier() != null && records.forTier(last.tier()).pbTotal() == ms;
+		double hours = SESSION.activeMs() / 3_600_000.0;
+		double profitPerHour = hours > 0.05 && sessionProfit != 0 ? sessionProfit / hours : Double.NaN;
+		return dev.blazeutils.core.text.ShareText.build(tier, ms, pb, SESSION.kills() > 0 ? SESSION.killsPerHour() : 0, profitPerHour, config.germanNumbers);
+	}
+
+	/** Q1: Import – alle Daten ersetzen und sofort speichern. */
+	public static void replaceData(BlazeConfig cfg, RecordStore rec, dev.blazeutils.core.carry.CarryBook carry) {
+		config = cfg;
+		ConfigManager.saveConfig(config);
+		config = ConfigManager.loadConfig();   // ergänzt fehlende Werte wie beim Start
+		dev.blazeutils.hud.Theme.applyPalette(config.palette);
+		records = rec;
+		if (records.signalWatch == null) records.signalWatch = new dev.blazeutils.core.perf.SignalWatch();
+		CARRY = carry != null ? carry : new dev.blazeutils.core.carry.CarryBook();
+		saveAll();
 	}
 
 	public static void saveAll() {

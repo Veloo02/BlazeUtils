@@ -44,6 +44,14 @@ public final class BlazeCommand {
 							.executes(ctx -> sim(4))
 							.then(ClientCommands.argument("tier", IntegerArgumentType.integer(1, 4))
 									.executes(ctx -> sim(IntegerArgumentType.getInteger(ctx, "tier")))))
+					.then(ClientCommands.literal("help").executes(ctx -> help()))
+					.then(ClientCommands.literal("share").executes(ctx -> {
+						// F4: nur Zwischenablage – der Mod schreibt nie selbst in den Chat
+						String text = BlazeUtils.shareText();
+						Minecraft.getInstance().keyboardHandler.setClipboard(text);
+						Messages.info("In die Zwischenablage kopiert: " + text);
+						return Command.SINGLE_SUCCESS;
+					}))
 					.then(ClientCommands.literal("regex")
 							.then(ClientCommands.argument("text", com.mojang.brigadier.arguments.StringArgumentType.greedyString())
 									.executes(ctx -> {
@@ -69,6 +77,23 @@ public final class BlazeCommand {
 						return Command.SINGLE_SUCCESS;
 					})));
 		}
+	}
+
+	/** A13: alle Befehle, gruppiert. Alles läuft lokal. */
+	private static int help() {
+		Messages.info("BlazeUtils – Befehle (auch kurz /bu, alles geht auch im Menü):");
+		String[][] cmds = {
+				{"/blazeutils", "Menü öffnen (Taste I)"},
+				{"/blazeutils hud", "HUD-Editor: Anzeigen verschieben, skalieren, an/aus"},
+				{"/blazeutils test", "alle Anzeigen 10 s mit Beispieldaten"},
+				{"/blazeutils sim [1-4]", "ganzen Kampf simulieren (ohne Hypixel)"},
+				{"/blazeutils share", "letzte Zeit + Session in die Zwischenablage"},
+				{"/blazeutils dump", "Debug-Datei für Fehlerberichte schreiben"},
+				{"/blazeutils regex <Text>", "testen, welches Muster eine Zeile erkennt"},
+				{"/blazeutils chatlog", "zuletzt ausgeblendete Chatzeilen"},
+				{"/blazeutils state", "aktueller Zustand (für Fehlersuche)"}};
+		for (String[] c : cmds) Messages.info("  " + c[0] + "  –  " + c[1]);
+		return Command.SINGLE_SUCCESS;
 	}
 
 	private static int sim(int tier) {

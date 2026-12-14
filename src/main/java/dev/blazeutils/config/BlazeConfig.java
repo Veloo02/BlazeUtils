@@ -54,6 +54,8 @@ public final class BlazeConfig {
 	public double sellTaxPercent = 1.25;
 	/** D20: geschätzte Derelict Ashe einrechnen. */
 	public boolean includeDerelict = true;
+	/** P7: Für welche Kombination anderer Mods der Hinweis schon gezeigt wurde. */
+	public String compatHintKey = "";
 	/** Mayor-Bonus auf Slayer-XP (S36), 1.0 = keiner. */
 	public double slayerXpMultiplier = 1.0;
 
