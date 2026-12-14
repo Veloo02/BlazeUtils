@@ -46,6 +46,7 @@ public final class FeatureRules {
 		green("C16", "misst nur, wie schnell die Weltzeit vom Server ankommt");
 		green("C17", "eigene Bestzeiten, rein lokal");
 		green("C19", "eigene Statistik, rein lokal");
+		green("L3", "eigene Ziele aus eigener Statistik, rein lokal");
 		green("C20", "liest nur die eigene Bewegung, um die Session-Uhr anzuhalten – sendet nichts");
 		green("C21", "eigene Statistik vom Vortag, rein lokal");
 		green("L1", "liest die Level-Zeile aus dem Chat");

@@ -22,6 +22,14 @@ public final class AllTime {
 	public int pillarsDestroyed;
 	public int pillarsExploded;
 	public int wrongHits;
+	/** L3: wie oft welches Item gedroppt ist (für „HCAD droppen“). */
+	public Map<String, Integer> dropItems = new LinkedHashMap<>();
+
+	public void recordDrop(String item) {
+		if (item == null || item.isBlank()) return;
+		if (dropItems == null) dropItems = new LinkedHashMap<>();
+		dropItems.merge(item.strip(), 1, Integer::sum);
+	}
 
 	public void record(String tier, boolean killed, long questMs, long fightMs, double profit, int slayerXp,
 			int drops, int deaths, int pillarsDestroyed, int pillarsExploded, int wrongHits, long now) {

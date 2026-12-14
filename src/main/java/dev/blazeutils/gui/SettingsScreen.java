@@ -304,6 +304,7 @@ public class SettingsScreen extends Screen {
 						() -> "×" + String.format(Locale.GERMANY, "%.2f", cfg.slayerXpMultiplier),
 						() -> cfg.slayerXpMultiplier = cfg.slayerXpMultiplier < 1.2 ? 1.25 : cfg.slayerXpMultiplier < 1.4 ? 1.5 : 1.0));
 				l.add(choiceAfk(cfg));
+				addGoals(l);
 				l.add(danger("Session zurücksetzen", "Zählt die aktuelle Session neu (30 s rückgängig machbar)", "session", BlazeUtils::resetSession));
 				String undoLabel = BlazeUtils.UNDO.pending(BlazeUtils.now());
 				if (undoLabel != null) l.add(button("Rückgängig: " + undoLabel + " zurücksetzen", "Noch " + BlazeUtils.UNDO.secondsLeft(BlazeUtils.now()) + " s möglich", () -> BlazeUtils.flash(BlazeUtils.undo(), 3_000)));
@@ -739,6 +740,82 @@ public class SettingsScreen extends Screen {
 
 	private static Item cycle(String label, String desc, Supplier<String> value, Runnable next) {
 		return new Item(Kind.CYCLE, label, desc, null, null, next, value);
+	}
+
+	// ------------------------------------------------------------------ L3 Ziele
+
+	private static final dev.blazeutils.core.goals.Goals.Type[] GOAL_TYPES = dev.blazeutils.core.goals.Goals.Type.values();
+	private static final String[] GOAL_TYPE_NAMES = {"Anzahl Bosse", "PB unter …", "Slayer-Level", "Profit gesamt", "Item droppen"};
+	private static final long[][] GOAL_TARGETS = {
+			{10, 50, 100, 250, 500, 1_000, 2_500},
+			{180_000, 165_000, 150_000, 135_000, 120_000, 105_000, 90_000},
+			{5, 6, 7, 8, 9},
+			{100_000_000L, 500_000_000L, 1_000_000_000L, 2_500_000_000L, 5_000_000_000L},
+			{1}};
+	private static int goalType;
+	private static int goalTier = 3;
+	private static int goalTarget = 2;
+	private static int goalItem;
+
+	private static java.util.List<String> goalItems() {
+		java.util.List<String> out = new java.util.ArrayList<>();
+		for (var d : dev.blazeutils.core.loot.DropTable.DROPS) if (d.chancePercentT4() <= 1.0) out.add(d.name());
+		return out;
+	}
+
+	private static dev.blazeutils.core.goals.Goals.Goal draftGoal() {
+		var type = GOAL_TYPES[goalType];
+		long[] targets = GOAL_TARGETS[goalType];
+		long target = targets[Math.floorMod(goalTarget, targets.length)];
+		var items = goalItems();
+		String item = type == dev.blazeutils.core.goals.Goals.Type.DROP && !items.isEmpty() ? items.get(Math.floorMod(goalItem, items.size())) : "";
+		boolean tiered = type == dev.blazeutils.core.goals.Goals.Type.KILLS || type == dev.blazeutils.core.goals.Goals.Type.PB_UNDER;
+		return new dev.blazeutils.core.goals.Goals.Goal(type, tiered ? Tier.values()[goalTier].name() : "", target, item, System.currentTimeMillis());
+	}
+
+	private void addGoals(List<Item> l) {
+		var store = BlazeUtils.records();
+		if (store.goals == null) store.goals = new dev.blazeutils.core.goals.Goals();
+		var goals = store.goals;
+		l.add(header("Ziele"));
+		l.add(feature("L3", "Ziele", "Eigene Ziele mit Fortschritt, Meldung beim Erreichen"));
+		var facts = BlazeUtils.goalFacts();
+		for (var g : new java.util.ArrayList<>(goals.active)) {
+			var pr = dev.blazeutils.core.goals.Goals.progress(g, facts);
+			l.add(danger(g.title() + "   ·   " + pr.text() + "   ·   " + Math.round(pr.fraction() * 100) + " %", "Klicken (2×) entfernt das Ziel",
+					"goal-" + System.identityHashCode(g), () -> {
+						goals.active.remove(g);
+						store.save();
+					}));
+		}
+		if (goals.active.isEmpty()) l.add(text("Noch keine Ziele – unten zusammenstellen und hinzufügen."));
+		l.add(cycle("Neues Ziel: Art", "Was du erreichen willst", () -> GOAL_TYPE_NAMES[goalType], () -> {
+			goalType = (goalType + 1) % GOAL_TYPES.length;
+			goalTarget = 0;
+		}));
+		var type = GOAL_TYPES[goalType];
+		if (type == dev.blazeutils.core.goals.Goals.Type.KILLS || type == dev.blazeutils.core.goals.Goals.Type.PB_UNDER) {
+			l.add(cycle("Neues Ziel: Tier", "", () -> "T" + Tier.values()[goalTier].number, () -> goalTier = (goalTier + 1) % Tier.values().length));
+		}
+		if (type == dev.blazeutils.core.goals.Goals.Type.DROP) {
+			l.add(cycle("Neues Ziel: Item", "Nur seltene Drops (≤ 1 %)", () -> draftGoal().item, () -> goalItem++));
+		} else {
+			l.add(cycle("Neues Ziel: Wert", "", () -> draftGoal().title(), () -> goalTarget++));
+		}
+		l.add(button("Ziel hinzufügen: " + draftGoal().title(), "", () -> {
+			boolean ok = goals.add(draftGoal());
+			store.save();
+			BlazeUtils.flash(ok ? "Ziel hinzugefügt" : "Dieses Ziel gibt es schon", 2_500);
+			BlazeUtils.checkGoals();
+		}));
+		if (!goals.archive.isEmpty()) {
+			StringBuilder b = new StringBuilder();
+			for (int i = goals.archive.size() - 1; i >= 0 && i >= goals.archive.size() - 5; i--) {
+				if (b.length() > 0) b.append(" · ");
+				b.append(goals.archive.get(i).title());
+			}
+			l.add(text("Erreicht: " + b));
+		}
 	}
 
 	/** C20: AFK-Schwelle der Session-Uhr. */

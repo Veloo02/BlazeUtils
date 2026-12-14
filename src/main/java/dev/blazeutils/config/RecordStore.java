@@ -33,6 +33,8 @@ public final class RecordStore {
 	public String lastRecapDay = "";
 	/** L11: Zähler seit Installation. */
 	public dev.blazeutils.core.stats.AllTime allTime = new dev.blazeutils.core.stats.AllTime();
+	/** L3: eigene Ziele. */
+	public dev.blazeutils.core.goals.Goals goals = new dev.blazeutils.core.goals.Goals();
 
 	/** Kompakter Run für Historie, Analyse (C2) und Export (C7). */
 	public static final class RunEntry {

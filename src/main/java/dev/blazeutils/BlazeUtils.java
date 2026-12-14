@@ -239,7 +239,9 @@ public final class BlazeUtils {
 				records.allTime.record(run.tier() == null ? "?" : run.tier().name(), run.outcome() == Run.Outcome.KILLED,
 						run.totalMs(), run.spawnAt() < 0 ? 0 : run.endAt() - run.spawnAt(), profit, xp, run.drops().size(), run.deaths(),
 						pendingPillarMs.length, pendingPillarExploded, run.wrongHits(), System.currentTimeMillis());
+				for (Run.Drop d : run.drops()) records.allTime.recordDrop(d.item());
 			}
+			checkGoals();
 			updateStreaksAndAchievements(run);
 			records.save();
 			Messages.runSummary(run, pb, profit, avgWrong);
@@ -408,6 +410,30 @@ public final class BlazeUtils {
 	}
 
 	/** F4: Text für die Zwischenablage aus dem letzten Run und der Session. */
+	/** L3: was die Ziele zum Prüfen brauchen. */
+	public static dev.blazeutils.core.goals.Goals.Facts goalFacts() {
+		var at = records.allTime == null ? new dev.blazeutils.core.stats.AllTime() : records.allTime;
+		java.util.Map<String, Long> pbs = new java.util.HashMap<>();
+		for (var e : records.records.entrySet()) {
+			long pb = e.getValue().pbTotal();
+			if (pb > 0) pbs.put(e.getKey(), pb);
+		}
+		return new dev.blazeutils.core.goals.Goals.Facts(at.kills, pbs, records.slayerLevel, at.profit,
+				at.dropItems == null ? java.util.Map.of() : at.dropItems);
+	}
+
+	/** L3: erreichte Ziele feiern und ins Archiv legen. */
+	public static void checkGoals() {
+		if (records.goals == null) records.goals = new dev.blazeutils.core.goals.Goals();
+		if (!config.feature("L3")) return;
+		for (var g : records.goals.check(goalFacts(), System.currentTimeMillis())) {
+			alert("ZIEL ERREICHT", Theme_GOLD, 2_500);
+			Messages.info("Ziel erreicht: " + g.title());
+		}
+	}
+
+	private static final int Theme_GOLD = 0xFFFBBF24;
+
 	/** F9: Session zurücksetzen, 30 s rückgängig machbar. */
 	public static void resetSession() {
 		var copy = SESSION.snapshot();
