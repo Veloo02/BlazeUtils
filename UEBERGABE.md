@@ -92,6 +92,15 @@ Checkliste:
 - [ ] Drops im Chat: Chance-Rechner; `/bu chance 100 High Class Archfiend Dice`
 - [ ] Splits & Session: „PB-Splits für LiveSplit exportieren“ → .lss in export/
 - [ ] Regeln & Hilfe: Mechanik-Lexikon mit Tier-Filter; Splits & Session: XP-Rechner unter „Slayer-Level“ (erst nach Level-Zeile)
+- [ ] Kampf → Kampf-Helfer: Attunement-Ring (B16), Treffer-Feedback „−1“/„✖“ (B18), Dämonen-Balken „Boss zurück ~0:12“ (B21) in der Sim
+- [ ] Säule (Sim): bei zu wenig Zeit „SÄULE NICHT ZU SCHAFFEN“ (B25); Countdown-Ticken (I11, Standard aus) in den letzten 3 s
+- [ ] Erstkontakt-Tipps (M5) einmalig im Chat; Regeln & Hilfe → Glossar + „Erstkontakt-Tipps zurücksetzen“
+- [ ] Runs: Setup-Tag setzen (auch `/bu tag Phoenix`, `/bu tag aus`), Tier wählen → „Setups“ ab 3 Runs je Tag
+- [ ] Übersicht: Drop-Chronik und Jahresrückblick 2026
+- [ ] Spawnphase: „17 Kills · ~26 bis Boss“ (H2), Mini-Balken XP/min ↑↓ (H7); Spawn-Kompaktbalken (H14) → dünner Balken über der Hotbar
+- [ ] Carry: Einnahmen, Preisrechner mit Rabatt + „Angebot kopieren“, Kunden-Notiz (auch im Carry-Panel), „Kill-Protokoll kopieren“
+- [ ] Vorbereitung: eigene Checkliste (Punkte hinzufügen, abhaken, Reset täglich/pro Session)
+- [ ] Profit: Shard-Tracker; Regeln & Hilfe: Performance-Overlay (R8) → µs-Werte oben links
 - **Hinweis:** Das HUD zeigt sich nur auf SkyBlock, während der Simulation oder im Demo-Modus.
 
 ### Schritt 3 – Echte Daten vom Nutzer
@@ -151,6 +160,10 @@ _(Claude Code trägt hier ein, was beim echten Build nicht ging oder später zu 
 - [ ] F7: ob ein Klick auf `[Rückgängig]` den Client-Befehl auslöst (Fabric fängt `/blazeutils` ab) – im Spiel prüfen.
 - [ ] B24/L11: Säulen- und All-Time-Werte entstehen erst mit neuen Runs; vorhandene Historie füllt die All-Time-Zähler einmalig (ohne Säulen/Kampfzeit).
 - [ ] P10: Verlassen von SkyBlock bricht den laufenden Run ab („SkyBlock verlassen“/„Server verlassen“). Kurzes Fehlen der Sidebar (Inselwechsel) zählt nicht.
+- [ ] H2 Mob-Zähler: angenommen, dass jeder Anstieg der Sidebar-XP genau ein Kill ist (bei Mehrfach-Kills in einem Tick zählt er zu wenig).
+- [ ] B32 „Boss nicht sichtbar“: verlässt sich darauf, dass das Boss-Namensschild sonst durchgehend sichtbar ist – im Spiel prüfen, ob es Fehlalarme gibt.
+- [ ] B25 Säulen-Rettung: Tempo = eigene Treffer/s an der aktuellen Säule (Start 2/s) – Schwelle evtl. nachjustieren.
+- [ ] G8 (gleiche Chatmeldungen stapeln) bewusst nicht gebaut: dafür müsste der Mod bereits angezeigte Chatzeilen verändern – erst mit dem Nutzer absprechen.
 - [x] Umbenennung in **BlazeUtils** komplett erledigt: Paket `dev.blazeutils`, Mod-ID `blazeutils`, Befehle `/blazeutils` + `/bu`, Config `config/blazeutils.json` + `config/blazeutils/`. Alte `infernokit`-Einstellungen werden nicht übernommen. Die Mockups in `docs/mockups/` zeigen noch den alten Namen.
 
 

@@ -3,7 +3,7 @@
 Ein clientseitiger Fabric-Mod für **Hypixel SkyBlock**, komplett auf den **Blaze Slayer (Inferno Demonlord)** ausgelegt.
 
 ## Stand des Codes (14.12.2026, Nacht) – ZUERST LESEN
-- **Build grün gegen echtes MC 26.2** (Fabric Loader 0.20.1, Fabric API 0.161.2+26.2), **160 JUnit-Tests grün**.
+- **Build grün gegen echtes MC 26.2** (Fabric Loader 0.20.1, Fabric API 0.161.2+26.2), **178 JUnit-Tests grün**.
 - 26.2-Abweichungen, die schon korrigiert sind: `mc.options.hideGui` → `mc.gui.hud.isHidden()`, `mc.screen` → `mc.gui.screen()`, Fabric `Screens.getButtons` → `Screens.getWidgets`. Weitere Namen bei Bedarf per `javap` im Loom-Cache nachsehen (`~/.gradle/caches/fabric-loom/minecraftMaven/.../minecraft-merged-deobf-26.2.jar`).
 - **Im Spiel noch nicht getestet** – Nutzer testet mit `/blazeutils sim 4` und `/blazeutils test` (Checkliste in UEBERGABE.md Schritt 2).
 - Preis-IDs für Bücher/Runen (`PriceService.ID_OVERRIDES`) weiter ❓.
@@ -24,10 +24,11 @@ Ein clientseitiger Fabric-Mod für **Hypixel SkyBlock**, komplett auf den **Blaz
 - **Neu (14.12. Nacht):** A5 (Demo `/blazeutils test`), A13 (`/blazeutils help`), A15 (Erst-Start-Assistent `SetupScreen`, `/blazeutils setup`), A16 (Profile Standard/Minimal/Alles/Carry/Streamer/Eigenes, `/blazeutils profile`), B35 (Kampf-Zeitleiste), C5 (Dolch-Disziplin je Abschnitt + Verlauf), C17 (PB Kill/Spawn), C23/C31/N14 (Dashboard, Schnellschalter, Hinweise), F2 (Fokus-Modus), F4 (`/blazeutils share`), H5 (Miniboss-Panel ❓ Namensschild), J8 (Kunden-Bosse im Carry-Panel), N15 (Ampel + „Warum erlaubt?“), P1 (adaptives Scan-Budget), P2 (Sidebar-Cache), P7 (Hinweise auf SkyHanni/Skyblocker/NoFrills/KS/BlazeOverlay), P8 (Selbsttest + Signal-Wächter), P9 (Preis-Cache offline), P10 (Aufräumen beim Verlassen), Q1 (Komplett-Export/-Import), R1 (Signal-Monitor), R2 (Muster-Tester `/blazeutils regex` + Menüfeld)
 - **Neu (14.12. später):** B13 (Boss-Kompaktzeile), B24 (Säulen-Statistik), C20 (AFK-Pause der Session-Uhr), F7 (Knöpfe [Details]/[Teilen]/[Rückgängig] im Chat, `/blazeutils runs`), F9 (Rückgängig 30 s, `/blazeutils undo`), G10 (Filter-Vorschau), L3 (Ziele-System), L7 (XP-Rechner), L11 (All-Time-Zähler), M3 (Mechanik-Lexikon), N8 (Layout-Vorlagen), O2 (Großschrift), O4 (Animationen reduzieren), P5 (schlanke Historie), Q2 (Drop-CSV), R4 (Diagnose `/blazeutils diag`)
 - **Neu (15.12.):** C6/L8 (Level-Prognose mit Datum), C8 (Session-Abschlusskarte), C12 (Run vs. PB je Abschnitt), C15 (PB-Feier), C24 (Tageszeit-Auswertung), C32 (Session-Vergleich), D5 (Drop-Chance-Rechner, `/blazeutils chance`), D11 (Magic-Find-Hinweis), D18 (Drops pro 100 Bosse), E3/E17 (Quest-/Maddox-Erinnerung), F8 (Notizen, `/blazeutils note`), F10 (Session-Archiv), F12 (Statuszeile), H4 („Miniboss möglich“), H6 (Miniboss-Statistik), H12 (Spawn-Zwischenzeiten), I5 (Warnungs-Verlauf), K14 (wertvollster Drop), L6 (Meilensteine), L9 (Wochen-Aufgaben), L10 (Top 10), M1 (Attunement-Trainer, `/blazeutils trainer`), O6 (Untertitel), Q8 (LiveSplit-Export)
-- **Bewusst offen:** A9 (Signal-Bus – größerer Umbau, erst mit Nutzer absprechen), D10 (Sack-Meldungen – braucht Dump)
+- **Neu (15.12. später):** B16 (Attunement-Ring), B18 (Treffer-Feedback), B21 (Dämonen-Fortschritt + Prognose), B25 (Säulen-Rettung), B32 (Boss nicht sichtbar), B34 (Phasen-Tipps), C22 (Setup-Tags, `/blazeutils tag`), D8 (Drop-Chronik), D15 (Shard-Tracker), E14 (eigene Checkliste), H2 (Mob-Zähler ❓), H7 (Spawn-Tempo-Trend), H14 (Spawn-Kompaktbalken), I11 (Countdown-Ticken), J6/J7/J12/J13 (Carry: Einnahmen, Notizen, Preisrechner, Kill-Protokoll), L12 (Jahresrückblick), M5 (Erstkontakt-Tipps), M8 (Glossar), R8 (Performance-Overlay)
+- **Bewusst offen:** G8 (Chat stapeln – verändert angezeigte Chatzeilen, erst absprechen), A9 (Signal-Bus – größerer Umbau, erst mit Nutzer absprechen), D10 (Sack-Meldungen – braucht Dump)
 Alles andere aus FEATURES.md ist offen – Reihenfolge laut Meilensteinen.
 
-**Tests:** `src/test/java/dev/blazeutils/core/**` (JUnit 5, 160 Tests).
+**Tests:** `src/test/java/dev/blazeutils/core/**` (JUnit 5, 178 Tests).
 
 **Ungeprüft im Spiel (❓) – mit `/blazeutils dump` klären:**
 - Carry-Kill-Erkennung (fremder Boss-Tag 0❤ oder Verschwinden bei < 5 % HP)
