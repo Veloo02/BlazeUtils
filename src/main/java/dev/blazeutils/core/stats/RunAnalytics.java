@@ -20,14 +20,15 @@ public final class RunAnalytics {
 
 	// ------------------------------------------------------------ C25
 
-	public static final List<String> FAIL_REASONS = List.of("Zeitlimit", "Tod", "Gescheitert", "Abgebrochen", "Lobbywechsel", "Neue Quest", "Unbekannt");
+	public static final List<String> FAIL_REASONS = List.of("Zeitlimit", "Tod", "Gescheitert", "Abgebrochen", "Lobbywechsel", "Neue Quest", "Verlassen", "Unbekannt");
 
 	public static String failReason(Entry e) {
 		String r = e.reason() == null ? "" : e.reason();
 		return switch (e.outcome()) {
 			case "FAILED" -> r.contains("Zeitlimit") ? "Zeitlimit" : r.contains("Tod") ? "Tod" : "Gescheitert";
 			case "CANCELLED" -> "Abgebrochen";
-			case "ABORTED" -> r.contains("Lobby") ? "Lobbywechsel" : r.contains("neue Quest") ? "Neue Quest" : "Unbekannt";
+			case "ABORTED" -> r.contains("Lobby") ? "Lobbywechsel" : r.contains("neue Quest") ? "Neue Quest"
+					: r.contains("verlassen") ? "Verlassen" : "Unbekannt";
 			default -> null;
 		};
 	}

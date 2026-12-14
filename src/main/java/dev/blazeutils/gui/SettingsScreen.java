@@ -105,6 +105,18 @@ public class SettingsScreen extends Screen {
 		List<Item> l = new ArrayList<>();
 		switch (cat) {
 			case 0 -> {
+				// N14: Hinweise, die Aufmerksamkeit brauchen
+				long pricesAt = BlazeUtils.PRICES.lastUpdateMillis();
+				if (cfg.feature("D2") && pricesAt > 0 && System.currentTimeMillis() - pricesAt > 30 * 60_000L) {
+					l.add(text("⚠ Preise veraltet (Stand vor " + Fmt.timeShort(System.currentTimeMillis() - pricesAt) + ") – Profit ist nur ungefähr."));
+				} else if (cfg.feature("D2") && !BlazeUtils.PRICES.lastError().isEmpty()) {
+					l.add(text("⚠ " + BlazeUtils.PRICES.lastError()));
+				}
+				if (!cfg.hudEnabled) l.add(text("⚠ HUD ist ausgeschaltet."));
+				l.add(header("Schnellschalter"));
+				l.add(toggle("Chat-Filter", "Slayer-Meldungen und häufige Drops ausblenden", () -> chat.enabled, v -> chat.enabled = v));
+				l.add(toggle("Töne", "Warnungen und seltene Drops mit Ton", () -> cfg.soundsEnabled, v -> cfg.soundsEnabled = v));
+				l.add(toggle("HUD anzeigen", "Alle Anzeigen an/aus", () -> cfg.hudEnabled, v -> cfg.hudEnabled = v));
 				l.add(header("Aktuelle Session"));
 				l.add(text("Bosse " + BlazeUtils.SESSION.kills() + "  ·  pro Stunde " + String.format(Locale.ROOT, "%.1f", BlazeUtils.SESSION.killsPerHour())
 						+ "  ·  Ø Kill " + Fmt.timeShort(BlazeUtils.SESSION.averageKillMs())));
@@ -116,6 +128,20 @@ public class SettingsScreen extends Screen {
 					String kill = r == null || r.pbKill < 0 ? "–" : Fmt.time(r.pbKill);
 					String spawn = r == null || r.pbSpawn < 0 ? "–" : Fmt.time(r.pbSpawn);
 					l.add(text("T" + t.number + "   PB " + pb + "   ·   Sum of Best " + sob + "   ·   Kill " + kill + "   ·   Spawn " + spawn));
+				}
+				// C31: Statistik über alle Runs
+				var dash = dev.blazeutils.core.stats.Dashboard.compute(BlazeUtils.records().analyticsEntries());
+				if (dash.totalRuns() > 0) {
+					l.add(header("Statistik (alle Runs)"));
+					l.add(text("Bosse gesamt " + dash.totalKills() + " von " + dash.totalRuns() + " Quests"
+							+ (dash.hasProfit() ? "   ·   Profit gesamt " + Fmt.shortNumber(dash.totalProfit(), cfg.germanNumbers) : "")
+							+ "   ·   längste Serie ohne Fail " + dash.longestNoFailStreak()));
+					if (dash.mostCommonFail() != null) l.add(text("Häufigster Grund für nicht getötete Bosse: " + dash.mostCommonFail() + " (" + dash.mostCommonFailCount() + "×)"));
+					for (var c : dash.tiers()) {
+						String cons = Double.isNaN(c.consistency()) ? "" : "   ·   Konsistenz " + Math.round(c.consistency()) + " %";
+						l.add(text("T" + tierNumber(c.tier()) + "   Ø letzte " + Math.min(c.kills(), dev.blazeutils.core.stats.Dashboard.RECENT)
+								+ " " + Fmt.time(c.meanRecentMs()) + "   ·   Best " + Fmt.time(c.bestMs()) + "   ·   " + c.kills() + " Kills" + cons));
+					}
 				}
 				l.add(header("Letzte Runs"));
 				var hist = BlazeUtils.records().history;
