@@ -15,6 +15,8 @@ import java.util.Map;
  */
 public final class RecordStore {
 	public static final int MAX_HISTORY = 500;
+	/** P5: Detaildaten (Zeitleiste, Treffer je Abschnitt, Säulen) nur für die letzten so vielen Runs. */
+	public static final int DETAIL_RUNS = 200;
 
 	public int schemaVersion = 1;
 	public Map<String, SplitRecords> records = new LinkedHashMap<>();
@@ -93,9 +95,42 @@ public final class RecordStore {
 		for (Run.Drop d : run.drops()) e.drops.add(d.amount() + "x " + d.item());
 		history.add(e);
 		while (history.size() > MAX_HISTORY) history.remove(0);
+		trimDetails(history, DETAIL_RUNS);
 
 		if (!run.countsForRecords() || (ignoreLag && run.lag())) return false;
 		return forTier(run.tier()).add(run.segmentEnds());
+	}
+
+	/** L11: Nach dem Update auf diese Version die All-Time-Zähler einmal aus der vorhandenen Historie füllen. */
+	public void seedAllTime() {
+		if (allTime.totalKills() + allTime.totalFails() > 0 || history.isEmpty()) return;
+		for (RunEntry e : history) {
+			boolean killed = "KILLED".equals(e.outcome);
+			if (!killed && !"FAILED".equals(e.outcome)) continue;
+			long total = e.segmentEnds != null && e.segmentEnds.length > 0 ? e.segmentEnds[e.segmentEnds.length - 1] : 0;
+			int xp = 0;
+			for (dev.blazeutils.core.model.Tier t : dev.blazeutils.core.model.Tier.values()) if (t.name().equals(e.tier)) xp = t.slayerXp;
+			allTime.record(e.tier, killed, total, 0, e.profit == null ? Double.NaN : e.profit, xp, e.drops.size(), e.deaths,
+					0, 0, e.wrongHits, e.dateMillis);
+			for (String d : e.drops) {
+				int x = d.indexOf("x ");
+				allTime.recordDrop(x > 0 && d.substring(0, x).chars().allMatch(Character::isDigit) ? d.substring(x + 2) : d);
+			}
+		}
+	}
+
+	/** P5: bei älteren Runs Detaildaten entfernen, Kernwerte (Zeiten, Ergebnis, Drops, Profit) bleiben. @return Anzahl gekürzter Runs */
+	public static int trimDetails(List<RunEntry> history, int keep) {
+		int trimmed = 0;
+		for (int i = 0; i < history.size() - keep; i++) {
+			RunEntry e = history.get(i);
+			if (e.timeline == null && e.wrongBySegment == null && e.pillarMs == null) continue;
+			e.timeline = null;
+			e.wrongBySegment = null;
+			e.pillarMs = null;
+			trimmed++;
+		}
+		return trimmed;
 	}
 
 	/** C5: Ø falsche Treffer der getöteten Bosse eines Tiers (letzte {@code limit}), NaN ohne Daten. */
@@ -136,7 +171,11 @@ public final class RecordStore {
 
 	public static RecordStore load() {
 		RecordStore s = ConfigManager.read(file(), RecordStore.class);
-		return s != null ? s : new RecordStore();
+		if (s == null) return new RecordStore();
+		if (s.goals == null) s.goals = new dev.blazeutils.core.goals.Goals();
+		if (s.allTime == null) s.allTime = new dev.blazeutils.core.stats.AllTime();
+		s.seedAllTime();
+		return s;
 	}
 
 	public void save() {
