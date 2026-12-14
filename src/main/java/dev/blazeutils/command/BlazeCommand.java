@@ -68,6 +68,23 @@ public final class BlazeCommand {
 												+ String.join(", ", dev.blazeutils.config.Profiles.BUILT_IN) + ", " + dev.blazeutils.config.Profiles.CUSTOM);
 										return Command.SINGLE_SUCCESS;
 									})))
+					.then(ClientCommands.literal("chance")
+							.then(ClientCommands.argument("bosse", com.mojang.brigadier.arguments.IntegerArgumentType.integer(1, 100_000))
+									.then(ClientCommands.argument("item", com.mojang.brigadier.arguments.StringArgumentType.greedyString())
+											.executes(ctx -> {
+												// D5: Chance auf mindestens einen Drop (T4-Chance aus dem Wiki)
+												int n = com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(ctx, "bosse");
+												String item = com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "item");
+												var d = dev.blazeutils.core.loot.DropTable.find(item);
+												if (d.isEmpty()) {
+													Messages.info("Unbekanntes Item „" + item + "“ – Namen wie im Chat schreiben, z. B. High Class Archfiend Dice");
+												} else {
+													double p = dev.blazeutils.core.loot.LuckMath.atLeastOne(d.get().chancePercentT4() / 100.0, n);
+													Messages.info(String.format(java.util.Locale.GERMANY, "Chance auf mind. 1× %s in %d T4-Bossen: %.1f %%",
+															d.get().name(), n, p * 100));
+												}
+												return Command.SINGLE_SUCCESS;
+											}))))
 					.then(ClientCommands.literal("runs").executes(ctx -> {
 						BlazeUtilsClient.open(new SettingsScreen(8)); // Runs-Seite (F7 [Details])
 						return Command.SINGLE_SUCCESS;
@@ -127,6 +144,7 @@ public final class BlazeCommand {
 				{"/blazeutils test", "alle Anzeigen 10 s mit Beispieldaten"},
 				{"/blazeutils sim [1-4]", "ganzen Kampf simulieren (ohne Hypixel)"},
 				{"/blazeutils share", "letzte Zeit + Session in die Zwischenablage"},
+				{"/blazeutils chance <Bosse> <Item>", "Chance auf mind. 1 Drop in so vielen T4-Bossen"},
 				{"/blazeutils runs", "Menü direkt auf der Runs-Seite öffnen"},
 				{"/blazeutils undo", "letzten Reset (Session/PB) rückgängig – 30 s lang"},
 				{"/blazeutils diag", "Diagnose-Bericht (Versionen, Features, Fehler) in die Zwischenablage"},

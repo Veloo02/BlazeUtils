@@ -44,6 +44,11 @@ public final class Fmt {
 		return (h / 24) + " d " + (h % 24) + " h";
 	}
 
+	/** Prozentwert ohne überflüssige Nullen, deutsches Komma: 0.25 → „0,25“, 2.0 → „2“. */
+	public static String percent(double v) {
+		return new java.math.BigDecimal(Double.toString(v)).stripTrailingZeros().toPlainString().replace('.', ',');
+	}
+
 	public static String shortNumber(double v, boolean german) {
 		double a = Math.abs(v);
 		String suffix;

@@ -50,6 +50,9 @@ public class SettingsScreen extends Screen {
 	private record Hit(int x1, int y1, int x2, int y2, Runnable action) {
 	}
 
+	/** D5: Bosse für den Chance-Rechner. */
+	private static final int[] CHANCE_BOSSES = {10, 50, 100, 250, 500, 1000};
+	private static int chanceIdx = 2;
 	/** M3: Tier-Filter im Lexikon (0 = alle). */
 	private static int lexiconTier = 4;
 	private static final String[] CATEGORIES = {"Übersicht", "Kampf", "Splits & Session", "Chat-Filter", "Drops im Chat", "Vorbereitung", "Oberfläche", "Profit", "Runs", "Carry", "Regeln & Hilfe"};
@@ -276,6 +279,9 @@ public class SettingsScreen extends Screen {
 						}
 						l.add(text(row.toString()));
 					}
+					// C6/L8: Prognose mit deinem Tempo
+					String fc = levelForecast(lvl, cfg);
+					if (fc != null) l.add(text(fc));
 				} else if (lvl < 0) {
 					l.add(text("XP-Rechner: erscheint, sobald nach einem Kill die Level-Zeile im Chat kam."));
 				}
@@ -359,6 +365,16 @@ public class SettingsScreen extends Screen {
 				l.add(button("Alles ab 1 % zeigen", "", () -> ChatFilter.applyThreshold(chat, 1.0)));
 				l.add(button("Alle Drops zeigen", "", () -> DropTable.DROPS.forEach(d -> chat.showDrop.put(d.name(), true))));
 				l.add(button("Alle Drops ausblenden", "", () -> DropTable.DROPS.forEach(d -> chat.showDrop.put(d.name(), false))));
+				// D5: Drop-Chance-Rechner (T4-Chancen aus dem Wiki, ohne Magic Find)
+				l.add(header("Chance auf mind. 1 Drop (T4)"));
+				l.add(cycle("Anzahl Bosse", "Für wie viele kommende T4-Bosse gerechnet wird", () -> Integer.toString(CHANCE_BOSSES[chanceIdx]),
+						() -> chanceIdx = (chanceIdx + 1) % CHANCE_BOSSES.length));
+				for (var d : DropTable.DROPS) {
+					if (d.chancePercentT4() > 1.0) continue;
+					double p = dev.blazeutils.core.loot.LuckMath.atLeastOne(d.chancePercentT4() / 100.0, CHANCE_BOSSES[chanceIdx]);
+					l.add(text(String.format(Locale.GERMANY, "%s:  %.1f %%  (Chance je Boss %s %%)", d.name(), p * 100,
+							Fmt.percent(d.chancePercentT4()))));
+				}
 				l.add(header("Einzeln (an = im Chat anzeigen)"));
 				for (DropTable.BlazeDrop d : DropTable.DROPS) {
 					if (d.chancePercentT4() >= 100) continue; // Derelict Ashe erscheint nie im Chat
@@ -513,13 +529,36 @@ public class SettingsScreen extends Screen {
 						Tier t = Tier.fromNumber(tn).orElseThrow();
 						long[] d = SplitRecords.durations(e.segmentEnds);
 						long[] best = BlazeUtils.records().forTier(t).bestSegments;
+						long[] pbD = BlazeUtils.records().forTier(t).pbTotal() > 0 ? SplitRecords.durations(BlazeUtils.records().forTier(t).pbEnds) : new long[0];
 						for (int k = 0; k < t.segmentNames().size() && k < d.length; k++) {
 							String vs = k < best.length && best[k] > 0 && d[k] >= 0 ? "   (Best " + Fmt.time(best[k]) + ", " + Fmt.delta(d[k] - best[k]) + ")" : "";
+							// C12: Vergleich mit dem PB-Run, Abschnitt für Abschnitt
+							if (k < pbD.length && pbD[k] > 0 && d[k] >= 0) vs += "   vs PB " + Fmt.delta(d[k] - pbD[k]);
 							l.add(text("      " + t.segmentNames().get(k) + ":  " + Fmt.time(d[k]) + vs));
 						}
 					}
 				}
 				if (shown == 0) l.add(text("Noch keine Runs" + (runTierFilter == 0 ? "." : " für T" + runTierFilter + ".")));
+				// L10: persönliche Top 10
+				if (runTierFilter != 0) {
+					String tn = Tier.fromNumber(runTierFilter).map(Tier::name).orElse("");
+					List<dev.blazeutils.core.stats.TopRuns.Entry> entries = new java.util.ArrayList<>();
+					for (var e : hist) {
+						if (!tn.equals(e.tier) || !"KILLED".equals(e.outcome) || e.segmentEnds == null || e.segmentEnds.length == 0) continue;
+						entries.add(new dev.blazeutils.core.stats.TopRuns.Entry(e.segmentEnds[e.segmentEnds.length - 1], e.dateMillis, e.lag));
+					}
+					var top = dev.blazeutils.core.stats.TopRuns.top(entries, 10);
+					if (!top.isEmpty()) {
+						l.add(header("Top 10 T" + runTierFilter));
+						for (int r = 0; r < top.size(); r++) {
+							var t = top.get(r);
+							String when = java.time.Instant.ofEpochMilli(t.dateMillis()).atZone(java.time.ZoneId.systemDefault()).format(df);
+							l.add(text((r + 1) + ".  " + Fmt.time(t.totalMs()) + "   ·   " + when + (t.lag() ? "   · LAG" : "")));
+						}
+					}
+				} else {
+					l.add(text("Tipp: Tier wählen → Top 10 der schnellsten Runs."));
+				}
 			}
 			case 9 -> {
 				l.add(feature("J1", "Carry-Bosse automatisch zählen", "Boss mit „<Kunde>'s SLAYER BOSS“ stirbt → +1 für den Kunden"));
@@ -751,6 +790,35 @@ public class SettingsScreen extends Screen {
 
 	private static Item cycle(String label, String desc, Supplier<String> value, Runnable next) {
 		return new Item(Kind.CYCLE, label, desc, null, null, next, value);
+	}
+
+	/** C6/L8: „LVL 8: noch 163× T4 ≈ 9,4 h · bei 8,4 h/Woche etwa am 22.12.2026“, null ohne Tempo. */
+	private static String levelForecast(int lvl, BlazeConfig cfg) {
+		var store = BlazeUtils.records();
+		var sessions = store.sessions == null ? java.util.List.<dev.blazeutils.core.stats.SessionSummary>of() : store.sessions;
+		double perHour = BlazeUtils.SESSION.kills() >= 3 ? BlazeUtils.SESSION.killsPerHour() : Double.NaN;
+		String tierName = "IV";
+		if (!sessions.isEmpty()) {
+			var last = sessions.get(sessions.size() - 1);
+			if (Double.isNaN(perHour) && last.kills >= 3) perHour = last.killsPerHour();
+			if (!last.mainTier.isEmpty()) tierName = last.mainTier;
+		}
+		if (Double.isNaN(perHour) || perHour <= 0) return null;
+		Tier tier = Tier.parse(tierName).orElse(Tier.IV);
+		int bosses = dev.blazeutils.core.goals.SlayerLevel.bossesToLevel(lvl, store.xpToNext, lvl + 1, tier.slayerXp, cfg.slayerXpMultiplier);
+		double hours = dev.blazeutils.core.goals.LevelForecast.hours(bosses, perHour);
+		if (Double.isNaN(hours)) return null;
+		long[] act = new long[sessions.size()], when = new long[sessions.size()];
+		for (int i = 0; i < sessions.size(); i++) {
+			act[i] = sessions.get(i).activeMs;
+			when[i] = sessions.get(i).endMillis;
+		}
+		double perWeek = dev.blazeutils.core.goals.LevelForecast.hoursPerWeek(act, when, System.currentTimeMillis());
+		var date = dev.blazeutils.core.goals.LevelForecast.date(hours, perWeek, java.time.LocalDate.now());
+		String h = String.format(Locale.GERMANY, "%.1f", hours);
+		return "Prognose LVL " + (lvl + 1) + ": noch " + bosses + "× T" + tier.number + " ≈ " + h + " h Spielzeit"
+				+ (date == null ? "" : String.format(Locale.GERMANY, " · bei %.1f h/Woche etwa am %s", perWeek,
+				date.format(java.time.format.DateTimeFormatter.ofPattern("dd.MM.yyyy"))));
 	}
 
 	// ------------------------------------------------------------------ C32/F10 Sessions
