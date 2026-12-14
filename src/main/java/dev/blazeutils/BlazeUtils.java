@@ -25,6 +25,8 @@ public final class BlazeUtils {
 	public static final Logger LOG = LoggerFactory.getLogger("BlazeUtils");
 	/** R4: letzte Fehler für den Diagnose-Bericht. */
 	public static final dev.blazeutils.core.perf.ErrorLog ERRORS = new dev.blazeutils.core.perf.ErrorLog();
+	/** F9: letzter Reset, 30 s rückgängig machbar. */
+	public static final dev.blazeutils.core.state.Undo UNDO = new dev.blazeutils.core.state.Undo();
 
 	public static final SlayerTracker TRACKER = new SlayerTracker();
 	public static final Session SESSION = new Session();
@@ -406,6 +408,40 @@ public final class BlazeUtils {
 	}
 
 	/** F4: Text für die Zwischenablage aus dem letzten Run und der Session. */
+	/** F9: Session zurücksetzen, 30 s rückgängig machbar. */
+	public static void resetSession() {
+		var copy = SESSION.snapshot();
+		double profit = sessionProfit;
+		SESSION.reset();
+		sessionProfit = 0;
+		offerUndo("Session", () -> {
+			SESSION.copyFrom(copy);
+			sessionProfit = profit;
+		});
+	}
+
+	/** F9: PB eines Tiers löschen, 30 s rückgängig machbar. */
+	public static void resetPb(dev.blazeutils.core.model.Tier t) {
+		var old = records.records.remove(t.name());
+		records.save();
+		if (old == null) return;
+		offerUndo("PB T" + t.number, () -> {
+			records.records.put(t.name(), old);
+			records.save();
+		});
+	}
+
+	private static void offerUndo(String label, Runnable restore) {
+		UNDO.offer(label, restore, now());
+		Messages.info(label + " zurückgesetzt – 30 s lang mit /blazeutils undo oder im Menü rückgängig machbar.");
+	}
+
+	/** @return Rückmeldung für den Spieler */
+	public static String undo() {
+		String l = UNDO.undo(now());
+		return l == null ? "Nichts zum Rückgängigmachen (nur 30 s nach einem Reset)." : l + " wiederhergestellt.";
+	}
+
 	/** R4: Diagnose-Bericht ohne persönliche Daten (für die Zwischenablage). */
 	public static String diagnoseText() {
 		var loader = net.fabricmc.loader.api.FabricLoader.getInstance();

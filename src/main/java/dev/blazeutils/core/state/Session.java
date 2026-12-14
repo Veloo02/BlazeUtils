@@ -12,7 +12,7 @@ import java.util.List;
 public final class Session implements SlayerTracker.Listener {
 	public static final long DEFAULT_PAUSE_AFTER_MS = 5 * 60_000;
 
-	private final long pauseAfterMs;
+	private long pauseAfterMs;
 	private long start = -1;
 	private long lastActivity = -1;
 	private long activeMs;
@@ -42,6 +42,54 @@ public final class Session implements SlayerTracker.Listener {
 		long gap = now - lastActivity;
 		if (gap > 0 && gap <= pauseAfterMs) activeMs += gap;
 		lastActivity = Math.max(lastActivity, now);
+	}
+
+	/** C20: Pausenschwelle ändern (Einstellung „AFK nach … min“). */
+	public void setPauseAfterMs(long ms) {
+		pauseAfterMs = Math.max(30_000, ms);
+	}
+
+	public long pauseAfterMs() {
+		return pauseAfterMs;
+	}
+
+	/** C20: lokale Eingabe (Bewegung, Blickrichtung). Startet keine Session, hält nur eine laufende wach. */
+	public void input(long now) {
+		if (start >= 0) activity(now);
+	}
+
+	/** C20: AFK – seit der letzten Aktivität ist mehr als die Pausenschwelle vergangen. */
+	public boolean paused(long now) {
+		return start >= 0 && now - lastActivity > pauseAfterMs;
+	}
+
+	/** Aktive Zeit inklusive der laufenden Lücke (für eine tickende Uhr); während einer Pause steht sie. */
+	public long activeMs(long now) {
+		if (start < 0) return 0;
+		long gap = now - lastActivity;
+		return gap > 0 && gap <= pauseAfterMs ? activeMs + gap : activeMs;
+	}
+
+	/** F9: kompletten Stand von einer Kopie übernehmen (Rückgängig nach einem Reset). */
+	public void copyFrom(Session o) {
+		start = o.start;
+		lastActivity = o.lastActivity;
+		activeMs = o.activeMs;
+		kills = o.kills;
+		fails = o.fails;
+		slayerXp = o.slayerXp;
+		runs.clear();
+		runs.addAll(o.runs);
+		lastKillAt = o.lastKillAt;
+		idleSumMs = o.idleSumMs;
+		idleSamples = o.idleSamples;
+		pauseAfterMs = o.pauseAfterMs;
+	}
+
+	public Session snapshot() {
+		Session c = new Session(pauseAfterMs);
+		c.copyFrom(this);
+		return c;
 	}
 
 	@Override

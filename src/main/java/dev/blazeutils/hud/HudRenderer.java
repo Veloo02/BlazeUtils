@@ -571,7 +571,9 @@ public final class HudRenderer {
 		g.pose().translate(at[0], at[1]);
 		g.pose().scale(s, s);
 		Ui.text(g, font, "Session", 0, 0, 1, Theme.TEXT_3, Ui.shadow);
-		Ui.textRight(g, font, Fmt.timeShort(se.activeMs()), w, 0, 1, Theme.TEXT_3);
+		long nowMs = BlazeUtils.now();
+		boolean afk = cfg.feature("C20") && se.paused(nowMs);
+		Ui.textRight(g, font, (afk ? "PAUSE  " : "") + Fmt.timeShort(se.activeMs(nowMs)), w, 0, 1, afk ? Theme.WARN : Theme.TEXT_3);
 		Ui.hair(g, 0, w, lh + 1, Theme.HAIR);
 		int y = lh + 4;
 		row(g, font, "Bosse", Integer.toString(se.kills()), w, y);

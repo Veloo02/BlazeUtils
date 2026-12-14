@@ -133,6 +133,7 @@ public class BlazeUtilsClient implements ClientModInitializer {
 		if (!BlazeUtils.config().setupDone && mc.gui.screen() == null && pendingScreen == null) open(new dev.blazeutils.gui.SetupScreen());
 
 		BlazeUtils.tick();
+		trackInput(mc);
 		Simulation.tick();
 		if (Simulation.active()) return; // echte Signale während der Simulation ignorieren
 
@@ -186,5 +187,26 @@ public class BlazeUtilsClient implements ClientModInitializer {
 		}
 		SCANNER.tick(mc);
 		BlazeUtils.combatTick();
+	}
+
+	// C20: nur lokale Bewegung/Blickrichtung lesen – hält die Session-Uhr wach
+	private static double lastX, lastZ;
+	private static float lastYaw, lastPitch;
+
+	private static void trackInput(net.minecraft.client.Minecraft mc) {
+		var cfg = BlazeUtils.config();
+		long pause = cfg.feature("C20") ? cfg.afkMinutes * 60_000L : dev.blazeutils.core.state.Session.DEFAULT_PAUSE_AFTER_MS;
+		if (BlazeUtils.SESSION.pauseAfterMs() != pause) BlazeUtils.SESSION.setPauseAfterMs(pause);
+		if (!cfg.feature("C20")) return;
+		var p = mc.player;
+		double x = p.getX(), z = p.getZ();
+		float yaw = p.getYRot(), pitch = p.getXRot();
+		if (Math.abs(x - lastX) > 0.05 || Math.abs(z - lastZ) > 0.05 || Math.abs(yaw - lastYaw) > 0.5 || Math.abs(pitch - lastPitch) > 0.5) {
+			BlazeUtils.SESSION.input(BlazeUtils.now());
+		}
+		lastX = x;
+		lastZ = z;
+		lastYaw = yaw;
+		lastPitch = pitch;
 	}
 }

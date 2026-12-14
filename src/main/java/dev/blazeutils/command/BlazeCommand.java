@@ -68,6 +68,10 @@ public final class BlazeCommand {
 												+ String.join(", ", dev.blazeutils.config.Profiles.BUILT_IN) + ", " + dev.blazeutils.config.Profiles.CUSTOM);
 										return Command.SINGLE_SUCCESS;
 									})))
+					.then(ClientCommands.literal("undo").executes(ctx -> {
+						Messages.info(BlazeUtils.undo());
+						return Command.SINGLE_SUCCESS;
+					}))
 					.then(ClientCommands.literal("diag").executes(ctx -> {
 						// R4: Diagnose-Bericht ohne persönliche Daten
 						Minecraft.getInstance().keyboardHandler.setClipboard(BlazeUtils.diagnoseText());
@@ -119,6 +123,7 @@ public final class BlazeCommand {
 				{"/blazeutils test", "alle Anzeigen 10 s mit Beispieldaten"},
 				{"/blazeutils sim [1-4]", "ganzen Kampf simulieren (ohne Hypixel)"},
 				{"/blazeutils share", "letzte Zeit + Session in die Zwischenablage"},
+				{"/blazeutils undo", "letzten Reset (Session/PB) rückgängig – 30 s lang"},
 				{"/blazeutils diag", "Diagnose-Bericht (Versionen, Features, Fehler) in die Zwischenablage"},
 				{"/blazeutils dump", "Debug-Datei für Fehlerberichte schreiben"},
 				{"/blazeutils regex <Text>", "testen, welches Muster eine Zeile erkennt"},

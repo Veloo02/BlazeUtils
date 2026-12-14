@@ -301,15 +301,15 @@ public class SettingsScreen extends Screen {
 				l.add(cycle("Slayer-XP-Bonus (Mayor)", "Für XP pro Stunde: ×1 / ×1,25 (Slayer XP Buff) / ×1,5 (Work Smarter)",
 						() -> "×" + String.format(Locale.GERMANY, "%.2f", cfg.slayerXpMultiplier),
 						() -> cfg.slayerXpMultiplier = cfg.slayerXpMultiplier < 1.2 ? 1.25 : cfg.slayerXpMultiplier < 1.4 ? 1.5 : 1.0));
-				l.add(danger("Session zurücksetzen", "Zählt die aktuelle Session neu", "session", BlazeUtils.SESSION::reset));
+				l.add(choiceAfk(cfg));
+				l.add(danger("Session zurücksetzen", "Zählt die aktuelle Session neu (30 s rückgängig machbar)", "session", BlazeUtils::resetSession));
+				String undoLabel = BlazeUtils.UNDO.pending(BlazeUtils.now());
+				if (undoLabel != null) l.add(button("Rückgängig: " + undoLabel + " zurücksetzen", "Noch " + BlazeUtils.UNDO.secondsLeft(BlazeUtils.now()) + " s möglich", () -> BlazeUtils.flash(BlazeUtils.undo(), 3_000)));
 				for (Tier t : Tier.values()) addAnalysis(l, t);
 				addFailAnalysis(l);
 				l.add(header("Bestzeiten zurücksetzen"));
 				for (Tier t : Tier.values()) {
-					l.add(danger("PB T" + t.number + " löschen", "Bestzeit und beste Abschnitte dieses Tiers", "pb" + t.number, () -> {
-						BlazeUtils.records().records.remove(t.name());
-						BlazeUtils.records().save();
-					}));
+					l.add(danger("PB T" + t.number + " löschen", "Bestzeit und beste Abschnitte dieses Tiers (30 s rückgängig machbar)", "pb" + t.number, () -> BlazeUtils.resetPb(t)));
 				}
 			}
 			case 3 -> {
@@ -720,6 +720,24 @@ public class SettingsScreen extends Screen {
 
 	private static Item cycle(String label, String desc, Supplier<String> value, Runnable next) {
 		return new Item(Kind.CYCLE, label, desc, null, null, next, value);
+	}
+
+	/** C20: AFK-Schwelle der Session-Uhr. */
+	private Item choiceAfk(BlazeConfig cfg) {
+		int[] steps = {1, 2, 5, 10};
+		return cycle("AFK-Pause nach", "Ohne Bewegung/Umschauen so lange → Session-Uhr hält an, „PAUSE“ im Session-Element (C20)",
+				() -> cfg.feature("C20") ? cfg.afkMinutes + " min" : "aus",
+				() -> {
+					if (!cfg.feature("C20")) {
+						cfg.features.put("C20", true);
+						cfg.afkMinutes = steps[0];
+						return;
+					}
+					int i = 0;
+					while (i < steps.length && steps[i] != cfg.afkMinutes) i++;
+					if (i >= steps.length - 1) cfg.features.put("C20", false);
+					else cfg.afkMinutes = steps[i + 1];
+				});
 	}
 
 	private Item danger(String label, String desc, String key, Runnable action) {

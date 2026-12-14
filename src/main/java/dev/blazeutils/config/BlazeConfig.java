@@ -30,6 +30,8 @@ public final class BlazeConfig {
 	public int lowHpPercent = 35;
 	/** L3: Session-Ziel in Bossen, 0 = aus. */
 	public int sessionGoal = 0;
+	/** C20: nach so vielen Minuten ohne Bewegung pausiert die Session-Uhr. */
+	public int afkMinutes = 2;
 	/** Optionaler Panel-Hintergrund 0–255 (Minimal-Stil: 0). */
 	public int panelBackgroundAlpha = 0;
 
@@ -95,6 +97,7 @@ public final class BlazeConfig {
 		c.features.put("C13", true);  // Ghost-Vergleich
 		c.features.put("D3", true);   // Rare-Drop-Feier
 		c.features.put("C19", true);  // Trendpfeil bei Bosse/h
+		c.features.put("C20", true);  // AFK-Pause der Session-Uhr
 		c.features.put("F11", true);  // Knopf im Pausenmenü
 		c.features.put("B30", true);  // eigene HP niedrig
 		c.features.put("D14", true);  // Inventar voll
