@@ -46,6 +46,9 @@ public final class FeatureRules {
 		green("C16", "misst nur, wie schnell die Weltzeit vom Server ankommt");
 		green("C17", "eigene Bestzeiten, rein lokal");
 		green("C19", "eigene Statistik, rein lokal");
+		green("H12", "Fortschritt aus der Sidebar, eigene Bestzeiten");
+		green("H4", "Wiki-Regel + Sidebar-Fortschritt, zeigt nur eine Möglichkeit an");
+		green("F12", "eigene Werte in einer Zeile");
 		green("E3", "lokaler Hinweis, startet nichts selbst");
 		green("E17", "reagiert auf die Maddox-Zeile im Chat, klickt nichts");
 		green("L6", "eigene Statistik, rein lokal");

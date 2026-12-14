@@ -81,6 +81,8 @@ public final class BlazeUtils {
 	/** O6: Untertitel für Mod-Töne. */
 	public static String subtitleText = "";
 	public static long subtitleUntil;
+	/** H12/H4: Spawn-Zwischenzeiten und „Miniboss möglich“. */
+	public static final dev.blazeutils.core.state.SpawnSplits SPAWN_SPLITS = new dev.blazeutils.core.state.SpawnSplits();
 	/** E3/E17: Erinnerungen nach dem Kill. */
 	public static final dev.blazeutils.core.state.Reminders REMINDERS = new dev.blazeutils.core.state.Reminders();
 	/** Einmal-Hinweise pro Run (Fire Pits, Boss gleich da …). */
@@ -149,6 +151,7 @@ public final class BlazeUtils {
 				currentGhost = new dev.blazeutils.core.splits.Ghost();
 				SEEN_SIGNALS.clear();
 				REMINDERS.onQuestStarted();
+				SPAWN_SPLITS.reset();
 				minibossDone(MINIBOSS.poll(now(), true));
 				MINIBOSS.reset();
 				PILLARS.reset();
@@ -157,6 +160,11 @@ public final class BlazeUtils {
 			@Override
 			public void onBossSpawned(Run run) {
 				minibossDone(MINIBOSS.poll(now(), true));
+				// H12: beste Spawn-Zwischenzeiten je Tier (nur vollständig gesehene Spawnphasen)
+				if (run.tier() != null && !run.partial) {
+					if (records.spawnQuarters == null) records.spawnQuarters = new java.util.LinkedHashMap<>();
+					records.spawnQuarters.put(run.tier().name(), SPAWN_SPLITS.mergeBest(records.spawnQuarters.get(run.tier().name())));
+				}
 				MINIBOSS.reset();
 				// I8: Fenster blinkt in der Taskleiste, wenn du gerade woanders bist
 				if (config.feature("I8")) dev.blazeutils.mc.WindowAttention.requestIfUnfocused();
@@ -399,6 +407,7 @@ public final class BlazeUtils {
 		if (e.type() == ChatParser.Type.MINIBOSS_SPAWNED && TRACKER.current() != null) {
 			minibossDone(MINIBOSS.poll(now, true));
 			MINIBOSS.onSpawned(e.name(), now);
+			SPAWN_SPLITS.onMiniboss();
 			if (records.allTime != null) records.allTime.recordMiniboss(e.name()); // H6
 		}
 		if (e.type() == ChatParser.Type.MINIBOSS_SPAWNED && config.feature("E5") && TRACKER.current() != null) {

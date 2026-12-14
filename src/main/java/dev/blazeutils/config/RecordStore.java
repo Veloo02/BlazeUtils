@@ -39,6 +39,8 @@ public final class RecordStore {
 	public dev.blazeutils.core.stats.AllTime allTime = new dev.blazeutils.core.stats.AllTime();
 	/** L3: eigene Ziele. */
 	public dev.blazeutils.core.goals.Goals goals = new dev.blazeutils.core.goals.Goals();
+	/** H12: beste Zeiten (seit Quest-Start) bis 25/50/75 % Spawn-Fortschritt je Tier. */
+	public Map<String, long[]> spawnQuarters = new LinkedHashMap<>();
 	/** M1: bester Trainer-Wert (Punkte, kleiner = besser), -1 = keiner. */
 	public long trainerBest = -1;
 	public int trainerRuns;

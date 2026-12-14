@@ -270,6 +270,9 @@ public class SettingsScreen extends Screen {
 				l.add(header("Anzeigen im Kampf"));
 				l.add(feature("B1", "Attunement groß + Vorschau", "Aktuelles Attunement unter dem Fadenkreuz, darunter das nächste"));
 				l.add(feature("B3", "Boss-HP & Phase", "Phase, HP und wann die Dämonen kommen"));
+				l.add(feature("F12", "Statuszeile", "Eine Zeile: „T4 · 2:01.9 +1.2 · 17,8/h · 7,7M/h“ – frei platzierbar"));
+				l.add(feature("H12", "Spawn-Zwischenzeiten", "Bei 25/50/75 % Spawn-Fortschritt: Abstand zur besten Spawnphase"));
+				l.add(feature("H4", "„Miniboss möglich“", "Ab T3: Hinweis, sobald seit dem letzten Miniboss 19 % Fortschritt dazukamen (Wiki-Regel)"));
 				l.add(feature("B13", "Boss-Kompaktzeile", "Alles in einer Zeile: „T4 · P2/3 · 61.2M · AURIC 5 · ⌛2:41“ – z. B. statt des Boss-Panels"));
 				l.add(feature("B4", "Dämonen-Panel", "Quazii und Typhoeus mit HP und Attunement bzw. IMMUN"));
 				l.add(feature("B2", "Dolch-Hinweis", "Zeigt unter dem Attunement, ob der Dolch in deiner Hand passt"));

@@ -92,6 +92,7 @@ public final class HudRenderer {
 						case "hint" -> flash(g, font, cfg);
 						case "alert" -> alert(g, font, cfg);
 						case "subtitle" -> subtitle(g, font, cfg);
+						case "status" -> status(g, font, cfg);
 						default -> {
 						}
 					}
@@ -357,7 +358,11 @@ public final class HudRenderer {
 		if (progress < 0) return;
 		HudPos p = pos(cfg, "spawn");
 		float s = p.scale;
-		int w = 140, h = 22 + 10 * Math.max(1, dev.blazeutils.hud.Checklist.missing(previewAll).size());
+		Run curRun = BlazeUtils.TRACKER.current();
+		int tierNo = curRun != null && curRun.tier() != null ? curRun.tier().number : 4;
+		String extraLine = spawnExtra(cfg, tierNo);
+		int checkRows = Math.max(1, dev.blazeutils.hud.Checklist.missing(previewAll).size());
+		int w = 140, h = 22 + 10 * checkRows + (extraLine.isEmpty() ? 0 : 10);
 		int[] at = place(p, Math.round(w * s), Math.round(h * s));
 		BOUNDS.put("spawn", new int[]{at[0], at[1], at[0] + Math.round(w * s), at[1] + Math.round(h * s)});
 		background(g, cfg, at[0], at[1], Math.round(w * s), Math.round(h * s));
@@ -381,7 +386,58 @@ public final class HudRenderer {
 				y += 10;
 			}
 		}
+		if (!extraLine.isEmpty()) Ui.text(g, font, extraLine, 0, 16 + 10 * checkRows, 1, Theme.TEXT_3, Ui.shadow);
 		g.pose().popMatrix();
+	}
+
+	/** H12 Zwischenzeiten gegen die besten, H4 „Miniboss möglich“. */
+	private static String spawnExtra(BlazeConfig cfg, int tier) {
+		StringBuilder b = new StringBuilder();
+		if (cfg.feature("H12")) {
+			var best = BlazeUtils.records().spawnQuarters == null ? null
+					: BlazeUtils.records().spawnQuarters.get(dev.blazeutils.core.model.Tier.fromNumber(tier).map(Enum::name).orElse("IV"));
+			for (int i = 0; i < dev.blazeutils.core.state.SpawnSplits.MARKS.length; i++) {
+				Long d = previewAll ? Long.valueOf(i == 0 ? -1_200 : 800) : BlazeUtils.SPAWN_SPLITS.delta(i, best);
+				if (d == null || (previewAll && i == 2)) continue;
+				if (b.length() > 0) b.append("  ");
+				b.append(Math.round(dev.blazeutils.core.state.SpawnSplits.MARKS[i] * 100)).append("% ").append(Fmt.delta(d));
+			}
+		}
+		if (cfg.feature("H4") && (previewAll || BlazeUtils.SPAWN_SPLITS.minibossPossible(tier))) {
+			if (b.length() > 0) b.append("  ·  ");
+			b.append("◆ Miniboss möglich");
+		}
+		return b.toString();
+	}
+
+	// ------------------------------------------------------------------ F12 Statuszeile
+
+	private static void status(GuiGraphicsExtractor g, Font font, BlazeConfig cfg) {
+		Run run = BlazeUtils.TRACKER.current();
+		var se = BlazeUtils.SESSION;
+		if (run == null && se.kills() == 0 && !previewAll) return;
+		String text;
+		if (run == null && previewAll) {
+			text = dev.blazeutils.core.text.CompactLine.status(4, 121_900, 1_200L, 17.8, 7_700_000, cfg.germanNumbers);
+		} else {
+			long now = BlazeUtils.now();
+			int tier = run != null && run.tier() != null ? run.tier().number : 0;
+			long ms = run != null ? now - run.questStart : -1;
+			Long delta = null;
+			if (run != null && run.tier() != null && run.eligibleForRecords()) {
+				var rec = BlazeUtils.records().records.get(run.tier().name());
+				if (rec != null) delta = rec.liveDelta(run.currentSegment(), ms);
+			}
+			long active = se.activeMs(now);
+			double pph = active > 60_000 && BlazeUtils.sessionProfit != 0 ? BlazeUtils.sessionProfit * 3_600_000.0 / active : Double.NaN;
+			text = dev.blazeutils.core.text.CompactLine.status(tier, ms, delta, se.killsPerHour(), pph, cfg.germanNumbers);
+		}
+		HudPos p = pos(cfg, "status");
+		int w = Math.round(font.width(text) * p.scale), h = Math.round(9 * p.scale);
+		int[] at = place(p, w, h);
+		BOUNDS.put("status", new int[]{at[0], at[1], at[0] + w, at[1] + h});
+		background(g, cfg, at[0], at[1], w, h);
+		Ui.text(g, font, text, at[0], at[1], p.scale, p.color != 0 ? p.color : Theme.TEXT, Ui.shadow);
 	}
 
 	// ------------------------------------------------------------------ R1 Signal-Monitor
