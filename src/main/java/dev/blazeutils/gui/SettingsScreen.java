@@ -79,6 +79,7 @@ public class SettingsScreen extends Screen {
 	private final TextInput checklistInput = new TextInput(32, "[^§]");
 	/** R2: Testfeld für Muster. */
 	private final TextInput patternInput = new TextInput(120, "[^§]");
+	private final TextInput noteInput = new TextInput(80, "[^§]");
 	private TextInput focused;
 	private final java.util.Map<Item, TextInput> inputs = new java.util.IdentityHashMap<>();
 	private int carryTier = 4;
@@ -341,6 +342,9 @@ public class SettingsScreen extends Screen {
 				}
 				l.add(feature("I8", "Taskleiste blinken", "Boss spawnt, während du in einem anderen Fenster bist → Minecraft blinkt in der Taskleiste"));
 				l.add(feature("C21", "Tagesrückblick", "Beim ersten Login des Tages: Bosse, beste Zeit und Profit von gestern"));
+				l.add(feature("E3", "„Neue Quest?“", "20 s nach dem Kill ohne neue Quest ein dezenter Hinweis (startet nichts)"));
+				l.add(feature("E17", "Maddox-Erinnerung", "„Talk to Maddox“ gesehen und 5 min keine neue Quest → Hinweis"));
+				l.add(feature("L6", "Meilensteine", "100., 250., 500., 1000. … Blaze-Boss wird gefeiert"));
 				l.add(feature("F7", "Knöpfe im Chat", "[Details], [Teilen] und [Rückgängig] hinter eigenen Meldungen"));
 				l.add(feature("M6", "Fehler-Coach", "Nach dem Kill bis zu zwei konkrete Tipps im Chat"));
 				l.add(feature("L4", "Erfolge", "Kleine Meilensteine (Übersicht zeigt alle)"));
@@ -469,6 +473,7 @@ public class SettingsScreen extends Screen {
 					cfg.palette = (cfg.palette + 1) % 3;
 					Theme.applyPalette(cfg.palette);
 				}));
+				l.add(feature("O6", "Untertitel für Töne", "Kurze Textzeile, wenn ein Mod-Ton spielt (z. B. ohne Kopfhörer)"));
 				l.add(toggle("Großschrift", "Alle Anzeigen eine Stufe größer (×1,25), deine eigenen Größen bleiben gespeichert (O2)",
 						() -> cfg.largeText, v -> cfg.largeText = v));
 				l.add(toggle("Animationen reduzieren", "Kein Ein-/Ausblenden, nichts blinkt (O4)", () -> cfg.reduceMotion, v -> cfg.reduceMotion = v));
@@ -560,6 +565,13 @@ public class SettingsScreen extends Screen {
 						+ "  (Preise wie im Profit-Tracker, ohne Gebühr)"));
 			}
 			case 8 -> {
+				// F8: Notiz zum letzten Run
+				l.add(input("Notiz zum letzten Run", "z. B. „neues Pet“ oder „Lag-Spike“ – steht dann in der Historie", noteInput));
+				l.add(button("Notiz speichern", "", () -> {
+					boolean ok = BlazeUtils.records().noteLast(noteInput.text);
+					BlazeUtils.flash(ok ? "Notiz gespeichert" : "Noch kein Run vorhanden", 2_500);
+					if (ok) noteInput.text = "";
+				}));
 				l.add(cycle("Tier", "Welche Runs angezeigt werden", () -> runTierFilter == 0 ? "alle" : "T" + runTierFilter,
 						() -> runTierFilter = (runTierFilter + 1) % 5));
 				var hist = BlazeUtils.records().history;
@@ -575,7 +587,8 @@ public class SettingsScreen extends Screen {
 					String res = "KILLED".equals(e.outcome) ? Fmt.time(total) : e.outcome.toLowerCase(Locale.ROOT);
 					String desc = (e.wrongHits > 0 ? e.wrongHits + " falsche Treffer" : "keine falschen Treffer")
 							+ (e.lag ? " · LAG" : "") + (e.profit != null ? " · " + Fmt.shortNumber(e.profit, cfg.germanNumbers) : "")
-							+ (e.drops.isEmpty() ? "" : " · " + String.join(", ", e.drops));
+							+ (e.drops.isEmpty() ? "" : " · " + String.join(", ", e.drops))
+							+ (e.note == null || e.note.isEmpty() ? "" : " · Notiz: " + e.note);
 					final long key = e.dateMillis;
 					l.add(new Item(Kind.BUTTON, "T" + tn + "   " + res + "   ·   " + when, desc, null, null,
 							() -> expandedRun = expandedRun == key ? -1 : key, () -> expandedRun == key ? "▾" : "▸"));
@@ -683,6 +696,17 @@ public class SettingsScreen extends Screen {
 				}
 				l.add(header("Fehlersuche"));
 				l.add(feature("R1", "Signal-Monitor", "Kleine Liste oben rechts: die letzten 15 erkannten Signale (Chat, Sidebar, Namensschilder)"));
+				// I5: Warnungs-Verlauf
+				var alerts = BlazeUtils.ALERTS.entries();
+				if (!alerts.isEmpty()) {
+					l.add(header("Letzte Warnungen"));
+					java.time.format.DateTimeFormatter hms = java.time.format.DateTimeFormatter.ofPattern("HH:mm:ss");
+					for (int i = 0; i < alerts.size() && i < 30; i++) {
+						var a = alerts.get(i);
+						l.add(text(java.time.Instant.ofEpochMilli(a.at()).atZone(java.time.ZoneId.systemDefault()).format(hms) + "   " + a.text()
+								+ (a.repeats() > 1 ? "  ×" + a.repeats() : "")));
+					}
+				}
 				l.add(header("Muster-Tester"));
 				l.add(input("Zeile testen", "Chat- oder Namensschild-Text einfügen (Strg+V) – zeigt, was erkannt und gefiltert wird", patternInput));
 				if (!patternInput.text.isBlank()) {

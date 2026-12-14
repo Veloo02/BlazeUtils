@@ -17,6 +17,16 @@ public final class SignalLog {
 	}
 
 	private final Deque<Entry> entries = new ArrayDeque<>();
+	private final int size;
+
+	public SignalLog() {
+		this(SIZE);
+	}
+
+	/** I5: eigener Verlauf mit anderer Länge (z. B. 30 Warnungen). */
+	public SignalLog(int size) {
+		this.size = Math.max(1, size);
+	}
 
 	public void add(long at, String kind, String text) {
 		Entry last = entries.peekFirst();
@@ -26,7 +36,7 @@ public final class SignalLog {
 			return;
 		}
 		entries.addFirst(new Entry(at, kind, text, 1));
-		while (entries.size() > SIZE) entries.removeLast();
+		while (entries.size() > size) entries.removeLast();
 	}
 
 	/** Neueste zuerst. */

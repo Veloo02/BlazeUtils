@@ -76,6 +76,13 @@ public final class BlazeUtils {
 	public static String alertText = "";
 	public static int alertColor = 0xFFF4F4F5;
 	public static long alertUntil;
+	/** I5: letzte 30 Warnungen mit Uhrzeit. */
+	public static final dev.blazeutils.core.perf.SignalLog ALERTS = new dev.blazeutils.core.perf.SignalLog(30);
+	/** O6: Untertitel für Mod-Töne. */
+	public static String subtitleText = "";
+	public static long subtitleUntil;
+	/** E3/E17: Erinnerungen nach dem Kill. */
+	public static final dev.blazeutils.core.state.Reminders REMINDERS = new dev.blazeutils.core.state.Reminders();
 	/** Einmal-Hinweise pro Run (Fire Pits, Boss gleich da …). */
 	private static final Set<String> SHOWN = new HashSet<>();
 	private static Run shownFor;
@@ -141,6 +148,7 @@ public final class BlazeUtils {
 				lastHitsLeft = -1;
 				currentGhost = new dev.blazeutils.core.splits.Ghost();
 				SEEN_SIGNALS.clear();
+				REMINDERS.onQuestStarted();
 				minibossDone(MINIBOSS.poll(now(), true));
 				MINIBOSS.reset();
 				PILLARS.reset();
@@ -164,6 +172,7 @@ public final class BlazeUtils {
 
 			@Override
 			public void onRunFinished(Run run) {
+				if (run.outcome() == Run.Outcome.KILLED) REMINDERS.onKill(now());
 				SIGNALS.add(now(), "Run", run.outcome() + (run.endReason().isEmpty() ? "" : " (" + run.endReason() + ")"));
 				checkSignals(run);
 				// C25: Zeitlimit erkennen – Timer-Tag stand zuletzt auf ≤ 3 s
@@ -207,6 +216,8 @@ public final class BlazeUtils {
 	/** Jeden Client-Tick: verzögerte Run-Auswertung (Drops kommen nach dem Kill). */
 	public static void tick() {
 		minibossDone(MINIBOSS.poll(now(), false));
+		String reminder = REMINDERS.check(now(), config.feature("E3"), config.feature("E17"));
+		if (reminder != null) Messages.info(reminder);
 		if (!compatReported) {
 			compatReported = true;
 			String key = dev.blazeutils.core.rules.ModCompat.key(otherMods);
@@ -249,11 +260,20 @@ public final class BlazeUtils {
 			// L11: Zähler seit Installation (nur echte Ergebnisse)
 			if (run.outcome() == Run.Outcome.KILLED || run.outcome() == Run.Outcome.FAILED) {
 				if (records.allTime == null) records.allTime = new dev.blazeutils.core.stats.AllTime();
+				int killsBefore = records.allTime.totalKills();
 				int xp = run.tier() == null ? 0 : (int) Math.round(run.tier().slayerXp * Math.max(1.0, config.slayerXpMultiplier));
 				records.allTime.record(run.tier() == null ? "?" : run.tier().name(), run.outcome() == Run.Outcome.KILLED,
 						run.totalMs(), run.spawnAt() < 0 ? 0 : run.endAt() - run.spawnAt(), profit, xp, run.drops().size(), run.deaths(),
 						pendingPillarMs.length, pendingPillarExploded, run.wrongHits(), System.currentTimeMillis());
 				for (Run.Drop d : run.drops()) records.allTime.recordDrop(d.item());
+				// L6: Meilenstein-Feier
+				int ms = dev.blazeutils.core.goals.Milestones.crossed(killsBefore, records.allTime.totalKills());
+				if (ms > 0 && config.feature("L6")) {
+					alert(ms + ". BLAZE-BOSS", 0xFFFACC15, 3_000);
+					String since = java.time.Instant.ofEpochMilli(records.allTime.sinceMillis).atZone(java.time.ZoneId.systemDefault())
+							.format(java.time.format.DateTimeFormatter.ofPattern("dd.MM.yyyy"));
+					Messages.info(ms + ". Blaze-Boss! Seit " + since + " · " + dev.blazeutils.core.text.Fmt.duration(records.allTime.fightMillis) + " Kampfzeit");
+				}
 			}
 			checkGoals();
 			updateStreaksAndAchievements(run);
@@ -373,6 +393,7 @@ public final class BlazeUtils {
 			} catch (NumberFormatException ignored) {
 			}
 		}
+		if (e.type() == ChatParser.Type.MADDOX_TALK && TRACKER.blazeContext(now)) REMINDERS.onMaddox(now);
 		if (e.type() == ChatParser.Type.LEVEL_UP && "Blaze".equals(e.name())) records.slayerLevel = (int) e.number();
 		// E5: Miniboss-Alarm (Zähler läuft im Tracker, Anzeige im Spawn-Element)
 		if (e.type() == ChatParser.Type.MINIBOSS_SPAWNED && TRACKER.current() != null) {
@@ -436,6 +457,7 @@ public final class BlazeUtils {
 		if (config.feature("I1") && (color == 0xFFFACC15 || color == 0xFFF87171 || color == 0xFFFBBF24)) {
 			dev.blazeutils.mc.Sounds.play(color == 0xFFFACC15 ? "rare" : "warn");
 		}
+		ALERTS.add(System.currentTimeMillis(), "Warnung", text);
 		alertText = text;
 		alertColor = color;
 		alertUntil = System.currentTimeMillis() + durationMs;
@@ -447,6 +469,12 @@ public final class BlazeUtils {
 	}
 
 	/** F4: Text für die Zwischenablage aus dem letzten Run und der Session. */
+	/** O6: Untertitel zu einem Mod-Ton. */
+	public static void subtitle(String text) {
+		subtitleText = text;
+		subtitleUntil = System.currentTimeMillis() + 2_000;
+	}
+
 	/** H6: gemessene Miniboss-Zeit merken. */
 	private static void minibossDone(dev.blazeutils.core.state.MinibossTracker.Finished f) {
 		if (f == null || records.allTime == null) return;

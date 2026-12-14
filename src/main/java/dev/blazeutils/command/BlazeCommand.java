@@ -85,6 +85,13 @@ public final class BlazeCommand {
 												}
 												return Command.SINGLE_SUCCESS;
 											}))))
+					.then(ClientCommands.literal("note")
+							.then(ClientCommands.argument("text", com.mojang.brigadier.arguments.StringArgumentType.greedyString())
+									.executes(ctx -> {
+										boolean ok = BlazeUtils.records().noteLast(com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "text"));
+										Messages.info(ok ? "Notiz am letzten Run gespeichert" : "Noch kein Run vorhanden");
+										return Command.SINGLE_SUCCESS;
+									})))
 					.then(ClientCommands.literal("trainer").executes(ctx -> {
 						BlazeUtilsClient.open(new dev.blazeutils.gui.TrainerScreen()); // M1
 						return Command.SINGLE_SUCCESS;
@@ -149,6 +156,7 @@ public final class BlazeCommand {
 				{"/blazeutils sim [1-4]", "ganzen Kampf simulieren (ohne Hypixel)"},
 				{"/blazeutils share", "letzte Zeit + Session in die Zwischenablage"},
 				{"/blazeutils chance <Bosse> <Item>", "Chance auf mind. 1 Drop in so vielen T4-Bossen"},
+				{"/blazeutils note <Text>", "Notiz an den letzten Run hängen"},
 				{"/blazeutils trainer", "Attunement-Trainer (Übungsspiel, offline)"},
 				{"/blazeutils runs", "Menü direkt auf der Runs-Seite öffnen"},
 				{"/blazeutils undo", "letzten Reset (Session/PB) rückgängig – 30 s lang"},

@@ -20,6 +20,13 @@ public final class Sounds {
 		if (cfg == null || !cfg.soundsEnabled) return;
 		String id = cfg.soundIds.get(kind);
 		if (id == null || id.isBlank()) return;
+		// O6: Untertitel, falls man ohne Ton spielt
+		if (cfg.feature("O6")) BlazeUtils.subtitle("♪ " + switch (kind) {
+			case "warn" -> "Warnung";
+			case "rare" -> "Seltener Drop";
+			case "info" -> "Hinweis";
+			default -> kind;
+		});
 		try {
 			SoundEvent event = SoundEvent.createVariableRangeEvent(Identifier.parse(id));
 			Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(event, cfg.soundPitch.getOrDefault(kind, 1.0f), cfg.soundVolume));

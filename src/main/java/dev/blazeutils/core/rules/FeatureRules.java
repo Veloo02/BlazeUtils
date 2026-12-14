@@ -46,6 +46,10 @@ public final class FeatureRules {
 		green("C16", "misst nur, wie schnell die Weltzeit vom Server ankommt");
 		green("C17", "eigene Bestzeiten, rein lokal");
 		green("C19", "eigene Statistik, rein lokal");
+		green("E3", "lokaler Hinweis, startet nichts selbst");
+		green("E17", "reagiert auf die Maddox-Zeile im Chat, klickt nichts");
+		green("L6", "eigene Statistik, rein lokal");
+		green("O6", "Text zu eigenen, lokalen Tönen");
 		green("D11", "liest Magic Find aus der Drop-Meldung im Chat");
 		green("C8", "eigene Session-Statistik als lokale Chatzeile");
 		green("F7", "Knöpfe in eigenen Chatzeilen: öffnen nur das Menü oder kopieren in die Zwischenablage – du klickst selbst");

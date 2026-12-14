@@ -65,6 +65,8 @@ public final class RecordStore {
 		/** B24: Zerstörungszeiten der Säulen (ms), null = keine. */
 		public long[] pillarMs;
 		public int pillarExploded;
+		/** F8: eigene Notiz zum Run. */
+		public String note = "";
 		/** C25: Grund fürs Ende („Zeitlimit“, „Lobbywechsel“ …), leer bei Kill. */
 		public String reason = "";
 		/** D2: Profit dieses Runs (null = ohne Preise). */
@@ -124,6 +126,14 @@ public final class RecordStore {
 				allTime.recordDrop(x > 0 && d.substring(0, x).chars().allMatch(Character::isDigit) ? d.substring(x + 2) : d);
 			}
 		}
+	}
+
+	/** F8: Notiz an den letzten Run hängen. @return false ohne Runs */
+	public boolean noteLast(String note) {
+		if (history.isEmpty()) return false;
+		history.get(history.size() - 1).note = note == null ? "" : note.strip();
+		save();
+		return true;
 	}
 
 	/** P5: bei älteren Runs Detaildaten entfernen, Kernwerte (Zeiten, Ergebnis, Drops, Profit) bleiben. @return Anzahl gekürzter Runs */

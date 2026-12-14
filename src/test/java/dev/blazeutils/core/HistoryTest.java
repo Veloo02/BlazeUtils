@@ -48,4 +48,10 @@ class HistoryTest {
 		s.seedAllTime(); // nur einmal
 		assertEquals(1, s.allTime.totalKills());
 	}
+
+	@Test
+	void noteOnLastRun() {
+		RecordStore s = new RecordStore();
+		assertFalse(s.noteLast("x"));
+	}
 }

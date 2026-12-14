@@ -132,7 +132,12 @@ public final class BlazeConfig {
 		c.hud.put("miniboss", new HudPos(Anchor.TOP_CENTER, 0, 78, 1.0f));
 		c.features.put("B35", true);  // Kampf-Zeitleiste unter dem Boss-Panel
 		c.features.put("C17", true);  // getrennte Bestzeiten Kill/Spawn im Splits-Panel
-		c.features.put("D11", true);  // Hinweis bei ungewöhnlich wenig Magic Find
+		c.features.put("D11", true);
+		c.features.put("E3", false);  // „Neue Quest?“ 20 s nach dem Kill
+		c.features.put("E17", true);  // Maddox-Erinnerung nach 5 min
+		c.features.put("L6", true);   // Meilenstein-Feiern
+		c.features.put("O6", false);  // Untertitel für Töne
+		c.hud.put("subtitle", new HudPos(Anchor.BOTTOM_CENTER, 0, -62, 1.0f));  // Hinweis bei ungewöhnlich wenig Magic Find
 		c.features.put("C8", true);   // Session-Abschlusskarte im Chat
 		c.features.put("F7", true);   // Knöpfe in eigenen Chatzeilen
 		c.features.put("B13", false); // Boss-Kompaktzeile (Alternative zum Boss-Panel)
@@ -172,6 +177,7 @@ public final class BlazeConfig {
 		HUD_ELEMENTS.put("carry", new String[]{"J3", "Carry"});
 		HUD_ELEMENTS.put("hint", new String[]{"I1b", "Hinweise"});
 		HUD_ELEMENTS.put("alert", new String[]{"I1", "Große Warnungen"});
+		HUD_ELEMENTS.put("subtitle", new String[]{"O6", "Untertitel für Töne"});
 		HUD_ELEMENTS.put("signals", new String[]{"R1", "Signal-Monitor"});
 	}
 

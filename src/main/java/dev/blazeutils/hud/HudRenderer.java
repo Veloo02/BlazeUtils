@@ -91,6 +91,7 @@ public final class HudRenderer {
 						case "carry" -> carry(g, font, cfg);
 						case "hint" -> flash(g, font, cfg);
 						case "alert" -> alert(g, font, cfg);
+						case "subtitle" -> subtitle(g, font, cfg);
 						default -> {
 						}
 					}
@@ -721,6 +722,20 @@ public final class HudRenderer {
 		BOUNDS.put("alert", new int[]{at[0], at[1], at[0] + w, at[1] + h});
 		float alpha = live && !cfg.reduceMotion ? Math.min(1f, left / 200f) : 1f;
 		Ui.text(g, font, text, at[0], at[1], p.scale, Theme.withAlpha(p.color != 0 ? p.color : color, alpha), Ui.shadow);
+	}
+
+	// ------------------------------------------------------------------ O6 Untertitel
+
+	private static void subtitle(GuiGraphicsExtractor g, Font font, BlazeConfig cfg) {
+		boolean live = System.currentTimeMillis() <= BlazeUtils.subtitleUntil && !BlazeUtils.subtitleText.isEmpty();
+		if (!live && !previewAll) return;
+		String text = live ? BlazeUtils.subtitleText : "♪ Warnung";
+		HudPos p = pos(cfg, "subtitle");
+		int w = Math.round(font.width(text) * p.scale), h = Math.round(9 * p.scale);
+		int[] at = place(p, w, h);
+		BOUNDS.put("subtitle", new int[]{at[0], at[1], at[0] + w, at[1] + h});
+		background(g, cfg, at[0], at[1], w, h);
+		Ui.text(g, font, text, at[0], at[1], p.scale, p.color != 0 ? p.color : Theme.TEXT_2, Ui.shadow);
 	}
 
 	// ------------------------------------------------------------------ Hinweis oben rechts
