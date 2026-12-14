@@ -295,6 +295,8 @@ public class SettingsScreen extends Screen {
 
 	/** Farbfeld rechts neben einer Zeile (Farb-Einstellungen). */
 	private static final java.util.Map<Item, Integer> SWATCH = new java.util.IdentityHashMap<>();
+	/** D13: Textzeilen mit eigener Farbe (Seltenheit). */
+	private static final java.util.Map<Item, Integer> TEXT_COLOR = new java.util.IdentityHashMap<>();
 
 	private static void stepTheme(BlazeConfig cfg, List<String> names, int dir) {
 		int i = names.indexOf(cfg.hudColorPreset);
@@ -654,7 +656,7 @@ public class SettingsScreen extends Screen {
 						for (var d : DropTable.DROPS) {
 							int n = got.getOrDefault(d.name(), 0);
 							if (n == 0 && d.chancePercentT4() < 1.0) continue;
-							l.add(text(String.format(Locale.GERMANY, "%s:  %.1f / %s", d.name(), n * 100.0 / kills4, Fmt.percent(d.chancePercentT4()))));
+							l.add(rarityText(String.format(Locale.GERMANY, "%s:  %.1f / %s", d.name(), n * 100.0 / kills4, Fmt.percent(d.chancePercentT4())), d.name()));
 						}
 					}
 				}
@@ -667,8 +669,8 @@ public class SettingsScreen extends Screen {
 						for (int i = 0; i < chron.size() && i < 15; i++) {
 							var c = chron.get(i);
 							String when = java.time.Instant.ofEpochMilli(c.dateMillis()).atZone(java.time.ZoneId.systemDefault()).format(cdf);
-							l.add(text(when + "  T" + tierNumber(c.tier()) + "  " + c.item() + "  ·  Boss #" + c.bossNumber()
-									+ "  ·  " + c.bossesSincePrevious() + " Bosse seit dem letzten"));
+							l.add(rarityText(when + "  T" + tierNumber(c.tier()) + "  " + c.item() + "  ·  Boss #" + c.bossNumber()
+									+ "  ·  " + c.bossesSincePrevious() + " Bosse seit dem letzten", c.item()));
 						}
 					}
 				}
@@ -872,6 +874,8 @@ public class SettingsScreen extends Screen {
 				l.add(feature("F7", "Knöpfe im Chat", "[Details], [Teilen] und [Rückgängig] hinter eigenen Meldungen"));
 				l.add(feature("M6", "Fehler-Coach", "Nach dem Kill bis zu zwei konkrete Tipps im Chat"));
 				l.add(feature("L4", "Erfolge", "Kleine Meilensteine (Übersicht zeigt alle)"));
+				l.add(feature("D16", "Drop-Screenshot", "Bei seltenen Drops (≤ 0,25 %) automatisch ein Bild in den screenshots-Ordner – braucht die Rare-Drop-Feier (D3)"));
+				l.add(feature("D13", "Seltenheitsfarben", "Drop-Listen (Session-Loot, Chronik, Drops pro 100) in Farbe nach Drop-Chance: grün ≥ 2 %, blau ≥ 1 %, lila ≥ 0,25 %, gold ≥ 0,1 %, pink darunter"));
 				l.add(feature("D8", "Drop-Chronik", "Übersicht: alle seltenen Drops mit Datum und „Bosse seit dem letzten“"));
 				l.add(feature("L12", "Jahresrückblick", "Übersicht: Bosse, beste T4, Lieblingszeit und seltenster Drop des Jahres"));
 				l.add(feature("C22", "Setup-Tags", "Runs mit eigenem Etikett versehen (Runs-Seite oder /blazeutils tag) und Setups vergleichen"));
@@ -1245,8 +1249,8 @@ public class SettingsScreen extends Screen {
 					}
 				}
 				for (var r : rows) {
-					l.add(text(r.amount() + "× " + r.item() + (r.drops() > 1 && r.amount() != r.drops() ? "  (" + r.drops() + " Drops)" : "")
-							+ (r.value() > 0 ? "   ·   " + Fmt.shortNumber(r.value(), cfg.germanNumbers) : "")));
+					l.add(rarityText(r.amount() + "× " + r.item() + (r.drops() > 1 && r.amount() != r.drops() ? "  (" + r.drops() + " Drops)" : "")
+							+ (r.value() > 0 ? "   ·   " + Fmt.shortNumber(r.value(), cfg.germanNumbers) : ""), r.item()));
 				}
 				if (!rows.isEmpty()) l.add(text("Summe: " + Fmt.shortNumber(dev.blazeutils.core.loot.SessionLoot.total(rows), cfg.germanNumbers)
 						+ "  (Preise wie im Profit-Tracker, ohne Gebühr)"));
@@ -1597,6 +1601,13 @@ public class SettingsScreen extends Screen {
 		if (ev > 0) {
 			l.add(text("Erwartungswert seltene Drops pro T4-Boss: " + Fmt.shortNumber(ev, cfg.germanNumbers) + " (Chance × aktueller Preis)"));
 		}
+	}
+
+	/** D13: Zeile in Seltenheitsfarbe des Items (Schalter D13). */
+	private Item rarityText(String label, String item) {
+		Item it = text(label);
+		if (BlazeUtils.config().feature("D13")) TEXT_COLOR.put(it, dev.blazeutils.core.loot.DropRarity.forItem(item));
+		return it;
 	}
 
 	private static String tierNumber(String roman) {
@@ -2009,7 +2020,8 @@ public class SettingsScreen extends Screen {
 				if (it.action != null) hits.add(new Hit(x1, y, x2, y + h, it.action));
 			}
 			case TEXT -> {
-				for (int i = 0; i < wrapped.size(); i++) Ui.text(g, font, wrapped.get(i), x1, y + 2 + i * 11, 1, Theme.TEXT_2, false);
+				int tc = TEXT_COLOR.getOrDefault(it, Theme.TEXT_2);
+				for (int i = 0; i < wrapped.size(); i++) Ui.text(g, font, wrapped.get(i), x1, y + 2 + i * 11, 1, tc, false);
 			}
 			default -> {
 				Ui.pixelRect(g, x1, y, x2, y + h, hover ? Theme.BG_HOVER : Theme.BG_RAISED);
@@ -2099,6 +2111,7 @@ public class SettingsScreen extends Screen {
 		inputs.clear();
 		ALT.clear();
 		SWATCH.clear();
+		TEXT_COLOR.clear();
 		FEATURE_ID.clear();
 		if (search.isEmpty()) return items(category, tab);
 		String q = search.toLowerCase(Locale.ROOT);

@@ -168,6 +168,8 @@ public final class BlazeConfig {
 		c.features.put("K13", true);  // Profit-Verlauf
 		c.features.put("B29", true);  // Aura-Schaden
 		c.features.put("B9", true);   // Poison-Timer am Boss
+		c.features.put("D16", false); // Drop-Screenshot (Standard aus laut FEATURES)
+		c.features.put("D13", true);  // Seltenheitsfarben
 		c.features.put("D4", true);   // RNG-Meter in der Session
 		c.features.put("B19", true);  // Ziel-Anzeige (Panel standardmäßig aus)
 		c.features.put("E4", true);   // Falsches-Gebiet-Hinweis

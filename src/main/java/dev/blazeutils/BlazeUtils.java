@@ -311,6 +311,8 @@ public final class BlazeUtils {
 
 	/** Jeden Client-Tick: verzögerte Run-Auswertung (Drops kommen nach dem Kill). */
 	public static void tick() {
+		// B9: Poison-Timer (auch in der Simulation)
+		POISON.observe(TRACKER.current() != null && TRACKER.state() == SlayerTracker.State.BOSS && SCAN.poison, now());
 		minibossDone(MINIBOSS.poll(now(), false));
 		String reminder = REMINDERS.check(now(), config.feature("E3"), config.feature("E17"));
 		if (reminder != null) Messages.info(reminder);
@@ -561,6 +563,11 @@ public final class BlazeUtils {
 				}
 				alert(drop.get().name().toUpperCase(java.util.Locale.ROOT) + "!", 0xFFFACC15, 3_500);
 				flash("nach " + (since + 1) + " Bossen", 5_000);
+				// D16: Screenshot kurz danach, damit die Feier mit drauf ist
+				if (config.feature("D16")) {
+					String item = drop.get().name();
+					later(600, () -> dev.blazeutils.mc.DropScreenshot.take(item));
+				}
 			}
 		}
 	}
@@ -942,7 +949,6 @@ public final class BlazeUtils {
 		pillarVisible = pillarNow;
 		boolean ownBoss = run != null && TRACKER.state() == SlayerTracker.State.BOSS;
 		if (ownBoss) PILLARS.observe(now, SCAN.pillarSeconds);
-		POISON.observe(ownBoss && SCAN.poison, now);
 		if (ownBoss && pillarNow) tip("pillar");
 		// B25: Säule bei deinem Tempo nicht mehr zu schaffen → einmal pro Säule warnen
 		PILLAR_RESCUE.observe(now, ownBoss ? SCAN.pillarSeconds : -1, SCAN.pillarHits);

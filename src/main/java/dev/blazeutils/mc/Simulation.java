@@ -20,6 +20,7 @@ public final class Simulation {
 
 	private static final List<Step> STEPS = new ArrayList<>();
 	private static int tick;
+	private static int idle;
 	private static boolean active;
 
 	private Simulation() {
@@ -31,6 +32,7 @@ public final class Simulation {
 
 	/** @param speed 1 = Echtzeit (ca. 2:30 Kampf), 4 = viermal so schnell */
 	public static void start(Tier tier, int speed) {
+		restoreRng(); // falls eine frühere Simulation noch nicht zurückgesetzt hat
 		STEPS.clear();
 		tick = 0;
 		active = true;
@@ -38,6 +40,10 @@ public final class Simulation {
 		int sp = Math.max(1, speed);
 		String roman = tier.name();
 		chat(0, "  SLAYER QUEST STARTED!");
+		rngItem = BlazeUtils.RNG.item();
+		rngStored = BlazeUtils.RNG.stored();
+		if (BlazeUtils.RNG.item().isEmpty()) chat(0, "You set your Inferno Demonlord RNG Meter to drop High Class Archfiend Dice!");
+		if (BlazeUtils.RNG.stored() < 0) BlazeUtils.RNG.onStored(121_000);
 		chat(1, "   » Slay " + tier.spawnCombatXp + " Combat XP worth of Blazes.");
 		int spawnTicks = 40 * 20 / sp;
 		for (int i = 0; i <= 10; i++) {
@@ -102,13 +108,29 @@ public final class Simulation {
 		chat(t + 1, "  NICE! SLAYER BOSS SLAIN!");
 		chat(t + 2, "RARE DROP! (Bundle of Magma Arrows) (+120% ✯ Magic Find)");
 		chat(t + 3, "   Blaze Slayer LVL 8 - Next LVL in 312,450 XP!");
+		chat(t + 4, "   RNG Meter - " + String.format(java.util.Locale.ROOT, "%,d", 121_000 + tier.slayerXp) + " Stored XP"); // D4
 		at(t + 4, () -> {
 			BlazeUtils.SCAN.clear();
 			active = false;
 		});
+		restorePending = true;
+	}
+
+	/** D4: echten RNG-Stand nach der Simulation zurückholen (Simulation soll nichts Echtes verändern). */
+	private static String rngItem = "";
+	private static long rngStored = -1;
+	private static boolean restorePending;
+
+	private static void restoreRng() {
+		if (!restorePending) return;
+		restorePending = false;
+		BlazeUtils.RNG.restore(rngItem, rngStored);
+		BlazeUtils.records().rngItem = rngItem;
+		BlazeUtils.records().rngStored = rngStored;
 	}
 
 	public static void stop() {
+		restoreRng();
 		STEPS.clear();
 		active = false;
 		BlazeUtils.SCAN.clear();
@@ -116,7 +138,15 @@ public final class Simulation {
 
 	/** Jeden Client-Tick aufrufen. */
 	public static void tick() {
-		if (!active) return;
+		if (!active) {
+			// 15 s nach dem Ende den echten RNG-Stand zurück
+			if (restorePending && ++idle > 300) {
+				idle = 0;
+				restoreRng();
+			}
+			return;
+		}
+		idle = 0;
 		for (Step s : STEPS) {
 			if (s.tick == tick) s.action.run();
 		}
