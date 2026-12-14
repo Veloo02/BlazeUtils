@@ -13,6 +13,12 @@ public final class SplitRecords {
 	/** Bester Wert je Abschnitt (Dauer, nicht kumuliert). */
 	public long[] bestSegments = new long[0];
 	public int runsCounted;
+	/** C17: getrennte Bestzeiten – Kill (Spawn → Kill) und Spawn (Quest-Start → Spawn), -1 = unbekannt. */
+	public long pbKill = -1;
+	public long pbSpawn = -1;
+	/** C17: Ergebnis des letzten {@link #add}: neue Kill- bzw. Spawn-PB (nicht gespeichert). */
+	public transient boolean lastNewKillPb;
+	public transient boolean lastNewSpawnPb;
 
 	public SplitRecords() {
 	}
@@ -102,6 +108,21 @@ public final class SplitRecords {
 		}
 		runsCounted++;
 		long total = runEnds.length == 0 ? -1 : runEnds[runEnds.length - 1];
+		// C17: Spawn = erstes Ende, Kill = Gesamt − Spawn (nur wenn beide bekannt)
+		lastNewKillPb = false;
+		lastNewSpawnPb = false;
+		long spawn = runEnds.length == 0 ? -1 : runEnds[0];
+		if (spawn >= 0 && total >= 0 && runEnds.length > 1) {
+			if (pbSpawn < 0 || spawn < pbSpawn) {
+				lastNewSpawnPb = pbSpawn >= 0;
+				pbSpawn = spawn;
+			}
+			long kill = total - spawn;
+			if (pbKill < 0 || kill < pbKill) {
+				lastNewKillPb = pbKill >= 0;
+				pbKill = kill;
+			}
+		}
 		if (total < 0) return false;
 		long pb = pbTotal();
 		if (pb < 0 || total < pb) {

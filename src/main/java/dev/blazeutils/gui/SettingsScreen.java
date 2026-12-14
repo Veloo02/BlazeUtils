@@ -113,7 +113,9 @@ public class SettingsScreen extends Screen {
 					SplitRecords r = BlazeUtils.records().records.get(t.name());
 					String pb = r == null ? "–" : Fmt.time(r.pbTotal());
 					String sob = r == null ? "–" : Fmt.time(r.sumOfBest());
-					l.add(text("T" + t.number + "   PB " + pb + "   ·   Sum of Best " + sob));
+					String kill = r == null || r.pbKill < 0 ? "–" : Fmt.time(r.pbKill);
+					String spawn = r == null || r.pbSpawn < 0 ? "–" : Fmt.time(r.pbSpawn);
+					l.add(text("T" + t.number + "   PB " + pb + "   ·   Sum of Best " + sob + "   ·   Kill " + kill + "   ·   Spawn " + spawn));
 				}
 				l.add(header("Letzte Runs"));
 				var hist = BlazeUtils.records().history;
@@ -192,6 +194,7 @@ public class SettingsScreen extends Screen {
 						}, () -> cfg.splitCompare = cfg.splitCompare.next()));
 				l.add(cycle("Layout", "Detail = alle Abschnitte · Kompakt = aktueller Abschnitt · Mini = eine Zeile",
 						() -> new String[]{"Detail", "Kompakt", "Mini"}[Math.floorMod(cfg.splitsLayout, 3)], () -> cfg.splitsLayout = (cfg.splitsLayout + 1) % 3));
+				l.add(feature("C17", "Getrennte Bestzeiten", "Unter den Splits: beste Kill-Zeit (Spawn → Kill) und beste Spawnzeit"));
 				l.add(feature("C13", "Ghost-Vergleich", "Im Boss-Panel: wie viel HP du gegenüber deiner Bestzeit voraus bist"));
 				l.add(feature("C16", "Lag-Erkennung", "Markiert Runs, in denen der Server spürbar laggt (geschätzte TPS < 17)"));
 				l.add(toggle("Lag-Runs nicht als PB werten", "Runs mit spürbarem Server-Lag zählen nicht für Bestzeiten",
@@ -454,10 +457,12 @@ public class SettingsScreen extends Screen {
 	private static void addAnalysis(List<Item> l, Tier t) {
 		List<long[]> ends = new ArrayList<>();
 		List<Integer> wrong = new ArrayList<>();
+		List<int[]> wrongBySeg = new ArrayList<>();
 		for (var e : BlazeUtils.records().history) {
 			if (!"KILLED".equals(e.outcome) || !t.name().equals(e.tier) || e.partial || e.segmentEnds == null) continue;
 			ends.add(e.segmentEnds);
 			wrong.add(e.wrongHits);
+			wrongBySeg.add(e.wrongBySegment);
 		}
 		if (ends.size() < 3) return;
 		List<long[]> recent = ends.subList(Math.max(0, ends.size() - 20), ends.size());
@@ -466,12 +471,23 @@ public class SettingsScreen extends Screen {
 		l.add(header("Analyse T" + t.number + " – letzte " + r.runs() + " Runs"));
 		l.add(text("Ø " + Fmt.time(Math.round(r.meanTotalMs())) + "   ·   Best " + Fmt.time(r.bestTotalMs())
 				+ (Double.isNaN(r.meanWrongHits()) ? "" : String.format(Locale.GERMANY, "   ·   Ø falsche Treffer %.1f", r.meanWrongHits()))));
+		// C5: falsche Treffer je Abschnitt (letzte 20) und Verlauf (letzte 10 gegen die 10 davor)
+		double[] wrongMean = dev.blazeutils.core.stats.DaggerDiscipline.perSegmentMean(
+				wrongBySeg.subList(Math.max(0, wrongBySeg.size() - 20), wrongBySeg.size()), t.segmentNames().size());
+		int worst = dev.blazeutils.core.stats.DaggerDiscipline.worstSegment(wrongMean);
 		for (int i = 0; i < r.segments().size(); i++) {
 			var seg = r.segments().get(i);
 			if (seg.samples() == 0) continue;
 			String lever = i == r.lever() ? "   ← größter Hebel (bis -" + Fmt.timeShort(Math.round(seg.potentialMs())) + ")" : "";
+			String wrongTxt = i < wrongMean.length && !Double.isNaN(wrongMean[i]) && wrongMean[i] > 0
+					? String.format(Locale.GERMANY, "  ·  ✗ %.1f", wrongMean[i]) + (i == worst ? " (meiste)" : "") : "";
 			l.add(text(seg.name() + ":  Ø " + Fmt.timeShort(Math.round(seg.meanMs())) + "  ·  Best " + Fmt.timeShort(seg.bestMs())
-					+ "  ·  ±" + Math.round(seg.stdDevMs() / 1000) + "s" + lever));
+					+ "  ·  ±" + Math.round(seg.stdDevMs() / 1000) + "s" + wrongTxt + lever));
+		}
+		var trend = dev.blazeutils.core.stats.DaggerDiscipline.trend(wrong, 10);
+		if (!Double.isNaN(trend.change())) {
+			l.add(text(String.format(Locale.GERMANY, "Dolch-Disziplin: Ø %.1f falsche Treffer (letzte 10) gegen %.1f davor  %s",
+					trend.recent(), trend.before(), trend.improving() ? "↓ besser" : trend.change() > 0.05 ? "↑ schlechter" : "→ gleich")));
 		}
 	}
 

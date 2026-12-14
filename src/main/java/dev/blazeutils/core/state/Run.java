@@ -30,6 +30,8 @@ public final class Run {
 	long maxHp = -1;
 	long lastHp = -1;
 	int wrongHits;
+	/** C5: falsche Treffer je Abschnitt (Index wie {@link Tier#segmentNames()}). */
+	final int[] wrongHitsBySegment = new int[6];
 	int reducedHits;
 	int minibosses;
 	int deaths;
@@ -83,6 +85,12 @@ public final class Run {
 
 	public int wrongHits() {
 		return wrongHits;
+	}
+
+	/** C5: falsche Treffer je Abschnitt, Länge = Anzahl Abschnitte des Tiers (ohne Tier: 6). */
+	public int[] wrongHitsBySegment() {
+		int n = tier == null ? wrongHitsBySegment.length : tier.segmentNames().size();
+		return java.util.Arrays.copyOf(wrongHitsBySegment, n);
 	}
 
 	public int reducedHits() {

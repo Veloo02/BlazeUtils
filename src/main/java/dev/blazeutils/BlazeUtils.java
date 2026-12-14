@@ -152,6 +152,8 @@ public final class BlazeUtils {
 				profit = r.profit();
 				sessionProfit += profit;
 			}
+			// C5: Ø falsche Treffer der bisherigen Kills (vor dem Einrechnen dieses Runs)
+			double avgWrong = run.tier() == null ? Double.NaN : records.meanWrongHits(run.tier().name(), 20);
 			boolean pb = records.add(run, config.ignoreLagRunsForPb);
 			if (!Double.isNaN(profit) && !records.history.isEmpty()) records.history.get(records.history.size() - 1).profit = profit;
 			if (run.outcome() == Run.Outcome.FAILED && run.deaths() == 0 && pendingTimerLeft >= 0 && pendingTimerLeft <= 3 && !records.history.isEmpty()) {
@@ -159,8 +161,14 @@ public final class BlazeUtils {
 			}
 			updateStreaksAndAchievements(run);
 			records.save();
-			Messages.runSummary(run, pb, profit);
+			Messages.runSummary(run, pb, profit, avgWrong);
 			for (String tip : tips) Messages.info("Tipp: " + tip);
+			// C17: getrennte Bestzeiten (Gesamt hat Vorrang in der Anzeige)
+			if (!pb && run.countsForRecords() && !(config.ignoreLagRunsForPb && run.lag())) {
+				var rec = records.forTier(run.tier());
+				if (rec.lastNewKillPb) flash("Neue Kill-PB T" + run.tier().number + ": " + dev.blazeutils.core.text.Fmt.time(rec.pbKill), 5_000);
+				else if (rec.lastNewSpawnPb) flash("Neue Spawn-PB T" + run.tier().number + ": " + dev.blazeutils.core.text.Fmt.time(rec.pbSpawn), 4_000);
+			}
 			if (pb) {
 				flash("Neue Bestzeit T" + run.tier().number + "!", 5_000);
 				if (pendingGhost != null && pendingGhost.length() > 2) {

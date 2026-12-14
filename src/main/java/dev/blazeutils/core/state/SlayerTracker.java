@@ -108,7 +108,11 @@ public final class SlayerTracker {
 				if (current != null) finish(Run.Outcome.CANCELLED, "Quest abgebrochen", now);
 			}
 			case WRONG_ATTUNEMENT -> {
-				if (current != null && state == State.BOSS) current.wrongHits++;
+				if (current != null && state == State.BOSS) {
+					current.wrongHits++;
+					int seg = current.currentSegment();
+					if (seg >= 0 && seg < current.wrongHitsBySegment.length) current.wrongHitsBySegment[seg]++;
+				}
 			}
 			case HELLION_REDUCED -> {
 				if (current != null && state == State.BOSS) current.reducedHits++;

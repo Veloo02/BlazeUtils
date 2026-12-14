@@ -107,6 +107,7 @@ public final class BlazeConfig {
 		c.features.put("H1", true);   // Spawn-Anzeige
 		c.features.put("I1", true);   // große Warnungen
 		c.features.put("I1b", true);  // kleine Hinweise oben rechts
+		c.features.put("C17", true);  // getrennte Bestzeiten Kill/Spawn im Splits-Panel
 		return c;
 	}
 

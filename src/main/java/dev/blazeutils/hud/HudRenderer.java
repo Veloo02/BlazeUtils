@@ -143,7 +143,7 @@ public final class HudRenderer {
 		int h = switch (layout) {
 			case 2 -> lh;
 			case 1 -> lh * 2 + 8 + 18;
-			default -> lh * (names.size() + 1) + 8 + 18;
+			default -> lh * (names.size() + 1) + 8 + 18 + (cfg.feature("C17") ? lh : 0);
 		};
 		int[] at = place(p, Math.round(w * s), Math.round(h * s));
 		BOUNDS.put("splits", new int[]{at[0], at[1], at[0] + Math.round(w * s), at[1] + Math.round(h * s)});
@@ -184,6 +184,11 @@ public final class HudRenderer {
 		}
 		Ui.hair(g, 0, w, y + 1, Theme.HAIR);
 		Ui.textRight(g, font, Fmt.time(elapsed), w, y + 5, 2, main);
+		// C17: getrennte Bestzeiten Kill/Spawn, klein unter der Gesamtzeit (nur Detail-Layout)
+		if (layout == 0 && cfg.feature("C17")) {
+			String k = rec.pbKill >= 0 ? Fmt.time(rec.pbKill) : "–", sp = rec.pbSpawn >= 0 ? Fmt.time(rec.pbSpawn) : "–";
+			Ui.text(g, font, "PB Kill " + k + "  ·  Spawn " + sp, 0, y + 24, 1, Theme.TEXT_3, Ui.shadow);
+		}
 		g.pose().popMatrix();
 	}
 

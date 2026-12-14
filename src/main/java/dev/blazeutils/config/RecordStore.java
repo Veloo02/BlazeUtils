@@ -37,6 +37,8 @@ public final class RecordStore {
 		public String outcome;
 		public long[] segmentEnds;
 		public int wrongHits;
+		/** C5: falsche Treffer je Abschnitt (null bei alten Einträgen). */
+		public int[] wrongBySegment;
 		public int reducedHits;
 		public boolean lag;
 		public boolean partial;
@@ -69,6 +71,7 @@ public final class RecordStore {
 		e.outcome = run.outcome().name();
 		e.segmentEnds = run.segmentEnds();
 		e.wrongHits = run.wrongHits();
+		e.wrongBySegment = run.wrongHitsBySegment();
 		e.reducedHits = run.reducedHits();
 		e.lag = run.lag();
 		e.partial = run.partial;
@@ -81,6 +84,19 @@ public final class RecordStore {
 
 		if (!run.countsForRecords() || (ignoreLag && run.lag())) return false;
 		return forTier(run.tier()).add(run.segmentEnds());
+	}
+
+	/** C5: Ø falsche Treffer der getöteten Bosse eines Tiers (letzte {@code limit}), NaN ohne Daten. */
+	public double meanWrongHits(String tier, int limit) {
+		int n = 0;
+		double sum = 0;
+		for (int i = history.size() - 1; i >= 0 && n < limit; i--) {
+			RunEntry e = history.get(i);
+			if (!tier.equals(e.tier) || !"KILLED".equals(e.outcome)) continue;
+			sum += e.wrongHits;
+			n++;
+		}
+		return n == 0 ? Double.NaN : sum / n;
 	}
 
 	/** Für {@code core.stats.RunAnalytics}. */
