@@ -1,0 +1,387 @@
+package dev.blazeutils;
+
+import dev.blazeutils.config.ConfigManager;
+import dev.blazeutils.config.BlazeConfig;
+import dev.blazeutils.config.RecordStore;
+import dev.blazeutils.core.chat.ChatFilter;
+import dev.blazeutils.core.parse.ChatParser;
+import dev.blazeutils.core.state.Countdown;
+import dev.blazeutils.core.state.SpawnEta;
+import dev.blazeutils.core.stats.LagMeter;
+import java.util.HashSet;
+import java.util.Set;
+import dev.blazeutils.core.state.Run;
+import dev.blazeutils.core.state.Session;
+import dev.blazeutils.core.state.SlayerTracker;
+import dev.blazeutils.mc.ScanState;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+/**
+ * Zentrale Objekte des Mods. Alles hier ist Client-Thread-only (Tick, Chat-Event, Rendern laufen im selben Thread).
+ */
+public final class BlazeUtils {
+	public static final String MOD_ID = "blazeutils";
+	public static final Logger LOG = LoggerFactory.getLogger("BlazeUtils");
+
+	public static final SlayerTracker TRACKER = new SlayerTracker();
+	public static final Session SESSION = new Session();
+	public static final ChatFilter CHAT_FILTER = new ChatFilter();
+	/** Letztes Ergebnis des Entity-Scanners (Attunement, Dämonen, Pillar …) für die HUDs. */
+	public static final ScanState SCAN = new ScanState();
+	/** C4/H1: Spawn-Fortschritt und ETA. */
+	public static final SpawnEta SPAWN_ETA = new SpawnEta();
+	/** E2: Smoldering durch Re-heated Gummy Polar Bear (1 h pro Gummy). */
+	public static final Countdown GUMMY = new Countdown();
+	public static final long GUMMY_MS = 60 * 60_000L;
+	/** B14/B15/B33: Live-DPS, Kill-Prognose, Trefferquote (nur eigener Boss). */
+	public static final dev.blazeutils.core.stats.DpsMeter DPS = new dev.blazeutils.core.stats.DpsMeter();
+	public static final dev.blazeutils.core.stats.KillForecast FORECAST = new dev.blazeutils.core.stats.KillForecast();
+	public static long killEtaMs = -1;
+	private static int pendingTimerLeft = -1;
+	public static int correctHits;
+	private static int lastHitsLeft = -1;
+	private static dev.blazeutils.core.model.Attunement lastAtt;
+
+	/** J: Carry-Buchhaltung (config/blazeutils/carry.json). */
+	public static dev.blazeutils.core.carry.CarryBook CARRY = new dev.blazeutils.core.carry.CarryBook();
+	/** D2/K11: Preise im Hintergrund. */
+	public static final dev.blazeutils.mc.PriceService PRICES = new dev.blazeutils.mc.PriceService();
+	/** D2: Profit der laufenden Session. */
+	public static double sessionProfit;
+	/** C16: geschätzte Server-TPS. */
+	public static final LagMeter LAG = new LagMeter();
+	/** I1 (Grundform): großer Hinweis in der Bildschirmmitte. */
+	public static String alertText = "";
+	public static int alertColor = 0xFFF4F4F5;
+	public static long alertUntil;
+	/** Einmal-Hinweise pro Run (Fire Pits, Boss gleich da …). */
+	private static final Set<String> SHOWN = new HashSet<>();
+	private static Run shownFor;
+	/** G5: Zusammenfassung erst kurz nach dem Kill, damit die Drops schon drin sind. */
+	private static final long SUMMARY_DELAY_MS = 2_500;
+	private static Run pendingSummary;
+	/** C13: Verlauf des laufenden Kampfes und des zuletzt beendeten (für die PB). */
+	public static dev.blazeutils.core.splits.Ghost currentGhost = new dev.blazeutils.core.splits.Ghost();
+	private static dev.blazeutils.core.splits.Ghost pendingGhost;
+	private static long lastGhostSample;
+	private static long pendingAt;
+
+	private static BlazeConfig config;
+	private static RecordStore records;
+	/** Anzeige „neue PB“ / „bester Abschnitt“ für ein paar Sekunden. */
+	public static String flashText = "";
+	public static long flashUntil;
+
+	private BlazeUtils() {
+	}
+
+	public static BlazeConfig config() {
+		return config;
+	}
+
+	public static RecordStore records() {
+		return records;
+	}
+
+	static void init() {
+		config = ConfigManager.loadConfig();
+		dev.blazeutils.hud.Theme.applyPalette(config.palette);
+		records = RecordStore.load();
+		if (config.feature("D2")) PRICES.start();
+		var carry = ConfigManager.read(ConfigManager.dataDir().resolve("carry.json"), dev.blazeutils.core.carry.CarryBook.class);
+		if (carry != null) CARRY = carry;
+		TRACKER.addListener(SESSION);
+		TRACKER.addListener(new SlayerTracker.Listener() {
+			@Override
+			public void onQuestStarted(Run run) {
+				SPAWN_ETA.reset();
+				DPS.reset();
+				FORECAST.reset();
+				killEtaMs = -1;
+				correctHits = 0;
+				lastHitsLeft = -1;
+				currentGhost = new dev.blazeutils.core.splits.Ghost();
+			}
+
+			@Override
+			public void onBossSpawned(Run run) {
+				// I8: Fenster blinkt in der Taskleiste, wenn du gerade woanders bist
+				if (config.feature("I8")) dev.blazeutils.mc.WindowAttention.requestIfUnfocused();
+			}
+
+			@Override
+			public void onDemonPhase(Run run, int index, boolean started) {
+				if (!config.feature("B31")) return;
+				if (started) alert("DÄMONEN", 0xFFC084FC, 1_200);
+				else if (run.tier() != null) alert("PHASE " + (index + 2), 0xFFF4F4F5, 1_000);
+			}
+
+			@Override
+			public void onRunFinished(Run run) {
+				// C25: Zeitlimit erkennen – Timer-Tag stand zuletzt auf ≤ 3 s
+				pendingTimerLeft = SCAN.timerSeconds;
+				pendingSummary = run;
+				pendingGhost = currentGhost;
+				pendingAt = now() + SUMMARY_DELAY_MS;
+			}
+
+			@Override
+			public void onSegmentCompleted(Run run, int segment) {
+				if (!run.eligibleForRecords()) return;
+				var rec = records.forTier(run.tier());
+				if (rec.isGold(run.segmentEnds(), segment)) {
+					flash("Bester Abschnitt  " + run.tier().segmentNames().get(segment), 4_000);
+				}
+			}
+		});
+	}
+
+	/** Jeden Client-Tick: verzögerte Run-Auswertung (Drops kommen nach dem Kill). */
+	public static void tick() {
+		if (pendingSummary != null && now() >= pendingAt) {
+			Run run = pendingSummary;
+			pendingSummary = null;
+			java.util.List<String> tips = config.feature("M6") ? coachTips(run) : java.util.List.of();
+			double profit = Double.NaN;
+			if (config.feature("D2") && run.outcome() == Run.Outcome.KILLED && PRICES.known() > 0) {
+				var items = run.drops().stream().map(d -> new dev.blazeutils.core.loot.ProfitCalc.Item(d.item(), d.amount())).toList();
+				double mf = run.drops().stream().mapToDouble(Run.Drop::magicFind).filter(x -> x > 0).average().orElse(-1);
+				var r = dev.blazeutils.core.loot.ProfitCalc.run(run.tier(), items, PRICES::price, config.sellTaxPercent,
+						run.questCost(), mf, config.includeDerelict);
+				profit = r.profit();
+				sessionProfit += profit;
+			}
+			boolean pb = records.add(run, config.ignoreLagRunsForPb);
+			if (!Double.isNaN(profit) && !records.history.isEmpty()) records.history.get(records.history.size() - 1).profit = profit;
+			if (run.outcome() == Run.Outcome.FAILED && run.deaths() == 0 && pendingTimerLeft >= 0 && pendingTimerLeft <= 3 && !records.history.isEmpty()) {
+				records.history.get(records.history.size() - 1).reason = "Zeitlimit";
+			}
+			updateStreaksAndAchievements(run);
+			records.save();
+			Messages.runSummary(run, pb, profit);
+			for (String tip : tips) Messages.info("Tipp: " + tip);
+			if (pb) {
+				flash("Neue Bestzeit T" + run.tier().number + "!", 5_000);
+				if (pendingGhost != null && pendingGhost.length() > 2) {
+					records.ghosts.put(run.tier().name(), pendingGhost.compact());
+					records.save();
+				}
+			}
+		}
+		Run run = TRACKER.current();
+		if (run != null && run.spawnAt() >= 0 && run.lastHp() > 0 && run.maxHp() > 0 && now() - lastGhostSample >= 1_000) {
+			lastGhostSample = now();
+			currentGhost.add(now() - run.spawnAt(), (double) run.lastHp() / run.maxHp());
+		}
+		if (run != shownFor) {
+			SHOWN.clear();
+			shownFor = run;
+		}
+		if (run != null && run.tier() != null && run.maxHp() > 0 && run.lastHp() > 0 && run.tier().hasFirePits() && config.feature("B7")) {
+			double f = (double) run.lastHp() / run.maxHp();
+			if (f <= 0.36 && f > 1.0 / 3.0 && SHOWN.add("pits-soon")) {
+				flash("Fire Pits gleich", 3_000);
+				dev.blazeutils.mc.Sounds.play("info");
+			}
+			if (f <= 1.0 / 3.0 && SHOWN.add("pits")) alert("FIRE PITS!", 0xFFF87171, 2_000);
+		}
+		if (run != null && TRACKER.state() == dev.blazeutils.core.state.SlayerTracker.State.SPAWNING && config.feature("H13")
+				&& SPAWN_ETA.progress() >= 0.9 && SHOWN.add("spawn-soon")) {
+			flash("Boss gleich da", 3_000);
+			dev.blazeutils.mc.Sounds.play("info");
+		}
+		long g = GUMMY.remaining(now());
+		if (g == 0) {
+			GUMMY.clear();
+			flash("Smoldering abgelaufen – neuen Gummy essen", 6_000);
+		}
+	}
+
+	/** M6: Hinweise vor dem Einrechnen (Vergleich mit den bisherigen Bestwerten). */
+	private static java.util.List<String> coachTips(Run run) {
+		if (run.tier() == null || run.outcome() != Run.Outcome.KILLED) return java.util.List.of();
+		double avgWrong = records.history.stream().filter(e -> run.tier().name().equals(e.tier) && "KILLED".equals(e.outcome))
+				.mapToInt(e -> e.wrongHits).average().orElse(Double.NaN);
+		long[] best = records.forTier(run.tier()).bestSegments.clone();
+		return dev.blazeutils.core.coach.Coach.tips(new dev.blazeutils.core.coach.Coach.RunFacts(run.tier(), run.segmentEnds(),
+				run.wrongHits(), run.reducedHits(), run.lag(), avgWrong, best, 0));
+	}
+
+	/** L4/L5: Serien und Erfolge nach jedem Run. */
+	private static void updateStreaksAndAchievements(Run run) {
+		if (run.outcome() == Run.Outcome.KILLED) records.noFailStreak++;
+		else if (run.outcome() == Run.Outcome.FAILED) records.noFailStreak = 0;
+		for (Run.Drop d : run.drops()) {
+			if (dev.blazeutils.core.loot.DropTable.find(d.item()).map(x -> x.chancePercentT4() <= 0.25 && x.chancePercentT4() > 0).orElse(false)) {
+				records.rareDropEver = true;
+			}
+		}
+		if (run.outcome() == Run.Outcome.KILLED && run.tier() != null && records.xpToNext > 0) {
+			records.xpToNext = dev.blazeutils.core.goals.SlayerLevel.afterKill(records.xpToNext, run.tier().slayerXp, config.slayerXpMultiplier);
+		}
+		if (run.outcome() == Run.Outcome.KILLED
+				&& dev.blazeutils.core.goals.SessionGoal.justReached(SESSION.kills() - 1, SESSION.kills(), config.sessionGoal)) {
+			alert("ZIEL ERREICHT", 0xFF4ADE80, 2_500);
+			dev.blazeutils.mc.Sounds.play("rare");
+		}
+		if (SESSION.kills() >= 5) records.bestKillsPerHour = Math.max(records.bestKillsPerHour, SESSION.killsPerHour());
+		if (!config.feature("L4")) return;
+		int total = (int) records.history.stream().filter(e -> "KILLED".equals(e.outcome)).count();
+		int t4 = (int) records.history.stream().filter(e -> "KILLED".equals(e.outcome) && "IV".equals(e.tier)).count();
+		var facts = new dev.blazeutils.core.goals.Achievements.Facts(total, t4, run.wrongHits(), run.outcome() == Run.Outcome.KILLED,
+				run.totalMs(), run.tier() == null ? 0 : run.tier().number, records.noFailStreak, records.rareDropEver, records.bestKillsPerHour);
+		for (var a : dev.blazeutils.core.goals.Achievements.check(facts, records.achievements)) {
+			records.achievements.add(a.id());
+			Messages.info("Erfolg freigeschaltet: " + a.title() + " – " + a.description());
+			flash("Erfolg: " + a.title(), 5_000);
+		}
+	}
+
+	/** Zusätzliche Auswertung einzelner Chat-Ereignisse außerhalb des Trackers. */
+	public static void onChatEvent(ChatParser.ChatEvent e, long now) {
+		if (e.type() == ChatParser.Type.GUMMY_EATEN) GUMMY.add(now, GUMMY_MS);
+		// L1: Slayer-Level aus „Blaze Slayer LVL 7 - Next LVL in … XP!“
+		if (e.type() == ChatParser.Type.SLAYER_LEVEL && e.name().startsWith("Blaze:")) {
+			try {
+				records.slayerLevel = Integer.parseInt(e.name().substring(6));
+				records.xpToNext = e.number();
+			} catch (NumberFormatException ignored) {
+			}
+		}
+		if (e.type() == ChatParser.Type.LEVEL_UP && "Blaze".equals(e.name())) records.slayerLevel = (int) e.number();
+		// E5: Miniboss-Alarm (Zähler läuft im Tracker, Anzeige im Spawn-Element)
+		if (e.type() == ChatParser.Type.MINIBOSS_SPAWNED && config.feature("E5") && TRACKER.current() != null) {
+			alert("MINIBOSS", 0xFFFBBF24, 1_500);
+			if (!e.name().isBlank()) flash(e.name(), 2_500);
+		}
+		// D3: Rare-Drop-Feier mit „nach X Bossen“
+		if (e.type() == ChatParser.Type.DROP && config.feature("D3") && TRACKER.blazeContext(now)) {
+			var drop = dev.blazeutils.core.loot.DropTable.find(e.name());
+			if (drop.isPresent() && drop.get().chancePercentT4() > 0 && drop.get().chancePercentT4() <= 0.25) {
+				int since = 0;
+				for (int i = records.history.size() - 1; i >= 0; i--) {
+					var h = records.history.get(i);
+					if (h.drops.stream().anyMatch(d -> d.endsWith(drop.get().name()))) break;
+					if ("KILLED".equals(h.outcome)) since++;
+				}
+				alert(drop.get().name().toUpperCase(java.util.Locale.ROOT) + "!", 0xFFFACC15, 3_500);
+				flash("nach " + (since + 1) + " Bossen", 5_000);
+			}
+		}
+	}
+
+	/** C21: Rückblick auf gestern beim ersten SkyBlock-Login des Tages. */
+	public static void dailyRecap() {
+		if (!config.feature("C21")) return;
+		String today = java.time.LocalDate.now().toString();
+		if (today.equals(records.lastRecapDay)) return;
+		records.lastRecapDay = today;
+		java.time.LocalDate yesterday = java.time.LocalDate.now().minusDays(1);
+		int kills = 0;
+		long bestT4 = -1;
+		double profit = 0;
+		for (var e : records.history) {
+			var day = java.time.Instant.ofEpochMilli(e.dateMillis).atZone(java.time.ZoneId.systemDefault()).toLocalDate();
+			if (!day.equals(yesterday) || !"KILLED".equals(e.outcome)) continue;
+			kills++;
+			if (e.profit != null) profit += e.profit;
+			if ("IV".equals(e.tier) && e.segmentEnds != null && e.segmentEnds.length > 0) {
+				long t = e.segmentEnds[e.segmentEnds.length - 1];
+				if (t > 0 && (bestT4 < 0 || t < bestT4)) bestT4 = t;
+			}
+		}
+		records.save();
+		if (kills == 0) return;
+		Messages.info("Gestern: " + kills + " Bosse" + (bestT4 > 0 ? " · beste T4 " + dev.blazeutils.core.text.Fmt.time(bestT4) : "")
+				+ (profit != 0 ? " · Profit " + dev.blazeutils.core.text.Fmt.shortNumber(profit, config.germanNumbers) : ""));
+	}
+
+	/** Einmaliger Hinweis pro Run, z. B. Smoldering-Warnung beim Betreten des Gebiets. */
+	public static boolean once(String key) {
+		return SHOWN.add(key);
+	}
+
+	public static void alert(String text, int color, long durationMs) {
+		// Ton nur für echte Warnungen (rot/gelb) und seltene Drops (gold), nicht für Phasen-Banner
+		if (config.feature("I1") && (color == 0xFFFACC15 || color == 0xFFF87171 || color == 0xFFFBBF24)) {
+			dev.blazeutils.mc.Sounds.play(color == 0xFFFACC15 ? "rare" : "warn");
+		}
+		alertText = text;
+		alertColor = color;
+		alertUntil = System.currentTimeMillis() + durationMs;
+	}
+
+	public static void flash(String text, long durationMs) {
+		flashText = text;
+		flashUntil = System.currentTimeMillis() + durationMs;
+	}
+
+	public static void saveAll() {
+		if (config != null) ConfigManager.saveConfig(config);
+		if (records != null) records.save();
+		saveCarry();
+	}
+
+	private static long lastLowHpAlert;
+	private static long lastInvCheck;
+
+	/** Jeden Tick nach dem Entity-Scan. */
+	static void combatTick() {
+		Run run = TRACKER.current();
+		long now = now();
+		var mc = net.minecraft.client.Minecraft.getInstance();
+		// B30: eigene HP niedrig (nur während des eigenen Bosskampfs, max. alle 5 s)
+		if (config.feature("B30") && run != null && TRACKER.state() == SlayerTracker.State.BOSS && mc.player != null
+				&& mc.player.getMaxHealth() > 0 && mc.player.getHealth() / mc.player.getMaxHealth() * 100 < config.lowHpPercent
+				&& now - lastLowHpAlert > 5_000) {
+			lastLowHpAlert = now;
+			alert("WENIG LEBEN", 0xFFF87171, 1_200);
+		}
+		// D14: Inventar voll – Drops würden verloren gehen (einmal pro Quest, Prüfung 1×/s)
+		if (config.feature("D14") && run != null && mc.player != null && now - lastInvCheck > 1_000) {
+			lastInvCheck = now;
+			boolean full = true;
+			for (int i = 0; i < 36 && full; i++) {
+				var st = mc.player.getInventory().getItem(i);
+				if (st == null || st.isEmpty()) full = false;
+			}
+			if (full && once("inventar")) alert("INVENTAR VOLL", 0xFFFBBF24, 2_000);
+		}
+		boolean fighting = run != null && TRACKER.state() == SlayerTracker.State.BOSS && SCAN.bossFound && SCAN.bossHp >= 0;
+		if (!fighting || run.inDemonPhase()) {
+			DPS.pause();
+			lastHitsLeft = -1;
+			if (!fighting) killEtaMs = -1;
+			return;
+		}
+		DPS.sample(now, SCAN.bossHp);
+		// B33: richtige Treffer = der ♨-Zähler sinkt bei gleichem Attunement
+		if (SCAN.hitsLeft >= 0) {
+			if (lastHitsLeft > SCAN.hitsLeft && SCAN.attunement == lastAtt) correctHits += lastHitsLeft - SCAN.hitsLeft;
+			else if (lastHitsLeft >= 0 && SCAN.attunement != lastAtt) correctHits++;   // letzter Treffer hat gewechselt
+			lastHitsLeft = SCAN.hitsLeft;
+			lastAtt = SCAN.attunement;
+		}
+		// B15: Rest-HP ÷ DPS + Ø-Dauer der noch kommenden Dämonenphasen
+		int seg = run.currentSegment();
+		long pending = 0;
+		if (run.tier() != null && seg >= 0) {
+			java.util.List<long[]> hist = new java.util.ArrayList<>();
+			for (var e : records.history) if (run.tier().name().equals(e.tier)) hist.add(e.segmentEnds);
+			int[] demonIdx = run.tier().number <= 2 ? new int[]{2} : new int[]{2, 4};
+			for (int d : demonIdx) if (d > seg) pending += dev.blazeutils.core.stats.KillForecast.averageSegmentMs(hist, d, 8_000);
+		}
+		long fightMs = run.spawnAt() >= 0 ? now - run.spawnAt() : 0;
+		killEtaMs = FORECAST.update(now, fightMs, dev.blazeutils.core.stats.KillForecast.raw(SCAN.bossHp, DPS.dps(now), pending));
+	}
+
+	public static void saveCarry() {
+		ConfigManager.save(ConfigManager.dataDir().resolve("carry.json"), CARRY);
+	}
+
+	/** Monotone Uhr in ms für alle Zeitmessungen (A20). */
+	public static long now() {
+		return System.nanoTime() / 1_000_000L;
+	}
+}

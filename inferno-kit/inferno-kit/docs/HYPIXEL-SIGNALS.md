@@ -5,7 +5,7 @@ Alle Texte und Formate, an denen der Mod Spielzustände erkennt. Quellen sind di
 **Status:**
 - ✅ **belegt** – in mindestens einem aktuellen Mod-Quelltext als echtes Beispiel/Test vorhanden
 - 🟨 **wahrscheinlich** – aus Code abgeleitet, aber ohne konkretes Textbeispiel
-- ❓ **unbekannt** – Vermutung, per `/inferno dump` im Spiel prüfen
+- ❓ **unbekannt** – Vermutung, per `/blazeutils dump` im Spiel prüfen
 
 Quellen-Kürzel: **SH** = SkyHanni (`hannibal002/SkyHanni`), **SB** = Skyblocker (`SkyblockerMod/Skyblocker`, MC 26.3), **NF** = NoFrills (`WhatYouThing/NoFrills`, **MC 26.2**), **KS** = Kaiser's Slayers (`Kaiserlingo/Kaisers-Slayers`, **MC 26.2**, JUnit-Tests mit echten Beispielen), **BO** = BlazeOverlay (`catxna/BlazeOverlay`, MC 26.3, reiner Blaze-Mod).
 

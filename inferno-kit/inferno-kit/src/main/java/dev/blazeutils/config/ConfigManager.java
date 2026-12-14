@@ -1,0 +1,95 @@
+package dev.blazeutils.config;
+
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import dev.blazeutils.BlazeUtils;
+import net.fabricmc.loader.api.FabricLoader;
+
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.AtomicMoveNotSupportedException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
+
+/**
+ * Lädt/speichert JSON-Dateien unter config/ (A11, P4). Schreiben immer über Temp-Datei + atomares Umbenennen.
+ * Kaputte Dateien werden als *.broken gesichert und durch Standardwerte ersetzt – das Spiel crasht nie.
+ */
+public final class ConfigManager {
+	public static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
+
+	private ConfigManager() {
+	}
+
+	public static Path configDir() {
+		return FabricLoader.getInstance().getConfigDir();
+	}
+
+	/** Eigener Ordner config/blazeutils/ (Runs, Drops, Dumps, Exporte). */
+	public static Path dataDir() {
+		Path p = configDir().resolve("blazeutils");
+		try {
+			Files.createDirectories(p);
+		} catch (IOException e) {
+			BlazeUtils.LOG.warn("Konnte {} nicht anlegen", p, e);
+		}
+		return p;
+	}
+
+	public static BlazeConfig loadConfig() {
+		Path file = configDir().resolve("blazeutils.json");
+		BlazeConfig cfg = read(file, BlazeConfig.class);
+		if (cfg == null) {
+			cfg = BlazeConfig.defaults();
+			save(file, cfg);
+		}
+		migrate(cfg);
+		if (cfg.chat == null) cfg.chat = dev.blazeutils.core.chat.ChatFilterSettings.defaults();
+		// Neue Chat-Gruppen aus Updates ergänzen, ohne Nutzer-Einstellungen zu überschreiben
+		dev.blazeutils.core.chat.ChatFilterSettings.defaults().hide.forEach(cfg.chat.hide::putIfAbsent);
+		if (cfg.splitCompare == null) cfg.splitCompare = dev.blazeutils.core.splits.SplitCompare.Mode.PB;
+		cfg.splitsLayout = Math.floorMod(cfg.splitsLayout, 3);
+		if (cfg.checklistItems == null) cfg.checklistItems = new java.util.ArrayList<>();
+		return cfg;
+	}
+
+	public static void saveConfig(BlazeConfig cfg) {
+		save(configDir().resolve("blazeutils.json"), cfg);
+	}
+
+	/** Migrationsschritte je Schema-Version (A11). */
+	static void migrate(BlazeConfig cfg) {
+		// Version 1 ist die erste – künftige Schritte hier: if (cfg.schemaVersion < 2) { … cfg.schemaVersion = 2; }
+		cfg.schemaVersion = BlazeConfig.CURRENT_SCHEMA;
+	}
+
+	public static <T> T read(Path file, Class<T> type) {
+		if (!Files.exists(file)) return null;
+		try {
+			return GSON.fromJson(Files.readString(file, StandardCharsets.UTF_8), type);
+		} catch (Exception e) {
+			BlazeUtils.LOG.warn("Datei {} ist beschädigt – wird gesichert und neu angelegt", file, e);
+			try {
+				Files.copy(file, file.resolveSibling(file.getFileName() + ".broken"), StandardCopyOption.REPLACE_EXISTING);
+			} catch (IOException ignored) {
+			}
+			return null;
+		}
+	}
+
+	public static void save(Path file, Object data) {
+		try {
+			Files.createDirectories(file.getParent());
+			Path tmp = file.resolveSibling(file.getFileName() + ".tmp");
+			Files.writeString(tmp, GSON.toJson(data), StandardCharsets.UTF_8);
+			try {
+				Files.move(tmp, file, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+			} catch (AtomicMoveNotSupportedException e) {
+				Files.move(tmp, file, StandardCopyOption.REPLACE_EXISTING);
+			}
+		} catch (IOException e) {
+			BlazeUtils.LOG.warn("Konnte {} nicht speichern", file, e);
+		}
+	}
+}

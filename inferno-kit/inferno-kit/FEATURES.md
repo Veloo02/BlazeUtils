@@ -1,4 +1,4 @@
-# Inferno Kit – Feature-Katalog
+# BlazeUtils – Feature-Katalog
 
 > **Umsetzungsstand (14.12.2026 abends):** rund 90 Features sind schon im Code – Liste in `CLAUDE.md` → „Schon umgesetzte Features“. Alles andere ist offen.
 
@@ -91,8 +91,8 @@ Nach jedem Meilenstein: `./gradlew build` grün, Nutzer testet im Spiel, Muster 
 ---
 
 ## Datenablage
-- `config/infernokit.json` – Einstellungen + Muster
-- `config/infernokit/runs.json` – Runs, PBs, beste Abschnitte (mit Schema-Version für spätere Migration)
-- `config/infernokit/drops.json` – Drop-Log
-- `config/infernokit/dumps/`, `export/`, `screenshots/`
+- `config/blazeutils.json` – Einstellungen + Muster
+- `config/blazeutils/runs.json` – Runs, PBs, beste Abschnitte (mit Schema-Version für spätere Migration)
+- `config/blazeutils/drops.json` – Drop-Log
+- `config/blazeutils/dumps/`, `export/`, `screenshots/`
 - Speichern beim Run-Ende und beim Beenden des Spiels; Schreiben über temporäre Datei + Umbenennen, damit nichts kaputtgeht.

@@ -1,6 +1,6 @@
 # C – Zeit & Leistung
 
-Teil des Feature-Katalogs von Inferno Kit · Übersicht: `FEATURES.md` · Signale `Sx`: `docs/HYPIXEL-SIGNALS.md`
+Teil des Feature-Katalogs von BlazeUtils · Übersicht: `FEATURES.md` · Signale `Sx`: `docs/HYPIXEL-SIGNALS.md`
 
 
 ### C1 · Inferno Splits ⭐ 🟢 P1 (Herzstück)
@@ -29,10 +29,10 @@ Zeit 2:01.9       Sum of Best 2:55.0
 - Fehlt die HP-Erkennung: Boss-Abschnitte werden zu „Boss“ zusammengefasst, Run zählt trotzdem.
 - PB nur bei vollständigen, erfolgreichen Runs. Optional getrennte PB mit/ohne Spawnphase (manche wollen nur Killzeit).
 - Gespeichert pro Tier (`runs.json`): PB-Splits, beste Abschnitte, letzte 500 Runs.
-- Befehle: `/inferno splits`, `/inferno pb <tier>`, `/inferno pb reset <tier>` (mit Bestätigung).
+- Befehle: `/blazeutils splits`, `/blazeutils pb <tier>`, `/blazeutils pb reset <tier>` (mit Bestätigung).
 
 ### C2 · Zeitverlust-Analyse ⭐ 🟢 P2
-`/inferno analyse [tier] [anzahl]` – für die letzten N Runs (Standard 20) pro Abschnitt: Ø, Bestwert, Streuung, und **„größter Hebel“** = Abschnitt mit dem größten Abstand Ø ↔ Bestwert.
+`/blazeutils analyse [tier] [anzahl]` – für die letzten N Runs (Standard 20) pro Abschnitt: Ø, Bestwert, Streuung, und **„größter Hebel“** = Abschnitt mit dem größten Abstand Ø ↔ Bestwert.
 ```
 T4 – letzte 20 Runs  (Ø 3:21.4 · PB 3:05.8 · Sum of Best 2:55.0)
 Spawn      Ø 0:52  Best 0:41  ±6s
@@ -45,7 +45,7 @@ Falsche Treffer: Ø 6,2 pro Run (Phase 2: 4,1)
 Ab 3 Runs nutzbar; kombiniert mit C5.
 
 ### C3 · Session-Tracker 🟢 P1
-Kompaktes Panel: Bosse (✔/✘), Bosse/h, Ø Kill, Ø Spawn, Ø Quest gesamt, Slayer-XP gesamt + XP/h (mit Mayor-Bonus S36), Dauer. Pausiert automatisch nach 5 min ohne Quest. `/inferno session reset`.
+Kompaktes Panel: Bosse (✔/✘), Bosse/h, Ø Kill, Ø Spawn, Ø Quest gesamt, Slayer-XP gesamt + XP/h (mit Mayor-Bonus S36), Dauer. Pausiert automatisch nach 5 min ohne Quest. `/blazeutils session reset`.
 
 ### C4 · Spawn-Fortschritt & ETA ⭐ 🟢 P2
 **Quelle:** S15 (`(1,234/28k) Combat XP`).
@@ -60,11 +60,11 @@ Zählt pro Run und pro Abschnitt, wie oft man mit falschem Attunement geschlagen
 „LVL 7 → 8: noch 81.500 XP = 163 T4-Bosse ≈ 9,4 h bei deinem Tempo“.
 
 ### C7 · Langzeit-Statistik & CSV-Export ⭐ 🟢 P2
-- `/inferno stats [tier]`: Anzahl Runs, PB, Median, Ø der letzten 7 Tage pro Tag, Erfolgsquote.
-- `/inferno export` → `config/infernokit/export/runs-<datum>.csv` (Datum, Tier, Gesamtzeit, alle Abschnitte, falsche Treffer, Drops, Profit) – öffnet direkt in Excel/LibreOffice.
+- `/blazeutils stats [tier]`: Anzahl Runs, PB, Median, Ø der letzten 7 Tage pro Tag, Erfolgsquote.
+- `/blazeutils export` → `config/blazeutils/export/runs-<datum>.csv` (Datum, Tier, Gesamtzeit, alle Abschnitte, falsche Treffer, Drops, Profit) – öffnet direkt in Excel/LibreOffice.
 
 ### C8 · Session-Abschlusskarte ⭐ 🟢 P3
-Beim Session-Ende (manuell oder nach Pause) eine schöne Zusammenfassung im Chat bzw. als Bildschirm-Overlay: Bosse, Bosse/h, beste Zeit, neue PBs, Profit, bester Drop. Optional als Bild in `config/infernokit/screenshots/` (Minecraft-Screenshot-Funktion).
+Beim Session-Ende (manuell oder nach Pause) eine schöne Zusammenfassung im Chat bzw. als Bildschirm-Overlay: Bosse, Bosse/h, beste Zeit, neue PBs, Profit, bester Drop. Optional als Bild in `config/blazeutils/screenshots/` (Minecraft-Screenshot-Funktion).
 
 ---
 
@@ -77,7 +77,7 @@ Beim Session-Ende (manuell oder nach Pause) eine schöne Zusammenfassung im Chat
 - **Detail** (alle Abschnitte), **Kompakt** (aktueller Abschnitt + Gesamt + Δ), **Mini** (eine Zeile `2:01.9 +1.2`).
 
 ### C11 · Run-Historie-Bildschirm ⭐ 🟢 P2
-- `/inferno runs` öffnet eine Liste aller Runs (Filter: Tier, Zeitraum, nur PB, nur Fails, Setup-Tag).
+- `/blazeutils runs` öffnet eine Liste aller Runs (Filter: Tier, Zeitraum, nur PB, nur Fails, Setup-Tag).
 - Klick → Detail: Splits mit Δ zur damaligen PB, Zeitleiste (B35), DPS-Diagramm (C30), Drops, falsche Treffer, Pillar-Statistik, Notiz (F8).
 - Mockup-Vorlage: `docs/mockups/statistik.png` (falls vorhanden), sonst Design-Regeln aus DESIGN.md.
 
@@ -92,7 +92,7 @@ Beim Session-Ende (manuell oder nach Pause) eine schöne Zusammenfassung im Chat
 - Pro Tier eine Wunschzeit (z. B. T4 2:45). Fortschritt „noch 13,4 s bis zum Ziel“, Toast beim Erreichen; danach Vorschlag für ein neues Ziel (PB − 3 %).
 
 ### C15 · PB-Feier 🟢 P3
-- Neue PB → Toast (gold), optional Ton und automatischer Screenshot (lokal, `config/infernokit/screenshots/`).
+- Neue PB → Toast (gold), optional Ton und automatischer Screenshot (lokal, `config/blazeutils/screenshots/`).
 
 ### C16 · Lag-Erkennung ⭐ 🟢 P2
 - Vergleicht den Fortschritt der Weltzeit (vom Server, nur gelesen) mit der lokalen Uhr → geschätzte Server-TPS je Sekunde.
@@ -114,7 +114,7 @@ Beim Session-Ende (manuell oder nach Pause) eine schöne Zusammenfassung im Chat
 - Beim ersten SkyBlock-Login des Tages eine Mod-Chatzeile: „Gestern: 54 Bosse · beste T4 2:51.3 · 18,4M Profit“. Klick → Statistik.
 
 ### C22 · Setup-Tags ⭐ 🟢 P3
-- Runs mit Etiketten versehen (`/inferno tag Phoenix`) – gilt für alle folgenden Runs bis zur Änderung. Statistik nach Tag filtern → „mit Phoenix 6 s schneller“.
+- Runs mit Etiketten versehen (`/blazeutils tag Phoenix`) – gilt für alle folgenden Runs bis zur Änderung. Statistik nach Tag filtern → „mit Phoenix 6 s schneller“.
 
 ### C23 · Konsistenz-Wert ⭐ 🟢 P3
 - 0–100 aus der Streuung der letzten 20 Runs (100 = jeder Run gleich schnell). Anzeige im Dashboard mit Verlauf.

@@ -9,4 +9,4 @@ pluginManagement {
 	}
 }
 
-rootProject.name = 'inferno-kit'
+rootProject.name = 'blazeutils'

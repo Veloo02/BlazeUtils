@@ -1,4 +1,4 @@
-# Inferno Kit – Blaze-Slayer-Mod (in Arbeit)
+# BlazeUtils – Blaze-Slayer-Mod (in Arbeit)
 
 Fabric-Mod für **Minecraft 26.2**, komplett auf den **Blaze Slayer (Inferno Demonlord)** auf Hypixel SkyBlock ausgerichtet.
 Enthält: kompletten Bauplan (284 Features), Design + Mockups und einen ersten Code-Stand (getestete Logik + Minecraft-Teil, der noch einmal echt gebaut werden muss).

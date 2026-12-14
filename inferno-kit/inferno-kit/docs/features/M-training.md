@@ -1,6 +1,6 @@
 # M – Training & Lernen
 
-Teil des Feature-Katalogs von Inferno Kit · Übersicht: `FEATURES.md` · Signale `Sx`: `docs/HYPIXEL-SIGNALS.md`
+Teil des Feature-Katalogs von BlazeUtils · Übersicht: `FEATURES.md` · Signale `Sx`: `docs/HYPIXEL-SIGNALS.md`
 
 Alles hier läuft entweder offline in eigenen Bildschirmen oder erklärt nur – keine Spielaktion wird ausgeführt.
 
@@ -30,7 +30,7 @@ Alles hier läuft entweder offline in eigenen Bildschirmen oder erklärt nur –
 - Begriffe kurz erklärt: Attunement, Hellion Shield, Demonsplit, Quazii, Typhoeus, Derelict Ashe, RNG Meter, Magic Find …
 
 ### M9 · Wiki-Links 🟢 P3
-- `/inferno wiki <begriff>` schreibt einen klickbaren Link in den Chat; der Browser öffnet sich erst nach Klick (Minecraft fragt nach).
+- `/blazeutils wiki <begriff>` schreibt einen klickbaren Link in den Chat; der Browser öffnet sich erst nach Klick (Minecraft fragt nach).
 
 ### M10 · Neuling-Modus 🟢 P3
 - Zusätzliche Erklärzeilen in den Panels („AURIC = Firedust-Linie“), automatisch aus nach 25 Runs (abschaltbar).

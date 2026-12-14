@@ -1,6 +1,6 @@
 # H – Spawnphase & Minibosses
 
-Teil des Feature-Katalogs von Inferno Kit · Übersicht: `FEATURES.md` · Signale `Sx`: `docs/HYPIXEL-SIGNALS.md`
+Teil des Feature-Katalogs von BlazeUtils · Übersicht: `FEATURES.md` · Signale `Sx`: `docs/HYPIXEL-SIGNALS.md`
 
 Die Spawnphase (Combat XP sammeln, bis der Boss kommt) macht oft 25–35 % der Zeit aus – hier liegt viel Optimierungspotenzial.
 

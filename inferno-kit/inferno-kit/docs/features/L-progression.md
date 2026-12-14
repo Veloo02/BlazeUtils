@@ -1,6 +1,6 @@
 # L – Progression & Ziele
 
-Teil des Feature-Katalogs von Inferno Kit · Übersicht: `FEATURES.md` · Signale `Sx`: `docs/HYPIXEL-SIGNALS.md`
+Teil des Feature-Katalogs von BlazeUtils · Übersicht: `FEATURES.md` · Signale `Sx`: `docs/HYPIXEL-SIGNALS.md`
 
 ### L1 · Slayer-Level-Panel 🟢 P2
 - Blaze-Slayer-Level und XP bis zum nächsten Level aus S26/S27, Balken, Bosse bis Level-Up je Tier.

@@ -1,6 +1,6 @@
 # B – Kampf
 
-Teil des Feature-Katalogs von Inferno Kit · Übersicht: `FEATURES.md` · Signale `Sx`: `docs/HYPIXEL-SIGNALS.md`
+Teil des Feature-Katalogs von BlazeUtils · Übersicht: `FEATURES.md` · Signale `Sx`: `docs/HYPIXEL-SIGNALS.md`
 
 
 ### B1 · Attunement XL + Vorschau ⭐ 🟢 P1
@@ -124,7 +124,7 @@ Boss/Dämonen in Attunement-Farbe tönen – **nur wenn sichtbar, niemals durch 
 - Wenn die Säule rechnerisch nicht mehr zu schaffen ist (Resttreffer ÷ eigene Ø-Trefferrate > Restzeit) → Hinweis „Nicht zu schaffen – Wither Cloak / Mithril Coat!“. Nur Hinweis, keine Aktion.
 
 ### B26 · Fire-Pits-Grubenwarnung 🟢 P3 (Forschung)
-- Jede Grube hat 1,5 s Vorwarnung. Wie sie sichtbar wird (Partikel, Blöcke, Entities), ist unbekannt (❓) → per `/inferno log` während Phase 3 bei T3/T4 aufzeichnen, dann entscheiden. Nur umsetzen, wenn die Vorwarnung ohnehin sichtbar ist.
+- Jede Grube hat 1,5 s Vorwarnung. Wie sie sichtbar wird (Partikel, Blöcke, Entities), ist unbekannt (❓) → per `/blazeutils log` während Phase 3 bei T3/T4 aufzeichnen, dann entscheiden. Nur umsetzen, wenn die Vorwarnung ohnehin sichtbar ist.
 
 ### B27 · ROFLcopter-Warnung 🟢 P3 (Forschung)
 - Quazii-Strahl ab T3 (1.500–2.000 True Damage, heilt Quazii). Erkennung ❓ – erst nach Dump. Ziel: kurzer Hinweis „ROFLcopter!“ + Zähler, wie oft er Quazii geheilt hat.

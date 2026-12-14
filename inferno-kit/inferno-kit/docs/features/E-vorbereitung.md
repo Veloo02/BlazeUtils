@@ -1,6 +1,6 @@
 # E – Vorbereitung
 
-Teil des Feature-Katalogs von Inferno Kit · Übersicht: `FEATURES.md` · Signale `Sx`: `docs/HYPIXEL-SIGNALS.md`
+Teil des Feature-Katalogs von BlazeUtils · Übersicht: `FEATURES.md` · Signale `Sx`: `docs/HYPIXEL-SIGNALS.md`
 
 
 ### E1 · Vorbereitungs-Checkliste ⭐ 🟢 P2

@@ -1,6 +1,6 @@
 # O – Barrierefreiheit
 
-Teil des Feature-Katalogs von Inferno Kit · Übersicht: `FEATURES.md` · Signale `Sx`: `docs/HYPIXEL-SIGNALS.md`
+Teil des Feature-Katalogs von BlazeUtils · Übersicht: `FEATURES.md` · Signale `Sx`: `docs/HYPIXEL-SIGNALS.md`
 
 ### O1 · Farbenblind-Modi ⭐ 🟢 P2
 - Attunements zusätzlich mit Buchstaben und Muster: **A** ▤ Ashen, **S** ○ Spirit, **C** ◆ Crystal, **U** ★ Auric (DESIGN.md). Gut/Schlecht zusätzlich mit ▲/▼ statt nur Grün/Rot. Vorlagen für Protanopie, Deuteranopie, Tritanopie.

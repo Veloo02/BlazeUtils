@@ -1,6 +1,6 @@
 # K – Wirtschaft & Markt
 
-Teil des Feature-Katalogs von Inferno Kit · Übersicht: `FEATURES.md` · Signale `Sx`: `docs/HYPIXEL-SIGNALS.md`
+Teil des Feature-Katalogs von BlazeUtils · Übersicht: `FEATURES.md` · Signale `Sx`: `docs/HYPIXEL-SIGNALS.md`
 
 Preise kommen asynchron aus öffentlichen Quellen (Hypixel-Bazaar-API, Lowest-BIN von Moulberry bzw. `lb.tricked.pro`, Item-Namen über die Hypixel-Items-API – Vorbild BlazeOverlay). Keine Minecraft-Server-Kommunikation.
 

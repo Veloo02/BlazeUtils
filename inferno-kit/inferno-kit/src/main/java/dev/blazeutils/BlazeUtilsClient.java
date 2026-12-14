@@ -1,0 +1,148 @@
+package dev.blazeutils;
+
+import com.mojang.blaze3d.platform.InputConstants;
+import dev.blazeutils.command.BlazeCommand;
+import dev.blazeutils.core.parse.SidebarParser;
+import dev.blazeutils.gui.SettingsScreen;
+import dev.blazeutils.hud.HudRenderer;
+import dev.blazeutils.mc.ChatHook;
+import dev.blazeutils.mc.EntityScanner;
+import dev.blazeutils.mc.SidebarReader;
+import dev.blazeutils.mc.Simulation;
+import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.resources.Identifier;
+
+import java.util.List;
+import java.util.Optional;
+
+/**
+ * Einstiegspunkt. Registriert Events, HUD, Tasten und Befehle. Alles läuft im Client-Thread.
+ * API-Aufrufe nach dem Vorbild von Kaiser's Slayers und NoFrills (beide MC 26.2).
+ */
+public class BlazeUtilsClient implements ClientModInitializer {
+	private static final int SIDEBAR_INTERVAL_TICKS = 10;
+	private static final EntityScanner SCANNER = new EntityScanner();
+	private static Screen pendingScreen;
+	private static KeyMapping menuKey;
+	private static KeyMapping hudKey;
+	private static KeyMapping chatKey;
+	private static KeyMapping compareKey;
+	private static KeyMapping editorKey;
+	private static int tick;
+	private static Optional<String> lastServerId = Optional.empty();
+
+	public static Identifier id(String path) {
+		return Identifier.fromNamespaceAndPath(BlazeUtils.MOD_ID, path);
+	}
+
+	/** Bildschirm im nächsten Tick öffnen (sonst schließt der Chat ihn sofort wieder). */
+	public static void open(Screen screen) {
+		pendingScreen = screen;
+	}
+
+	@Override
+	public void onInitializeClient() {
+		BlazeUtils.init();
+
+		KeyMapping.Category category = KeyMapping.Category.register(id("main"));
+		menuKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
+				"key.blazeutils.menu", InputConstants.Type.KEYSYM, 73 /* I */, category));
+		hudKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
+				"key.blazeutils.toggle_hud", InputConstants.Type.KEYSYM, InputConstants.UNKNOWN.getValue(), category));
+		chatKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
+				"key.blazeutils.toggle_chatfilter", InputConstants.Type.KEYSYM, InputConstants.UNKNOWN.getValue(), category));
+		compareKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
+				"key.blazeutils.split_compare", InputConstants.Type.KEYSYM, InputConstants.UNKNOWN.getValue(), category));
+		editorKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
+				"key.blazeutils.hud_editor", InputConstants.Type.KEYSYM, InputConstants.UNKNOWN.getValue(), category));
+
+		HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, id("hud"), HudRenderer::render);
+		ChatHook.register();
+		dev.blazeutils.mc.Tooltips.register();
+		dev.blazeutils.mc.PauseMenuButton.register();
+
+		ClientTickEvents.END_CLIENT_TICK.register(BlazeUtilsClient::onTick);
+		ClientCommandRegistrationCallback.EVENT.register((dispatcher, buildContext) -> BlazeCommand.register(dispatcher));
+		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
+			BlazeUtils.TRACKER.onLobbyChange(BlazeUtils.now());
+			SCANNER.reset();
+			BlazeUtils.saveAll();
+		});
+		ClientLifecycleEvents.CLIENT_STOPPING.register(client -> BlazeUtils.saveAll());
+		BlazeUtils.LOG.info("BlazeUtils geladen");
+	}
+
+	private static void onTick(Minecraft mc) {
+		if (pendingScreen != null) {
+			Screen s = pendingScreen;
+			pendingScreen = null;
+			mc.gui.setScreen(s);
+		}
+		while (menuKey.consumeClick()) open(new SettingsScreen());
+		while (hudKey.consumeClick()) BlazeUtils.config().hudEnabled = !BlazeUtils.config().hudEnabled;
+		while (compareKey.consumeClick()) {
+			var cfg = BlazeUtils.config();
+			cfg.splitCompare = cfg.splitCompare.next();
+			BlazeUtils.flash("Splits: Vergleich mit " + cfg.splitCompare.label, 2_000);
+			dev.blazeutils.config.ConfigManager.saveConfig(cfg);
+		}
+		while (editorKey.consumeClick()) open(new dev.blazeutils.gui.HudEditorScreen(null));
+		while (chatKey.consumeClick()) {
+			var chat = BlazeUtils.config().chat;
+			chat.enabled = !chat.enabled;
+			Messages.info("Chat-Filter " + (chat.enabled ? "an" : "aus"));
+		}
+		if (mc.level == null || mc.player == null) return;
+
+		BlazeUtils.tick();
+		Simulation.tick();
+		if (Simulation.active()) return; // echte Signale während der Simulation ignorieren
+
+		if (tick % 20 == 0 && mc.level != null) {
+			long now = BlazeUtils.now();
+			BlazeUtils.LAG.sample(now, mc.level.getGameTime());
+			var run = BlazeUtils.TRACKER.current();
+			if (run != null && BlazeUtils.config().feature("C16") && BlazeUtils.TRACKER.state() == dev.blazeutils.core.state.SlayerTracker.State.BOSS
+					&& BlazeUtils.LAG.lagging()) {
+				run.markLag();
+			}
+		}
+		if (++tick % SIDEBAR_INTERVAL_TICKS == 0) {
+			try {
+				List<String> lines = SidebarReader.rawLines(mc);
+				if (SidebarReader.onSkyBlock(mc)) {
+					BlazeUtils.dailyRecap();
+					SidebarParser.SidebarInfo info = SidebarParser.parse(lines);
+					long now = BlazeUtils.now();
+					if (info.serverId().isPresent() && lastServerId.isPresent() && !info.serverId().equals(lastServerId)) {
+						BlazeUtils.TRACKER.onLobbyChange(now); // A8
+					}
+					if (info.serverId().isPresent()) lastServerId = info.serverId();
+					BlazeUtils.TRACKER.onSidebar(info, now);
+					// E15: Blaze-Gebiet ohne Smoldering
+					if (BlazeUtils.config().feature("E15") && info.area().map(SidebarParser::isBlazeArea).orElse(false)
+							&& !BlazeUtils.GUMMY.active(now) && BlazeUtils.TRACKER.current() != null && BlazeUtils.once("smoldering")) {
+						BlazeUtils.alert("Kein Smoldering!", 0xFFFBBF24, 2_500);
+					}
+					if (info.isBlazeQuest() && info.state() == SidebarParser.QuestState.SPAWNING) {
+						BlazeUtils.SPAWN_ETA.add(now, info.xpCurrent(), info.xpMax());
+					}
+				}
+			} catch (Exception e) {
+				BlazeUtils.LOG.warn("Sidebar konnte nicht gelesen werden", e);
+			}
+		}
+		SCANNER.tick(mc);
+		BlazeUtils.combatTick();
+	}
+}

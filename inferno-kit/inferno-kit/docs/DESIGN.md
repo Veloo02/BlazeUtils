@@ -1,6 +1,6 @@
 # Design-System „Obsidian“
 
-Cleanes, schwarzes Design für alle Oberflächen von Inferno Kit: HUD-Panels, Warnungen, Menü, HUD-Editor, Statistik-Bildschirme.
+Cleanes, schwarzes Design für alle Oberflächen von BlazeUtils: HUD-Panels, Warnungen, Menü, HUD-Editor, Statistik-Bildschirme.
 Mockups: `docs/mockups/` (gerendert mit einer Ersatz-Pixelschrift – im Spiel wird die Minecraft-Schrift benutzt).
 
 ## 0 · Entscheidung des Nutzers (14.12.2026) – gilt vor allem anderen
@@ -185,7 +185,7 @@ Eingabefeld/Suche (bg.input, Fokus = 1 px accent), Dropdown, Farbwähler (Vorgab
 - Nie schneller als 3 Hz blinken.
 
 ## 7 · HUD-Standardlayout
-Minecraft belegt: Boss-Leisten oben Mitte, Statuseffekte oben rechts, Sidebar rechts Mitte, Chat unten links, Hotbar + Actionbar unten Mitte. Inferno Kit nutzt die freien Flächen:
+Minecraft belegt: Boss-Leisten oben Mitte, Statuseffekte oben rechts, Sidebar rechts Mitte, Chat unten links, Hotbar + Actionbar unten Mitte. BlazeUtils nutzt die freien Flächen:
 ```
 ┌──────────────────────────────────────────────────────────────────────┐
 │ [SPLITS]                 (Boss-Leisten)                     (Effekte)│
@@ -216,7 +216,7 @@ Minecraft belegt: Boss-Leisten oben Mitte, Statuseffekte oben rechts, Sidebar re
 
 ## 8 · Menü
 - Vollbild, `bg.base` über der abgedunkelten Spielwelt.
-- **Kopfzeile (24 px):** links Wortmarke `INFERNO` (accent) `KIT` (primary), Mitte Suchfeld (filtert alle Features nach Name/Beschreibung), rechts Version + „HUD bearbeiten“.
+- **Kopfzeile (24 px):** links Wortmarke `BLAZE` (accent) `UTILS` (primary), Mitte Suchfeld (filtert alle Features nach Name/Beschreibung), rechts Version + „HUD bearbeiten“.
 - **Seitenleiste (128 px):** Kategorien mit Icon: Übersicht · Kampf · Splits & Zeiten · Loot & Drops · Profit · Chat-Filter · Spawnphase · Vorbereitung · Party & Carry · Ziele · Training · Alerts & Sounds · Oberfläche · Barrierefreiheit · Daten & Export · Entwickler. Aktive Kategorie: `bg.raised` + 2-px-Akzentstreifen links.
 - **Inhalt:** Feature-Karten, ab 860 px Breite zweispaltig. Oben in jeder Kategorie: „Alle an“ / „Alle aus“ / „Standard“.
 - **Übersicht-Seite (Dashboard):** aktuelle Session (Bosse, Bosse/h, Profit), PB je Tier, letzte 5 Runs, Schnellschalter (Chat-Filter, Sounds, Fokus-Modus).
@@ -224,7 +224,7 @@ Minecraft belegt: Boss-Leisten oben Mitte, Statuseffekte oben rechts, Sidebar re
 - Jede Karte zeigt die **Ampel** (🟢/🟡) und hat im Tooltip „Warum ist das erlaubt?“ (ein Satz).
 
 ## 9 · Icons
-- Eigener 8×8-Pixel-Icon-Atlas (`assets/infernokit/textures/gui/icons.png`), weiß, beim Zeichnen eingefärbt.
+- Eigener 8×8-Pixel-Icon-Atlas (`assets/blazeutils/textures/gui/icons.png`), weiß, beim Zeichnen eingefärbt.
 - Benötigt: Flamme (Marke), Schwert (Kampf), Uhr (Zeiten), Truhe (Loot), Münze (Profit), Sprechblase (Chat), Blaze-Kopf (Spawnphase), Rucksack (Vorbereitung), Personen (Party), Fahne (Ziele), Hantel (Training), Glocke (Alerts), Pinsel (Oberfläche), Auge (Barrierefreiheit), Diskette (Daten), Schraubenschlüssel (Entwickler), ✔, ✖, ⚠, Pfeile, Schloss, Stern, Säule (Pillar), Schild (Hellion), Totenkopf (Boss).
 - Unicode-Zeichen (♨ ❤ ✔ ✖ ★) nur, wo sie nachweislich in der Minecraft-Schrift vorhanden sind; im Zweifel Atlas.
 

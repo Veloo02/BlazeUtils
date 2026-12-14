@@ -4,7 +4,7 @@ plugins {
 }
 
 base {
-	archivesName = 'inferno-kit'
+	archivesName = 'blazeutils'
 }
 
 dependencies {
@@ -12,7 +12,7 @@ dependencies {
 	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
 	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
 
-	// Der Kern (dev.infernokit.core) hat keine Minecraft-Imports und wird mit JUnit getestet
+	// Der Kern (dev.blazeutils.core) hat keine Minecraft-Imports und wird mit JUnit getestet
 	testImplementation platform('org.junit:junit-bom:5.11.4')
 	testImplementation 'org.junit.jupiter:junit-jupiter'
 	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'

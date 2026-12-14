@@ -1,6 +1,6 @@
 # G – Chat-Filter
 
-Teil des Feature-Katalogs von Inferno Kit · Übersicht: `FEATURES.md` · Signale `Sx`: `docs/HYPIXEL-SIGNALS.md`
+Teil des Feature-Katalogs von BlazeUtils · Übersicht: `FEATURES.md` · Signale `Sx`: `docs/HYPIXEL-SIGNALS.md`
 
 
 **Warum 🟢:** Nachrichten nur im **eigenen** Chat ausblenden ändert nichts am Spiel und verschafft keinen Vorteil – rein kosmetisch. SkyHanni, Skyblocker und NoFrills machen das seit Jahren. (Vorher als 🟡 eingestuft, nach nochmaliger Prüfung korrigiert.)
@@ -11,7 +11,7 @@ Teil des Feature-Katalogs von Inferno Kit · Übersicht: `FEATURES.md` · Signal
 - Eigene Seite im Einstellungsmenü „Chat-Filter“ mit **Haupt-Schalter „Chat-Filter an/aus“** (aus = alles wird normal angezeigt).
 - Darunter die Gruppen G1–G5, jede mit eigenem Schalter.
 - Knöpfe: **„Alle ausblenden“**, **„Alle anzeigen“**, **„Standard“** – für die ganze Seite und je Gruppe.
-- Befehle: `/inferno chat` (öffnet die Seite), `/inferno chat on|off` (Haupt-Schalter), `/inferno chat drops all on|off`.
+- Befehle: `/blazeutils chat` (öffnet die Seite), `/blazeutils chat on|off` (Haupt-Schalter), `/blazeutils chat drops all on|off`.
 - Option „Nur während einer Blaze-Quest filtern“ (Standard: aus = immer filtern, weil die Slayer-Meldungen bei allen Slayern gleich aussehen).
 - Zähler „heute X Meldungen ausgeblendet“ unten auf der Seite (zur Kontrolle, dass der Filter greift).
 
@@ -100,7 +100,7 @@ Hover über die Zeile zeigt die ausgeblendeten Original-Meldungen. Damit verlier
 - Im Chat-Filter-Menü Beispielzeilen mit Markierung „wird angezeigt“ / „wird ausgeblendet“ – reagiert sofort auf Schalter.
 
 ### G11 · Verlauf ausgeblendeter Meldungen ⭐ 🟢 P1
-- `/inferno chat log` zeigt die letzten 200 ausgeblendeten Zeilen mit Uhrzeit und Grund (Regel). Sicherheitsnetz, damit nie etwas Wichtiges verschwindet.
+- `/blazeutils chat log` zeigt die letzten 200 ausgeblendeten Zeilen mit Uhrzeit und Grund (Regel). Sicherheitsnetz, damit nie etwas Wichtiges verschwindet.
 
 ### G12 · Eigene Filterregeln 🟢 P3
 - Regex + Aktion (ausblenden / hervorheben / in Kompakt-Zeile sammeln), Testfeld im Menü (R2).

@@ -1,11 +1,11 @@
 # J – Party & Carry
 
-Teil des Feature-Katalogs von Inferno Kit · Übersicht: `FEATURES.md` · Signale `Sx`: `docs/HYPIXEL-SIGNALS.md`
+Teil des Feature-Katalogs von BlazeUtils · Übersicht: `FEATURES.md` · Signale `Sx`: `docs/HYPIXEL-SIGNALS.md`
 
 Blaze-Carries sind auf Hypixel ein großes Geschäft. Alles hier ist **nur Anzeige und Buchhaltung** – der Mod schreibt nie in den Chat, nimmt keine Trades an und lädt niemanden ein.
 
 ### J1 · Carry-Kundenliste ⭐ 🟢 P2
-- `/inferno carry add <Name> <Anzahl> <Tier> [Preis]`, `… remove`, `… list`. Oder im Menü (Party & Carry).
+- `/blazeutils carry add <Name> <Anzahl> <Tier> [Preis]`, `… remove`, `… list`. Oder im Menü (Party & Carry).
 - Pro Kunde: bestellte Bosse, erledigt, bezahlt, Preis pro Boss, Notiz.
 
 ### J2 · Kunden-Bosse erkennen 🟢 P2
@@ -15,10 +15,10 @@ Blaze-Carries sind auf Hypixel ein großes Geschäft. Alles hier ist **nur Anzei
 - Aktueller Kunde, „Boss 4/10“, Ø Zeit pro Boss, offener Betrag, nächster Kunde.
 
 ### J4 · Zahlungen erfassen 🟢 P3
-- Manuell (`/inferno carry paid <Name> <Betrag>`) oder aus der Trade-Bestätigung im Chat (Signal S49 ❓) als Vorschlag zum Bestätigen.
+- Manuell (`/blazeutils carry paid <Name> <Betrag>`) oder aus der Trade-Bestätigung im Chat (Signal S49 ❓) als Vorschlag zum Bestätigen.
 
 ### J5 · Quittung 🟢 P3
-- `/inferno carry receipt <Name>` legt einen Text wie „10/10 T4 erledigt · 15M erhalten · danke!“ in die Zwischenablage. Senden macht der Spieler selbst.
+- `/blazeutils carry receipt <Name>` legt einen Text wie „10/10 T4 erledigt · 15M erhalten · danke!“ in die Zwischenablage. Senden macht der Spieler selbst.
 
 ### J6 · Carry-Einnahmen 🟢 P3
 - Einnahmen pro Tag/Woche, Ø pro Boss, Carry-Bosse/h – getrennt von der eigenen Profit-Statistik.

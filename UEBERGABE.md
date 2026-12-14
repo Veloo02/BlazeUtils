@@ -5,7 +5,7 @@ Diese Datei ist der Startpunkt für Claude Code. Sie sagt, **was schon da ist**,
 ---
 
 ## 1 · So startest du (für den Nutzer)
-1. ZIP entpacken, z. B. nach `C:\Users\<du>\Projekte\inferno-kit`.
+1. ZIP entpacken, z. B. nach `C:\Users\<du>\Projekte\blazeutils`.
 2. **JDK 25** installieren (z. B. Temurin 25), falls noch nicht vorhanden.
 3. Im Ordner Claude Code starten und diese Nachricht schicken:
 
@@ -26,7 +26,7 @@ Diese Datei ist der Startpunkt für Claude Code. Sie sagt, **was schon da ist**,
 Rund **90 Features** sind umgesetzt – Liste in `CLAUDE.md` → „Schon umgesetzte Features“.
 
 **Wünsche des Nutzers, die gelten:**
-- Alles über ein **GUI** einstellbar (Taste **I**, Knopf im Esc-Menü oder `/inferno`), Befehle nur zusätzlich.
+- Alles über ein **GUI** einstellbar (Taste **I**, Knopf im Esc-Menü oder `/blazeutils`), Befehle nur zusätzlich.
 - **Jedes HUD-Element** verschiebbar, skalierbar, an/aus schaltbar und anpassbar (Farbe, Schatten, Hintergrund, Anker) – im HUD-Editor.
 - Design **ultra-minimal, schwarz, Minecraft-Schrift**, keine Kästen (`docs/DESIGN.md` Abschnitt 0).
 - **Chat-Filter**: Slayer-Großbuchstaben-Meldungen weg, Drops nur RNG/Selten (z. B. High Class Archfiend Dice), Schalter pro Drop + „Alle an/aus“.
@@ -44,7 +44,7 @@ Rund **90 Features** sind umgesetzt – Liste in `CLAUDE.md` → „Schon umgese
 - **Fertig, wenn:** Build grün, alle 64 Tests grün, Jar in `build/libs/`.
 
 ### Schritt 2 – Im Einzelspieler testen (ohne Hypixel)
-`gradlew.bat runClient` → Welt erstellen → Taste **I** → Oberfläche → „Kampf simulieren (T4, 4× schnell)“ (oder `/inferno sim 4`).
+`gradlew.bat runClient` → Welt erstellen → Taste **I** → Oberfläche → „Kampf simulieren (T4, 4× schnell)“ (oder `/blazeutils sim 4`).
 
 Checkliste:
 - [ ] Splits oben links laufen; Taste „Splits: Vergleich wechseln“ schaltet PB → SoB → Ø10; Layout im Menü (Detail/Kompakt/Mini)
@@ -56,15 +56,15 @@ Checkliste:
 - [ ] Nach dem Kill: Chatzeile mit Zeit, Rare-Drop-Feier
 - [ ] Menü → Carry: Kunde anlegen (Namensfeld anklicken, tippen), +1/−1, Quittung kopieren → Carry-Element erscheint
 - [ ] Menü → Oberfläche: „Warnung testen“, „Rare-Drop-Feier testen“, Farbpaletten
-- [ ] Esc-Menü: Knopf „Inferno Kit“ oben links
+- [ ] Esc-Menü: Knopf „BlazeUtils“ oben links
 - [ ] Tooltip eines Items mit Blaze-Drop-Namen (z. B. umbenannter Gegenstand „Magma Arrows“ per Amboss) zeigt Wert/Chance
 - [ ] HUD-Editor (Taste oder Menü → Oberfläche → HUD bearbeiten): jedes Element ziehen, Mausrad, Rechtsklick, Liste rechts (an/aus), Eigenschaften
-- [ ] Alle Menüseiten durchklicken, Suche ausprobieren, Einstellungen bleiben nach Neustart (`config/infernokit.json`)
+- [ ] Alle Menüseiten durchklicken, Suche ausprobieren, Einstellungen bleiben nach Neustart (`config/blazeutils.json`)
 - Screenshots mit `docs/mockups/hud-kampf-v2.png` vergleichen; Abweichungen ans Design anpassen.
 - **Hinweis:** Das HUD zeigt sich nur auf SkyBlock oder während der Simulation.
 
 ### Schritt 3 – Echte Daten vom Nutzer
-- Nutzer bitten: auf Hypixel einen Blaze-Boss machen und währenddessen Menü → Übersicht → „Debug-Dump speichern“ (oder `/inferno dump`). Datei liegt in `config/infernokit/dumps/`.
+- Nutzer bitten: auf Hypixel einen Blaze-Boss machen und währenddessen Menü → Übersicht → „Debug-Dump speichern“ (oder `/blazeutils dump`). Datei liegt in `config/blazeutils/dumps/`.
 - Mit dem Dump die ❓-Signale in `docs/HYPIXEL-SIGNALS.md` prüfen, Muster korrigieren, Status auf ✅ setzen, JUnit-Tests mit den echten Zeilen ergänzen.
 - Besonders prüfen: Besitzer-Tag `Name's SLAYER BOSS`, Boss-HP-Tag, Attunement-Tag (`ASHEN ♨8`), Dämonen-Tags, Zeitlimit-Tag, Drop-Zeilen, Sidebar-Zeilen (Emoji-Reste?).
 - Neu dazugekommen und ungeprüft: Todeszeile `☠ You …`, `[Sacks] …`, Level-Zeile `Blaze Slayer LVL …`, Carry-Erkennung (Dump neben dem Boss eines Mitspielers), Level-Schwellen.
@@ -72,7 +72,7 @@ Checkliste:
 ### Schritt 4 – Restliche Meilensteine
 - Weiter nach `FEATURES.md` → Meilensteine. Bereits umgesetzt: siehe `CLAUDE.md`.
 - Gute nächste Kandidaten: P1/P2 (Scan-Budget, Sidebar-Cache), P8–P10 (Robustheit, Netzwerk, Aufräumen), D10 (Sack-Meldungen auswerten → exakte Derelict Ashe), A15 (Erst-Start-Assistent), B35 (Kampf-Zeitleiste), H5 (Miniboss-Panel), J8 (mehrere Carry-Bosse parallel), N15 („Warum erlaubt?“ pro Schalter), Q1 (Export/Import), R1/R2 (Signal-Monitor, Muster-Tester).
-- Für jedes neue Feature: Logik zuerst in `core/` mit Test, dann Anbindung, dann Schalter im GUI (`SettingsScreen`) und – falls es ein HUD-Element ist – Eintrag in `InfernoConfig.HUD_ELEMENTS` + Fall in `HudRenderer`, damit es im Editor verschiebbar ist.
+- Für jedes neue Feature: Logik zuerst in `core/` mit Test, dann Anbindung, dann Schalter im GUI (`SettingsScreen`) und – falls es ein HUD-Element ist – Eintrag in `BlazeConfig.HUD_ELEMENTS` + Fall in `HudRenderer`, damit es im Editor verschiebbar ist.
 
 ### Schritt 5 – Veröffentlichen (optional)
 - Auf GitHub pushen; die Action `.github/workflows/build.yml` baut die Jar. Release per Tag.
@@ -83,8 +83,8 @@ Checkliste:
 
 | Datei | Wofür |
 |---|---|
-| `src/main/java/dev/infernokit/InfernoKitClient.java` | Einstieg: Events, Tasten, Tick (Sidebar, Scanner, Lag, Kampf-Tick) |
-| `InfernoKit.java` | zentrale Objekte, Run-Auswertung nach dem Kill (PB, Coach, Erfolge, Level), Warnungen, `combatTick()` (DPS, Prognose, Trefferquote, Wenig Leben, Inventar voll) |
+| `src/main/java/dev/blazeutils/BlazeUtilsClient.java` | Einstieg: Events, Tasten, Tick (Sidebar, Scanner, Lag, Kampf-Tick) |
+| `BlazeUtils.java` | zentrale Objekte, Run-Auswertung nach dem Kill (PB, Coach, Erfolge, Level), Warnungen, `combatTick()` (DPS, Prognose, Trefferquote, Wenig Leben, Inventar voll) |
 | `mc/ChatHook.java` | jede Chatzeile: erst Signal, dann Filter (ALLOW_GAME) |
 | `mc/EntityScanner.java` | eigener Boss, Attunement, Dämonen, Pillar, Zeitlimit, Carry-Bosse |
 | `mc/SidebarReader.java` | Sidebar in Anzeigereihenfolge |
@@ -94,13 +94,13 @@ Checkliste:
 | `hud/Checklist.java` | Hotbar-Checkliste der Spawnphase |
 | `gui/SettingsScreen.java` | Einstellungsmenü (alle Schalter, Carry, Runs, Auswertungen, Textfelder) |
 | `gui/HudEditorScreen.java` | Elemente verschieben/an-aus/anpassen |
-| `config/InfernoConfig.java` | alle Einstellungen + Liste der HUD-Elemente + Standardwerte |
+| `config/BlazeConfig.java` | alle Einstellungen + Liste der HUD-Elemente + Standardwerte |
 | `config/ConfigManager.java` | Laden/Speichern, Ergänzen neuer Einstellungen nach Updates |
 | `config/RecordStore.java` | PBs, Run-Verlauf, Erfolge, Level, Backups |
 | `core/**` | getestete Logik |
 
 ## 5 · Gespeicherte Dateien im Spielordner
-`config/infernokit.json` (Einstellungen) · `config/infernokit/runs.json` (PBs, Verlauf) · `config/infernokit/carry.json` (Carry-Kunden) · `config/infernokit/backups/` (7 Tage) · `config/infernokit/dumps/` · `config/infernokit/export/` (CSV)
+`config/blazeutils.json` (Einstellungen) · `config/blazeutils/runs.json` (PBs, Verlauf) · `config/blazeutils/carry.json` (Carry-Kunden) · `config/blazeutils/backups/` (7 Tage) · `config/blazeutils/dumps/` · `config/blazeutils/export/` (CSV)
 
 ## 6 · Offene Punkte
 _(Claude Code trägt hier ein, was beim echten Build nicht ging oder später zu klären ist.)_
@@ -113,7 +113,7 @@ _(Claude Code trägt hier ein, was beim echten Build nicht ging oder später zu 
 **Offen:**
 - [ ] Schritt 2 (`runClient`) muss auf dem PC des Nutzers laufen, weil der Cloud-Container kein Spielfenster hat.
 - [ ] Preis-IDs in `PriceService.ID_OVERRIDES` sind weiter ungeprüft (❓).
-- [ ] Umbenennung in **BlazeUtils** (Wunsch des Nutzers): Umfang noch zu klären.
+- [x] Umbenennung in **BlazeUtils** komplett erledigt: Paket `dev.blazeutils`, Mod-ID `blazeutils`, Befehle `/blazeutils` + `/bu`, Config `config/blazeutils.json` + `config/blazeutils/`. Alte `infernokit`-Einstellungen werden nicht übernommen. Die Mockups in `docs/mockups/` zeigen noch den alten Namen.
 
 
 ## 7 · Lokaler Testlauf ohne Gradle (nur zur Info)

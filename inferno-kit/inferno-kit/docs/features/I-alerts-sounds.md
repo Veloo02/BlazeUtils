@@ -1,6 +1,6 @@
 # I – Alerts, Titel & Sounds
 
-Teil des Feature-Katalogs von Inferno Kit · Übersicht: `FEATURES.md` · Signale `Sx`: `docs/HYPIXEL-SIGNALS.md`
+Teil des Feature-Katalogs von BlazeUtils · Übersicht: `FEATURES.md` · Signale `Sx`: `docs/HYPIXEL-SIGNALS.md`
 
 ### I1 · Alert-System 🟢 P1
 - Eigene Titel im Obsidian-Design (DESIGN.md → Alert-Titel), Warteschlange, Prioritäten (Pillar > Fire Pits > IMMUNE > Miniboss > Info), nie zwei gleichzeitig.
@@ -10,7 +10,7 @@ Teil des Feature-Katalogs von Inferno Kit · Übersicht: `FEATURES.md` · Signal
 - Pro Alert: Vanilla-Sound aus Liste (mit Suchfeld), Lautstärke, Tonhöhe, „Vorhören“-Knopf. Abspielen nur lokal (SimpleSoundInstance.forUI, Vorbild NoFrills).
 
 ### I3 · Eigene Sounddateien 🟢 P3
-- `.ogg`-Dateien in `config/infernokit/sounds/` werden als zusätzliche Auswahl angeboten.
+- `.ogg`-Dateien in `config/blazeutils/sounds/` werden als zusätzliche Auswahl angeboten.
 
 ### I4 · Ruhemodus 🟢 P2
 - Ein Schalter: alle Töne aus / nur kritische (Pillar ≤ 2 s, eigene HP niedrig). Per Taste (F6) umschaltbar.
@@ -37,4 +37,4 @@ Teil des Feature-Katalogs von Inferno Kit · Übersicht: `FEATURES.md` · Signal
 - Leises Ticken in den letzten 3 s (Pillar, Zeitlimit), Tonhöhe steigt.
 
 ### I12 · Eigene Lautstärke 🟢 P3
-- Lautstärkeregler „Inferno Kit“ unabhängig von Minecraft, optional an die Master-Lautstärke gekoppelt.
+- Lautstärkeregler „BlazeUtils“ unabhängig von Minecraft, optional an die Master-Lautstärke gekoppelt.

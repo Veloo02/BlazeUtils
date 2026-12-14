@@ -1,19 +1,19 @@
 # D – Loot & Profit
 
-Teil des Feature-Katalogs von Inferno Kit · Übersicht: `FEATURES.md` · Signale `Sx`: `docs/HYPIXEL-SIGNALS.md`
+Teil des Feature-Katalogs von BlazeUtils · Übersicht: `FEATURES.md` · Signale `Sx`: `docs/HYPIXEL-SIGNALS.md`
 
 
 ### D1 · Drop-Log & Trockenphasen ⭐ 🟢 P2
 **Quelle:** S16, S16b.
 - Jeder Drop während/kurz nach dem eigenen Kampf: Item, Menge, Zeit, Run-Nr., Magic Find.
 - **Trockenphase ⭐:** pro seltenem Item „seit X Bossen nicht gedroppt“ und Vergleich mit der Wiki-Chance (BLAZE-MECHANIKEN), z. B. „Duplex I: 112 Bosse trocken (erwartet alle ~50)“.
-- `/inferno drops` – Tabelle im Chat, sortiert nach Seltenheit.
+- `/blazeutils drops` – Tabelle im Chat, sortiert nach Seltenheit.
 
 ### D2 · Profit-Tracker 🟢 P2
 - **Kosten:** Questkosten pro Tier (Config) bzw. Auto-Slayer-Abbuchung (S28); optional Gummys/Tränke.
 - **Erlös:** Drops × Preis. Preise im Hintergrund alle 5 min: Hypixel-Bazaar-API (Instant-Sell), Lowest BIN (Moulberry `lowestbin.json`, Fallback `lb.tricked.pro`), Item-Namen → IDs über Hypixel-Items-API (Vorbild BO). Bazaar-/AH-Steuern optional abziehen.
 - **Derelict Ashe** kommt nicht im Chat → Schätzung (T4 Ø 80 × Magic-Find-Faktor).
-- Anzeige: Profit Session, Profit/h, Profit/Boss; `/inferno profit` für die Aufschlüsselung.
+- Anzeige: Profit Session, Profit/h, Profit/Boss; `/blazeutils profit` für die Aufschlüsselung.
 - Netzwerk nur über normale HTTP-Anfragen, nie über die Minecraft-Verbindung; Fehler still ignorieren.
 
 ### D3 · Rare-Drop-Feier 🟢 P3
@@ -27,7 +27,7 @@ Nach jedem Kill kommt im Chat `RNG Meter - <XP> Stored XP` (S17); gewähltes Ite
 ## Weitere Features
 
 ### D5 · Drop-Chance-Rechner ⭐ 🟢 P3
-- „Chance auf mind. 1 High Class Archfiend Dice in den nächsten 100 T4-Bossen: 22 %“ – aus Wiki-Chance (Config) und optional Magic-Find-Faktor. Befehl `/inferno chance <item> [bosse]`.
+- „Chance auf mind. 1 High Class Archfiend Dice in den nächsten 100 T4-Bossen: 22 %“ – aus Wiki-Chance (Config) und optional Magic-Find-Faktor. Befehl `/blazeutils chance <item> [bosse]`.
 
 ### D6 · Erwartungswert ⭐ 🟢 P2
 - Σ Chance × Preis je Tier → „Erwartet Ø 412k pro T4-Boss“ neben dem tatsächlichen Ø (D2). Zeigt, ob man über oder unter dem Schnitt liegt.

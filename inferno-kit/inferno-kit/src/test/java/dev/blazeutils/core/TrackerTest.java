@@ -1,0 +1,189 @@
+package dev.blazeutils.core;
+
+import dev.blazeutils.core.parse.ChatParser;
+import dev.blazeutils.core.parse.SidebarParser;
+import dev.blazeutils.core.state.Run;
+import dev.blazeutils.core.state.SlayerTracker;
+import org.junit.jupiter.api.Test;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+/** Simulierte Kämpfe mit fester Uhr (ms). */
+class TrackerTest {
+
+	private static SidebarParser.SidebarInfo sidebar(String tier, String progress) {
+		return SidebarParser.parse(List.of("Slayer Quest", "Inferno Demonlord " + tier, progress));
+	}
+
+	private static void chat(SlayerTracker t, String line, long now) {
+		t.onChat(ChatParser.parse(line), now);
+	}
+
+	static final class Recorder implements SlayerTracker.Listener {
+		final List<String> events = new ArrayList<>();
+		final List<Run> finished = new ArrayList<>();
+
+		@Override
+		public void onQuestStarted(Run run) {
+			events.add("start");
+		}
+
+		@Override
+		public void onBossSpawned(Run run) {
+			events.add("spawn");
+		}
+
+		@Override
+		public void onSegmentCompleted(Run run, int segment) {
+			events.add("seg" + segment);
+		}
+
+		@Override
+		public void onDemonPhase(Run run, int index, boolean started) {
+			events.add((started ? "demons+" : "demons-") + index);
+		}
+
+		@Override
+		public void onRunFinished(Run run) {
+			events.add("end");
+			finished.add(run);
+		}
+	}
+
+	@Test
+	void fullTier4Run() {
+		SlayerTracker t = new SlayerTracker();
+		Recorder r = new Recorder();
+		t.addListener(r);
+
+		chat(t, "  SLAYER QUEST STARTED!", 0);
+		chat(t, "   » Slay 28,000 Combat XP worth of Blazes.", 10);
+		t.onSidebar(sidebar("IV", "(10/28,000) Combat XP"), 20);
+		assertEquals(SlayerTracker.State.SPAWNING, t.state());
+		t.onSidebar(sidebar("IV", "Slay the boss!"), 40_000);
+		assertEquals(SlayerTracker.State.BOSS, t.state());
+		t.onBossHp(150_000_000L, 40_100);
+		t.onBossHp(99_000_000L, 60_000);          // < 2/3 → Dämonen 1 beginnt
+		assertTrue(t.current().inDemonPhase());
+		t.onDemonsVisible(true, 61_000);
+		t.onDemonsVisible(false, 75_000);          // Dämonen 1 vorbei
+		assertFalse(t.current().inDemonPhase());
+		chat(t, "Strike using the ASHEN attunement on your dagger!", 80_000);
+		t.onBossHp(49_000_000L, 90_000);           // < 1/3 → Dämonen 2
+		t.onDemonsVisible(true, 91_000);
+		t.onDemonsVisible(false, 100_000);
+		t.onBossHp(10_000_000L, 110_000);
+		chat(t, "  NICE! SLAYER BOSS SLAIN!", 120_000);
+		chat(t, "  SLAYER QUEST COMPLETE!", 120_050);   // doppelt – darf nichts kaputt machen
+		chat(t, "VERY RARE DROP!  (Kelvin Inverter) (+100% ✯ Magic Find)", 121_000);
+
+		assertEquals(1, r.finished.size());
+		Run run = r.finished.get(0);
+		assertEquals(Run.Outcome.KILLED, run.outcome());
+		assertTrue(run.countsForRecords());
+		assertArrayEquals(new long[]{40_000, 60_000, 75_000, 90_000, 100_000, 120_000}, run.segmentEnds());
+		assertEquals(120_000, run.totalMs());
+		assertEquals(80_000, run.killMs());
+		assertEquals(1, run.wrongHits());
+		assertEquals(1, run.drops().size());
+		assertEquals("Kelvin Inverter", run.drops().get(0).item());
+		assertEquals(List.of("start", "seg0", "spawn", "seg1", "demons+0", "seg2", "demons-0", "seg3", "demons+1",
+				"seg4", "demons-1", "seg5", "end"), r.events);
+		assertEquals(SlayerTracker.State.IDLE, t.state());
+	}
+
+	@Test
+	void tier2WithoutDemonDetectionUsesHpFallback() {
+		SlayerTracker t = new SlayerTracker();
+		chat(t, "SLAYER QUEST STARTED!", 0);
+		t.onSidebar(sidebar("II", "(0/10,000) Combat XP"), 5);
+		t.onSidebar(sidebar("II", "Slay the boss!"), 20_000);
+		t.onBossHp(10_000_000L, 20_100);
+		t.onBossHp(5_000_000L, 30_000);   // 50 % → Dämonen
+		t.onBossHp(4_800_000L, 45_000);   // 48 % → Dämonenphase vorbei (Fallback)
+		chat(t, "NICE! SLAYER BOSS SLAIN!", 60_000);
+		Run run = t.lastFinished();
+		assertArrayEquals(new long[]{20_000, 30_000, 45_000, 60_000}, run.segmentEnds());
+	}
+
+	@Test
+	void otherSlayerIsDiscarded() {
+		SlayerTracker t = new SlayerTracker();
+		Recorder r = new Recorder();
+		t.addListener(r);
+		chat(t, "SLAYER QUEST STARTED!", 0);
+		chat(t, "» Slay 2,400 Combat XP worth of Zombies.", 5);
+		assertNull(t.current());
+		chat(t, "SLAYER QUEST COMPLETE!", 50_000);
+		assertTrue(r.finished.isEmpty());
+	}
+
+	@Test
+	void failedAndCancelled() {
+		SlayerTracker t = new SlayerTracker();
+		chat(t, "SLAYER QUEST STARTED!", 0);
+		t.onSidebar(sidebar("IV", "Slay the boss!"), 30_000);
+		chat(t, "SLAYER QUEST FAILED!", 200_000);
+		assertEquals(Run.Outcome.FAILED, t.lastFinished().outcome());
+		assertFalse(t.lastFinished().countsForRecords());
+
+		chat(t, "SLAYER QUEST STARTED!", 300_000);
+		t.onSidebar(sidebar("IV", "(5/28,000) Combat XP"), 300_010);
+		chat(t, "Your Slayer Quest has been cancelled!", 310_000);
+		assertEquals(Run.Outcome.CANCELLED, t.lastFinished().outcome());
+	}
+
+	@Test
+	void partialRunDoesNotCountAndInstantKill() {
+		SlayerTracker t = new SlayerTracker();
+		t.onSidebar(sidebar("III", "(100/14,000) Combat XP"), 0);   // Mod mitten in der Quest geladen
+		assertTrue(t.current().partial);
+		t.onSidebar(sidebar("III", "Boss slain!"), 50_000);            // Boss nie gesehen
+		Run run = t.lastFinished();
+		assertEquals(Run.Outcome.KILLED, run.outcome());
+		assertEquals(-1, run.spawnMs());
+		assertFalse(run.countsForRecords());
+	}
+
+	@Test
+	void lobbyChangeAbortsBossButNotSpawning() {
+		SlayerTracker t = new SlayerTracker();
+		chat(t, "SLAYER QUEST STARTED!", 0);
+		t.onSidebar(sidebar("IV", "(5/28,000) Combat XP"), 10);
+		t.onLobbyChange(1_000);
+		assertNotNull(t.current());
+		t.onSidebar(sidebar("IV", "Slay the boss!"), 20_000);
+		t.onLobbyChange(25_000);
+		assertNull(t.current());
+		assertEquals(Run.Outcome.ABORTED, t.lastFinished().outcome());
+	}
+
+	@Test
+	void sidebarGraceBeforeAbort() {
+		SlayerTracker t = new SlayerTracker();
+		chat(t, "SLAYER QUEST STARTED!", 0);
+		t.onSidebar(sidebar("IV", "(5/28,000) Combat XP"), 10);
+		var none = SidebarParser.parse(List.of("SKYBLOCK"));
+		t.onSidebar(none, 1_000);
+		t.onSidebar(none, 5_000);
+		assertNotNull(t.current());
+		t.onSidebar(none, 11_500);
+		assertNull(t.current());
+	}
+
+	@Test
+	void blazeContextForChatFilter() {
+		SlayerTracker t = new SlayerTracker();
+		assertFalse(t.blazeContext(0));
+		chat(t, "SLAYER QUEST STARTED!", 0);
+		chat(t, "» Slay 28,000 Combat XP worth of Blazes.", 5);
+		assertTrue(t.blazeContext(10));
+		t.onSidebar(sidebar("IV", "Slay the boss!"), 20_000);
+		chat(t, "NICE! SLAYER BOSS SLAIN!", 60_000);
+		assertTrue(t.blazeContext(70_000));
+		assertFalse(t.blazeContext(80_000));
+	}
+}

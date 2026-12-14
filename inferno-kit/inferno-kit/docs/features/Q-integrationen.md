@@ -1,6 +1,6 @@
 # Q – Integrationen & Export
 
-Teil des Feature-Katalogs von Inferno Kit · Übersicht: `FEATURES.md` · Signale `Sx`: `docs/HYPIXEL-SIGNALS.md`
+Teil des Feature-Katalogs von BlazeUtils · Übersicht: `FEATURES.md` · Signale `Sx`: `docs/HYPIXEL-SIGNALS.md`
 
 Nichts davon spricht mit dem Minecraft-Server. Externe Dienste nur, wenn der Spieler sie selbst einrichtet.
 
@@ -11,7 +11,7 @@ Nichts davon spricht mit dem Minecraft-Server. Externe Dienste nur, wenn der Spi
 - Trennzeichen Komma oder Semikolon, Dezimal Punkt oder Komma (deutsches Excel braucht Semikolon + Komma). Getrennte Dateien für Runs, Splits, Drops.
 
 ### Q3 · HTML-Bericht ⭐ 🟢 P3
-- `/inferno report` erzeugt eine lokale HTML-Datei im Obsidian-Design mit Diagrammen (PB-Verlauf, Heatmap, Drops) und öffnet sie nach Klick im Browser.
+- `/blazeutils report` erzeugt eine lokale HTML-Datei im Obsidian-Design mit Diagrammen (PB-Verlauf, Heatmap, Drops) und öffnet sie nach Klick im Browser.
 
 ### Q4 · Bild-Export 🟢 P3
 - Session-Karte (C8), Run-Detail oder Jahresrückblick (L12) als PNG speichern.

@@ -1,6 +1,6 @@
 # N – Oberfläche & Design-System
 
-Teil des Feature-Katalogs von Inferno Kit · Übersicht: `FEATURES.md` · Signale `Sx`: `docs/HYPIXEL-SIGNALS.md`
+Teil des Feature-Katalogs von BlazeUtils · Übersicht: `FEATURES.md` · Signale `Sx`: `docs/HYPIXEL-SIGNALS.md`
 
 Umsetzung von `docs/DESIGN.md` („Obsidian“). Mockups: `docs/mockups/`.
 
@@ -56,7 +56,7 @@ Umsetzung von `docs/DESIGN.md` („Obsidian“). Mockups: `docs/mockups/`.
 - Tab/Shift+Tab, Pfeiltasten, Enter, Leertaste, ESC, Strg+F im ganzen Menü (O7).
 
 ### N18 · HUD kurz ausblenden 🟢 P3
-- Taste blendet alle Inferno-Kit-Panels aus (z. B. für Screenshots), erneutes Drücken zeigt sie wieder.
+- Taste blendet alle BlazeUtils-Panels aus (z. B. für Screenshots), erneutes Drücken zeigt sie wieder.
 
 ### N19 · Live-Vorschau im Menü 🟢 P2
 - Beim Ändern einer Option rechts eine Vorschau des betroffenen Panels mit Beispieldaten.
