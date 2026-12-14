@@ -278,9 +278,14 @@ public class SettingsScreen extends Screen {
 		BlazeConfig cfg = BlazeUtils.config();
 		l.add(text(ok(sb) + " SkyBlock erkannt" + (title.isBlank() ? "  (keine Sidebar)" : "  (Titel: „" + dev.blazeutils.core.text.Text.clean(title) + "“)")));
 		l.add(text(ok(cfg.hudEnabled) + " HUD eingeschaltet"));
-		int on = 0;
-		for (var e : BlazeConfig.HUD_ELEMENTS.values()) if (cfg.feature(e[0])) on++;
-		l.add(text(ok(on > 0) + " HUD-Elemente an: " + on + " von " + BlazeConfig.HUD_ELEMENTS.size() + (on == 0 ? "  → Einstellungen › HUD" : "")));
+		int on = 0, all = 0;
+		for (var e : BlazeConfig.HUD_ELEMENTS.values()) {
+			if (BlazeConfig.ALWAYS_ON.contains(e[0])) continue;
+			all++;
+			if (cfg.feature(e[0])) on++;
+		}
+		l.add(text(ok(on > 0) + " Anzeigen an: " + on + " von " + all + (on == 0 ? "  → Einstellungen › HUD" : "")));
+		l.add(text("   Hinweis: Kampf-Anzeigen erscheinen erst mit aktiver Blaze-Quest (Sidebar „Slayer Quest“)."));
 		l.add(text(ok(info.bossName().isPresent()) + " Slayer-Quest in der Sidebar"
 				+ info.bossName().map(b -> ": " + b + info.tier().map(x -> " T" + x.number).orElse("")).orElse("")));
 		if (info.bossName().isPresent()) {

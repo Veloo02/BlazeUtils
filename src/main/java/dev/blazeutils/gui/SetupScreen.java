@@ -57,7 +57,7 @@ public class SetupScreen extends Screen {
 		HudRenderer.previewAll = page == 1;
 		HudRenderer.previewOnlyEnabled = page == 1;
 
-		int w = page == 1 ? 290 : W, h = page == 1 ? 196 : H;
+		int w = page == 1 ? 290 : W, h = page == 1 ? 186 : H;
 		int x1 = (width - w) / 2, y1 = page == 1 ? height - h - 8 : (height - h) / 2;
 		int x2 = x1 + w, y2 = y1 + h;
 		Ui.pixelRect(g, x1, y1, x2, y2, Theme.BG_RAISED);
@@ -98,12 +98,12 @@ public class SetupScreen extends Screen {
 					Ui.text(g, font, CHOICES[i][1], cx + 15, cy + 4, 1, on ? Theme.TEXT : Theme.TEXT_2, false);
 					hits.add(new Hit(cx, cy, cx + colW, cy + 15, () -> cfg.features.put(id, !cfg.feature(id))));
 				}
-				y += ((CHOICES.length + 1) / 2) * 17 + 2;
-				button(g, font, mx, my, x1 + 8, y, x1 + 98, y + 14, "Empfohlen", false, () -> {
+				int by = y2 - 24;
+				button(g, font, mx, my, x1 + 82, by, x1 + 152, by + 16, "Empfohlen", false, () -> {
 					BlazeConfig.panelsOff(cfg);
 					for (String id : Profiles.RECOMMENDED) cfg.features.put(id, true);
 				});
-				button(g, font, mx, my, x1 + 102, y, x1 + 172, y + 14, "Keine", false, () -> BlazeConfig.panelsOff(cfg));
+				button(g, font, mx, my, x1 + 156, by, x1 + 206, by + 16, "Keine", false, () -> BlazeConfig.panelsOff(cfg));
 			}
 			default -> {
 				Ui.text(g, font, "Chat und Zahlen", x1 + 10, y, 1, Theme.TEXT, false);

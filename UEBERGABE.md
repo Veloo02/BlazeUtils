@@ -149,6 +149,8 @@ Checkliste:
 `config/blazeutils.json` (Einstellungen) · `config/blazeutils/runs.json` (PBs, Verlauf) · `config/blazeutils/carry.json` (Carry-Kunden) · `config/blazeutils/backups/` (7 Tage) · `config/blazeutils/dumps/` · `config/blazeutils/export/` (CSV)
 
 ## 6 · Offene Punkte
+
+- **HUD auf Hypixel (Nutzer meldet: zeigt nichts):** Erkennung robuster gemacht, Ursache aber unbestätigt. Nutzer soll auf SkyBlock mit aktiver Blaze-Quest Menü › Einstellungen › Diagnose ansehen und `/blazeutils dump` schicken. Wichtig: Kampf-Panels erscheinen nur mit aktiver Blaze-Quest; und seit dem Umbau sind alle Panels standardmäßig aus (Assistent bzw. Einstellungen › HUD).
 _(Claude Code trägt hier ein, was beim echten Build nicht ging oder später zu klären ist.)_
 
 **Schritt 1 erledigt (14.12.2026):** Der erste echte Build gegen MC 26.2 ist grün, alle 64 Tests auch, die Jar liegt in `build/libs/`. Gegenüber der Platzhalter-Version wurde nur angepasst:
