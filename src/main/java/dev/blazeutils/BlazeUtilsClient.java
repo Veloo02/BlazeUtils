@@ -176,6 +176,7 @@ public class BlazeUtilsClient implements ClientModInitializer {
 							&& !BlazeUtils.GUMMY.active(now) && BlazeUtils.TRACKER.current() != null && BlazeUtils.once("smoldering")) {
 						BlazeUtils.alert("Kein Smoldering!", 0xFFFBBF24, 2_500);
 					}
+					if (info.purse() >= 0) BlazeUtils.lastPurse = info.purse(); // E13
 					if (info.isBlazeQuest() && info.state() == SidebarParser.QuestState.SPAWNING) {
 						BlazeUtils.SPAWN_ETA.add(now, info.xpCurrent(), info.xpMax());
 						BlazeUtils.MOBS.observe(info.xpCurrent()); // H2

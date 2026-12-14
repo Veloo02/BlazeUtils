@@ -28,6 +28,8 @@ public final class BlazeConfig {
 	public int palette = 0;
 	/** B30: Warnung unter diesem Prozentsatz der eigenen HP. */
 	public int lowHpPercent = 35;
+	/** C14: Wunschzeit je Tier (Tier-Name → ms). */
+	public Map<String, Long> targetTimes = new LinkedHashMap<>();
 	/** L3: Session-Ziel in Bossen, 0 = aus. */
 	public int sessionGoal = 0;
 	/** C20: nach so vielen Minuten ohne Bewegung pausiert die Session-Uhr. */
@@ -136,6 +138,14 @@ public final class BlazeConfig {
 		c.features.put("H14", false); // Spawn-Kompaktbalken
 		c.features.put("D15", true);  // Shard-Tracker
 		c.features.put("R8", false);  // Performance-Overlay
+		c.features.put("C14", true);  // Zielzeit
+		c.features.put("C27", true);  // Säulen-Reaktionszeit
+		c.features.put("C28", true);  // Attunement-Reaktionszeit
+		c.features.put("O5", false);  // Ton je Attunement
+		c.features.put("B22", true);  // Säulen-Trefferbalken
+		c.features.put("I6", false);  // Bildschirmrand-Puls
+		c.features.put("H11", true);  // Kill-Combo
+		c.features.put("E13", true);  // Coins-Check
 		c.features.put("I8", true);   // Taskleiste blinkt bei Boss-Spawn, wenn das Fenster nicht aktiv ist
 		c.features.put("K1", true);   // Preis/Chance im Tooltip von Blaze-Drops
 		c.features.put("J1", true);   // Carry-Erkennung (nur aktiv, wenn Kunden eingetragen sind)

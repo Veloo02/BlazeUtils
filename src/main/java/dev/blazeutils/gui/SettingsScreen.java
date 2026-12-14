@@ -304,12 +304,14 @@ public class SettingsScreen extends Screen {
 				l.add(feature("H12", "Spawn-Zwischenzeiten", "Bei 25/50/75 % Spawn-Fortschritt: Abstand zur besten Spawnphase"));
 				l.add(feature("H2", "Mob-Zähler", "Kills in der Spawnphase (jeder XP-Anstieg der Sidebar) und geschätzte Kills bis zum Boss"));
 				l.add(feature("H14", "Spawn-Kompaktbalken", "Statt Panel nur ein dünner Balken über der Hotbar"));
+				l.add(feature("H11", "Kill-Combo", "Aktuelle Kill-Combo aus dem Chat im Spawn-Panel"));
 				l.add(feature("H7", "Spawn-Tempo-Trend", "Mini-Balken: Combat-XP pro Minute der letzten 5 Spawnphasen, Pfeil = schneller/langsamer"));
 				l.add(feature("H4", "„Miniboss möglich“", "Ab T3: Hinweis, sobald seit dem letzten Miniboss 19 % Fortschritt dazukamen (Wiki-Regel)"));
 				l.add(feature("B13", "Boss-Kompaktzeile", "Alles in einer Zeile: „T4 · P2/3 · 61.2M · AURIC 5 · ⌛2:41“ – z. B. statt des Boss-Panels"));
 				l.add(feature("B4", "Dämonen-Panel", "Quazii und Typhoeus mit HP und Attunement bzw. IMMUN"));
 				l.add(feature("B2", "Dolch-Hinweis", "Zeigt unter dem Attunement, ob der Dolch in deiner Hand passt"));
 				l.add(feature("B6", "Fire-Pillar-Countdown", "Sekunden und Treffer der Säule (standardmäßig aus)"));
+				l.add(feature("B22", "Säulen-Trefferbalken", "8 Striche unter dem Säulen-Countdown, je Treffer einer weniger"));
 				l.add(header("Warnungen"));
 				l.add(toggle("Töne", "Kurze lokale Töne bei Warnungen und seltenen Drops", () -> cfg.soundsEnabled, v -> cfg.soundsEnabled = v));
 				l.add(cycle("Lautstärke", "", () -> Math.round(cfg.soundVolume * 100) + " %",
@@ -324,6 +326,7 @@ public class SettingsScreen extends Screen {
 				l.add(feature("H13", "Boss gleich da", "Hinweis bei 90 % Spawn-Fortschritt"));
 				l.add(feature("B17", "Fadenkreuz-Markierung", "Vier kleine Striche ums Fadenkreuz: Attunement-Farbe wenn der Dolch passt, rot wenn nicht"));
 				l.add(feature("B30", "Wenig Leben", "Große Warnung, wenn deine HP im Bosskampf unter die Grenze fallen"));
+				l.add(feature("I6", "Bildschirmrand-Puls", "Roter Rand pulsiert bei Säule ≤ 2 s oder wenig Leben (aus bei „Animationen reduzieren“)"));
 				l.add(cycle("Grenze für „Wenig Leben“", "", () -> cfg.lowHpPercent + " %", () -> cfg.lowHpPercent = cfg.lowHpPercent >= 50 ? 20 : cfg.lowHpPercent + 5));
 				l.add(feature("D14", "Inventar voll", "Warnung während der Quest, wenn kein Platz mehr frei ist (Drops gehen sonst verloren)"));
 				l.add(header("Boss-Panel: untere Zeile"));
@@ -340,6 +343,7 @@ public class SettingsScreen extends Screen {
 				l.add(feature("B34", "Phasen-Tipps", "Kurzer Tipp beim Phasenwechsel, einmal pro Kampf"));
 				l.add(feature("M5", "Erstkontakt-Tipps", "Beim ersten Mal Säule, Dämonen, Miniboss … ein Satz im Chat – nur einmal überhaupt"));
 				l.add(feature("I11", "Countdown-Ticken", "Leises Ticken in den letzten 3 s von Säule und Zeitlimit, Ton steigt"));
+				l.add(feature("O5", "Ton je Attunement", "Jedes Attunement klingt beim Wechsel anders (tief Ashen … hoch Crystal) – Kampf ohne Blick aufs HUD"));
 			}
 			case 2 -> {
 				l.add(header("Splits"));
@@ -353,6 +357,46 @@ public class SettingsScreen extends Screen {
 				l.add(cycle("Layout", "Detail = alle Abschnitte · Kompakt = aktueller Abschnitt · Mini = eine Zeile",
 						() -> new String[]{"Detail", "Kompakt", "Mini"}[Math.floorMod(cfg.splitsLayout, 3)], () -> cfg.splitsLayout = (cfg.splitsLayout + 1) % 3));
 				l.add(feature("C17", "Getrennte Bestzeiten", "Unter den Splits: beste Kill-Zeit (Spawn → Kill) und beste Spawnzeit"));
+				// C14: Zielzeit je Tier
+				l.add(feature("C14", "Zielzeit", "Wunschzeit pro Tier – Hinweis beim Erreichen und Vorschlag fürs nächste Ziel"));
+				if (cfg.feature("C14")) {
+					for (Tier t : Tier.values()) {
+						long pbT = BlazeUtils.records().forTier(t).pbTotal();
+						Long target = cfg.targetTimes.get(t.name());
+						long gap = target == null ? Long.MIN_VALUE : dev.blazeutils.core.goals.TargetTime.gap(pbT, target);
+						String desc = target == null ? (pbT > 0 ? "Klick: Ziel = PB − 3 % (" + Fmt.time(dev.blazeutils.core.goals.TargetTime.suggest(pbT)) + ")" : "Erst eine PB nötig")
+								: gap == Long.MIN_VALUE ? "Ziel " + Fmt.time(target)
+								: gap > 0 ? "Ziel " + Fmt.time(target) + " · noch " + Fmt.timeShort(gap) + " schneller" : "Ziel " + Fmt.time(target) + " geschafft – Klick: neues Ziel";
+						l.add(cycle("Zielzeit T" + t.number, desc, () -> target == null ? "–" : Fmt.time(target), () -> {
+							long p = BlazeUtils.records().forTier(t).pbTotal();
+							Long cur = cfg.targetTimes.get(t.name());
+							if (cur != null && (p <= 0 || p > cur)) cfg.targetTimes.remove(t.name());          // nicht erreicht → löschen
+							else if (p > 0) cfg.targetTimes.put(t.name(), dev.blazeutils.core.goals.TargetTime.suggest(p));
+						}));
+					}
+				}
+				// C27/C28: Reaktionszeiten
+				l.add(feature("C27", "Säulen-Reaktionszeit", "Zeit vom Erscheinen der Säule bis zu deinem ersten Treffer"));
+				l.add(feature("C28", "Attunement-Reaktionszeit", "Zeit vom Attunement-Wechsel bis zum ersten richtigen Treffer"));
+				{
+					long pSum = 0, aSum = 0;
+					int pN = 0, aN = 0;
+					var hs = BlazeUtils.records().history;
+					for (int i = Math.max(0, hs.size() - 20); i < hs.size(); i++) {
+						var e = hs.get(i);
+						if (e.pillarReactMs > 0) {
+							pSum += e.pillarReactMs;
+							pN++;
+						}
+						if (e.attReactMs > 0) {
+							aSum += e.attReactMs;
+							aN++;
+						}
+					}
+					String react = (cfg.feature("C27") && pN > 0 ? "Säule → Treffer Ø " + Fmt.seconds(pSum / pN) + "   " : "")
+							+ (cfg.feature("C28") && aN > 0 ? "Wechsel → richtiger Treffer Ø " + Fmt.seconds(aSum / aN) : "");
+					if (!react.isBlank()) l.add(text("Letzte 20 Runs: " + react.strip()));
+				}
 				l.add(feature("C13", "Ghost-Vergleich", "Im Boss-Panel: wie viel HP du gegenüber deiner Bestzeit voraus bist"));
 				l.add(feature("C16", "Lag-Erkennung", "Markiert Runs, in denen der Server spürbar laggt (geschätzte TPS < 17)"));
 				l.add(toggle("Lag-Runs nicht als PB werten", "Runs mit spürbarem Server-Lag zählen nicht für Bestzeiten",
@@ -499,6 +543,13 @@ public class SettingsScreen extends Screen {
 				l.add(header("Smoldering"));
 				l.add(feature("E2", "Gummy-Timer", "Restzeit von Smoldering (Re-heated Gummy Polar Bear) in der Session-Anzeige"));
 				l.add(feature("E15", "Warnung ohne Smoldering", "Hinweis beim Betreten von Smoldering Tomb / Stronghold ohne aktiven Effekt"));
+				l.add(feature("E13", "Coins-Check", "Beim Quest-Start: Hinweis, wenn die Purse nur noch für weniger als 3 Quests reicht"));
+				if (BlazeUtils.lastPurse >= 0) {
+					StringBuilder cb = new StringBuilder("Purse reicht für: ");
+					for (Tier t : Tier.values()) cb.append("T").append(t.number).append(" ")
+							.append(dev.blazeutils.core.prep.CoinsCheck.questsLeft(BlazeUtils.lastPurse, t.questCost)).append("×  ");
+					l.add(text(cb.toString().strip()));
+				}
 				l.add(button("Gummy-Timer starten (60 min)", "Falls der Mod das Essen verpasst hat", () -> BlazeUtils.GUMMY.add(BlazeUtils.now(), BlazeUtils.GUMMY_MS)));
 				l.add(button("Gummy-Timer stoppen", "", BlazeUtils.GUMMY::clear));
 				l.add(header("Checkliste in der Spawnphase"));

@@ -59,6 +59,14 @@ public final class FeatureRules {
 		green("H14", "andere Darstellung der Spawn-Anzeige");
 		green("D15", "eigene Statistik aus Drop-Meldungen");
 		green("R8", "misst nur den eigenen Mod");
+		green("C14", "eigenes Ziel, rein lokal");
+		green("C27", "misst sichtbare Säulen-Treffer mit");
+		green("C28", "misst den sichtbaren ♨-Zähler mit");
+		green("O5", "lokaler Ton aus dem sichtbaren Attunement");
+		green("B22", "andere Darstellung der sichtbaren Resttreffer");
+		green("I6", "Optik-Effekt aus sichtbaren Werten");
+		green("H11", "Anzeige aus Chat-Meldungen");
+		green("E13", "liest die sichtbare Purse in der Sidebar");
 		green("B35", "zeichnet nur auf, was im Kampf sichtbar passiert ist");
 		// Splits & Session
 		green("C1", "eigene Stoppuhr aus Chat und Sidebar, ändert am Spiel nichts");

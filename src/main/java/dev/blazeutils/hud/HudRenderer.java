@@ -69,6 +69,7 @@ public final class HudRenderer {
 			if (!previewAll && cfg.feature("B17")) crosshairRing(g, mc, cfg);
 			boolean focus = !previewAll && focusActive(cfg);
 			long frameUs = 0;
+			if (!previewAll && cfg.feature("I6") && !cfg.reduceMotion) edgePulse(g, mc, cfg);
 			for (var e : BlazeConfig.HUD_ELEMENTS.entrySet()) {
 				String name = e.getKey();
 				boolean on = cfg.feature(e.getValue()[0]) && (!focus || FOCUS_ELEMENTS.contains(name));
@@ -424,6 +425,14 @@ public final class HudRenderer {
 				b.append(k).append(" Kills").append(left >= 0 ? " · ~" + left + " bis Boss" : "");
 			}
 		}
+		// H11: Kill-Combo
+		if (cfg.feature("H11")) {
+			long combo = previewAll ? 20 : BlazeUtils.COMBO.current(BlazeUtils.now());
+			if (combo > 0) {
+				if (b.length() > 0) b.append("  ·  ");
+				b.append("Combo ").append(combo);
+			}
+		}
 		// H7: Spawn-Tempo der letzten Quests (XP/min) mit Pfeil
 		if (cfg.feature("H7")) {
 			var tr = previewAll ? List.of(900.0, 1000.0, 1150.0) : BlazeUtils.spawnTrend(dev.blazeutils.core.model.Tier.fromNumber(tier).orElse(null));
@@ -458,6 +467,30 @@ public final class HudRenderer {
 		BOUNDS.put("perf", new int[]{at[0], at[1], at[0] + Math.round(w * p.scale), at[1] + Math.round(h * p.scale)});
 		background(g, cfg, at[0], at[1], Math.round(w * p.scale), Math.round(h * p.scale));
 		for (int i = 0; i < lines.size(); i++) Ui.text(g, font, lines.get(i), at[0], at[1] + Math.round(i * 10 * p.scale), p.scale, i == 0 ? main : Theme.TEXT_3, Ui.shadow);
+	}
+
+	// ------------------------------------------------------------------ I6 Bildschirmrand-Puls
+
+	/** Rote Vignette (max. 25 % Deckkraft, 2 Hz) bei Säule ≤ 2 s oder wenig eigenen HP im Bosskampf. */
+	private static void edgePulse(GuiGraphicsExtractor g, Minecraft mc, BlazeConfig cfg) {
+		boolean fight = BlazeUtils.TRACKER.current() != null && BlazeUtils.TRACKER.state() == SlayerTracker.State.BOSS;
+		if (!fight || mc.player == null) return;
+		int ps = BlazeUtils.SCAN.pillarSeconds;
+		boolean lowHp = mc.player.getMaxHealth() > 0 && mc.player.getHealth() / mc.player.getMaxHealth() * 100 < cfg.lowHpPercent;
+		if (!(ps >= 0 && ps <= 2) && !lowHp) return;
+		double phase = (System.currentTimeMillis() % 500) / 500.0;
+		double strength = 0.5 + 0.5 * Math.sin(phase * Math.PI * 2);
+		int sw = mc.getWindow().getGuiScaledWidth(), sh = mc.getWindow().getGuiScaledHeight();
+		int steps = 8, depth = 24;
+		for (int i = 0; i < steps; i++) {
+			int alpha = (int) Math.round(255 * 0.25 * strength * (1 - i / (double) steps) / 2);
+			int c = (alpha << 24) | 0xEF4444;
+			int d = depth * i / steps, d2 = depth * (i + 1) / steps;
+			g.fill(0, d, sw, d2, c);
+			g.fill(0, sh - d2, sw, sh - d, c);
+			g.fill(d, d2, d2, sh - d2, c);
+			g.fill(sw - d2, d2, sw - d, sh - d2, c);
+		}
 	}
 
 	// ------------------------------------------------------------------ H14 Spawn-Kompaktbalken
@@ -734,8 +767,16 @@ public final class HudRenderer {
 		BOUNDS.put("pillar", new int[]{at[0], at[1], at[0] + w, at[1] + h});
 		int col = sec <= 2 ? Theme.BAD : sec <= 4 ? Theme.WARN : main;
 		Ui.textCentered(g, font, sec + "s", at[0] + w / 2f, at[1], p.scale, col);
-		int hits = scan.pillarHits >= 0 ? scan.pillarHits : 8;
+		int hits = scan.pillarHits >= 0 ? scan.pillarHits : (previewAll ? 5 : 8);
 		Ui.textCentered(g, font, hits + " Treffer", at[0] + w / 2f, at[1] + Math.round(9 * p.scale) + 2, 1, Theme.TEXT_3);
+		// B22: 8 Segmente, je Treffer eines weniger
+		if (cfg.feature("B22")) {
+			int sy = at[1] + Math.round(9 * p.scale) + 13, seg = 8, gap = 2, sw = (w - (seg - 1) * gap) / seg;
+			for (int i = 0; i < seg; i++) {
+				int x = at[0] + i * (sw + gap);
+				g.fill(x, sy, x + sw, sy + 2, i < hits ? col : Theme.HAIR_TRACK);
+			}
+		}
 	}
 
 	/** O2: Großschrift – alle Elemente eine Stufe (×1,25) größer, ohne die gespeicherte Größe zu ändern. */

@@ -67,6 +67,12 @@ public final class BlazeUtils {
 	private static final dev.blazeutils.core.state.CombatCues.CountdownTick TICK_TIMER = new dev.blazeutils.core.state.CombatCues.CountdownTick();
 	private static long[] pendingPillarMs = new long[0];
 	private static int pendingPillarExploded;
+	/** C27/C28: Reaktionszeiten des laufenden Kampfes; H11 Kill-Combo; E13 letzte Purse. */
+	public static final dev.blazeutils.core.state.Reactions REACTIONS = new dev.blazeutils.core.state.Reactions();
+	public static final dev.blazeutils.core.state.ComboTracker COMBO = new dev.blazeutils.core.state.ComboTracker();
+	public static long lastPurse = -1;
+	private static long pendingPillarReact = -1, pendingAttReact = -1;
+	private static dev.blazeutils.core.model.Attunement lastToneAtt;
 	public static int correctHits;
 	private static int lastHitsLeft = -1;
 	private static dev.blazeutils.core.model.Attunement lastAtt;
@@ -156,6 +162,12 @@ public final class BlazeUtils {
 		TRACKER.addListener(new SlayerTracker.Listener() {
 			@Override
 			public void onQuestStarted(Run run) {
+				REACTIONS.reset();
+				// E13: Reicht das Geld für die nächsten Quests? (einmal pro Session bei < 3)
+				if (config.feature("E13") && run.tier() != null) {
+					long left = dev.blazeutils.core.prep.CoinsCheck.questsLeft(lastPurse, run.tier().questCost);
+					if (left >= 0 && left < 3 && once("coins")) flash("Purse reicht nur noch für " + left + " T" + run.tier().number + "-Quests", 4_000);
+				}
 				SPAWN_ETA.reset();
 				MOBS.reset();
 				spawnXpMax = -1;
@@ -211,6 +223,9 @@ public final class BlazeUtils {
 				pendingTimerLeft = SCAN.timerSeconds;
 				pendingPillarMs = PILLARS.destroyTimes();
 				pendingPillarExploded = PILLARS.exploded();
+				pendingPillarReact = REACTIONS.pillarMean();
+				pendingAttReact = REACTIONS.attunementMean();
+				REACTIONS.reset();
 				PILLARS.reset();
 				pendingSummary = run;
 				pendingGhost = currentGhost;
@@ -288,6 +303,8 @@ public final class BlazeUtils {
 				var last = records.history.get(records.history.size() - 1);
 				last.pillarMs = pendingPillarMs.length == 0 ? null : pendingPillarMs;
 				last.pillarExploded = pendingPillarExploded;
+				last.pillarReactMs = pendingPillarReact;
+				last.attReactMs = pendingAttReact;
 			}
 			// L11: Zähler seit Installation (nur echte Ergebnisse)
 			if (run.outcome() == Run.Outcome.KILLED || run.outcome() == Run.Outcome.FAILED) {
@@ -347,6 +364,15 @@ public final class BlazeUtils {
 				}
 			}
 			if (pb && config.feature("C15")) alert("NEUE PB!", 0xFFFACC15, 2_500); // C15: PB-Feier (gold, mit Ton)
+			// C14: Zielzeit erreicht → Hinweis + Vorschlag fürs nächste Ziel
+			if (config.feature("C14") && run.tier() != null && run.outcome() == Run.Outcome.KILLED) {
+				Long target = config.targetTimes.get(run.tier().name());
+				if (target != null && dev.blazeutils.core.goals.TargetTime.reached(run.totalMs(), target)) {
+					alert("ZIELZEIT GESCHAFFT", 0xFF4ADE80, 2_500);
+					long next = dev.blazeutils.core.goals.TargetTime.suggest(run.totalMs());
+					Messages.info("Zielzeit T" + run.tier().number + " geschafft! Vorschlag fürs nächste Ziel: " + dev.blazeutils.core.text.Fmt.time(next) + " (Menü → Splits & Session)");
+				}
+			}
 			if (pb) {
 				flash("Neue Bestzeit T" + run.tier().number + "!", 5_000);
 				if (pendingGhost != null && pendingGhost.length() > 2) {
@@ -430,6 +456,8 @@ public final class BlazeUtils {
 	/** Zusätzliche Auswertung einzelner Chat-Ereignisse außerhalb des Trackers. */
 	public static void onChatEvent(ChatParser.ChatEvent e, long now) {
 		if (e.type() == ChatParser.Type.GUMMY_EATEN) GUMMY.add(now, GUMMY_MS);
+		if (e.type() == ChatParser.Type.KILL_COMBO) COMBO.onCombo(e.number(), now); // H11
+		if (e.type() == ChatParser.Type.COMBO_EXPIRED) COMBO.onExpired(e.number());
 		// L1: Slayer-Level aus „Blaze Slayer LVL 7 - Next LVL in … XP!“
 		if (e.type() == ChatParser.Type.SLAYER_LEVEL && e.name().startsWith("Blaze:")) {
 			try {
@@ -792,6 +820,23 @@ public final class BlazeUtils {
 		if (BOSS_VIS.observe(now, ownBoss, ownBoss && run.inDemonPhase(), SCAN.bossFound) && config.feature("B32")) {
 			flash("Boss nicht mehr sichtbar (Lag/Despawn?)", 3_000);
 		}
+		// C27/C28: Reaktionszeiten
+		if (ownBoss) {
+			REACTIONS.observePillar(now, SCAN.pillarSeconds, SCAN.pillarHits);
+			REACTIONS.observeAttunement(now, SCAN.attunement, SCAN.hitsLeft);
+		}
+		// O5: eigener Ton je Attunement beim Wechsel
+		if (ownBoss && config.feature("O5") && SCAN.attunement != null && SCAN.attunement != lastToneAtt && SCAN.attunement.isShield()) {
+			float pitch = switch (SCAN.attunement) {
+				case ASHEN -> 0.7f;
+				case SPIRIT -> 1.0f;
+				case AURIC -> 1.3f;
+				default -> 1.7f;
+			};
+			dev.blazeutils.mc.Sounds.play("attunement", pitch);
+		}
+		if (ownBoss) lastToneAtt = SCAN.attunement;
+		else lastToneAtt = null;
 		// B18: Treffer-Feedback aus dem ♨-Zähler
 		if (ownBoss) HIT_FEEDBACK.observe(SCAN.attunement, SCAN.hitsLeft, now);
 		if (SCAN.demonsVisible) SEEN_SIGNALS.add("Dämonen");

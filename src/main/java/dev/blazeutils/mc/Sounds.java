@@ -23,10 +23,14 @@ public final class Sounds {
 	public static void play(String kind, float pitchOverride) {
 		var cfg = BlazeUtils.config();
 		if (cfg == null || !cfg.soundsEnabled) return;
-		String id = cfg.soundIds.getOrDefault(kind, "tick".equals(kind) ? "minecraft:block.note_block.hat" : null);
+		String id = cfg.soundIds.getOrDefault(kind, switch (kind) {
+			case "tick" -> "minecraft:block.note_block.hat";
+			case "attunement" -> "minecraft:block.note_block.chime";
+			default -> null;
+		});
 		if (id == null || id.isBlank()) return;
 		// O6: Untertitel, falls man ohne Ton spielt
-		if (cfg.feature("O6") && !"tick".equals(kind)) BlazeUtils.subtitle("♪ " + switch (kind) {
+		if (cfg.feature("O6") && !"tick".equals(kind) && !"attunement".equals(kind)) BlazeUtils.subtitle("♪ " + switch (kind) {
 			case "warn" -> "Warnung";
 			case "rare" -> "Seltener Drop";
 			case "info" -> "Hinweis";

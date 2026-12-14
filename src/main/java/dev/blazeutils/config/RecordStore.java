@@ -77,6 +77,9 @@ public final class RecordStore {
 		public String reason = "";
 		/** D2: Profit dieses Runs (null = ohne Preise). */
 		public Double profit;
+		/** C27/C28: Ø Reaktionszeit Säule → erster Treffer bzw. Attunement-Wechsel → erster richtiger Treffer (−1 = keine). */
+		public long pillarReactMs = -1;
+		public long attReactMs = -1;
 		/** C22: Setup-Tag zum Zeitpunkt des Runs. */
 		public String tag = "";
 	}
