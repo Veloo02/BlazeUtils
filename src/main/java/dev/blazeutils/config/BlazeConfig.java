@@ -34,6 +34,8 @@ public final class BlazeConfig {
 	public int afkMinutes = 2;
 	/** O2: Großschrift (alle HUD-Elemente ×1,25). */
 	public boolean largeText;
+	/** N8: zuletzt gewählte Layout-Vorlage. */
+	public String layout = "Standard";
 	/** O4: Animationen reduzieren (kein Ein-/Ausblenden). */
 	public boolean reduceMotion;
 	/** Optionaler Panel-Hintergrund 0–255 (Minimal-Stil: 0). */

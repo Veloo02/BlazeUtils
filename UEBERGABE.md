@@ -25,7 +25,7 @@ Diese Datei ist der Startpunkt für Claude Code. Sie sagt, **was schon da ist**,
 | Minecraft-Schicht (HUD, Menü, HUD-Editor, Assistent, Chat-Hook, Scanner, Tooltips, Pausenmenü-Knopf, Dump, Simulation, Befehle, Config) | geschrieben | **Build gegen echtes MC 26.2 grün** – im Spiel noch nicht getestet |
 | Gradle-Projekt, Wrapper, CI (GitHub Actions) | fertig | Versionen identisch mit Kaiser's Slayers (läuft auf 26.2) |
 
-Rund **115 Features** sind umgesetzt – Liste in `CLAUDE.md` → „Schon umgesetzte Features“.
+Rund **130 Features** sind umgesetzt – Liste in `CLAUDE.md` → „Schon umgesetzte Features“.
 
 **Wünsche des Nutzers, die gelten:**
 - Alles über ein **GUI** einstellbar (Taste **I**, Knopf im Esc-Menü oder `/blazeutils`), Befehle nur zusätzlich.
@@ -75,6 +75,15 @@ Checkliste:
 - [ ] Menü → Regeln & Hilfe: Muster-Tester (Zeile mit Strg+V einfügen), Signal-Monitor an → Liste oben rechts
 - [ ] `/bu help`, `/bu share` (Zwischenablage), `/bu regex NICE! SLAYER BOSS SLAIN!`, `/bu profile minimal`
 - [ ] Menü → Splits & Session: „Alles exportieren“ → Datei in `config/blazeutils/export/`
+- [ ] Menü → Splits & Session → Ziele: Ziel zusammenstellen (Art/Tier/Wert), hinzufügen, Fortschritt sichtbar; nach `/bu sim 4` evtl. „ZIEL ERREICHT“
+- [ ] „Session zurücksetzen“ (2× klicken) → Chatzeile mit **[Rückgängig]** anklicken → Session wieder da (auch `/bu undo`)
+- [ ] Nach dem simulierten Kill: Chatzeile hat **[Details]** (öffnet Runs-Seite) und **[Teilen]** (Zwischenablage)
+- [ ] 2 min nicht bewegen → Session-Element zeigt „PAUSE“, Uhr steht (AFK-Zeit im Menü einstellbar)
+- [ ] Oberfläche: Layout-Vorlage durchschalten (Standard/Zentriert/Streamer/Minimal), Großschrift an/aus
+- [ ] Kampf → „Boss-Kompaktzeile“ an → eine Zeile oben Mitte
+- [ ] Chat-Filter-Seite: Vorschau „✔ sichtbar / ✖ ausgeblendet“ ändert sich sofort mit den Schaltern
+- [ ] Übersicht: „Seit Installation“ und „Säulen“, Button „Diagnose kopieren“ (auch `/bu diag`)
+- [ ] Regeln & Hilfe: Mechanik-Lexikon mit Tier-Filter; Splits & Session: XP-Rechner unter „Slayer-Level“ (erst nach Level-Zeile)
 - **Hinweis:** Das HUD zeigt sich nur auf SkyBlock, während der Simulation oder im Demo-Modus.
 
 ### Schritt 3 – Echte Daten vom Nutzer
@@ -131,6 +140,8 @@ _(Claude Code trägt hier ein, was beim echten Build nicht ging oder später zu 
 - [ ] D10 Sack-Meldungen: Hover-Text von `[Sacks] +80 items` noch unbekannt (S46 ❓) – braucht Dump.
 - [ ] H5 Miniboss-Namensschild (S20c ❓): angenommen „Name + HP❤“ – mit Dump prüfen.
 - [ ] P7: Mod-IDs aus den fabric.mod.json der Projekte (skyhanni, skyblocker, nofrills, kaisers_slayers, blazeslayerhelper).
+- [ ] F7: ob ein Klick auf `[Rückgängig]` den Client-Befehl auslöst (Fabric fängt `/blazeutils` ab) – im Spiel prüfen.
+- [ ] B24/L11: Säulen- und All-Time-Werte entstehen erst mit neuen Runs; vorhandene Historie füllt die All-Time-Zähler einmalig (ohne Säulen/Kampfzeit).
 - [ ] P10: Verlassen von SkyBlock bricht den laufenden Run ab („SkyBlock verlassen“/„Server verlassen“). Kurzes Fehlen der Sidebar (Inselwechsel) zählt nicht.
 - [x] Umbenennung in **BlazeUtils** komplett erledigt: Paket `dev.blazeutils`, Mod-ID `blazeutils`, Befehle `/blazeutils` + `/bu`, Config `config/blazeutils.json` + `config/blazeutils/`. Alte `infernokit`-Einstellungen werden nicht übernommen. Die Mockups in `docs/mockups/` zeigen noch den alten Namen.
 

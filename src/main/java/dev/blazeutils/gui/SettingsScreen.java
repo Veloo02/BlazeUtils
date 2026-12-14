@@ -397,6 +397,14 @@ public class SettingsScreen extends Screen {
 				l.add(toggle("Großschrift", "Alle Anzeigen eine Stufe größer (×1,25), deine eigenen Größen bleiben gespeichert (O2)",
 						() -> cfg.largeText, v -> cfg.largeText = v));
 				l.add(toggle("Animationen reduzieren", "Kein Ein-/Ausblenden, nichts blinkt (O4)", () -> cfg.reduceMotion, v -> cfg.reduceMotion = v));
+				// N8: Layout-Vorlagen (nur Positionen/Größen)
+				l.add(cycle("Layout-Vorlage", "Standard · Zentriert (nah am Fadenkreuz) · Streamer (große Splits rechts) · Minimal – Farben/Schalter bleiben",
+						() -> cfg.layout, () -> {
+							var all = dev.blazeutils.config.Layouts.ALL;
+							int i = Math.max(0, all.indexOf(cfg.layout));
+							dev.blazeutils.config.Layouts.apply(cfg, all.get((i + 1) % all.size()));
+							BlazeUtils.flash("Layout „" + cfg.layout + "“ – Feinschliff im HUD-Editor", 2_500);
+						}));
 				l.add(header("Profil"));
 				l.add(cycle("Profil laden", "Standard · Minimal (nur Attunement/Phase) · Alles · Carry · Streamer (große Splits). Fire Pillar bleibt, wie er ist",
 						() -> cfg.profile, () -> {

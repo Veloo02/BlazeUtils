@@ -3,7 +3,7 @@
 Ein clientseitiger Fabric-Mod für **Hypixel SkyBlock**, komplett auf den **Blaze Slayer (Inferno Demonlord)** ausgelegt.
 
 ## Stand des Codes (14.12.2026, Nacht) – ZUERST LESEN
-- **Build grün gegen echtes MC 26.2** (Fabric Loader 0.20.1, Fabric API 0.161.2+26.2), **109 JUnit-Tests grün**.
+- **Build grün gegen echtes MC 26.2** (Fabric Loader 0.20.1, Fabric API 0.161.2+26.2), **134 JUnit-Tests grün**.
 - 26.2-Abweichungen, die schon korrigiert sind: `mc.options.hideGui` → `mc.gui.hud.isHidden()`, `mc.screen` → `mc.gui.screen()`, Fabric `Screens.getButtons` → `Screens.getWidgets`. Weitere Namen bei Bedarf per `javap` im Loom-Cache nachsehen (`~/.gradle/caches/fabric-loom/minecraftMaven/.../minecraft-merged-deobf-26.2.jar`).
 - **Im Spiel noch nicht getestet** – Nutzer testet mit `/blazeutils sim 4` und `/blazeutils test` (Checkliste in UEBERGABE.md Schritt 2).
 - Preis-IDs für Bücher/Runen (`PriceService.ID_OVERRIDES`) weiter ❓.
@@ -22,10 +22,11 @@ Ein clientseitiger Fabric-Mod für **Hypixel SkyBlock**, komplett auf den **Blaz
 - **Ziele:** L1 (Slayer-Level + Bosse bis Level-Up), L3 (Session-Ziel mit Balken + Restzeit), L4 (12 Erfolge), L5 (Serie ohne Fail), M6 (Fehler-Coach)
 - **Oberfläche/Technik:** N1, N2, N6, N9, N11, N12, O1 (Farbenblind-Paletten), P3, P4
 - **Neu (14.12. Nacht):** A5 (Demo `/blazeutils test`), A13 (`/blazeutils help`), A15 (Erst-Start-Assistent `SetupScreen`, `/blazeutils setup`), A16 (Profile Standard/Minimal/Alles/Carry/Streamer/Eigenes, `/blazeutils profile`), B35 (Kampf-Zeitleiste), C5 (Dolch-Disziplin je Abschnitt + Verlauf), C17 (PB Kill/Spawn), C23/C31/N14 (Dashboard, Schnellschalter, Hinweise), F2 (Fokus-Modus), F4 (`/blazeutils share`), H5 (Miniboss-Panel ❓ Namensschild), J8 (Kunden-Bosse im Carry-Panel), N15 (Ampel + „Warum erlaubt?“), P1 (adaptives Scan-Budget), P2 (Sidebar-Cache), P7 (Hinweise auf SkyHanni/Skyblocker/NoFrills/KS/BlazeOverlay), P8 (Selbsttest + Signal-Wächter), P9 (Preis-Cache offline), P10 (Aufräumen beim Verlassen), Q1 (Komplett-Export/-Import), R1 (Signal-Monitor), R2 (Muster-Tester `/blazeutils regex` + Menüfeld)
+- **Neu (14.12. später):** B13 (Boss-Kompaktzeile), B24 (Säulen-Statistik), C20 (AFK-Pause der Session-Uhr), F7 (Knöpfe [Details]/[Teilen]/[Rückgängig] im Chat, `/blazeutils runs`), F9 (Rückgängig 30 s, `/blazeutils undo`), G10 (Filter-Vorschau), L3 (Ziele-System), L7 (XP-Rechner), L11 (All-Time-Zähler), M3 (Mechanik-Lexikon), N8 (Layout-Vorlagen), O2 (Großschrift), O4 (Animationen reduzieren), P5 (schlanke Historie), Q2 (Drop-CSV), R4 (Diagnose `/blazeutils diag`)
 - **Bewusst offen:** A9 (Signal-Bus – größerer Umbau, erst mit Nutzer absprechen), D10 (Sack-Meldungen – braucht Dump)
 Alles andere aus FEATURES.md ist offen – Reihenfolge laut Meilensteinen.
 
-**Tests:** `src/test/java/dev/blazeutils/core/**` (JUnit 5, 109 Tests).
+**Tests:** `src/test/java/dev/blazeutils/core/**` (JUnit 5, 134 Tests).
 
 **Ungeprüft im Spiel (❓) – mit `/blazeutils dump` klären:**
 - Carry-Kill-Erkennung (fremder Boss-Tag 0❤ oder Verschwinden bei < 5 % HP)
@@ -33,6 +34,8 @@ Alles andere aus FEATURES.md ist offen – Reihenfolge laut Meilensteinen.
 - Level-Schwellen in `core/goals/SlayerLevel` (wie Wolf/Enderman angenommen)
 - Zeitlimit-Erkennung bei FAILED (Timer-Tag ≤ 3 s beim Ende)
 - Miniboss-Namensschild mit HP (S20c, H5)
+- F7: Klick auf `[Rückgängig]`/`[Details]` führt `/blazeutils …` aus – prüfen, dass Fabric den Client-Befehl abfängt (sonst landet er harmlos als unbekannter Befehl beim Server)
+- B24: Säule „zerstört“ vs. „explodiert“ wird aus der Restzeit beim Verschwinden geschlossen (≤ 1 s = explodiert)
 
 Neue Logik immer zuerst in `core/` mit Test, dann anbinden, dann Schalter im GUI.
 
