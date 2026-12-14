@@ -17,8 +17,8 @@ public final class Theme {
 	public static final int HAIR_TRACK = 0x2EFFFFFF;
 
 	// Text
-	public static final int TEXT = 0xFFF4F4F5;
-	public static final int TEXT_2 = 0xFFB4B4BC;
+	public static int TEXT = 0xFFF4F4F5;
+	public static int TEXT_2 = 0xFFB4B4BC;
 	/** Nicht final: O3 (hoher Kontrast) hebt gedämpften Text an. */
 	public static int TEXT_3 = 0xFF7C7C86;
 
@@ -29,8 +29,8 @@ public final class Theme {
 	public static final int TEXT_OFF = 0xFF45454C;
 
 	// Akzent & Status
-	public static final int ACCENT = 0xFFFF6A1A;
-	public static final int ACCENT_DIM = 0xFF3A1A0A;
+	public static int ACCENT = 0xFFFF6A1A;
+	public static int ACCENT_DIM = 0xFF3A1A0A;
 	/** Nicht final: O1 tauscht sie für Farbenblind-Modi aus ({@link #applyPalette}). */
 	public static int GOOD = 0xFF4ADE80;
 	public static int BAD = 0xFFF87171;
@@ -54,13 +54,104 @@ public final class Theme {
 			}
 		}
 	}
-	public static final int WARN = 0xFFFBBF24;
-	public static final int GOLD = 0xFFFACC15;
-	public static final int INFO = 0xFF60A5FA;
+	public static int WARN = 0xFFFBBF24;
+	public static int GOLD = 0xFFFACC15;
+	public static int INFO = 0xFF60A5FA;
 
 	/** Panel-Hintergrund mit einstellbarer Deckkraft (0 = Minimal-Stil ohne Kasten). */
 	public static int panel(int alpha) {
-		return (Math.max(0, Math.min(255, alpha)) << 24) | 0x0F0F11;
+		return (Math.max(0, Math.min(255, alpha)) << 24) | (PANEL_RGB & 0xFFFFFF);
+	}
+
+	/** Grundfarbe der Panel-Hintergründe (ohne Alpha). */
+	public static int PANEL_RGB = 0x0F0F11;
+
+	/** Frei einstellbare HUD-Farben: Schlüssel, Name, Standardwert. */
+	public static final String[][] CUSTOM = {
+			{"accent", "Akzent (Titel, Balken, Schalter)"},
+			{"text", "Text"},
+			{"text2", "Nebentext"},
+			{"good", "Gut (schneller, richtig)"},
+			{"bad", "Schlecht (langsamer, falsch)"},
+			{"warn", "Warnung"},
+			{"gold", "Gold (Bestzeit, seltene Drops)"},
+			{"panel", "Panel-Hintergrund"},
+	};
+
+	public static int defaultColor(String key) {
+		return switch (key) {
+			case "accent" -> 0xFFFF6A1A;
+			case "text" -> 0xFFF4F4F5;
+			case "text2" -> 0xFFB4B4BC;
+			case "good" -> 0xFF4ADE80;
+			case "bad" -> 0xFFF87171;
+			case "warn" -> 0xFFFBBF24;
+			case "gold" -> 0xFFFACC15;
+			case "panel" -> 0xFF0F0F11;
+			default -> 0xFFFFFFFF;
+		};
+	}
+
+	/** Fertige Farb-Vorlagen: Name → Farben (fehlende Schlüssel = Standard). */
+	public static final java.util.Map<String, java.util.Map<String, Integer>> PRESETS = new java.util.LinkedHashMap<>();
+
+	static {
+		PRESETS.put("Standard", java.util.Map.of());
+		PRESETS.put("SkyHanni-Stil", java.util.Map.of("accent", 0xFF55FFFF, "text", 0xFFE0E0E0, "text2", 0xFFA0A0A0, "panel", 0xFF202026,
+				"good", 0xFF55FF55, "bad", 0xFFFF5555, "gold", 0xFFFFAA00, "warn", 0xFFFFFF55));
+		PRESETS.put("Eis", java.util.Map.of("accent", 0xFF60A5FA, "text", 0xFFEFF6FF, "text2", 0xFF9FB4CC, "panel", 0xFF0B1220));
+		PRESETS.put("Lila", java.util.Map.of("accent", 0xFFC084FC, "text", 0xFFF5F3FF, "text2", 0xFFB8A9D9, "panel", 0xFF140F1F));
+		PRESETS.put("Smaragd", java.util.Map.of("accent", 0xFF34D399, "text", 0xFFECFDF5, "text2", 0xFFA7C4B8, "panel", 0xFF0A1410));
+		PRESETS.put("Inferno", java.util.Map.of("accent", 0xFFF87171, "text", 0xFFFFF1F2, "text2", 0xFFD4A5A5, "panel", 0xFF1A0A0A, "gold", 0xFFFDBA74));
+		PRESETS.put("Klassisch (Minecraft)", java.util.Map.of("accent", 0xFFFFAA00, "text", 0xFFFFFFFF, "text2", 0xFFAAAAAA, "panel", 0xFF000000,
+				"good", 0xFF55FF55, "bad", 0xFFFF5555, "gold", 0xFFFFFF55, "warn", 0xFFFFAA00));
+	}
+
+	/** Aktuell wirksame Farbe eines Schlüssels. */
+	public static int current(String key) {
+		return switch (key) {
+			case "accent" -> ACCENT;
+			case "text" -> TEXT;
+			case "text2" -> TEXT_2;
+			case "good" -> GOOD;
+			case "bad" -> BAD;
+			case "warn" -> WARN;
+			case "gold" -> GOLD;
+			case "panel" -> 0xFF000000 | PANEL_RGB;
+			default -> 0xFFFFFFFF;
+		};
+	}
+
+	/** Alles anwenden: Farbenblind-Palette (O1), Kontrast (O3), danach eigene Farben. */
+	public static void apply(int palette, boolean highContrast, java.util.Map<String, Integer> custom) {
+		ACCENT = defaultColor("accent");
+		TEXT = defaultColor("text");
+		TEXT_2 = defaultColor("text2");
+		WARN = defaultColor("warn");
+		GOLD = defaultColor("gold");
+		PANEL_RGB = defaultColor("panel") & 0xFFFFFF;
+		applyPalette(palette);
+		applyContrast(highContrast);
+		if (custom != null) {
+			for (var e : custom.entrySet()) {
+				Integer v = e.getValue();
+				if (v == null) continue;
+				int c = v | 0xFF000000;
+				switch (e.getKey()) {
+					case "accent" -> ACCENT = c;
+					case "text" -> TEXT = c;
+					case "text2" -> TEXT_2 = c;
+					case "good" -> GOOD = c;
+					case "bad" -> BAD = c;
+					case "warn" -> WARN = c;
+					case "gold" -> GOLD = c;
+					case "panel" -> PANEL_RGB = c & 0xFFFFFF;
+					default -> {
+					}
+				}
+			}
+		}
+		ACCENT_DIM = dev.blazeutils.core.color.ColorMath.darken(ACCENT, 0.23f);
 	}
 
 	public static int withAlpha(int argb, float alpha) {

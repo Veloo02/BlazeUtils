@@ -183,8 +183,7 @@ public final class BlazeUtils {
 		selfTestFailures = dev.blazeutils.core.parse.SelfTest.run();
 		if (selfTestFailures.isEmpty()) LOG.info("Selbsttest: alle {} Muster in Ordnung", dev.blazeutils.core.parse.SelfTest.size());
 		else LOG.warn("Selbsttest: {} Muster erkennen ihre Beispielzeile nicht: {}", selfTestFailures.size(), selfTestFailures);
-		dev.blazeutils.hud.Theme.applyPalette(config.palette);
-		dev.blazeutils.hud.Theme.applyContrast(config.highContrast);
+		applyTheme();
 		records = RecordStore.load();
 		if (records.signalWatch == null) records.signalWatch = new dev.blazeutils.core.perf.SignalWatch();
 		otherMods = dev.blazeutils.core.rules.ModCompat.installed(net.fabricmc.loader.api.FabricLoader.getInstance()::isModLoaded);
@@ -610,6 +609,11 @@ public final class BlazeUtils {
 		return SHOWN.add(key);
 	}
 
+	/** Farben neu anwenden (Palette, Kontrast, eigene HUD-Farben). */
+	public static void applyTheme() {
+		dev.blazeutils.hud.Theme.apply(config.palette, config.highContrast, config.hudColors);
+	}
+
 	/** Kleine Warteschlange für verzögerte Aktionen im Client-Thread (z. B. Töne nacheinander anhören). */
 	private static final java.util.List<Object[]> LATER = new java.util.ArrayList<>();
 
@@ -830,8 +834,7 @@ public final class BlazeUtils {
 		config = cfg;
 		ConfigManager.saveConfig(config);
 		config = ConfigManager.loadConfig();   // ergänzt fehlende Werte wie beim Start
-		dev.blazeutils.hud.Theme.applyPalette(config.palette);
-		dev.blazeutils.hud.Theme.applyContrast(config.highContrast);
+		applyTheme();
 		records = rec;
 		if (records.signalWatch == null) records.signalWatch = new dev.blazeutils.core.perf.SignalWatch();
 		CARRY = carry != null ? carry : new dev.blazeutils.core.carry.CarryBook();

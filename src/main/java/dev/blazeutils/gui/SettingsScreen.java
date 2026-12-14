@@ -236,6 +236,28 @@ public class SettingsScreen extends Screen {
 						l.add(button("Alle HUD-Elemente aus", "Danach einzeln einschalten, was du willst", () -> {
 							for (var e : BlazeConfig.HUD_ELEMENTS.values()) cfg.features.put(e[0], false);
 						}));
+						l.add(header("Farben"));
+						var themeNames = new ArrayList<>(Theme.PRESETS.keySet());
+						Item themeItem = cycle("Farb-Vorlage", "Standard · SkyHanni-Stil · Eis · Lila · Smaragd · Inferno · Klassisch – Rechtsklick = zurück",
+								() -> cfg.hudColorPreset, () -> stepTheme(cfg, themeNames, 1));
+						ALT.put(themeItem, () -> stepTheme(cfg, themeNames, -1));
+						l.add(themeItem);
+						for (String[] c : Theme.CUSTOM) {
+							String ck = c[0];
+							Item ci = button(c[1], "Klick öffnet den Farbwähler", () -> BlazeUtilsClient.open(new ColorPickerScreen(this, c[1],
+									Theme.current(ck), Theme.defaultColor(ck), col -> {
+								cfg.hudColors.put(ck, col);
+								cfg.hudColorPreset = "Eigene";
+								BlazeUtils.applyTheme();
+							})));
+							SWATCH.put(ci, Theme.current(ck));
+							l.add(ci);
+						}
+						l.add(button("Alle Farben zurücksetzen", "Zurück zu Orange/Dunkel", () -> {
+							cfg.hudColors.clear();
+							cfg.hudColorPreset = "Standard";
+							BlazeUtils.applyTheme();
+						}));
 						l.addAll(section(ui, "HUD-Elemente"));
 						l.add(header("Ausprobieren (ohne Boss)"));
 						l.addAll(pick(ui, "Alle Anzeigen 10 s zeigen (Demo)", "Kampf simulieren (T4, 4× schnell)"));
@@ -269,6 +291,18 @@ public class SettingsScreen extends Screen {
 				return folds(c, key, "Carry-Einnahmen", "Preisrechner");
 			}
 		}
+	}
+
+	/** Farbfeld rechts neben einer Zeile (Farb-Einstellungen). */
+	private static final java.util.Map<Item, Integer> SWATCH = new java.util.IdentityHashMap<>();
+
+	private static void stepTheme(BlazeConfig cfg, List<String> names, int dir) {
+		int i = names.indexOf(cfg.hudColorPreset);
+		String next = names.get(i < 0 ? 0 : Math.floorMod(i + dir, names.size()));
+		cfg.hudColors.clear();
+		cfg.hudColors.putAll(Theme.PRESETS.get(next));
+		cfg.hudColorPreset = next;
+		BlazeUtils.applyTheme();
 	}
 
 	/** Gewähltes Ereignis auf der Töne-Seite. */
@@ -1010,7 +1044,7 @@ public class SettingsScreen extends Screen {
 				l.add(toggle("HUD anzeigen", "Alle BlazeUtils-Anzeigen an/aus", () -> cfg.hudEnabled, v -> cfg.hudEnabled = v));
 				l.add(cycle("Farben für gut/schlecht", "Für Farbenblindheit: Splits, Deltas, Warnungen", () -> Theme.PALETTES[Math.floorMod(cfg.palette, 3)], () -> {
 					cfg.palette = (cfg.palette + 1) % 3;
-					Theme.applyPalette(cfg.palette);
+					BlazeUtils.applyTheme();
 				}));
 				l.add(feature("O6", "Untertitel für Töne", "Kurze Textzeile, wenn ein Mod-Ton spielt (z. B. ohne Kopfhörer)"));
 				l.add(toggle("Großschrift", "Alle Anzeigen eine Stufe größer (×1,25), deine eigenen Größen bleiben gespeichert (O2)",
@@ -1018,7 +1052,7 @@ public class SettingsScreen extends Screen {
 				l.add(toggle("Animationen reduzieren", "Kein Ein-/Ausblenden, nichts blinkt (O4)", () -> cfg.reduceMotion, v -> cfg.reduceMotion = v));
 				l.add(toggle("Hoher Kontrast", "Deckende Panels mit Rahmen, hellere Nebentexte (O3)", () -> cfg.highContrast, v -> {
 					cfg.highContrast = v;
-					Theme.applyContrast(v);
+					BlazeUtils.applyTheme();
 				}));
 				// N8: Layout-Vorlagen (nur Positionen/Größen)
 				l.add(cycle("Layout-Vorlage", "Standard · Zentriert (nah am Fadenkreuz) · Streamer (große Splits rechts) · Minimal – Farben/Schalter bleiben",
@@ -1983,6 +2017,12 @@ public class SettingsScreen extends Screen {
 				} else {
 					String v = it.value != null ? it.value.get() : "";
 					int vc = v.startsWith("Nochmal") ? Theme.BAD : Theme.TEXT_3;
+					Integer sw = SWATCH.get(it);
+					if (sw != null) {
+						int sx = x2 - 40;
+						g.fill(sx - 1, y + 6, sx + 23, y + h - 6, Theme.LINE_STRONG);
+						g.fill(sx, y + 7, sx + 22, y + h - 7, sw | 0xFF000000);
+					}
 					Ui.textRight(g, font, v.isEmpty() ? "›" : fit(font, v, right - 12), x2 - 8, y + 9, 1, vc);
 					hits.add(new Hit(x1, y, x2, y + h, it.action));
 				}
@@ -1996,6 +2036,7 @@ public class SettingsScreen extends Screen {
 	private List<Item> visibleItems() {
 		inputs.clear();
 		ALT.clear();
+		SWATCH.clear();
 		FEATURE_ID.clear();
 		if (search.isEmpty()) return items(category, tab);
 		String q = search.toLowerCase(Locale.ROOT);

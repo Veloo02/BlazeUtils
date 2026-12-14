@@ -70,6 +70,10 @@ public final class BlazeConfig {
 	public Map<String, Float> soundPitch = new LinkedHashMap<>(Map.of("warn", 0.8f, "info", 1.6f, "rare", 1.0f));
 	/** Lautstärke je Ereignis (× {@link #soundVolume}). */
 	public Map<String, Float> soundVolumes = new LinkedHashMap<>();
+	/** Eigene HUD-Farben (Schlüssel aus Theme.CUSTOM), fehlend = Standard. */
+	public Map<String, Integer> hudColors = new LinkedHashMap<>();
+	/** Name der gewählten Farb-Vorlage („Eigene“ nach Änderungen). */
+	public String hudColorPreset = "Standard";
 	/** Zuletzt gewählte Ton-Vorlage, „Eigene“ nach Änderungen. */
 	public String soundPreset = "Standard";
 	/** K8: Verkaufsgebühr in Prozent (Bazaar Standard 1,25). */
@@ -195,7 +199,7 @@ public final class BlazeConfig {
 		c.features.put("H4", true);   // „Miniboss möglich“
 		c.features.put("F12", false); // Statuszeile
 		c.hud.put("status", new HudPos(Anchor.BOTTOM_LEFT, 6, -6, 1.0f));
-		c.hud.put("perf", new HudPos(Anchor.TOP_LEFT, 6, 60, 0.75f));   // Meilenstein-Feiern
+		c.hud.put("perf", new HudPos(Anchor.BOTTOM_LEFT, 6, -20, 0.75f));   // Meilenstein-Feiern
 		c.features.put("O6", false);  // Untertitel für Töne
 		c.hud.put("subtitle", new HudPos(Anchor.BOTTOM_CENTER, 0, -62, 1.0f));  // Hinweis bei ungewöhnlich wenig Magic Find
 		c.features.put("C8", true);   // Session-Abschlusskarte im Chat

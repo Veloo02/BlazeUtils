@@ -27,8 +27,6 @@ import java.util.Map;
  */
 public class HudEditorScreen extends Screen {
 	/** Farbauswahl für „Hauptfarbe“: 0 = Standard. */
-	private static final int[] COLORS = {0, 0xFFF4F4F5, 0xFFFF6A1A, 0xFFFACC15, 0xFF67E8F9, 0xFF4ADE80, 0xFFF87171, 0xFFC084FC};
-	private static final String[] COLOR_NAMES = {"Standard", "Weiß", "Ember", "Gold", "Cyan", "Grün", "Rot", "Violett"};
 	private static final int LIST_W = 140;
 	private static final int ROW = 12;
 
@@ -109,8 +107,12 @@ public class HudEditorScreen extends Screen {
 		y += 14;
 		y = property(g, font, x1, x2, y, "Größe", String.format(java.util.Locale.GERMANY, "%.2f×", p.scale),
 				() -> update(p, q -> q.scale = q.scale >= 3f ? 0.5f : q.scale + 0.25f));
-		y = property(g, font, x1, x2, y, "Farbe", COLOR_NAMES[colorIndex(p.color)],
-				() -> update(p, q -> q.color = COLORS[(colorIndex(q.color) + 1) % COLORS.length]));
+		String colName = p.color == 0 ? "Theme" : dev.blazeutils.core.color.ColorMath.hex(p.color);
+		if (p.color != 0) g.fill(x2 - font.width(colName + "  ›") - 12, y, x2 - font.width(colName + "  ›") - 3, y + 8, p.color | 0xFF000000);
+		final String sel = selected;
+		y = property(g, font, x1, x2, y, "Farbe", colName, () -> dev.blazeutils.BlazeUtilsClient.open(new ColorPickerScreen(this,
+				"Farbe: " + (meta != null ? meta[1] : sel), p.color == 0 ? Theme.ACCENT : p.color, Theme.ACCENT,
+				c -> update(cfg.pos(sel), q -> q.color = c)).withDefault(() -> update(cfg.pos(sel), q -> q.color = 0))));
 		y = property(g, font, x1, x2, y, "Schatten", p.shadow ? "an" : "aus", () -> update(p, q -> q.shadow = !q.shadow));
 		String bg = p.bgAlpha < 0 ? "global" : p.bgAlpha == 0 ? "aus" : Math.round(p.bgAlpha / 2.55) + " %";
 		y = property(g, font, x1, x2, y, "Hintergrund", bg,
@@ -146,13 +148,6 @@ public class HudEditorScreen extends Screen {
 		g.fill(b[0] - 2, b[3] + 1, b[2] + 2, b[3] + 2, col);
 		g.fill(b[0] - 2, b[1] - 1, b[0] - 1, b[3] + 1, col);
 		g.fill(b[2] + 1, b[1] - 1, b[2] + 2, b[3] + 1, col);
-	}
-
-	private static int colorIndex(int color) {
-		for (int i = 0; i < COLORS.length; i++) {
-			if (COLORS[i] == color) return i;
-		}
-		return 0;
 	}
 
 	private void update(HudPos current, java.util.function.Consumer<HudPos> change) {
