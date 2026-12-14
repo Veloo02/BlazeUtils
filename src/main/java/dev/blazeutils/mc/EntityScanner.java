@@ -191,6 +191,8 @@ public final class EntityScanner {
 				seen.add(name);
 				long hp = boss.get().hp();
 				customerMax.merge(name, hp, Math::max);
+				// J8: für das Carry-Panel
+				BlazeUtils.SCAN.customerBosses.put(name, new long[]{hp, customerMax.get(name), boss.get().tier().map(x -> (long) x.number).orElse(0L)});
 				if (hp <= 0 && customerHp.getOrDefault(name, 1L) > 0) countCustomerKill(name);
 				customerHp.put(name, hp);
 			}

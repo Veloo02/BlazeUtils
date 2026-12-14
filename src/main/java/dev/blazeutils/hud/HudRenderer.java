@@ -630,9 +630,12 @@ public final class HudRenderer {
 		String progress = current.map(c -> c.done + "/" + c.ordered + " T" + c.tier).orElse("4/10 T4");
 		long owed = current.map(dev.blazeutils.core.carry.CarryBook.Customer::owed).orElse(3_000_000L);
 		long waiting = BlazeUtils.CARRY.customers.stream().filter(c -> !c.finished()).count() - 1;
+		// J8: Kunden-Bosse in der Nähe, parallel zum eigenen Boss
+		java.util.Map<String, long[]> bosses = new java.util.LinkedHashMap<>(BlazeUtils.SCAN.customerBosses);
+		if (bosses.isEmpty() && previewAll) bosses.put("Steve", new long[]{61_000_000, 150_000_000, 4});
 		HudPos p = cfg.pos("carry");
 		float s = p.scale;
-		int lh = 10, w = 120, h = lh * 4 + 6;
+		int lh = 10, w = 120, h = lh * 4 + 6 + bosses.size() * (lh + 4);
 		int[] at = place(p, Math.round(w * s), Math.round(h * s));
 		BOUNDS.put("carry", new int[]{at[0], at[1], at[0] + Math.round(w * s), at[1] + Math.round(h * s)});
 		background(g, cfg, at[0], at[1], Math.round(w * s), Math.round(h * s));
@@ -644,6 +647,16 @@ public final class HudRenderer {
 		Ui.hair(g, 0, w, lh + 1, Theme.HAIR);
 		row(g, font, name, progress, w, lh + 4);
 		row(g, font, owed >= 0 ? "offen" : "Guthaben", Fmt.shortNumber(Math.abs(owed), cfg.germanNumbers), w, lh * 2 + 4);
+		int y = lh * 3 + 6;
+		for (var b : bosses.entrySet()) {
+			long hp = b.getValue()[0], max = b.getValue()[1];
+			var tier = Tier.fromNumber((int) b.getValue()[2]);
+			String phase = tier.isPresent() && max > 0 ? "  P" + Math.max(1, tier.get().phaseFor((double) hp / max)) : "";
+			Ui.text(g, font, b.getKey() + phase, 0, y, 1, Theme.TEXT_2, Ui.shadow);
+			Ui.textRight(g, font, Fmt.shortNumber(hp, cfg.germanNumbers), w, y, 1, main);
+			if (max > 0) Ui.hairBar(g, 0, y + 10, w, (double) hp / max, main);
+			y += lh + 4;
+		}
 		g.pose().popMatrix();
 	}
 

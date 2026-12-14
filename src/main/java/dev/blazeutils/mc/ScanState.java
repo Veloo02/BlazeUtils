@@ -18,6 +18,8 @@ public final class ScanState {
 	public int pillarSeconds = -1;
 	public int pillarHits = -1;
 	public long lastScan;
+	/** J8: Bosse von Carry-Kunden in der Nähe: Name → {HP, max. HP, Tier (0 = unbekannt)}. */
+	public final java.util.Map<String, long[]> customerBosses = new java.util.LinkedHashMap<>();
 
 	public void clear() {
 		bossFound = false;
@@ -33,5 +35,6 @@ public final class ScanState {
 		typhoeusAttunement = null;
 		pillarSeconds = -1;
 		pillarHits = -1;
+		customerBosses.clear();
 	}
 }
