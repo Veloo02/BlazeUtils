@@ -212,6 +212,7 @@ public class SettingsScreen extends Screen {
 				l.add(header("Anzeigen im Kampf"));
 				l.add(feature("B1", "Attunement groß + Vorschau", "Aktuelles Attunement unter dem Fadenkreuz, darunter das nächste"));
 				l.add(feature("B3", "Boss-HP & Phase", "Phase, HP und wann die Dämonen kommen"));
+				l.add(feature("B13", "Boss-Kompaktzeile", "Alles in einer Zeile: „T4 · P2/3 · 61.2M · AURIC 5 · ⌛2:41“ – z. B. statt des Boss-Panels"));
 				l.add(feature("B4", "Dämonen-Panel", "Quazii und Typhoeus mit HP und Attunement bzw. IMMUN"));
 				l.add(feature("B2", "Dolch-Hinweis", "Zeigt unter dem Attunement, ob der Dolch in deiner Hand passt"));
 				l.add(feature("B6", "Fire-Pillar-Countdown", "Sekunden und Treffer der Säule (standardmäßig aus)"));

@@ -34,7 +34,7 @@ public final class HudRenderer {
 	/** Im HUD-Editor alle Panels mit Beispieldaten zeigen. */
 	public static boolean previewAll;
 	/** F2 Fokus-Modus: nur diese Elemente bleiben sichtbar. */
-	public static final java.util.Set<String> FOCUS_ELEMENTS = java.util.Set.of("attunement", "pillar", "boss", "alert");
+	public static final java.util.Set<String> FOCUS_ELEMENTS = java.util.Set.of("attunement", "pillar", "boss", "bossline", "alert");
 	/** F2: per Taste umgeschaltet. */
 	public static boolean focus;
 
@@ -82,6 +82,7 @@ public final class HudRenderer {
 						case "boss" -> boss(g, font, cfg);
 						case "spawn" -> spawn(g, font, cfg);
 						case "miniboss" -> miniboss(g, font, cfg);
+						case "bossline" -> bossLine(g, font, cfg);
 						case "signals" -> signals(g, font, cfg);
 						case "attunement" -> attunement(g, font, cfg);
 						case "demons" -> demons(g, font, cfg);
@@ -440,6 +441,33 @@ public final class HudRenderer {
 		Ui.textRight(g, font, (hp >= 0 ? Fmt.shortNumber(hp, cfg.germanNumbers) + "  ·  " : "") + Fmt.timeShort(Math.max(0, age)), w, 0, 1, main);
 		if (hp >= 0 && max > 0) Ui.hairBar(g, 0, 12, w, (double) hp / max, Theme.WARN);
 		g.pose().popMatrix();
+	}
+
+	// ------------------------------------------------------------------ B13 Boss-Kompaktzeile
+
+	private static void bossLine(GuiGraphicsExtractor g, Font font, BlazeConfig cfg) {
+		Run run = BlazeUtils.TRACKER.current();
+		var scan = BlazeUtils.SCAN;
+		boolean show = run != null && BlazeUtils.TRACKER.state() == SlayerTracker.State.BOSS;
+		if (!show && !previewAll) return;
+		String text;
+		if (show) {
+			Tier tier = run.tier();
+			long max = run.maxHp() > 0 ? run.maxHp() : tier == null ? -1 : tier.bossHp;
+			long hp = scan.bossHp > 0 ? scan.bossHp : run.lastHp();
+			int phase = run.inDemonPhase() ? 0 : tier == null || max <= 0 || hp < 0 ? 1 : Math.max(1, tier.phaseFor((double) hp / max));
+			text = dev.blazeutils.core.text.CompactLine.boss(tier == null ? 0 : tier.number, phase, tier == null ? 3 : tier.bossPhases(), hp,
+					cfg.germanNumbers, scan.attunement == null ? null : scan.attunement.name(), scan.hitsLeft, scan.timerSeconds);
+		} else {
+			text = dev.blazeutils.core.text.CompactLine.boss(4, 2, 3, 61_200_000, cfg.germanNumbers, "AURIC", 5, 161);
+		}
+		HudPos p = pos(cfg, "bossline");
+		int w = Math.round(font.width(text) * p.scale), h = Math.round(9 * p.scale);
+		int[] at = place(p, w, h);
+		BOUNDS.put("bossline", new int[]{at[0], at[1], at[0] + w, at[1] + h});
+		background(g, cfg, at[0], at[1], w, h);
+		int color = p.color != 0 ? p.color : scan.attunement != null && show ? scan.attunement.color : Theme.TEXT;
+		Ui.text(g, font, text, at[0], at[1], p.scale, color, Ui.shadow);
 	}
 
 	// ------------------------------------------------------------------ B1 Attunement
