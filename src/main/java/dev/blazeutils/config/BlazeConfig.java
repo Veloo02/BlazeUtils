@@ -68,6 +68,10 @@ public final class BlazeConfig {
 			"info", "minecraft:block.note_block.pling",
 			"rare", "minecraft:ui.toast.challenge_complete"));
 	public Map<String, Float> soundPitch = new LinkedHashMap<>(Map.of("warn", 0.8f, "info", 1.6f, "rare", 1.0f));
+	/** Lautstärke je Ereignis (× {@link #soundVolume}). */
+	public Map<String, Float> soundVolumes = new LinkedHashMap<>();
+	/** Zuletzt gewählte Ton-Vorlage, „Eigene“ nach Änderungen. */
+	public String soundPreset = "Standard";
 	/** K8: Verkaufsgebühr in Prozent (Bazaar Standard 1,25). */
 	public double sellTaxPercent = 1.25;
 	/** D20: geschätzte Derelict Ashe einrechnen. */

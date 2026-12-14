@@ -50,6 +50,10 @@ public final class ConfigManager {
 		dev.blazeutils.core.chat.ChatFilterSettings.defaults().hide.forEach(cfg.chat.hide::putIfAbsent);
 		if (cfg.splitCompare == null) cfg.splitCompare = dev.blazeutils.core.splits.SplitCompare.Mode.PB;
 		cfg.splitsLayout = Math.floorMod(cfg.splitsLayout, 3);
+		if (cfg.soundIds == null) cfg.soundIds = new java.util.LinkedHashMap<>();
+		if (cfg.soundPitch == null) cfg.soundPitch = new java.util.LinkedHashMap<>();
+		if (cfg.soundVolumes == null) cfg.soundVolumes = new java.util.LinkedHashMap<>();
+		if (cfg.soundPreset == null) cfg.soundPreset = "Standard";
 		if (cfg.checklistItems == null) cfg.checklistItems = new java.util.ArrayList<>();
 		return cfg;
 	}

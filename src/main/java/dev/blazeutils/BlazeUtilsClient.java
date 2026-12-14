@@ -133,6 +133,7 @@ public class BlazeUtilsClient implements ClientModInitializer {
 		if (!BlazeUtils.config().setupDone && mc.gui.screen() == null && pendingScreen == null) open(new dev.blazeutils.gui.SetupScreen());
 
 		BlazeUtils.tick();
+		BlazeUtils.runLater();
 		trackInput(mc);
 		Simulation.tick();
 		if (Simulation.active()) return; // echte Signale während der Simulation ignorieren

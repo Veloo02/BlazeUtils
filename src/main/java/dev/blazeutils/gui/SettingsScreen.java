@@ -67,7 +67,7 @@ public class SettingsScreen extends Screen {
 			{},
 			{"Meldungen", "Drops"},
 			{"Überblick", "Splits & Session", "Profit", "Runs"},
-			{"Allgemein", "HUD", "Diagnose", "Regeln & Hilfe"},
+			{"Allgemein", "Töne", "HUD", "Diagnose", "Regeln & Hilfe"},
 			{"Training", "Carry"},
 	};
 	public static final int PAGE_KAMPF = 0, PAGE_SPAWN = 1, PAGE_CHAT = 2, PAGE_STATS = 3, PAGE_SETTINGS = 4, PAGE_EXTRAS = 5;
@@ -204,6 +204,10 @@ public class SettingsScreen extends Screen {
 			}
 			case PAGE_SETTINGS -> {
 				switch (t) {
+					case 1 -> {
+						addSounds(l, cfg, legacy(OLD_FIGHT));
+						return folds(l, key);
+					}
 					case 0 -> {
 						ChatFilterSettings chat = cfg.chat;
 						List<Item> ui = legacy(OLD_UI);
@@ -211,7 +215,11 @@ public class SettingsScreen extends Screen {
 						l.add(header("Schnellschalter"));
 						l.add(toggle("HUD anzeigen", "Alle BlazeUtils-Anzeigen an/aus", () -> cfg.hudEnabled, v -> cfg.hudEnabled = v));
 						l.add(toggle("Chat-Filter", "Slayer-Meldungen und häufige Drops ausblenden", () -> chat.enabled, v -> chat.enabled = v));
-						l.addAll(pick(f, "Töne", "Lautstärke", "Töne testen"));
+						l.addAll(pick(f, "Töne"));
+						l.add(button("Töne anpassen …", "Ton, Tonhöhe und Lautstärke je Ereignis, lustige Vorlagen", () -> {
+							tab = 1;
+							scroll = 0;
+						}));
 						l.add(header("Darstellung"));
 						l.addAll(pick(ui, "Farben für gut/schlecht", "Deutsches Zahlenformat", "Knopf im Pausenmenü"));
 						l.add(more("Barrierefreiheit"));
@@ -220,7 +228,7 @@ public class SettingsScreen extends Screen {
 						l.addAll(section(ui, "Fokus-Modus"));
 						return folds(l, key, "Fokus-Modus");
 					}
-					case 1 -> {
+					case 2 -> {
 						List<Item> ui = legacy(OLD_UI);
 						l.add(header("HUD"));
 						l.add(button("HUD bearbeiten", "Elemente verschieben (ziehen), Größe (Mausrad), Farbe, an/aus", () -> BlazeUtilsClient.open(new HudEditorScreen(this))));
@@ -235,7 +243,7 @@ public class SettingsScreen extends Screen {
 						l.addAll(pick(ui, "Warnung testen", "Rare-Drop-Feier testen"));
 						return folds(l, key);
 					}
-					case 2 -> {
+					case 3 -> {
 						addDiagnosis(l);
 						List<Item> h = legacy(OLD_HELP);
 						l.addAll(section(h, "Fehlersuche"));
@@ -261,6 +269,93 @@ public class SettingsScreen extends Screen {
 				return folds(c, key, "Carry-Einnahmen", "Preisrechner");
 			}
 		}
+	}
+
+	/** Gewähltes Ereignis auf der Töne-Seite. */
+	private static int soundEvent;
+	private final TextInput soundIdInput = new TextInput(80, "[A-Za-z0-9_.:/ -]");
+	/** Rechtsklick-Aktion (zurückblättern) für Auswahl-Zeilen. */
+	private static final java.util.Map<Item, Runnable> ALT = new java.util.IdentityHashMap<>();
+	private final List<Hit> altHits = new ArrayList<>();
+
+	/** Töne frei einstellen: Vorlage, dann je Ereignis Ton, Tonhöhe, Lautstärke; eigene Ton-ID möglich. */
+	private void addSounds(List<Item> l, BlazeConfig cfg, List<Item> fight) {
+		l.add(header("Töne"));
+		l.addAll(pick(fight, "Töne", "Lautstärke"));
+		var presets = new ArrayList<>(dev.blazeutils.core.sound.SoundBoard.PRESETS.keySet());
+		Runnable presetNext = () -> stepPreset(cfg, presets, 1);
+		Item preset = cycle("Vorlage", "Standard · Dezent · Arcade · Lustig · Chaos · Bauernhof · Episch – Rechtsklick = zurück",
+				() -> cfg.soundPreset, presetNext);
+		ALT.put(preset, () -> stepPreset(cfg, presets, -1));
+		l.add(preset);
+		l.add(button("Alle Töne der Vorlage anhören", "Warnung, Hinweis, seltener Drop, Ticken, Attunement nacheinander", () -> {
+			var ev = dev.blazeutils.core.sound.SoundBoard.Event.values();
+			for (int i = 0; i < ev.length; i++) {
+				String k = ev[i].key;
+				dev.blazeutils.BlazeUtils.later(i * 600L, () -> dev.blazeutils.mc.Sounds.preview(k));
+			}
+		}));
+
+		var events = dev.blazeutils.core.sound.SoundBoard.Event.values();
+		var ev = events[Math.floorMod(soundEvent, events.length)];
+		String k = ev.key;
+		l.add(header("Einzeln anpassen"));
+		Item evItem = cycle("Ereignis", "Welcher Ton bearbeitet wird – Rechtsklick = zurück", () -> ev.label, () -> soundEvent = (soundEvent + 1) % events.length);
+		ALT.put(evItem, () -> soundEvent = Math.floorMod(soundEvent - 1, events.length));
+		l.add(evItem);
+		Item sound = cycle("Ton", "Klick = nächster, Rechtsklick = vorheriger – spielt sofort zur Probe",
+				() -> dev.blazeutils.core.sound.SoundBoard.nameOf(dev.blazeutils.mc.Sounds.id(cfg, k)), () -> stepSound(cfg, k, 1));
+		ALT.put(sound, () -> stepSound(cfg, k, -1));
+		l.add(sound);
+		Item pitch = cycle("Tonhöhe", "0,5 = tief · 2,0 = hoch", () -> String.format(java.util.Locale.GERMANY, "%.1f", cfg.soundPitch.getOrDefault(k, 1.0f)), () -> {
+			cfg.soundPitch.put(k, dev.blazeutils.core.sound.SoundBoard.stepPitch(cfg.soundPitch.getOrDefault(k, 1.0f), 1));
+			changed(cfg, k);
+		});
+		ALT.put(pitch, () -> {
+			cfg.soundPitch.put(k, dev.blazeutils.core.sound.SoundBoard.stepPitch(cfg.soundPitch.getOrDefault(k, 1.0f), -1));
+			changed(cfg, k);
+		});
+		l.add(pitch);
+		Item vol = cycle("Lautstärke dieses Tons", "Zusätzlich zur Gesamt-Lautstärke", () -> Math.round(cfg.soundVolumes.getOrDefault(k, 1.0f) * 100) + " %", () -> {
+			cfg.soundVolumes.put(k, dev.blazeutils.core.sound.SoundBoard.stepVolume(cfg.soundVolumes.getOrDefault(k, 1.0f), 1));
+			changed(cfg, k);
+		});
+		ALT.put(vol, () -> {
+			cfg.soundVolumes.put(k, dev.blazeutils.core.sound.SoundBoard.stepVolume(cfg.soundVolumes.getOrDefault(k, 1.0f), -1));
+			changed(cfg, k);
+		});
+		l.add(vol);
+		l.add(button("▶ Anhören", ev.label, () -> dev.blazeutils.mc.Sounds.preview(k)));
+		l.add(header("Eigener Ton"));
+		l.add(text("Jeder Minecraft-Ton geht, z. B. entity.cat.ambient oder block.note_block.banjo (Liste: Minecraft-Wiki „Sounds.json“)."));
+		l.add(input("Ton-ID", "Strg+V zum Einfügen", soundIdInput));
+		String typed = dev.blazeutils.core.sound.SoundBoard.normalize(soundIdInput.text);
+		boolean valid = !typed.isEmpty() && dev.blazeutils.core.sound.SoundBoard.validId(typed);
+		l.add(button("Für „" + ev.label + "“ übernehmen", soundIdInput.text.isBlank() ? "Erst eine ID eingeben" : valid ? typed : "Ungültige ID (nur a–z, 0–9, _ . / :)", () -> {
+			if (!valid) return;
+			cfg.soundIds.put(k, typed);
+			cfg.soundPreset = "Eigene";
+			dev.blazeutils.mc.Sounds.preview(k);
+		}));
+	}
+
+	private static void stepPreset(BlazeConfig cfg, List<String> presets, int dir) {
+		int i = presets.indexOf(cfg.soundPreset);
+		String next = presets.get(i < 0 ? 0 : Math.floorMod(i + dir, presets.size()));
+		dev.blazeutils.core.sound.SoundBoard.apply(next, cfg.soundIds, cfg.soundPitch, cfg.soundVolumes);
+		cfg.soundPreset = next;
+		dev.blazeutils.mc.Sounds.preview("warn");
+	}
+
+	private static void stepSound(BlazeConfig cfg, String k, int dir) {
+		var next = dev.blazeutils.core.sound.SoundBoard.step(dev.blazeutils.mc.Sounds.id(cfg, k), dir);
+		cfg.soundIds.put(k, next.id());
+		changed(cfg, k);
+	}
+
+	private static void changed(BlazeConfig cfg, String k) {
+		cfg.soundPreset = "Eigene";
+		dev.blazeutils.mc.Sounds.preview(k);
 	}
 
 	/** „Was sieht die Mod?“ – live, damit man ohne Dump sieht, warum ein HUD fehlt. */
@@ -1679,6 +1774,7 @@ public class SettingsScreen extends Screen {
 	public void extractRenderState(GuiGraphicsExtractor g, int mx, int my, float delta) {
 		super.extractRenderState(g, mx, my, delta);
 		hits.clear();
+		altHits.clear();
 		hoveredDesc = null;
 		Font font = Minecraft.getInstance().font;
 
@@ -1850,7 +1946,7 @@ public class SettingsScreen extends Screen {
 				int right;
 				if (it.kind == Kind.TOGGLE) right = 34;
 				else if (it.kind == Kind.INPUT) right = Math.min(150, (x2 - x1) / 2) + 12;
-				else if (it.kind == Kind.CYCLE) right = Math.min(font.width(it.value.get() + "  ›") + 16, (x2 - x1) / 2);
+				else if (it.kind == Kind.CYCLE) right = Math.min(font.width((ALT.containsKey(it) ? "‹  " : "") + it.value.get() + "  ›") + 16, (x2 - x1) / 2);
 				else {
 					String v = it.value != null ? it.value.get() : "";
 					right = Math.min(font.width(v.isEmpty() ? "›" : v) + 16, (x2 - x1) / 3);
@@ -1880,8 +1976,10 @@ public class SettingsScreen extends Screen {
 					Ui.text(g, font, val, fx1 + 4, y + 9, 1, in == null || in.text.isEmpty() ? Theme.TEXT_3 : Theme.TEXT, false);
 					hits.add(new Hit(x1, y, x2, y + h, it.action));
 				} else if (it.kind == Kind.CYCLE) {
-					Ui.textRight(g, font, fit(font, it.value.get(), right - 22) + "  ›", x2 - 8, y + 9, 1, Theme.ACCENT);
+					Runnable alt = ALT.get(it);
+					Ui.textRight(g, font, (alt != null ? "‹  " : "") + fit(font, it.value.get(), right - 22) + "  ›", x2 - 8, y + 9, 1, Theme.ACCENT);
 					hits.add(new Hit(x1, y, x2, y + h, it.action));
+					if (alt != null) altHits.add(new Hit(x1, y, x2, y + h, alt));
 				} else {
 					String v = it.value != null ? it.value.get() : "";
 					int vc = v.startsWith("Nochmal") ? Theme.BAD : Theme.TEXT_3;
@@ -1897,6 +1995,7 @@ public class SettingsScreen extends Screen {
 
 	private List<Item> visibleItems() {
 		inputs.clear();
+		ALT.clear();
 		FEATURE_ID.clear();
 		if (search.isEmpty()) return items(category, tab);
 		String q = search.toLowerCase(Locale.ROOT);
@@ -1925,6 +2024,16 @@ public class SettingsScreen extends Screen {
 	@Override
 	public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
 		double mx = event.x(), my = event.y();
+		if (event.button() == 1) {
+			// Rechtsklick: Auswahl zurückblättern
+			for (Hit h : altHits) {
+				if (Ui.inside(mx, my, h.x1, h.y1, h.x2, h.y2) && my > contentTop) {
+					h.action.run();
+					return true;
+				}
+			}
+			return super.mouseClicked(event, doubleClick);
+		}
 		searchFocused = false;
 		focused = null;
 		for (int i = hits.size() - 1; i >= 0; i--) {

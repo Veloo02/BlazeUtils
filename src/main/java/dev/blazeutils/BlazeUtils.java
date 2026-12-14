@@ -610,6 +610,37 @@ public final class BlazeUtils {
 		return SHOWN.add(key);
 	}
 
+	/** Kleine Warteschlange für verzögerte Aktionen im Client-Thread (z. B. Töne nacheinander anhören). */
+	private static final java.util.List<Object[]> LATER = new java.util.ArrayList<>();
+
+	public static void later(long delayMs, Runnable r) {
+		synchronized (LATER) {
+			LATER.add(new Object[]{System.currentTimeMillis() + delayMs, r});
+		}
+	}
+
+	/** Jeden Tick aufrufen. */
+	public static void runLater() {
+		java.util.List<Runnable> due = new java.util.ArrayList<>();
+		synchronized (LATER) {
+			long now = System.currentTimeMillis();
+			for (var it = LATER.iterator(); it.hasNext(); ) {
+				Object[] e = it.next();
+				if ((long) e[0] <= now) {
+					due.add((Runnable) e[1]);
+					it.remove();
+				}
+			}
+		}
+		for (Runnable r : due) {
+			try {
+				r.run();
+			} catch (Exception ex) {
+				LOG.warn("Verzögerte Aktion fehlgeschlagen", ex);
+			}
+		}
+	}
+
 	public static void alert(String text, int color, long durationMs) {
 		// Ton nur für echte Warnungen (rot/gelb) und seltene Drops (gold), nicht für Phasen-Banner
 		if (config.feature("I1") && (color == 0xFFFACC15 || color == 0xFFF87171 || color == 0xFFFBBF24)) {

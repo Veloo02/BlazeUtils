@@ -3,7 +3,7 @@
 Ein clientseitiger Fabric-Mod für **Hypixel SkyBlock**, komplett auf den **Blaze Slayer (Inferno Demonlord)** ausgelegt.
 
 ## Stand des Codes (14.12.2026, Nacht) – ZUERST LESEN
-- **Build grün gegen echtes MC 26.2** (Fabric Loader 0.20.1, Fabric API 0.161.2+26.2), **199 JUnit-Tests grün**.
+- **Build grün gegen echtes MC 26.2** (Fabric Loader 0.20.1, Fabric API 0.161.2+26.2), **205 JUnit-Tests grün**.
 - 26.2-Abweichungen, die schon korrigiert sind: `mc.options.hideGui` → `mc.gui.hud.isHidden()`, `mc.screen` → `mc.gui.screen()`, Fabric `Screens.getButtons` → `Screens.getWidgets`. Weitere Namen bei Bedarf per `javap` im Loom-Cache nachsehen (`~/.gradle/caches/fabric-loom/minecraftMaven/.../minecraft-merged-deobf-26.2.jar`).
 - **Im Spiel noch nicht getestet** – Nutzer testet mit `/blazeutils sim 4` und `/blazeutils test` (Checkliste in UEBERGABE.md Schritt 2).
 - Preis-IDs für Bücher/Runen (`PriceService.ID_OVERRIDES`) weiter ❓.
@@ -27,10 +27,11 @@ Ein clientseitiger Fabric-Mod für **Hypixel SkyBlock**, komplett auf den **Blaz
 - **Neu (15.12. später):** B16 (Attunement-Ring), B18 (Treffer-Feedback), B21 (Dämonen-Fortschritt + Prognose), B25 (Säulen-Rettung), B32 (Boss nicht sichtbar), B34 (Phasen-Tipps), C22 (Setup-Tags, `/blazeutils tag`), D8 (Drop-Chronik), D15 (Shard-Tracker), E14 (eigene Checkliste), H2 (Mob-Zähler ❓), H7 (Spawn-Tempo-Trend), H14 (Spawn-Kompaktbalken), I11 (Countdown-Ticken), J6/J7/J12/J13 (Carry: Einnahmen, Notizen, Preisrechner, Kill-Protokoll), L12 (Jahresrückblick), M5 (Erstkontakt-Tipps), M8 (Glossar), R8 (Performance-Overlay)
 - **Neu (16.12.):** B22 (Säulen-Trefferbalken), B29 (Aura-Schaden), C14 (Zielzeit), C27/C28 (Reaktionszeiten Säule/Attunement), C30 (DPS-Verlauf im Run-Detail), E4 (Falsches Gebiet), E11/E12 (freie Plätze, Poison), E13 (Coins-Check), H11 (Kill-Combo), I6 (Bildschirmrand-Puls), K4 (Preisverlauf + Trend im Tooltip), K5 (Preis-Alarm), K9 (Verbrauchskosten), K13 (Profit-Verlauf), M2 (Säulen-Trainer), M9 (`/blazeutils wiki`), M10 (Neuling-Modus), O3 (hoher Kontrast), O5 (Ton je Attunement), Q3 (HTML-Bericht `/blazeutils report`). Schon durch Bestehendes abgedeckt: N18 (Taste „HUD“), I12 (eigene Lautstärke), K12 (Ziel-Art „Profit“ in L3)
 - **Umbau (14.12. spät, Nutzerwunsch):** Menü komplett neu: 6 Seiten links (Kampf, Spawn, Chat, Statistik, Einstellungen, Extras), Unter-Tabs oben, Seltenes unter einklappbarem „Mehr …“, Texte werden gekürzt/umbrochen (volle Beschreibung unten beim Überfahren). Inhalte kommen weiter aus `legacy(OLD_…)`, die neue Seitenstruktur steht in `items(page, tab)` mit `pick`/`section`/`moreAfter`/`folds`. Neue Schalter: in die passende `legacy`-Liste UND ggf. in `items(page, tab)` per `pick` einhängen. **Alle HUD-Panels standardmäßig aus** (`BlazeConfig.panelsOff`, Schema 2 migriert bestehende Configs einmalig und zeigt den Assistenten erneut, dort einzeln wählen). Profil „Standard“ = `Profiles.RECOMMENDED`. Einstellungen › Diagnose zeigt live, was die Mod sieht (SkyBlock erkannt? Quest? Tracker?). Sidebar-Erkennung robuster: `PlayerScoreEntry.display()`, unsichtbare Zeichen, SkyBlock-Fallback über ⏣/Purse, Quest-Fortschritt in den nächsten Zeilen gesucht.
+- **Töne frei einstellbar (Nutzerwunsch):** Einstellungen › Töne: Vorlagen (Standard, Dezent, Arcade, Lustig, Chaos, Bauernhof, Episch), je Ereignis (Warnung, Hinweis, seltener Drop, Ticken, Attunement) Ton aus Liste, Tonhöhe, Lautstärke, eigene Ton-ID; Rechtsklick blättert zurück. Logik in `core/sound/SoundBoard`, Config `soundIds`/`soundPitch`/`soundVolumes`/`soundPreset`, Abspielen in `mc/Sounds`. Nutzer wollte danach **das Menü nicht weiter umbauen** (Akkordeon-/SkyHanni-Farben-Umbau verworfen).
 - **Bewusst offen:** G8 (Chat stapeln – verändert angezeigte Chatzeilen, erst absprechen), A9 (Signal-Bus – größerer Umbau, erst mit Nutzer absprechen), D10 (Sack-Meldungen – braucht Dump)
 Alles andere aus FEATURES.md ist offen – Reihenfolge laut Meilensteinen.
 
-**Tests:** `src/test/java/dev/blazeutils/core/**` (JUnit 5, 199 Tests).
+**Tests:** `src/test/java/dev/blazeutils/core/**` (JUnit 5, 205 Tests).
 
 **Ungeprüft im Spiel (❓) – mit `/blazeutils dump` klären:**
 - Carry-Kill-Erkennung (fremder Boss-Tag 0❤ oder Verschwinden bei < 5 % HP)
