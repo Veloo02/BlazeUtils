@@ -62,6 +62,10 @@ public final class SlayerTracker {
 	private Run current;
 	private Run lastFinished;
 	private long noQuestSince = -1;
+	/** Wann der eigene Boss zuletzt mit HP gesehen wurde (für die Kill-Zeit, wenn nur die verspätete RNG-Zeile kommt). */
+	private long lastHpAt = -1;
+	/** So lange darf der letzte HP-Wert alt sein, um als Kill-Zeitpunkt zu gelten. */
+	static final long KILL_ESTIMATE_WINDOW_MS = 8_000;
 
 	public void addListener(Listener l) {
 		listeners.add(l);
@@ -118,7 +122,12 @@ public final class SlayerTracker {
 			}
 			case RNG_METER -> {
 				// Die RNG-Zeile kommt nur zusammen mit „SLAYER QUEST COMPLETE!“ – Fallback, falls diese ausgeblendet wurde
-				if (current != null && state == State.BOSS && current.killAt < 0) kill(now);
+				if (current != null && state == State.BOSS && current.killAt < 0) {
+					// Boss zuletzt mit wenig HP gesehen → das ist der Kill; die RNG-Zeile kommt ~2 s später
+					boolean lowHp = current.maxHp > 0 && current.lastHp >= 0 && current.lastHp <= current.maxHp * 0.10;
+					long at = lowHp && lastHpAt >= current.spawnAt && now - lastHpAt <= KILL_ESTIMATE_WINDOW_MS ? lastHpAt : now;
+					kill(at);
+				}
 			}
 			case QUEST_FAILED -> {
 				if (current != null) finish(Run.Outcome.FAILED, "Quest gescheitert", now);
@@ -226,6 +235,7 @@ public final class SlayerTracker {
 		if (current.spawnAt < 0) spawn(now);
 		if (hp > current.maxHp) current.maxHp = hp;
 		current.lastHp = hp;
+		lastHpAt = now;
 		Tier tier = current.tier;
 		if (tier == null || current.maxHp <= 0) return;
 		double frac = (double) hp / current.maxHp;

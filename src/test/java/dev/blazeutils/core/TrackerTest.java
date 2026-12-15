@@ -239,4 +239,16 @@ class TrackerTest {
 		t.onSidebar(empty, SlayerTracker.BOSS_TIMEOUT_MS + 1);
 		assertEquals(Run.Outcome.ABORTED, r.finished.get(0).outcome());
 	}
+
+	@Test
+	void rngLineUsesLastLowHpSightingAsKillTime() {
+		SlayerTracker t = new SlayerTracker();
+		Recorder r = new Recorder();
+		t.addListener(r);
+		chat(t, "SLAYER BOSS! The Inferno Demonlord IV spawned!", 0);
+		t.onBossHp(150_000_000L, 1_000);
+		t.onBossHp(4_000_000L, 25_800); // letzter Blick auf den Boss, fast tot
+		chat(t, "   RNG Meter - 41,250 Stored XP", 27_900);
+		assertEquals(25_800, r.finished.get(0).killAt() - r.finished.get(0).spawnAt());
+	}
 }

@@ -90,7 +90,7 @@ public class BlazeUtilsClient implements ClientModInitializer {
 			guard("Speichern", BlazeUtils::saveAll);
 		});
 		ClientLifecycleEvents.CLIENT_STOPPING.register(client -> BlazeUtils.saveAll());
-		BlazeUtils.LOG.info("BlazeUtils geladen");
+		BlazeUtils.LOG.info("BlazeUtils geladen ({})", modVersion());
 	}
 
 	/** P10: Scans aus, Zustände zurücksetzen, offenen Run als abgebrochen speichern. */
@@ -168,7 +168,7 @@ public class BlazeUtilsClient implements ClientModInitializer {
 					// Einmal pro Spielstart bestätigen, dass die Mod SkyBlock erkannt hat (hilft bei „HUD zeigt nichts“)
 					if (!skyBlockGreeted) {
 						skyBlockGreeted = true;
-						if (BlazeUtils.config().greetOnSkyBlock) Messages.info("BlazeUtils aktiv: SkyBlock erkannt. Anzeigen erscheinen, sobald eine Blaze-Quest läuft (Menü: Taste I).");
+						if (BlazeUtils.config().greetOnSkyBlock) Messages.info("BlazeUtils " + modVersion() + " aktiv: SkyBlock erkannt. Anzeigen erscheinen, sobald eine Blaze-Quest läuft (Menü: Taste I).");
 						if (BlazeUtils.config().seenChanges < dev.blazeutils.gui.SettingsScreen.CHANGES_ID) {
 							BlazeUtils.config().seenChanges = dev.blazeutils.gui.SettingsScreen.CHANGES_ID;
 							Messages.info("BlazeUtils wurde aktualisiert – " + dev.blazeutils.gui.SettingsScreen.CHANGES.size()
@@ -251,5 +251,11 @@ public class BlazeUtilsClient implements ClientModInitializer {
 			if (GUARD_LOGGED.add(part)) BlazeUtils.LOG.warn("Fehler in {} (weitere werden nicht geloggt)", part, e);
 			BlazeUtils.ERRORS.add(System.currentTimeMillis(), "Fehler in " + part, e);
 		}
+	}
+
+	/** Versionsnummer aus fabric.mod.json – im Log und in der Start-Meldung, damit klar ist, welche Jar läuft. */
+	public static String modVersion() {
+		return net.fabricmc.loader.api.FabricLoader.getInstance().getModContainer(BlazeUtils.MOD_ID)
+				.map(c -> c.getMetadata().getVersion().getFriendlyString()).orElse("?");
 	}
 }

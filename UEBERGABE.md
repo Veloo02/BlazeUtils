@@ -202,3 +202,4 @@ Die Kern-Tests wurden ohne Maven-Zugang mit einem kleinen JUnit-Ersatz ausgefüh
 - Fixes: ChatHook liest in einer eigenen Fabric-Phase vor allen anderen Mods; Tracker startet einen Run bei „SLAYER BOSS! … spawned!“ und zählt den Kill bei der RNG-Meter-Zeile, falls die Quest-Zeilen fehlen.
 - Noch offen (braucht `/blazeutils dump` in Phase 2 und nach dem Kill): Dolch-Anzeige ab Phase 2, Mob-Coins.
 - 2. Log (19:35): „T4 abgebrochen (Quest nicht mehr sichtbar)“ 13 s nach dem Spawn – der Slayer-Abschnitt fällt im Kampf aus der (15-Zeilen-)Sidebar (Holiday-Event). Fix: im Bosskampf beendet fehlende Sidebar den Run nicht mehr (nur Chat/RNG-Zeile, sonst nach 4 min), Spawnphase wartet 90 s.
+- 3. Log (19:41): wieder Abbruch nach 13 s → Nutzer hatte noch die alte Jar (GitHub-Cache). Ab 0.2.0 steht die Version in der Start-Meldung und im Log („BlazeUtils geladen (0.2.0)“). Kill-Zeit bei RNG-Fallback = letzter Blick auf den Boss mit ≤ 10 % HP (≤ 8 s alt).
