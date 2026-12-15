@@ -516,6 +516,12 @@ public final class BlazeUtils {
 		updateStreaksAndAchievements(run);
 		records.save();
 		Messages.runSummary(run, pb, profit, avgWrong);
+		// D4: RNG-Fortschritt unter der Zusammenfassung
+		if (config.feature("D4") && run.outcome() == Run.Outcome.KILLED && !RNG.item().isEmpty() && RNG.progress(0) >= 0) {
+			int left = rngBossesLeft();
+			Messages.info("RNG: " + RNG.item().replace("Enchanted Book (", "").replace(")", "") + " " + Math.round(RNG.progress(0) * 100) + " %"
+					+ (left >= 0 ? " · ~" + left + " Bosse" : ""));
+		}
 		for (String tip : tips) Messages.info("Tipp: " + tip);
 		// C17: getrennte Bestzeiten (Gesamt hat Vorrang in der Anzeige)
 		if (!pb && run.countsForRecords() && !(config.ignoreLagRunsForPb && run.lag())) {
