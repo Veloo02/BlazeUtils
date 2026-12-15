@@ -341,7 +341,8 @@ public class SettingsScreen extends Screen {
 			"Discord-Webhook für PB und seltene Drops, Standard aus (Einstellungen › Allgemein › Discord)",
 			"Eigene Chat-Filterregeln per regulärem Ausdruck (Chat › Eigene Regeln)",
 			"Preis-Schnellcheck: /blazeutils price archfiend",
-			"Profit-Anteile je Drop (Statistik › Profit)");
+			"Profit-Anteile je Drop (Statistik › Profit)",
+			"Konstanz deiner Kill-Zeiten (Statistik › Runs, Tier wählen)");
 
 	private static final java.util.Map<Item, Integer> SWATCH = new java.util.IdentityHashMap<>();
 	/** D13: Textzeilen mit eigener Farbe (Seltenheit). */
@@ -1552,6 +1553,10 @@ public class SettingsScreen extends Screen {
 							l.add(text("Median " + Fmt.time(dev.blazeutils.core.stats.KillHistogram.percentile(ks, 0.5))
 									+ "  ·  90 % unter " + Fmt.time(dev.blazeutils.core.stats.KillHistogram.percentile(ks, 0.9))
 									+ (pct >= 0 ? "  ·  letzter Kill " + Fmt.time(last) + " schneller als " + pct + " %" : "")));
+							long sd = dev.blazeutils.core.stats.KillHistogram.spreadMs(ks);
+							if (sd >= 0) l.add(text("Konstanz: ±" + String.format(java.util.Locale.GERMANY, "%.1f s", sd / 1000.0) + "  (" + dev.blazeutils.core.stats.KillHistogram.consistency(ks)
+									+ ")  ·  mittlere 50 % zwischen " + Fmt.time(dev.blazeutils.core.stats.KillHistogram.percentile(ks, 0.25))
+									+ " und " + Fmt.time(dev.blazeutils.core.stats.KillHistogram.percentile(ks, 0.75))));
 						}
 					}
 					// C34: Fehler-Trend (falsche Treffer der letzten Kills)

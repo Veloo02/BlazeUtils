@@ -43,6 +43,26 @@ public final class KillHistogram {
 		return out;
 	}
 
+	/** C36: Standardabweichung der Kill-Zeiten in ms; −1 bei weniger als {@link #MIN_RUNS} Kills. */
+	public static long spreadMs(long[] killMs) {
+		long[] v = valid(killMs);
+		if (v.length < MIN_RUNS) return -1;
+		double mean = 0;
+		for (long x : v) mean += x;
+		mean /= v.length;
+		double sq = 0;
+		for (long x : v) sq += (x - mean) * (x - mean);
+		return Math.round(Math.sqrt(sq / v.length));
+	}
+
+	/** C36: Einordnung der Schwankung relativ zum Median (Variationskoeffizient). */
+	public static String consistency(long[] killMs) {
+		long sd = spreadMs(killMs), med = percentile(killMs, 0.5);
+		if (sd < 0 || med <= 0) return "";
+		double cv = sd / (double) med;
+		return cv < 0.05 ? "sehr konstant" : cv < 0.10 ? "konstant" : cv < 0.20 ? "schwankend" : "stark schwankend";
+	}
+
 	/** p-Quantil (0–1) nach dem Nearest-Rank-Verfahren; −1 ohne Daten. */
 	public static long percentile(long[] killMs, double p) {
 		long[] v = valid(killMs);

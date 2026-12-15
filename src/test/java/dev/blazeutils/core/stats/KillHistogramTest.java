@@ -38,4 +38,15 @@ class KillHistogramTest {
 		for (var x : b) total += x.count();
 		assertEquals(5, total);
 	}
+
+	@Test
+	void spreadAndConsistency() {
+		assertEquals(-1, KillHistogram.spreadMs(new long[]{50_000, 51_000}), "zu wenig Kills");
+		long[] same = {50_000, 50_000, 50_000, 50_000, 50_000};
+		assertEquals(0, KillHistogram.spreadMs(same));
+		assertEquals("sehr konstant", KillHistogram.consistency(same));
+		long[] wild = {30_000, 70_000, 30_000, 70_000, 50_000};
+		assertTrue(KillHistogram.spreadMs(wild) > 15_000);
+		assertEquals("stark schwankend", KillHistogram.consistency(wild));
+	}
 }

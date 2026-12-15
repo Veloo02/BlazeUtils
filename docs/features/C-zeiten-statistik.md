@@ -154,3 +154,6 @@ Beim Session-Ende (manuell oder nach Pause) eine schöne Zusammenfassung im Chat
 
 ### C35 · Müdigkeits-Hinweis 🟢 P3 (neu)
 - Nach jedem Kill: Ø der letzten 5 Kampfzeiten (gleiches Tier, diese Session) gegen den Ø davor. Ab 10 Kills und ≥ 15 % langsamer → einmal „kurze Pause?“ im Chat. Erneut erst, wenn das Tempo wieder auf ≤ 5 % heran ist.
+
+### C36 · Konstanz 🟢 P3 (neu)
+- Unter der Kill-Zeit-Verteilung (C33): „Konstanz: ±4,2 s (konstant) · mittlere 50 % zwischen 0:48 und 0:55“. Standardabweichung, Einordnung über Variationskoeffizient (< 5 % sehr konstant, < 10 % konstant, < 20 % schwankend). Ab 5 Kills. `KillHistogram.spreadMs/consistency`.
