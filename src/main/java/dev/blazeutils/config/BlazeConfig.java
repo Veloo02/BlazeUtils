@@ -82,6 +82,8 @@ public final class BlazeConfig {
 	public String questNote = "";
 	/** K17: Profit-Meilenstein alle … Coins pro Session. */
 	public long profitStep = 10_000_000;
+	/** B3: Boss-HP als 0 = Zahl, 1 = Prozent, 2 = beides. */
+	public int bossHpMode = 0;
 	/** Name der gewählten Farb-Vorlage („Eigene“ nach Änderungen). */
 	public String hudColorPreset = "Standard";
 	/** Zuletzt gewählte Ton-Vorlage, „Eigene“ nach Änderungen. */

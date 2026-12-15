@@ -790,6 +790,9 @@ public class SettingsScreen extends Screen {
 				l.add(feature("B38", "Zeitlimit-Warnung", "Wenn die Kill-Prognose 3 s lang nicht mehr ins Zeitlimit passt: Warnung + nötige DPS"));
 				l.add(feature("B19", "Ziel-Anzeige", "Name, Level, HP und Attunement des Mobs unter deinem Fadenkreuz (nur sichtbare Mobs in Reichweite)"));
 				l.add(feature("B9", "Poison-Timer", "„ᛤ 14s“ im Boss-Panel: wie lange dein Twilight-Arrow-Poison noch wirkt (ab Erscheinen des Symbols, ca. 20 s)"));
+				l.add(cycle("Boss-HP anzeigen als", "Im Boss-Panel: Zahl (61.2M), Prozent (68 %) oder beides",
+						() -> switch (cfg.bossHpMode) { case 1 -> "Prozent"; case 2 -> "beides"; default -> "Zahl"; },
+						() -> cfg.bossHpMode = (cfg.bossHpMode + 1) % 3));
 				l.add(feature("B29", "Aura-Schaden", "„Aura 575/s“ im Boss-Panel: True Damage der Immolate-Aura in dieser Phase (Wiki-Werte)"));
 				l.add(feature("C30", "DPS-Verlauf", "Runs-Seite → Run aufklappen: DPS über den Kampf als Balkenzeile, │ = Phasengrenze"));
 				l.add(header("Kampf-Helfer"));

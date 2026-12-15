@@ -303,7 +303,13 @@ public final class HudRenderer {
 		g.pose().scale(s, s);
 		String phase = run != null && run.inDemonPhase() ? "Dämonen" : "Phase " + Math.max(1, tier.phaseFor((double) hp / max)) + "/" + tier.bossPhases();
 		Ui.text(g, font, phase, 0, 0, 1, Theme.TEXT_2, Ui.shadow);
-		Ui.textCentered(g, font, Fmt.shortNumber(hp, cfg.germanNumbers), w / 2f, 0, 1, main);
+		String hpPct = Math.round(100.0 * hp / max) + " %";
+		String hpText = switch (cfg.bossHpMode) {
+			case 1 -> hpPct;
+			case 2 -> Fmt.shortNumber(hp, cfg.germanNumbers) + " · " + hpPct;
+			default -> Fmt.shortNumber(hp, cfg.germanNumbers);
+		};
+		Ui.textCentered(g, font, hpText, w / 2f, 0, 1, main);
 		if (scan.timerSeconds >= 0) {
 			int col = scan.timerSeconds < 10 ? Theme.BAD : scan.timerSeconds < 30 ? Theme.WARN : Theme.TEXT_3;
 			Ui.textRight(g, font, Fmt.timeShort(scan.timerSeconds * 1000L), w, 0, 1, col);
