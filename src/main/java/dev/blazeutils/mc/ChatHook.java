@@ -24,6 +24,67 @@ public final class ChatHook {
 		ClientReceiveMessageEvents.ALLOW_GAME.register(early, ChatHook::onGameMessage);
 	}
 
+	private static final dev.blazeutils.core.chat.ChatStacker STACKER = new dev.blazeutils.core.chat.ChatStacker();
+	/** G8: Text der zuletzt gezeigten (ggf. schon umgestalteten) Zeile der aktuellen Folge. */
+	private static String lastShown = "";
+
+	/**
+	 * G7/G8/G9: Zeile umgestaltet neu anzeigen (nur lokal). @return true = Original wird ersetzt
+	 */
+	private static boolean restyle(Component message, ChatEvent event, String raw, long now) {
+		var cfg = BlazeUtils.config();
+		boolean g7 = cfg.feature("G7"), g8 = cfg.feature("G8"), g9 = cfg.feature("G9");
+		if (!g7 && !g8 && !g9) return false;
+		String clean = dev.blazeutils.core.text.Text.clean(raw);
+		// G7: kompakte Drop-Zeile, Original beim Überfahren
+		if (g7 && event.type() == ChatParser.Type.DROP && !event.name().isEmpty()) {
+			STACKER.interrupt();
+			double price = BlazeUtils.PRICES.price(event.name()).orElse(Double.NaN);
+			String line = dev.blazeutils.core.chat.DropLine.compact(event.rarity(), event.name(), event.number(), price, event.magicFind(), cfg.germanNumbers);
+			var c = dev.blazeutils.Messages.prefix().append(net.minecraft.network.chat.Component.literal(line)
+					.withStyle(st -> st.withColor(0xFACC15).withHoverEvent(new net.minecraft.network.chat.HoverEvent.ShowText(message))));
+			ChatDisplay.show(c);
+			return true;
+		}
+		Component shown = message;
+		boolean changed = false;
+		// G9: Schlüsselwörter → farbiger Balken vor der Zeile (Original-Text und Klicks bleiben)
+		if (g9) {
+			java.util.List<String> words = new java.util.ArrayList<>(cfg.highlightWords);
+			var p = Minecraft.getInstance().player;
+			if (cfg.highlightOwnName && p != null) words.add(p.getGameProfile().name());
+			if (dev.blazeutils.core.chat.Highlight.match(clean, words) != null) {
+				shown = net.minecraft.network.chat.Component.literal("▌ ").withColor(0xFACC15).append(message);
+				changed = true;
+			}
+		}
+		// G8: gleiche Folgezeile → alte Zeile weg, neue mit (×n)
+		if (g8) {
+			int n = STACKER.observe(clean, now);
+			if (n > 1 && ChatDisplay.removeLatest(lastShown)) {
+				shown = shown.copy().append(net.minecraft.network.chat.Component.literal(dev.blazeutils.core.chat.ChatStacker.suffix(n))
+						.withStyle(net.minecraft.ChatFormatting.GRAY));
+				changed = true;
+			}
+			if (n > 0) lastShown = shown.getString();
+		}
+		if (changed) ChatDisplay.show(shown);
+		return changed;
+	}
+
+	/** Testzeile wie eine Server-Meldung anzeigen (nur Anzeige: Filter + G7/G8/G9, kein Tracker). */
+	public static void probe(String text) {
+		Component c = Component.literal(text);
+		long now = BlazeUtils.now();
+		ChatEvent event = ChatParser.parse(text);
+		ChatFilter.Decision d = BlazeUtils.CHAT_FILTER.decide(event, BlazeUtils.config().chat, true, now);
+		if (d.hide()) {
+			dev.blazeutils.Messages.info("Würde ausgeblendet: " + text);
+			return;
+		}
+		if (!restyle(c, event, text, now)) ChatDisplay.show(c);
+	}
+
 	private static boolean onGameMessage(Component message, boolean overlay) {
 		if (overlay) return true; // Actionbar (S44) liest ActionBarReader, nie filtern
 		try {
@@ -32,6 +93,7 @@ public final class ChatHook {
 			if (!SidebarReader.onSkyBlock(Minecraft.getInstance())) return true;
 			long now = BlazeUtils.now();
 			ChatEvent event = ChatParser.parse(raw);
+			BlazeUtils.MOB_COINS.onChat(dev.blazeutils.core.text.Text.clean(raw), now); // K10
 			if (event.type() != ChatParser.Type.OTHER && event.type() != ChatParser.Type.SEPARATOR) {
 				BlazeUtils.SIGNALS.add(now, "Chat", event.type() + (event.name().isEmpty() ? "" : " " + event.name()));
 			}
@@ -39,7 +101,11 @@ public final class ChatHook {
 			BlazeUtils.onChatEvent(event, now);
 			ChatFilter.Decision d = BlazeUtils.CHAT_FILTER.decide(event, BlazeUtils.config().chat,
 					BlazeUtils.TRACKER.blazeContext(now), now);
-			return !d.hide();
+			if (d.hide()) {
+				STACKER.interrupt();
+				return false;
+			}
+			return !restyle(message, event, raw, now);
 		} catch (Exception e) {
 			BlazeUtils.LOG.warn("Fehler im Chat-Hook – Nachricht wird normal angezeigt", e);
 			dev.blazeutils.BlazeUtils.ERRORS.add(System.currentTimeMillis(), "Fehler im Chat-Hook", e);

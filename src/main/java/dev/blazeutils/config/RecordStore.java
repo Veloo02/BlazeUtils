@@ -165,6 +165,65 @@ public final class RecordStore {
 		return forTier(run.tier()).add(run.segmentEnds());
 	}
 
+	/** Alte Simulations-Runs (vor der Markierung) wurden einmal entfernt. */
+	public boolean simCleanupDone;
+
+	/** Anteile der Abschnittsenden am Gesamtwert, wie sie die Simulation erzeugt (Tempo-unabhängig). */
+	private static final double[] SIM_SHAPE = {0.245, 0.458, 0.531, 0.734, 0.734, 1.0};
+
+	/**
+	 * Erkennt Runs aus {@code /blazeutils sim} von vor der Markierung: T4, Kill, genau ein Drop „Bundle of Magma Arrows“,
+	 * kein Gebiet, keine Fehler, keine Tode und die feste Abschnitts-Form der Simulation.
+	 */
+	public static boolean looksLikeOldSim(RunEntry e) {
+		if (e == null || !"IV".equals(e.tier) || !"KILLED".equals(e.outcome)) return false;
+		if (e.drops == null || e.drops.size() != 1 || !"1x Bundle of Magma Arrows".equals(e.drops.get(0))) return false;
+		if (e.area != null && !e.area.isEmpty() || e.wrongHits != 0 || e.deaths != 0) return false;
+		long[] s = e.segmentEnds;
+		if (s == null || s.length != SIM_SHAPE.length || s[s.length - 1] <= 0) return false;
+		double total = s[s.length - 1];
+		for (int i = 0; i < s.length; i++) if (Math.abs(s[i] / total - SIM_SHAPE[i]) > 0.03) return false;
+		return s[3] == s[4];
+	}
+
+	/**
+	 * Einmalig: alte Sim-Runs entfernen und Bestzeiten aus den echten Runs neu rechnen (Nutzerwunsch).
+	 * Sicherung vorher über {@code backup} (Aufrufer). @return Anzahl entfernter Runs
+	 */
+	public int removeOldSims(boolean ignoreLag) {
+		int before = history.size();
+		boolean truncated = before >= MAX_HISTORY;
+		history.removeIf(RecordStore::looksLikeOldSim);
+		int removed = before - history.size();
+		simCleanupDone = true;
+		if (removed == 0) return 0;
+		Map<String, Long> oldPb = new LinkedHashMap<>();
+		for (var en : records.entrySet()) oldPb.put(en.getKey(), en.getValue().pbTotal());
+		records.clear();
+		for (RunEntry e : history) {
+			if (!"KILLED".equals(e.outcome) || e.partial || (ignoreLag && e.lag) || e.segmentEnds == null) continue;
+			Tier t;
+			try {
+				t = Tier.valueOf(e.tier);
+			} catch (Exception ex) {
+				continue;
+			}
+			if (e.segmentEnds.length != t.segmentNames().size()) continue;
+			forTier(t).add(e.segmentEnds);
+		}
+		// C13: Ghost passt nicht mehr, wenn sich die PB geändert hat
+		for (var en : oldPb.entrySet()) {
+			SplitRecords r = records.get(en.getKey());
+			if (r == null || r.pbTotal() != en.getValue()) ghosts.remove(en.getKey());
+		}
+		// L11: All-Time aus der Historie neu füllen, solange die Historie noch vollständig ist
+		if (!truncated) {
+			allTime = new dev.blazeutils.core.stats.AllTime();
+			seedAllTime();
+		}
+		return removed;
+	}
+
 	/** L11: Nach dem Update auf diese Version die All-Time-Zähler einmal aus der vorhandenen Historie füllen. */
 	public void seedAllTime() {
 		if (allTime.totalKills() + allTime.totalFails() > 0 || history.isEmpty()) return;

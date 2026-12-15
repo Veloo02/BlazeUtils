@@ -110,3 +110,9 @@ Hover über die Zeile zeigt die ausgeblendeten Original-Meldungen. Damit verlier
 
 ### G14 · Ruhiger Chat im Bosskampf ⭐ 🟢 P3 (Standard aus)
 - Während `BOSS` werden öffentliche Chatzeilen (nicht Party/Gilde/Privat) zurückgehalten und nach dem Kill gesammelt angezeigt. Nur Anzeige, nichts geht verloren (G11).
+
+
+## Umsetzung 0.2.3
+- G7, G8, G9 gebaut, Standard aus (Chat › Filter › „Chat-Anzeige“). Ausgeblendete Zeilen (Filter) werden nie umgestaltet.
+- G8 ersetzt die vorherige Zeile; klappt die Reflection nicht, bleiben die Zeilen einfach stehen (einmal geloggt).
+- Test ohne Hypixel: `/blazeutils chatprobe <Zeile>`.

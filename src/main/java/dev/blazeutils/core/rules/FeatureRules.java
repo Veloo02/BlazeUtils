@@ -89,6 +89,9 @@ public final class FeatureRules {
 		green("E6", "liest Namen und Lore der eigenen Items, nur Checkliste");
 		green("F3", "eigene Einstellung, nur Anzeige");
 		green("Q6", "geht an den eigenen Discord, nicht an Hypixel; Standard aus");
+		green("G7", "ersetzt nur lokal die eigene Drop-Zeile durch eine kürzere, Original beim Überfahren");
+		green("G8", "fasst nur im eigenen Chat gleiche Folgezeilen zusammen");
+		green("G9", "markiert nur lokal Zeilen mit Schlüsselwörtern");
 		green("G12", "blendet nur lokal Chatzeilen aus, wie der übrige Chat-Filter");
 		green("E7", "liest Itemnamen im eigenen Inventar");
 		green("E8", "liest Pet-Meldungen im Chat, nur Hinweis");

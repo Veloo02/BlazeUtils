@@ -171,6 +171,10 @@ public class BlazeUtilsClient implements ClientModInitializer {
 					if (!skyBlockGreeted) {
 						skyBlockGreeted = true;
 						if (BlazeUtils.config().greetOnSkyBlock) Messages.info("BlazeUtils " + modVersion() + " aktiv: SkyBlock erkannt. Anzeigen erscheinen, sobald eine Blaze-Quest läuft (Menü: Taste I).");
+						if (BlazeUtils.simRunsRemoved > 0) {
+							Messages.info(BlazeUtils.simRunsRemoved + " alte Test-Runs (Simulation) aus der Statistik entfernt, Bestzeiten neu berechnet. Sicherung: config/blazeutils/backups/runs-vor-sim-bereinigung.json");
+							BlazeUtils.simRunsRemoved = 0;
+						}
 						if (BlazeUtils.config().seenChanges < dev.blazeutils.gui.SettingsScreen.CHANGES_ID) {
 							BlazeUtils.config().seenChanges = dev.blazeutils.gui.SettingsScreen.CHANGES_ID;
 							Messages.info("BlazeUtils wurde aktualisiert – " + dev.blazeutils.gui.SettingsScreen.CHANGES.size()
@@ -196,7 +200,7 @@ public class BlazeUtilsClient implements ClientModInitializer {
 					if (info.purse() >= 0) BlazeUtils.lastPurse = info.purse(); // E13
 					// K10: Purse-Zuwachs in der eigenen Spawnphase = Mob-Coins
 					BlazeUtils.MOB_COINS.observe(info.purse(), BlazeUtils.TRACKER.current() != null
-							&& BlazeUtils.TRACKER.state() == dev.blazeutils.core.state.SlayerTracker.State.SPAWNING);
+							&& BlazeUtils.TRACKER.state() == dev.blazeutils.core.state.SlayerTracker.State.SPAWNING, now);
 					// E4: Blaze-Quest läuft, aber das Gebiet ist kein Blaze-Gebiet (10 s am Stück)
 					boolean wrongArea = BlazeUtils.TRACKER.current() != null && BlazeUtils.TRACKER.state() == dev.blazeutils.core.state.SlayerTracker.State.SPAWNING
 							&& info.area().isPresent() && !SidebarParser.isBlazeArea(info.area().get());

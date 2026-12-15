@@ -203,6 +203,9 @@ public final class BlazeUtils {
 		return records;
 	}
 
+	/** Beim Start entfernte alte Sim-Runs (für die Begrüßung). */
+	public static int simRunsRemoved;
+
 	static void init() {
 		config = ConfigManager.loadConfig();
 		// P8: Muster gegen Beispielzeilen prüfen
@@ -211,6 +214,22 @@ public final class BlazeUtils {
 		else LOG.warn("Selbsttest: {} Muster erkennen ihre Beispielzeile nicht: {}", selfTestFailures.size(), selfTestFailures);
 		applyTheme();
 		records = RecordStore.load();
+		// Alte Sim-Runs (vor 15.12. ohne Markierung) einmal entfernen – vorher Sicherung (Nutzerwunsch)
+		if (!records.simCleanupDone) {
+			try {
+				var f = RecordStore.file();
+				if (java.nio.file.Files.exists(f)) {
+					var dir = ConfigManager.dataDir().resolve("backups");
+					java.nio.file.Files.createDirectories(dir);
+					java.nio.file.Files.copy(f, dir.resolve("runs-vor-sim-bereinigung.json"), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+				}
+				simRunsRemoved = records.removeOldSims(config.ignoreLagRunsForPb);
+				records.save();
+				if (simRunsRemoved > 0) LOG.info("{} alte Simulations-Runs entfernt, Bestzeiten neu berechnet (Sicherung: backups/runs-vor-sim-bereinigung.json)", simRunsRemoved);
+			} catch (Exception e) {
+				LOG.warn("Sim-Bereinigung übersprungen", e);
+			}
+		}
 		RNG.restore(records.rngItem, records.rngStored);
 		if (records.signalWatch == null) records.signalWatch = new dev.blazeutils.core.perf.SignalWatch();
 		otherMods = dev.blazeutils.core.rules.ModCompat.installed(net.fabricmc.loader.api.FabricLoader.getInstance()::isModLoaded);

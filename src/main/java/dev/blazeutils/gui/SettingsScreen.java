@@ -116,6 +116,8 @@ public class SettingsScreen extends Screen {
 	private final TextInput ownCheckInput = new TextInput(40, "[^§]");
 	/** G12: neue eigene Filterregel. */
 	private final TextInput customRuleInput = new TextInput(120, "[^§]");
+	/** G9: neues Schlüsselwort. */
+	private final TextInput highlightInput = new TextInput(30, "[^§]");
 	private int quoteTier = 4;
 	/** K5: Auswahl im Preis-Alarm. */
 	private int alertItem;
@@ -311,8 +313,10 @@ public class SettingsScreen extends Screen {
 
 	/** Farbfeld rechts neben einer Zeile (Farb-Einstellungen). */
 	/** Neuigkeiten mit Fundort (Einstellungen › Regeln & Hilfe). Bei neuen Punkten {@link #CHANGES_ID} erhöhen. */
-	public static final int CHANGES_ID = 4;
+	public static final int CHANGES_ID = 5;
 	public static final List<String> CHANGES = List.of(
+			"Chat: gleiche Zeilen stapeln (×2), Drop-Zeilen kürzen, Schlüsselwörter markieren – alles Standard aus (Chat › Filter)",
+			"Mob-Coins: Verkäufe, Bank und Trades zählen nicht mehr mit",
 			"Profit: Preise alle 15 s (Bazaar Sell Offer / Lowest BIN), Session-Profit + Profit/h immer mit aktuellen Preisen",
 			"Farben: alle HUD-Farben frei per Farbwähler, Farb-Vorlagen (Einstellungen › HUD › Farben)",
 			"Töne: je Ereignis Ton, Tonhöhe, Lautstärke + lustige Vorlagen (Einstellungen › Töne)",
@@ -1032,6 +1036,22 @@ public class SettingsScreen extends Screen {
 				l.add(toggle("Nur bei Blaze-Quests", "Meldungen anderer Slayer nicht anfassen", () -> chat.onlyDuringBlazeQuest, v -> chat.onlyDuringBlazeQuest = v));
 				l.add(toggle("Leerzeilen mit ausblenden", "Trennzeilen direkt nach ausgeblendeten Meldungen", () -> chat.hideAdjacentSeparators, v -> chat.hideAdjacentSeparators = v));
 				l.add(text("Heute ausgeblendet: " + BlazeUtils.CHAT_FILTER.hiddenCount() + " Meldungen"));
+				// G7/G8/G9: Anzeige umgestalten (nur lokal)
+				l.add(header("Chat-Anzeige"));
+				l.add(feature("G8", "Gleiche Zeilen stapeln", "Kommt dieselbe Meldung direkt nochmal, steht sie nur einmal da mit (×2), (×3) …"));
+				l.add(feature("G7", "Drop-Zeilen kürzen", "„VERY RARE DROP! …“ wird zu „VERY RARE · Item · Wert · +MF“ – Original beim Überfahren"));
+				l.add(feature("G9", "Schlüsselwörter markieren", "Zeilen mit deinen Wörtern bekommen einen gelben Balken ▌ davor"));
+				if (cfg.feature("G9")) {
+					l.add(toggle("Eigenen Namen markieren", "Dein Spielername zählt als Schlüsselwort", () -> cfg.highlightOwnName, v -> cfg.highlightOwnName = v));
+					l.add(input("Neues Wort", "Ganze Wörter, Groß-/Kleinschreibung egal", highlightInput));
+					l.add(button("Wort hinzufügen", highlightInput.text.isBlank() ? "" : "„" + highlightInput.text.strip() + "“", () -> {
+						if (highlightInput.text.isBlank()) return;
+						cfg.highlightWords.add(highlightInput.text.strip());
+						highlightInput.text = "";
+						focused = null;
+					}));
+					for (String w : List.copyOf(cfg.highlightWords)) l.add(button("✘ " + w, "Klick entfernt das Wort", () -> cfg.highlightWords.remove(w)));
+				}
 				// G12: eigene Regeln (nur ausblenden)
 				l.add(header("Eigene Regeln"));
 				l.add(text("Regulärer Ausdruck, Teiltreffer reicht – z. B. ^\\[Bazaar\\]  blendet Bazaar-Meldungen aus. Testen unter Einstellungen › Diagnose › Muster-Tester."));

@@ -117,7 +117,8 @@ Checkliste:
 
 ### Entscheidungen des Nutzers (15.12. morgens)
 - **Pause** bis der Nutzer auf Hypixel getestet hat (ab ca. 18 Uhr). Bis dahin nichts am Mod ändern.
-- **G8 (Chat stapeln) und G7/G9 (Zeilen kürzen) gewünscht** – einzeln abschaltbar, Standard aus. Erst nach der Pause bauen.
+- **G8 (Chat stapeln) und G7/G9 (Zeilen kürzen/markieren)** – gebaut in 0.2.3, Standard aus.
+- **Alte Sim-Runs** – werden seit 0.2.3 beim Start einmal automatisch entfernt (Sicherung vorher, PBs neu).
 - **G14 (Boss-Ruhe) nicht gewünscht.**
 - **A9 (Signal-Bus) erst nach einem echten Dump.**
 - **Alte Simulations-Runs automatisch entfernen:** beim Start erkennen (verdächtig gleichmäßige Runs aus alten Versionen), vorher Backup, PBs neu berechnen. Erst nach der Pause bauen.
@@ -186,7 +187,7 @@ _(Claude Code trägt hier ein, was beim echten Build nicht ging oder später zu 
 - [ ] H2 Mob-Zähler: angenommen, dass jeder Anstieg der Sidebar-XP genau ein Kill ist (bei Mehrfach-Kills in einem Tick zählt er zu wenig).
 - [ ] B32 „Boss nicht sichtbar“: verlässt sich darauf, dass das Boss-Namensschild sonst durchgehend sichtbar ist – im Spiel prüfen, ob es Fehlalarme gibt.
 - [ ] B25 Säulen-Rettung: Tempo = eigene Treffer/s an der aktuellen Säule (Start 2/s) – Schwelle evtl. nachjustieren.
-- [ ] G8 (gleiche Chatmeldungen stapeln) bewusst nicht gebaut: dafür müsste der Mod bereits angezeigte Chatzeilen verändern – erst mit dem Nutzer absprechen.
+- [x] G8 gebaut (0.2.3, Nutzer hat zugestimmt).
 - [ ] E4 „Falsches Gebiet“ nutzt die Gebietsliste aus `SidebarParser.isBlazeArea` – fehlt ein Blaze-Gebiet, kommt ein Fehlalarm.
 - [ ] K9: Gummy-Preis über den Namen „Re-heated Gummy Polar Bear“ – falls die Preis-ID anders heißt, in `PriceService.ID_OVERRIDES` ergänzen.
 - [ ] Q3/M9: Klick auf [Öffnen] (Datei/URL) – prüfen, dass Minecraft die Rückfrage zeigt und der Browser aufgeht.

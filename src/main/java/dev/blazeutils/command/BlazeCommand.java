@@ -172,6 +172,14 @@ public final class BlazeCommand {
 										for (String line : dev.blazeutils.core.parse.PatternTester.test(text, BlazeUtils.config().chat)) Messages.info(line);
 										return Command.SINGLE_SUCCESS;
 									})))
+					.then(ClientCommands.literal("chatprobe")
+							.executes(ctx -> usage("Chat-Anzeige testen (G7/G8/G9, Filter): /blazeutils chatprobe <Zeile>"))
+							.then(ClientCommands.argument("text", com.mojang.brigadier.arguments.StringArgumentType.greedyString())
+									.executes(ctx -> {
+										String text = com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "text");
+										dev.blazeutils.mc.ChatHook.probe(text);
+										return Command.SINGLE_SUCCESS;
+									})))
 					.then(ClientCommands.literal("test").executes(ctx -> {
 						dev.blazeutils.hud.HudRenderer.demo(10_000);   // A5
 						Messages.info("Demo: alle Anzeigen 10 Sekunden mit Beispieldaten");

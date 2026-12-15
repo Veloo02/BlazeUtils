@@ -104,6 +104,10 @@ public final class BlazeConfig {
 	public double sellTaxPercent = 1.25;
 	/** D2: Preisabruf (Bazaar + Lowest BIN) alle so viele Sekunden, solange man auf SkyBlock ist. */
 	public int priceRefreshSeconds = 15;
+	/** G9: Schlüsselwörter, die im Chat markiert werden. */
+	public java.util.List<String> highlightWords = new java.util.ArrayList<>(java.util.List.of("Inferno"));
+	/** G9: eigenen Namen mit markieren. */
+	public boolean highlightOwnName = true;
 	/** D20: geschätzte Derelict Ashe einrechnen. */
 	public boolean includeDerelict = true;
 	/** A16: zuletzt gewähltes Profil (nur Anzeige) und das eigene Profil. */
@@ -120,6 +124,9 @@ public final class BlazeConfig {
 
 	public static BlazeConfig defaults() {
 		BlazeConfig c = new BlazeConfig();
+		c.features.put("G7", false);  // kompakte Drop-Zeilen (Nutzerwunsch: Standard aus)
+		c.features.put("G8", false);  // gleiche Chatzeilen stapeln
+		c.features.put("G9", false);  // Schlüsselwörter markieren
 		c.features.put("B1", true);   // Attunement XL + Vorschau
 		c.features.put("B3", true);   // Boss-HP & Phase
 		c.features.put("B6", false);  // Fire-Pillar-Countdown – Wunsch des Nutzers: aus
