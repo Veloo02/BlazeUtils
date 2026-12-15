@@ -25,7 +25,7 @@ Diese Datei ist der Startpunkt für Claude Code. Sie sagt, **was schon da ist**,
 | Minecraft-Schicht (HUD, Menü, HUD-Editor, Assistent, Chat-Hook, Scanner, Tooltips, Pausenmenü-Knopf, Dump, Simulation, Befehle, Config) | geschrieben | **Build gegen echtes MC 26.2 grün** – im Spiel noch nicht getestet |
 | Gradle-Projekt, Wrapper, CI (GitHub Actions) | fertig | Versionen identisch mit Kaiser's Slayers (läuft auf 26.2) |
 
-Rund **155 Features** sind umgesetzt – Liste in `CLAUDE.md` → „Schon umgesetzte Features“.
+Rund **155 Features** sind umgesetzt – Liste in `docs/UMGESETZT.md`.
 
 **Wünsche des Nutzers, die gelten:**
 - Alles über ein **GUI** einstellbar (Taste **I**, Knopf im Esc-Menü oder `/blazeutils`), Befehle nur zusätzlich.
@@ -130,7 +130,7 @@ Checkliste:
 - Neu dazugekommen und ungeprüft: Todeszeile `☠ You …`, `[Sacks] …`, Level-Zeile `Blaze Slayer LVL …`, Carry-Erkennung (Dump neben dem Boss eines Mitspielers), Level-Schwellen.
 
 ### Schritt 4 – Restliche Meilensteine
-- Weiter nach `FEATURES.md` → Meilensteine. Bereits umgesetzt: siehe `CLAUDE.md`.
+- Weiter nach `FEATURES.md` → Meilensteine. Bereits umgesetzt: siehe `docs/UMGESETZT.md`.
 - Gute nächste Kandidaten: P1/P2 (Scan-Budget, Sidebar-Cache), P8–P10 (Robustheit, Netzwerk, Aufräumen), D10 (Sack-Meldungen auswerten → exakte Derelict Ashe), A15 (Erst-Start-Assistent), B35 (Kampf-Zeitleiste), H5 (Miniboss-Panel), J8 (mehrere Carry-Bosse parallel), N15 („Warum erlaubt?“ pro Schalter), Q1 (Export/Import), R1/R2 (Signal-Monitor, Muster-Tester).
 - Für jedes neue Feature: Logik zuerst in `core/` mit Test, dann Anbindung, dann Schalter im GUI (`SettingsScreen`) und – falls es ein HUD-Element ist – Eintrag in `BlazeConfig.HUD_ELEMENTS` + Fall in `HudRenderer`, damit es im Editor verschiebbar ist.
 
