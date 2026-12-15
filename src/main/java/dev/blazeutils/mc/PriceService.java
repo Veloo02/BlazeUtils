@@ -142,7 +142,15 @@ public final class PriceService {
 	private volatile long itemsLoadedAt = -1;
 	private static final long ITEMS_EVERY_MS = 60 * 60_000L;
 
+	/** Zeitpunkt des letzten Abrufversuchs (ms), -1 = noch keiner. */
+	private volatile long lastAttempt = -1;
+
+	public long lastAttemptMillis() {
+		return lastAttempt;
+	}
+
 	public void refreshNow() {
+		lastAttempt = System.currentTimeMillis();
 		try {
 			boolean needItems = idNames.isEmpty() || System.currentTimeMillis() - itemsLoadedAt > ITEMS_EVERY_MS;
 			CompletableFuture<String> bz = get(BAZAAR), bin = get(LOWEST_BIN), items = needItems ? get(ITEMS) : null;

@@ -1052,7 +1052,7 @@ public final class HudRenderer {
 		if (previewAll && cfg.feature("K16") && rngPerHour < 0) rngPerHour = 410_000;
 		boolean rngValue = false; // Nutzerwunsch: RNG-Wert/h nicht im Session-Panel
 		boolean profitRows = cfg.feature("D2") && (BlazeUtils.PRICES.known() > 0 || previewAll);
-		int lh = 10, w = 120, h = lh * (6 + (profitRows ? 1 : 0) + (cfg.sessionGoal > 0 || previewAll ? 2 : 0) + (lvl ? 1 : 0) + (coins ? 1 : 0) + (rngRow ? 1 : 0) + (rngValue ? 1 : 0)) + 6;
+		int lh = 10, w = 120, h = lh * (5 + (profitRows ? 1 : 0) + (cfg.sessionGoal > 0 || previewAll ? 2 : 0) + (lvl ? 1 : 0) + (coins ? 1 : 0) + (rngRow ? 1 : 0) + (rngValue ? 1 : 0)) + 6;
 		int[] at = place(p, Math.round(w * s), Math.round(h * s));
 		BOUNDS.put("session", new int[]{at[0], at[1], at[0] + Math.round(w * s), at[1] + Math.round(h * s)});
 		background(g, cfg, at[0], at[1], Math.round(w * s), Math.round(h * s));
@@ -1079,7 +1079,6 @@ public final class HudRenderer {
 					dev.blazeutils.core.stats.Trend.recentPerHour(kt, BlazeUtils.now(), dev.blazeutils.core.stats.Trend.WINDOW_MS), se.activeMs());
 		}
 		row(g, font, "pro Stunde", (arrow.isEmpty() ? "" : arrow + " ") + String.format(java.util.Locale.ROOT, "%.1f", se.killsPerHour()), w, y += lh);
-		row(g, font, "Ø Kill", Fmt.timeShort(se.averageKillMs()), w, y += lh);
 		if (profitRows) {
 			// D2: Profit + Profit/h, alle 15 s mit aktuellen Preisen (Sell Offer / Lowest BIN) neu bewertet
 			double profit = previewAll && BlazeUtils.sessionProfit == 0 ? 6_400_000 : BlazeUtils.sessionProfit;
@@ -1104,7 +1103,7 @@ public final class HudRenderer {
 		if (rngValue) row(g, font, "RNG-Wert/h", Fmt.shortNumber(rngPerHour, cfg.germanNumbers), w, y += lh); // K16
 		long gummy = BlazeUtils.GUMMY.remaining(BlazeUtils.now());
 		if (gummy > 0 && cfg.feature("E2")) {
-			Ui.text(g, font, "Smoldering", 0, y + lh, 1, Theme.TEXT_2, Ui.shadow);
+			Ui.text(g, font, "Gummy", 0, y + lh, 1, Theme.TEXT_2, Ui.shadow);
 			Ui.textRight(g, font, Fmt.timeShort(gummy), w, y + lh, 1, gummy < 5 * 60_000 ? Theme.WARN : main);
 			y += lh;
 		}

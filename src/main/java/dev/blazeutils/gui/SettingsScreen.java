@@ -1354,6 +1354,10 @@ public class SettingsScreen extends Screen {
 					l.add(text("Session-Profit: " + Fmt.shortNumber(BlazeUtils.sessionProfit, cfg.germanNumbers)
 							+ (Double.isNaN(pph) ? "" : " · " + Fmt.shortNumber(pph, cfg.germanNumbers) + "/h")
 							+ (age < 0 ? " · noch keine Preise" : " · Preise vor " + (age < 120 ? age + " s" : age / 60 + " min"))));
+					long tried = BlazeUtils.PRICES.lastAttemptMillis() < 0 ? -1 : (System.currentTimeMillis() - BlazeUtils.PRICES.lastAttemptMillis()) / 1000;
+					String err = BlazeUtils.PRICES.lastError();
+					l.add(text("Abruf alle " + (dev.blazeutils.mc.PriceService.onSkyBlock ? cfg.priceRefreshSeconds + " s" : "5 min (nicht auf SkyBlock)")
+							+ (tried < 0 ? "" : " · letzter Versuch vor " + tried + " s") + (err.isEmpty() ? " · ok" : " · " + err)));
 				}
 				// K18: Preis-Watchlist
 				l.add(feature("K18", "Preis-Watchlist", "HUD-Element: gewählte Items mit aktuellem Preis und 24-h-Trend (Panel im HUD-Editor einschalten)"));
