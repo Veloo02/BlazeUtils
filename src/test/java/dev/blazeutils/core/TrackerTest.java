@@ -186,4 +186,24 @@ class TrackerTest {
 		assertTrue(t.blazeContext(70_000));
 		assertFalse(t.blazeContext(80_000));
 	}
+
+	/** Echte Zeilen aus dem Spiel-Log des Nutzers (15.12.): Quest-Start und „SLAYER QUEST COMPLETE!“ kamen nicht an. */
+	@Test
+	void killFromSpawnLineAndRngMeterWhenQuestLinesAreHidden() {
+		SlayerTracker t = new SlayerTracker();
+		Recorder r = new Recorder();
+		t.addListener(r);
+		chat(t, "§c§lSLAYER BOSS! §7The §cInferno Demonlord IV §7spawned!", 0);
+		assertNotNull(t.current());
+		assertEquals(dev.blazeutils.core.model.Tier.IV, t.current().tier());
+		chat(t, "VERY RARE DROP! (Duplex I) (+140 Magic Find)", 20_000); // vor der RNG-Zeile: zählt zum Run
+		chat(t, "   §dRNG Meter §f- §d24,750 Stored XP", 25_800);
+		assertEquals(1, r.finished.size());
+		Run run = r.finished.get(0);
+		assertEquals(Run.Outcome.KILLED, run.outcome());
+		assertEquals(25_800, run.killAt() - run.spawnAt());
+		assertNull(t.current());
+		chat(t, "   §dRNG Meter §f- §d25,300 Stored XP", 30_000);
+		assertEquals(1, r.finished.size(), "RNG-Zeile ohne Boss zählt nichts");
+	}
 }

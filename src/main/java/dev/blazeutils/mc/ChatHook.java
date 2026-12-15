@@ -17,7 +17,11 @@ public final class ChatHook {
 	}
 
 	public static void register() {
-		ClientReceiveMessageEvents.ALLOW_GAME.register(ChatHook::onGameMessage);
+		// Vor allen anderen Mods lesen: Fabric bricht ab, sobald eine Mod (SkyHanni, Skyblocker …) eine Zeile ausblendet –
+		// sonst sähe BlazeUtils z. B. „SLAYER QUEST COMPLETE!“ nie. Wir lesen nur mit; ausgeblendet wird wie gewohnt.
+		var early = dev.blazeutils.BlazeUtilsClient.id("read_first");
+		ClientReceiveMessageEvents.ALLOW_GAME.addPhaseOrdering(early, net.fabricmc.fabric.api.event.Event.DEFAULT_PHASE);
+		ClientReceiveMessageEvents.ALLOW_GAME.register(early, ChatHook::onGameMessage);
 	}
 
 	private static boolean onGameMessage(Component message, boolean overlay) {

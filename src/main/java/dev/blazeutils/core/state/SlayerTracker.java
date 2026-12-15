@@ -96,10 +96,24 @@ public final class SlayerTracker {
 				}
 			}
 			case BOSS_SPAWNED -> {
+				// Fallback: Quest-Start nicht gesehen (Zeile von anderer Mod ausgeblendet, Auto-Slayer) → Run hier beginnen
+				if (current == null && e.text().contains("Inferno Demonlord")) {
+					start(now, true);
+					current.blazeConfirmed = true;
+					String t = e.text().replaceFirst("^.*Inferno Demonlord\\s+", "").replaceFirst("\\s*spawned!.*$", "");
+					Tier.parse(t).ifPresent(tier -> {
+						current.tier = tier;
+						if (current.maxHp < tier.bossHp) current.maxHp = tier.bossHp;
+					});
+				}
 				if (current != null && current.spawnAt < 0) spawn(now);
 			}
 			case BOSS_SLAIN, QUEST_COMPLETE -> {
 				if (current != null) kill(now);
+			}
+			case RNG_METER -> {
+				// Die RNG-Zeile kommt nur zusammen mit „SLAYER QUEST COMPLETE!“ – Fallback, falls diese ausgeblendet wurde
+				if (current != null && state == State.BOSS && current.killAt < 0) kill(now);
 			}
 			case QUEST_FAILED -> {
 				if (current != null) finish(Run.Outcome.FAILED, "Quest gescheitert", now);

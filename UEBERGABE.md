@@ -195,3 +195,9 @@ _(Claude Code trägt hier ein, was beim echten Build nicht ging oder später zu 
 
 ## 7 · Lokaler Testlauf ohne Gradle (nur zur Info)
 Die Kern-Tests wurden ohne Maven-Zugang mit einem kleinen JUnit-Ersatz ausgeführt. Mit Gradle laufen sie ganz normal über `./gradlew test` – der Ersatz wird nicht gebraucht und liegt nicht im Projekt.
+
+### Erster Hypixel-Test (15.12. abends, Spiel-Log des Nutzers)
+- Nutzer hat 160 Mods (SkyHanni, Skyblocker, NoFrills, Odin, NoammAddons …). Symptome: Dolch-Anzeige nur im ersten Drittel, Session zählt keine Bosse/Kill-Zeiten, Mob-Coins falsch, andere Features ohne Wirkung.
+- Im Log fehlen „SLAYER QUEST STARTED/COMPLETE!“ (von einer Mod oder unserem Filter ausgeblendet). Echte Zeilen: `SLAYER BOSS! The Inferno Demonlord IV spawned!`, `VERY RARE DROP! (Duplex I) (+140 Magic Find)`, `   RNG Meter - 24,750 Stored XP`, ` ☠ You died.`, `CAUGHT! You cocooned a Smoldering Blaze!` (Cocoon = Fang-Mechanik, nicht der Boss).
+- Fixes: ChatHook liest in einer eigenen Fabric-Phase vor allen anderen Mods; Tracker startet einen Run bei „SLAYER BOSS! … spawned!“ und zählt den Kill bei der RNG-Meter-Zeile, falls die Quest-Zeilen fehlen.
+- Noch offen (braucht `/blazeutils dump` in Phase 2 und nach dem Kill): Dolch-Anzeige ab Phase 2, Mob-Coins.
