@@ -50,6 +50,7 @@ public final class BlazeCommand {
 						return Command.SINGLE_SUCCESS;
 					}))
 					.then(ClientCommands.literal("profile")
+							.executes(ctx -> usage("Profil laden: /blazeutils profile Standard (oder Minimal, Alles, Carry, Streamer, Eigenes)"))
 							.then(ClientCommands.argument("name", com.mojang.brigadier.arguments.StringArgumentType.word())
 									.suggests((ctx, b) -> {
 										dev.blazeutils.config.Profiles.BUILT_IN.forEach(b::suggest);
@@ -69,6 +70,7 @@ public final class BlazeCommand {
 										return Command.SINGLE_SUCCESS;
 									})))
 					.then(ClientCommands.literal("price")
+							.executes(ctx -> usage("Preis abfragen: /blazeutils price archfiend"))
 							.then(ClientCommands.argument("item", com.mojang.brigadier.arguments.StringArgumentType.greedyString())
 									.executes(ctx -> {
 										// K20: Preis-Schnellcheck
@@ -90,6 +92,7 @@ public final class BlazeCommand {
 										return 1;
 									})))
 					.then(ClientCommands.literal("chance")
+							.executes(ctx -> usage("Drop-Chance: /blazeutils chance 100 high class"))
 							.then(ClientCommands.argument("bosse", com.mojang.brigadier.arguments.IntegerArgumentType.integer(1, 100_000))
 									.then(ClientCommands.argument("item", com.mojang.brigadier.arguments.StringArgumentType.greedyString())
 											.executes(ctx -> {
@@ -107,6 +110,7 @@ public final class BlazeCommand {
 												return Command.SINGLE_SUCCESS;
 											}))))
 					.then(ClientCommands.literal("note")
+							.executes(ctx -> usage("Notiz an den letzten Run: /blazeutils note neues Pet"))
 							.then(ClientCommands.argument("text", com.mojang.brigadier.arguments.StringArgumentType.greedyString())
 									.executes(ctx -> {
 										boolean ok = BlazeUtils.records().noteLast(com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "text"));
@@ -159,6 +163,7 @@ public final class BlazeCommand {
 						return Command.SINGLE_SUCCESS;
 					}))
 					.then(ClientCommands.literal("regex")
+							.executes(ctx -> usage("Muster testen: /blazeutils regex <Zeile aus Chat/Sidebar>"))
 							.then(ClientCommands.argument("text", com.mojang.brigadier.arguments.StringArgumentType.greedyString())
 									.executes(ctx -> {
 										// R2: welches Muster/welche Filterregel greift
@@ -230,5 +235,11 @@ public final class BlazeCommand {
 		Simulation.start(Tier.fromNumber(tier).orElse(Tier.IV), 3);
 		Messages.info("Simulation T" + tier + " läuft (dreifache Geschwindigkeit)");
 		return Command.SINGLE_SUCCESS;
+	}
+
+	/** Befehl ohne Angaben: kurzer Hinweis statt Minecrafts „Unknown or incomplete command“. */
+	private static int usage(String text) {
+		Messages.info(text);
+		return 1;
 	}
 }
