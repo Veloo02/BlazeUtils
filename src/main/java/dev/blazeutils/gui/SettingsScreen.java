@@ -329,7 +329,8 @@ public class SettingsScreen extends Screen {
 			"Poison-Erinnerung 3 s vor Ablauf (Kampf › Boss-Panel, Standard aus)",
 			"Ausrüstungs-Regeln „Name | Lore“ in der Checkliste (Spawn › Mehr Vorbereitung)",
 			"Tier-Guide: Ablauf, Gefahren, Vorbereitung, typische Fehler je Tier (Extras)",
-			"Mayor-Badge „XP ×1,25“ im Session-Panel (Statistik › Splits & Session)");
+			"Mayor-Badge „XP ×1,25“ im Session-Panel (Statistik › Splits & Session)",
+			"Suche findet auch Kürzel wie „B41“ (Suchfeld oben)");
 
 	private static final java.util.Map<Item, Integer> SWATCH = new java.util.IdentityHashMap<>();
 	/** D13: Textzeilen mit eigener Farbe (Seltenheit). */
@@ -2313,7 +2314,9 @@ public class SettingsScreen extends Screen {
 				for (int t = 0; t < n; t++) {
 					for (Item it : items(c, t)) {
 						if (it.kind == Kind.HEADER || it.kind == Kind.TEXT || it.kind == Kind.FOLD) continue;
-						if (!(it.label.toLowerCase(Locale.ROOT).contains(q) || it.desc.toLowerCase(Locale.ROOT).contains(q))) continue;
+						String fid = FEATURE_ID.get(it); // Suche auch nach Kürzel, z. B. „B41“
+						if (!(it.label.toLowerCase(Locale.ROOT).contains(q) || it.desc.toLowerCase(Locale.ROOT).contains(q)
+								|| (fid != null && fid.equalsIgnoreCase(q.strip())))) continue;
 						if (seen.add(it.kind + "|" + it.label)) out.add(it);
 					}
 				}
