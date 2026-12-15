@@ -57,6 +57,7 @@ public final class ConfigManager {
 		if (cfg.soundVolumes == null) cfg.soundVolumes = new java.util.LinkedHashMap<>();
 		if (cfg.soundPreset == null) cfg.soundPreset = "Standard";
 		if (cfg.wishPet == null) cfg.wishPet = "";
+		if (cfg.discordWebhook == null) cfg.discordWebhook = "";
 		if (cfg.questNote == null) cfg.questNote = "";
 		if (cfg.watchItems == null) cfg.watchItems = BlazeConfig.defaults().watchItems;
 		if (cfg.checklistItems == null) cfg.checklistItems = new java.util.ArrayList<>();

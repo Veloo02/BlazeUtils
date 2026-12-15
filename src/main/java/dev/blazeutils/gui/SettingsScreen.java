@@ -108,6 +108,9 @@ public class SettingsScreen extends Screen {
 	/** R2: Testfeld für Muster. */
 	private final TextInput patternInput = new TextInput(120, "[^§]");
 	private final TextInput noteInput = new TextInput(80, "[^§]");
+	/** Q6: Discord-Webhook-Adresse. */
+	private final TextInput webhookInput = new TextInput(200, "[^§ ]");
+	private boolean webhookTouched;
 	/** J7: Kunden-Notiz, E14: eigener Checklisten-Punkt. */
 	private final TextInput carryNoteInput = new TextInput(40, "[^§]");
 	private final TextInput ownCheckInput = new TextInput(40, "[^§]");
@@ -234,7 +237,8 @@ public class SettingsScreen extends Screen {
 						l.addAll(pick(ui, "Großschrift", "Hoher Kontrast", "Animationen reduzieren", "Untertitel für Töne"));
 						l.addAll(section(ui, "Profil"));
 						l.addAll(section(ui, "Fokus-Modus"));
-						return folds(l, key, "Fokus-Modus");
+						l.addAll(section(ui, "Discord"));
+						return folds(l, key, "Fokus-Modus", "Discord");
 					}
 					case 2 -> {
 						List<Item> ui = legacy(OLD_UI);
@@ -331,7 +335,8 @@ public class SettingsScreen extends Screen {
 			"Tier-Guide: Ablauf, Gefahren, Vorbereitung, typische Fehler je Tier (Extras)",
 			"Mayor-Badge „XP ×1,25“ im Session-Panel (Statistik › Splits & Session)",
 			"Suche findet auch Kürzel wie „B41“ (Suchfeld oben)",
-			"Farbwähler zeigt die Lesbarkeit (Kontrast zum Panel)");
+			"Farbwähler zeigt die Lesbarkeit (Kontrast zum Panel)",
+			"Discord-Webhook für PB und seltene Drops, Standard aus (Einstellungen › Allgemein › Discord)");
 
 	private static final java.util.Map<Item, Integer> SWATCH = new java.util.IdentityHashMap<>();
 	/** D13: Textzeilen mit eigener Farbe (Seltenheit). */
@@ -1173,6 +1178,23 @@ public class SettingsScreen extends Screen {
 				}));
 				if (!cfg.customProfile.isEmpty()) l.add(button("„Eigenes“ laden", "", () -> dev.blazeutils.config.Profiles.apply(cfg, dev.blazeutils.config.Profiles.CUSTOM)));
 				l.add(button("Einrichtungs-Assistent öffnen", "Die drei Schritte vom ersten Start noch einmal", () -> BlazeUtilsClient.open(new SetupScreen())));
+				// Q6: Discord-Webhook
+				l.add(header("Discord"));
+				l.add(feature("Q6", "Discord-Webhook", "Bei neuer PB oder seltenem Drop eine Nachricht in deinen eigenen Discord-Kanal (geht an Discord, nicht an Hypixel)"));
+				if (cfg.feature("Q6")) {
+					if (webhookInput.text.isEmpty() && !cfg.discordWebhook.isEmpty() && !webhookTouched) webhookInput.text = cfg.discordWebhook;
+					l.add(input("Webhook-Adresse", "Discord: Kanal-Einstellungen › Integrationen › Webhooks › URL kopieren", webhookInput));
+					boolean ok = dev.blazeutils.core.share.DiscordWebhook.validUrl(webhookInput.text);
+					l.add(button("Adresse übernehmen", webhookInput.text.isBlank() ? "leer = aus" : ok ? "sieht gültig aus" : "keine Discord-Webhook-Adresse", () -> {
+						webhookTouched = true;
+						cfg.discordWebhook = ok ? webhookInput.text.strip() : "";
+						BlazeUtils.flash(ok ? "Webhook gespeichert" : "Adresse entfernt", 2_500);
+					}));
+					l.add(toggle("Bei neuer PB", "", () -> cfg.webhookPb, v -> cfg.webhookPb = v));
+					l.add(toggle("Bei seltenem Drop", "Drops ≤ 0,25 % wie bei der Rare-Drop-Feier", () -> cfg.webhookDrop, v -> cfg.webhookDrop = v));
+					String st = dev.blazeutils.mc.Webhook.status();
+					l.add(button("Testnachricht senden", st.isEmpty() ? "" : "Letzter Versuch: " + st, () -> dev.blazeutils.mc.Webhook.send("BlazeUtils-Test ✔", true)));
+				}
 				l.add(header("Fokus-Modus"));
 				l.add(toggle("Fokus im Bosskampf automatisch", "Im Kampf nur Attunement, Säule, Boss-Panel und Warnungen – Taste dafür unter Steuerung",
 						() -> cfg.focusAuto, v -> cfg.focusAuto = v));

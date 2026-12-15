@@ -87,6 +87,7 @@ public final class FeatureRules {
 		green("C35", "eigene Statistik, nur Chat-Hinweis");
 		green("E6", "liest Namen und Lore der eigenen Items, nur Checkliste");
 		green("F3", "eigene Einstellung, nur Anzeige");
+		green("Q6", "geht an den eigenen Discord, nicht an Hypixel; Standard aus");
 		green("E7", "liest Itemnamen im eigenen Inventar");
 		green("E8", "liest Pet-Meldungen im Chat, nur Hinweis");
 		green("H10", "liest die Actionbar und die Sidebar, nur Hinweis");

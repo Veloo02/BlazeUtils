@@ -566,6 +566,8 @@ public final class BlazeUtils {
 			}
 		}
 		if (pb && config.feature("C15")) alert("NEUE PB!", 0xFFFACC15, 2_500); // C15: PB-Feier (gold, mit Ton)
+		if (pb && config.webhookPb && run.tier() != null) // Q6
+			dev.blazeutils.mc.Webhook.send("🏆 Neue PB T" + run.tier().number + ": " + dev.blazeutils.core.text.Fmt.time(run.totalMs()), false);
 		// C14: Zielzeit erreicht → Hinweis + Vorschlag fürs nächste Ziel
 		if (config.feature("C14") && run.tier() != null && run.outcome() == Run.Outcome.KILLED) {
 			Long target = config.targetTimes.get(run.tier().name());
@@ -638,6 +640,7 @@ public final class BlazeUtils {
 				}
 				alert(drop.get().name().toUpperCase(java.util.Locale.ROOT) + "!", 0xFFFACC15, 3_500);
 				flash("nach " + (since + 1) + " Bossen", 5_000);
+				if (config.webhookDrop) dev.blazeutils.mc.Webhook.send("🔥 " + drop.get().name() + " nach " + (since + 1) + " Bossen!", false); // Q6
 				// D16: Screenshot kurz danach, damit die Feier mit drauf ist
 				if (config.feature("D16")) {
 					String item = drop.get().name();

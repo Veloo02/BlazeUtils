@@ -90,6 +90,10 @@ public final class BlazeConfig {
 	public boolean greetOnSkyBlock = true;
 	/** B9: Ton + Hinweis, wenn das Poison nur noch 3 s hält (Standard aus). */
 	public boolean poisonWarn;
+	/** Q6: eigene Discord-Webhook-Adresse (leer = aus) und wofür gepostet wird. */
+	public String discordWebhook = "";
+	public boolean webhookPb = true;
+	public boolean webhookDrop = true;
 	/** Zuletzt gezeigte Neuigkeiten ({@code SettingsScreen.CHANGES_ID}). */
 	public int seenChanges = 0;
 	/** Name der gewählten Farb-Vorlage („Eigene“ nach Änderungen). */
@@ -204,6 +208,7 @@ public final class BlazeConfig {
 		c.features.put("C35", true);  // Müdigkeits-Hinweis
 		c.features.put("E6", true);   // Ausrüstungs-Regeln (nur mit „Name | Lore“-Einträgen)
 		c.features.put("F3", true);   // Mayor-Badge (nur mit eingestelltem XP-Bonus)
+		c.features.put("Q6", false);  // Discord-Webhook (Standard aus)
 		c.features.put("E8", true);   // Pet-Erinnerung (nur mit eingetragenem Wunsch-Pet)
 		c.features.put("H10", true);  // Falsche-Mobs-Hinweis
 		c.features.put("D16", false); // Drop-Screenshot (Standard aus laut FEATURES)
