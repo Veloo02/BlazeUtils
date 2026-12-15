@@ -54,3 +54,6 @@ Preise kommen asynchron aus öffentlichen Quellen (Hypixel-Bazaar-API, Lowest-BI
 
 ### K17 · Profit-Meilensteine 🟢 P3 (neu)
 - Session-Profit erreicht die nächste Stufe (10M, wählbar 5M–100M) → kurze Feier + lokaler Ton.
+
+### K18 · Preis-Watchlist 🟢 P3 (neu)
+- HUD-Element: frei gewählte Blaze-Drops mit aktuellem Preis und 24-h-Trend (K4-Verlauf). Auswahl in Statistik › Profit › „Watchlist-Items“.

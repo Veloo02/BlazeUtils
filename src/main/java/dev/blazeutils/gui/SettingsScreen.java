@@ -201,7 +201,7 @@ public class SettingsScreen extends Screen {
 					case 2 -> {
 						List<Item> pr = legacy(OLD_PROFIT);
 						pr = moreAfter(pr, "Profit-Tracker", "Mehr Profit-Optionen");
-						return folds(pr, key, "Tier-Vergleich", "Loot dieser Session");
+						return folds(pr, key, "Watchlist-Items", "Tier-Vergleich", "Loot dieser Session");
 					}
 					default -> {
 						return folds(legacy(OLD_RUNS), key, "Setups", "Top 10");
@@ -1233,6 +1233,8 @@ public class SettingsScreen extends Screen {
 						() -> cfg.sellTaxPercent = cfg.sellTaxPercent < 1 ? 1.25 : cfg.sellTaxPercent < 1.5 ? 2.0 : 0));
 				l.add(toggle("Derelict Ashe schätzen", "Kommt nie im Chat – Ø Menge je Tier × Magic Find", () -> cfg.includeDerelict, v -> cfg.includeDerelict = v));
 				l.add(text("Session-Profit: " + Fmt.shortNumber(BlazeUtils.sessionProfit, cfg.germanNumbers)));
+				// K18: Preis-Watchlist
+				l.add(feature("K18", "Preis-Watchlist", "HUD-Element: gewählte Items mit aktuellem Preis und 24-h-Trend (Panel im HUD-Editor einschalten)"));
 				l.add(feature("K17", "Profit-Meilensteine", "Kurze Feier + Ton, wenn der Session-Profit die nächste Stufe erreicht"));
 				if (cfg.feature("K17")) l.add(cycle("Stufe", "Alle wie viel Coins gefeiert wird", () -> Fmt.shortNumber(cfg.profitStep, cfg.germanNumbers),
 						() -> cfg.profitStep = cfg.profitStep >= 100_000_000 ? 5_000_000 : cfg.profitStep >= 50_000_000 ? 100_000_000 : cfg.profitStep >= 25_000_000 ? 50_000_000 : cfg.profitStep >= 10_000_000 ? 25_000_000 : 10_000_000));
@@ -1287,6 +1289,18 @@ public class SettingsScreen extends Screen {
 					java.util.concurrent.CompletableFuture.runAsync(BlazeUtils.PRICES::refreshNow);
 				}));
 				l.add(button("Session-Profit zurücksetzen", "", () -> BlazeUtils.sessionProfit = 0));
+				if (cfg.feature("K18")) {
+					l.add(header("Watchlist-Items (" + cfg.watchItems.size() + " gewählt)"));
+					for (var d : dev.blazeutils.core.loot.DropTable.DROPS) {
+						if (d.spawnPhase() || d.chancePercentT4() >= 100) continue;
+						String n = d.name();
+						l.add(toggle(n.replace("Enchanted Book (", "").replace(")", ""), "",
+								() -> cfg.watchItems.contains(n), v -> {
+									cfg.watchItems.remove(n);
+									if (v) cfg.watchItems.add(n);
+								}));
+					}
+				}
 				addTierCompare(l, cfg);
 				// D17: Session-Loot
 				var rows = dev.blazeutils.core.loot.SessionLoot.table(BlazeUtils.SESSION.runs(), BlazeUtils.PRICES::price, lootSort);

@@ -105,6 +105,7 @@ public final class HudRenderer {
 						case "invworth" -> invWorth(g, font, cfg);
 						case "target" -> target(g, font, cfg);
 						case "pace" -> pace(g, font, cfg);
+						case "watch" -> watch(g, font, cfg);
 						default -> {
 						}
 					}
@@ -488,6 +489,53 @@ public final class HudRenderer {
 			b.append("◆ Miniboss möglich");
 		}
 		return b.toString();
+	}
+
+	/** K18: Preis-Watchlist – gewählte Items mit Preis und 24-h-Trend. */
+	private static void watch(GuiGraphicsExtractor g, Font font, BlazeConfig cfg) {
+		List<String[]> rows = new java.util.ArrayList<>();
+		long nowMs = System.currentTimeMillis();
+		for (String item : cfg.watchItems) {
+			var pr = BlazeUtils.PRICES.price(item);
+			if (pr.isEmpty()) continue;
+			double ch = BlazeUtils.records().priceHistory.changePercent(item, pr.getAsDouble(), nowMs);
+			rows.add(new String[]{item.replace("Enchanted Book (", "").replace(")", ""), Fmt.shortNumber(pr.getAsDouble(), cfg.germanNumbers),
+					dev.blazeutils.core.loot.PriceHistory.arrow(ch), Double.isNaN(ch) ? "0" : Double.toString(ch)});
+		}
+		if (rows.isEmpty() && previewAll) {
+			rows.add(new String[]{"High Class Archfiend Dice", "7.9M", "▲ 4 %", "4"});
+			rows.add(new String[]{"Kelvin Inverter", "380k", "▼ 2 %", "-2"});
+		}
+		if (rows.isEmpty()) {
+			BOUNDS.remove("watch");
+			return;
+		}
+		HudPos p = pos(cfg, "watch");
+		int nameW = 0, valW = 0, arW = 0;
+		for (String[] r : rows) {
+			nameW = Math.max(nameW, font.width(r[0]));
+			valW = Math.max(valW, font.width(r[1]));
+			arW = Math.max(arW, font.width(r[2]));
+		}
+		int w = nameW + 8 + valW + (arW > 0 ? 6 + arW : 0), h = rows.size() * 10;
+		int sw = Math.round(w * p.scale), sh = Math.round(h * p.scale);
+		int[] at = place(p, sw, sh);
+		BOUNDS.put("watch", new int[]{at[0], at[1], at[0] + sw, at[1] + sh});
+		background(g, cfg, at[0], at[1], sw, sh);
+		g.pose().pushMatrix();
+		g.pose().translate(at[0], at[1]);
+		g.pose().scale(p.scale, p.scale);
+		for (int i = 0; i < rows.size(); i++) {
+			String[] r = rows.get(i);
+			int y = i * 10;
+			Ui.text(g, font, r[0], 0, y, 1, Theme.TEXT_2, Ui.shadow);
+			Ui.textRight(g, font, r[1], nameW + 8 + valW, y, 1, p.color != 0 ? p.color : Theme.GOLD);
+			if (!r[2].isEmpty()) {
+				double ch = Double.parseDouble(r[3]);
+				Ui.textRight(g, font, r[2], w, y, 1, Math.abs(ch) < 0.5 ? Theme.TEXT_3 : ch > 0 ? Theme.GOOD : Theme.BAD);
+			}
+		}
+		g.pose().popMatrix();
 	}
 
 	/** B39: PB-Tempo – nötige DPS für eine neue PB gegen deine aktuellen DPS. */

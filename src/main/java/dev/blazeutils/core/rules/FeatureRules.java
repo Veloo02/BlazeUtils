@@ -74,6 +74,7 @@ public final class FeatureRules {
 		green("E16", "liest Namen der eigenen Ausrüstung, eigene Statistik");
 		green("H3", "eigene Statistik aus Sidebar-Gebiet und Spawnzeiten");
 		green("K15", "Empfehlung aus öffentlichen Preisen, verkaufen macht der Spieler");
+		green("K18", "öffentliche Bazaar-/AH-Preise anzeigen");
 		green("K17", "eigene Statistik, lokaler Ton");
 		green("B40", "markiert nur einen Slot, gewechselt wird vom Spieler");
 		green("K16", "Rechnung aus RNG-Chatzeile und öffentlichen Preisen");

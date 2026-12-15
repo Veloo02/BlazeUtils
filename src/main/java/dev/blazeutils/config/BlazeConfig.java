@@ -24,6 +24,8 @@ public final class BlazeConfig {
 	public int splitsLayout = 0;
 	/** E1: weitere Items, die in der Hotbar sein sollen (Teil des Namens reicht, z. B. „Wither Cloak“). */
 	public java.util.List<String> checklistItems = new java.util.ArrayList<>();
+	/** K18: Bazaar-Watchlist (Anzeigenamen aus der DropTable). */
+	public java.util.List<String> watchItems = new java.util.ArrayList<>(java.util.List.of("High Class Archfiend Dice", "Kelvin Inverter", "Subzero Inverter", "Enchanted Book (Duplex I)"));
 	/** O1: Farbpalette für gut/schlecht (0 Standard, 1 Rot-Grün, 2 Blau-Gelb). */
 	public int palette = 0;
 	/** B30: Warnung unter diesem Prozentsatz der eigenen HP. */
@@ -178,6 +180,7 @@ public final class BlazeConfig {
 		c.features.put("E16", true);  // Ausrüstungs-Snapshot
 		c.features.put("H3", true);   // Gebiets-Vergleich
 		c.features.put("K15", true);  // Verkaufsplan
+		c.features.put("K18", true);  // Preis-Watchlist (Panel standardmäßig aus)
 		c.features.put("K17", true);  // Profit-Meilensteine
 		c.features.put("B40", true);  // Hotbar-Markierung passender Dolch
 		c.features.put("K16", true);  // RNG-Wert pro Stunde
@@ -237,6 +240,7 @@ public final class BlazeConfig {
 		c.hud.put("invworth", new HudPos(Anchor.CENTER_RIGHT, -6, -40, 1.0f));
 		c.hud.put("target", new HudPos(Anchor.CENTER, 100, 0, 1.0f));
 		c.hud.put("pace", new HudPos(Anchor.TOP_CENTER, 0, 92, 1.0f));
+		c.hud.put("watch", new HudPos(Anchor.TOP_RIGHT, -6, 110, 1.0f));
 		panelsOff(c);
 		return c;
 	}
@@ -288,6 +292,7 @@ public final class BlazeConfig {
 		HUD_ELEMENTS.put("invworth", new String[]{"K2", "Inventarwert"});
 		HUD_ELEMENTS.put("target", new String[]{"B19", "Ziel-Anzeige"});
 		HUD_ELEMENTS.put("pace", new String[]{"B39", "PB-Tempo"});
+		HUD_ELEMENTS.put("watch", new String[]{"K18", "Preis-Watchlist"});
 		HUD_ELEMENTS.put("subtitle", new String[]{"O6", "Untertitel für Töne"});
 		HUD_ELEMENTS.put("signals", new String[]{"R1", "Signal-Monitor"});
 	}
