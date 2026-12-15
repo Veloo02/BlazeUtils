@@ -769,6 +769,7 @@ public class SettingsScreen extends Screen {
 				l.add(feature("B15", "Kill-Prognose", "„Kill ~0:44“: Rest-HP ÷ DPS + Ø-Dauer der kommenden Dämonenphasen, geglättet"));
 				l.add(feature("B35", "Kampf-Zeitleiste", "Dünne Leiste unter dem Boss-Panel: Säulen, Dämonen, Phasen, Fire Pits, Tode, falsche Treffer"));
 				l.add(feature("B33", "Trefferquote", "Anteil richtiger Treffer (♨-Zähler) gegen falsche Treffer"));
+				l.add(feature("B38", "Zeitlimit-Warnung", "Wenn die Kill-Prognose 3 s lang nicht mehr ins Zeitlimit passt: Warnung + nötige DPS"));
 				l.add(feature("B19", "Ziel-Anzeige", "Name, Level, HP und Attunement des Mobs unter deinem Fadenkreuz (nur sichtbare Mobs in Reichweite)"));
 				l.add(feature("B9", "Poison-Timer", "„ᛤ 14s“ im Boss-Panel: wie lange dein Twilight-Arrow-Poison noch wirkt (ab Erscheinen des Symbols, ca. 20 s)"));
 				l.add(feature("B29", "Aura-Schaden", "„Aura 575/s“ im Boss-Panel: True Damage der Immolate-Aura in dieser Phase (Wiki-Werte)"));
@@ -1150,6 +1151,20 @@ public class SettingsScreen extends Screen {
 					var w = BlazeUtils.INV_WORTH;
 					l.add(text("Gerade im Inventar: " + Fmt.shortNumber(w.total(), cfg.germanNumbers)
 							+ (w.unknown() > 0 ? "  (" + w.unknown() + " Posten ohne Preis)" : "")));
+				}
+				// K15: Verkaufsplan – je Item die beste Verkaufsart
+				l.add(feature("K15", "Verkaufsplan", "Liste deines Blaze-Loots im Inventar: je Item beste Verkaufsart (sofort, Angebot, Auktionshaus, NPC) und Wert – verkaufen machst du selbst"));
+				if (cfg.feature("K15")) {
+					var plan = dev.blazeutils.core.loot.SellAdvice.plan(BlazeUtils.INV_STACKS, n -> dev.blazeutils.core.loot.DropTable.find(n).isPresent(),
+							BlazeUtils.PRICES::quote, cfg.sellTaxPercent);
+					if (plan.isEmpty()) l.add(text(BlazeUtils.PRICES.known() == 0 ? "Keine Preise geladen." : "Kein Blaze-Loot mit Preis im Inventar."));
+					double sum = 0;
+					for (int i = 0; i < plan.size() && i < 10; i++) {
+						var r = plan.get(i);
+						sum += r.total();
+						l.add(rarityText(r.count() + "× " + r.name() + "  →  " + r.advice().text() + "  ·  " + Fmt.shortNumber(r.total(), cfg.germanNumbers), r.name()));
+					}
+					if (plan.size() > 1) l.add(text("Zusammen: " + Fmt.shortNumber(sum, cfg.germanNumbers) + " (nach Gebühr)"));
 				}
 				// D4/D12: RNG-Meter
 				l.add(feature("D4", "RNG-Meter", "Session-Anzeige: gewähltes Item, Fortschritt und ca. Bosse bis zur Garantie (aus der Chatzeile nach jedem Kill)"));

@@ -109,4 +109,30 @@ public final class SellAdvice {
 		rows.sort((a, b) -> Double.compare(b.getValue(), a.getValue()));
 		return new Worth(total, rows, unknown);
 	}
+
+	/** K15: eine Zeile im Verkaufsplan – gleiche Items zusammengefasst. */
+	public record PlanRow(String name, int count, Advice advice, double total) {
+	}
+
+	/**
+	 * K15: Verkaufsplan fürs Inventar – je Blaze-Item die beste Verkaufsart ({@link #best}) und der Gesamtwert,
+	 * wertvollstes zuerst. Items ohne Kurs werden ausgelassen. Nur Empfehlung, verkaufen macht der Spieler.
+	 */
+	public static List<PlanRow> plan(List<Stack> stacks, Function<String, Boolean> isBlazeDrop, Function<String, Quote> quote, double taxPercent) {
+		Map<String, Integer> counts = new java.util.LinkedHashMap<>();
+		for (Stack s : stacks) {
+			if (s == null || s.name() == null || !isBlazeDrop.apply(s.name())) continue;
+			counts.merge(s.name(), Math.max(1, s.count()), Integer::sum);
+		}
+		List<PlanRow> out = new java.util.ArrayList<>();
+		for (var e : counts.entrySet()) {
+			Quote q = quote.apply(e.getKey());
+			if (q == null) continue;
+			Advice a = best(q, taxPercent);
+			if (a.method() == Method.UNKNOWN || !(a.price() > 0)) continue;
+			out.add(new PlanRow(e.getKey(), e.getValue(), a, a.price() * e.getValue()));
+		}
+		out.sort((a, b) -> Double.compare(b.total(), a.total()));
+		return out;
+	}
 }

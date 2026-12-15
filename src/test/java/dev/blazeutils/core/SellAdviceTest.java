@@ -60,4 +60,20 @@ class SellAdviceTest {
 		assertEquals(300, w.rows().get(0).getValue(), 0.01);
 		assertEquals(1, w.unknown());
 	}
+
+	@Test
+	void planGroupsAndSorts() {
+		var stacks = List.of(new SellAdvice.Stack("Kelvin Inverter", 1), new SellAdvice.Stack("Dirt", 64),
+				new SellAdvice.Stack("Kelvin Inverter", 2), new SellAdvice.Stack("Archfiend Dice", 1), new SellAdvice.Stack("Mana Disintegrator", 1));
+		var plan = SellAdvice.plan(stacks, n -> !n.equals("Dirt"), n -> switch (n) {
+			case "Kelvin Inverter" -> Quote.bazaar(100_000, 101_000, 9_000, Double.NaN);
+			case "Archfiend Dice" -> Quote.auction(900_000, Double.NaN);
+			default -> null;
+		}, 0);
+		assertEquals(2, plan.size());
+		assertEquals("Archfiend Dice", plan.get(0).name());
+		assertEquals(3, plan.get(1).count());
+		assertEquals(300_000, plan.get(1).total(), 1);
+		assertEquals(Method.INSTANT, plan.get(1).advice().method());
+	}
 }

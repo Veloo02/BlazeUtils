@@ -159,3 +159,6 @@ Boss/Dämonen in Attunement-Farbe tönen – **nur wenn sichtbar, niemals durch 
 
 ### B37 · Boss-Nametag aufräumen 🟡 P3 (Standard aus)
 - Den Hypixel-Nametag-Stapel über dem eigenen Boss ausblenden und durch eine saubere Zeile im Obsidian-Stil ersetzen (wie SkyHanni). Gelb, weil die Darstellung von Entities verändert wird.
+
+### B38 · Zeitlimit-Warnung 🟢 P2 (neu)
+- Kill-Prognose (B15) passt 3 s lang nicht mehr in den sichtbaren Boss-Timer (S8) → Warnung „ZEITLIMIT IN GEFAHR“ + nötige DPS („Brauchst ~2,1M/s, jetzt 1,6M/s“). Einmal, erneut erst nachdem die Prognose wieder gepasst hat.

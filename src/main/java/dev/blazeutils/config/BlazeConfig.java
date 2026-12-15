@@ -170,6 +170,8 @@ public final class BlazeConfig {
 		c.features.put("K13", true);  // Profit-Verlauf
 		c.features.put("B29", true);  // Aura-Schaden
 		c.features.put("B9", true);   // Poison-Timer am Boss
+		c.features.put("K15", true);  // Verkaufsplan
+		c.features.put("B38", true);  // Zeitlimit-Warnung
 		c.features.put("E7", true);   // Dolch-Stufen
 		c.features.put("E8", true);   // Pet-Erinnerung (nur mit eingetragenem Wunsch-Pet)
 		c.features.put("H10", true);  // Falsche-Mobs-Hinweis

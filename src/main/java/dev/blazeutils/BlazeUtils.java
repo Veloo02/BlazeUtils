@@ -65,6 +65,8 @@ public final class BlazeUtils {
 	public static final dev.blazeutils.core.prep.PetCheck PETS = new dev.blazeutils.core.prep.PetCheck();
 	/** H10: Combat-XP ohne Quest-Fortschritt. */
 	public static final dev.blazeutils.core.state.WrongMobs WRONG_MOBS = new dev.blazeutils.core.state.WrongMobs();
+	/** B38: Zeitlimit-Warnung. */
+	public static final dev.blazeutils.core.stats.TimeLimitGuard TIME_GUARD = new dev.blazeutils.core.stats.TimeLimitGuard();
 	public static final dev.blazeutils.core.state.PoisonTimer POISON = new dev.blazeutils.core.state.PoisonTimer();
 	/** B18/B21/B25/B32/I11: kleine Kampf-Helfer. */
 	public static final dev.blazeutils.core.state.CombatCues.HitFeedback HIT_FEEDBACK = new dev.blazeutils.core.state.CombatCues.HitFeedback();
@@ -224,6 +226,7 @@ public final class BlazeUtils {
 				DPS.reset();
 				FORECAST.reset();
 				killEtaMs = -1;
+				TIME_GUARD.reset();
 				correctHits = 0;
 				lastHitsLeft = -1;
 				currentGhost = new dev.blazeutils.core.splits.Ghost();
@@ -661,13 +664,15 @@ public final class BlazeUtils {
 	}
 
 	/** K2: Wert des Blaze-Loots im Inventar (1×/s neu berechnet). */
+	/** K15: Inventar-Stapel vom letzten Scan (1×/s). */
+	public static volatile java.util.List<dev.blazeutils.core.loot.SellAdvice.Stack> INV_STACKS = java.util.List.of();
 	public static volatile dev.blazeutils.core.loot.SellAdvice.Worth INV_WORTH = new dev.blazeutils.core.loot.SellAdvice.Worth(0, java.util.List.of(), 0);
 	private static long lastWorthAt;
 
 	public static void inventoryTick(net.minecraft.client.Minecraft mc) {
 		if (config == null || mc.player == null) return;
-		boolean worth = config.feature("K2"), daggers = config.feature("E7");
-		if (!worth && !daggers) return;
+		boolean worth = config.feature("K2"), daggers = config.feature("E7"), plan = config.feature("K15");
+		if (!worth && !daggers && !plan) return;
 		long now = System.currentTimeMillis();
 		if (now - lastWorthAt < 1_000) return;
 		lastWorthAt = now;
@@ -686,6 +691,7 @@ public final class BlazeUtils {
 			if (records.daggerTiers == null) records.daggerTiers = new java.util.LinkedHashMap<>();
 			dev.blazeutils.core.prep.DaggerTiers.owned(names).forEach((line, tier) -> records.daggerTiers.put(line.name(), tier));
 		}
+		INV_STACKS = stacks;
 		if (!worth) return;
 		double tax = 1 - config.sellTaxPercent / 100.0;
 		INV_WORTH = dev.blazeutils.core.loot.SellAdvice.worth(stacks, n -> dev.blazeutils.core.loot.DropTable.find(n).isPresent(),
@@ -1039,6 +1045,13 @@ public final class BlazeUtils {
 		}
 		long fightMs = run.spawnAt() >= 0 ? now - run.spawnAt() : 0;
 		killEtaMs = FORECAST.update(now, fightMs, dev.blazeutils.core.stats.KillForecast.raw(SCAN.bossHp, DPS.dps(now), pending));
+		// B38: Prognose passt nicht mehr ins Zeitlimit → einmal warnen, mit nötigen DPS
+		if (config.feature("B38") && TIME_GUARD.observe(now, killEtaMs, SCAN.timerSeconds >= 0 ? SCAN.timerSeconds * 1000L : -1)) {
+			double need = dev.blazeutils.core.stats.TimeLimitGuard.requiredDps(SCAN.bossHp, SCAN.timerSeconds * 1000L, pending);
+			alert("ZEITLIMIT IN GEFAHR", 0xFFF87171, 2_000);
+			flash(need > 0 ? "Brauchst ~" + dev.blazeutils.core.text.Fmt.shortNumber(need, config.germanNumbers) + "/s (jetzt "
+					+ dev.blazeutils.core.text.Fmt.shortNumber(DPS.dps(now), config.germanNumbers) + "/s)" : "Kaum noch zu schaffen", 4_000);
+		}
 	}
 
 	public static void saveCarry() {

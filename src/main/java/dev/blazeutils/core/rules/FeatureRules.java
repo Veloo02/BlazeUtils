@@ -70,6 +70,8 @@ public final class FeatureRules {
 		green("C30", "eigene Statistik aus sichtbaren Boss-HP");
 		green("K13", "eigene Statistik, rein lokal");
 		green("B29", "feste Werte aus dem Wiki, nur Anzeige");
+		green("K15", "Empfehlung aus öffentlichen Preisen, verkaufen macht der Spieler");
+		green("B38", "vergleicht eigene Prognose mit dem sichtbaren Timer, nur Hinweis");
 		green("E7", "liest Itemnamen im eigenen Inventar");
 		green("E8", "liest Pet-Meldungen im Chat, nur Hinweis");
 		green("H10", "liest die Actionbar und die Sidebar, nur Hinweis");
