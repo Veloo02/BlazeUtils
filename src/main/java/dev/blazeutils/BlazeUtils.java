@@ -717,7 +717,7 @@ public final class BlazeUtils {
 
 	public static void inventoryTick(net.minecraft.client.Minecraft mc) {
 		if (config == null || mc.player == null) return;
-		boolean worth = config.feature("K2"), daggers = config.feature("E7"), plan = config.feature("K15");
+		boolean worth = config.feature("K2") || config.feature("K19"), daggers = config.feature("E7"), plan = config.feature("K15");
 		if (!worth && !daggers && !plan) return;
 		long now = System.currentTimeMillis();
 		if (now - lastWorthAt < 1_000) return;
@@ -745,7 +745,15 @@ public final class BlazeUtils {
 					var p = PRICES.price(n);
 					return p.isPresent() ? p.getAsDouble() * tax : Double.NaN;
 				});
+		// K19: Verkaufs-Erinnerung (einmal je Überschreiten)
+		if (config.feature("K19") && SELL_REMINDER.observe(INV_WORTH.total(), config.sellReminderAt)) {
+			Messages.info("Blaze-Loot im Inventar: " + dev.blazeutils.core.text.Fmt.shortNumber(INV_WORTH.total(), config.germanNumbers)
+					+ " – Zeit zum Verkaufen? Verkaufsplan: Menü › Statistik › Profit");
+			dev.blazeutils.mc.Sounds.play("info");
+		}
 	}
+
+	private static final dev.blazeutils.core.loot.SellReminder SELL_REMINDER = new dev.blazeutils.core.loot.SellReminder();
 
 	/** Kleine Warteschlange für verzögerte Aktionen im Client-Thread (z. B. Töne nacheinander anhören). */
 	private static final java.util.List<Object[]> LATER = new java.util.ArrayList<>();

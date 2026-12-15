@@ -320,7 +320,9 @@ public class SettingsScreen extends Screen {
 			"Simulation zählt nicht mehr für Bestzeiten und Statistik",
 			"Dämonen-Countdown „Dämonen bei 100M (4s)“ im Boss-Panel (Kampf)",
 			"Kill-Zeit-Verteilung mit Median und 90-%-Wert (Statistik › Runs, Tier wählen)",
-			"RNG-Meter: geschätzte Spielzeit bis zur Garantie (Statistik › Profit)");
+			"RNG-Meter: geschätzte Spielzeit bis zur Garantie (Statistik › Profit)",
+			"Verkaufs-Erinnerung ab einstellbarem Inventarwert (Statistik › Profit)",
+			"Fehler-Trend: falsche Treffer der letzten 20 Kills (Statistik › Runs, Tier wählen)");
 
 	private static final java.util.Map<Item, Integer> SWATCH = new java.util.IdentityHashMap<>();
 	/** D13: Textzeilen mit eigener Farbe (Seltenheit). */
@@ -819,6 +821,7 @@ public class SettingsScreen extends Screen {
 				l.add(feature("B29", "Aura-Schaden", "„Aura 575/s“ im Boss-Panel: True Damage der Immolate-Aura in dieser Phase (Wiki-Werte)"));
 				l.add(feature("C30", "DPS-Verlauf", "Runs-Seite → Run aufklappen: DPS über den Kampf als Balkenzeile, │ = Phasengrenze"));
 				l.add(feature("C33", "Kill-Zeit-Verteilung", "Runs-Seite → Tier wählen: Balken je Zeitklasse, Median, 90-%-Wert und wie gut dein letzter Kill war"));
+				l.add(feature("C34", "Fehler-Trend", "Runs-Seite → Tier wählen: falsche Treffer der letzten 20 Kills als Verlauf, wirst du besser?"));
 				l.add(header("Kampf-Helfer"));
 				l.add(feature("B16", "Attunement-Ring", "Vier Kästchen unter dem Attunement: aktuelles groß, nächstes umrandet"));
 				l.add(feature("B18", "Treffer-Feedback", "„−1“ grün bei richtigem Treffer, „✖“ rot bei falschem Attunement (0,3 s)"));
@@ -1267,6 +1270,10 @@ public class SettingsScreen extends Screen {
 				l.add(feature("K17", "Profit-Meilensteine", "Kurze Feier + Ton, wenn der Session-Profit die nächste Stufe erreicht"));
 				if (cfg.feature("K17")) l.add(cycle("Stufe", "Alle wie viel Coins gefeiert wird", () -> Fmt.shortNumber(cfg.profitStep, cfg.germanNumbers),
 						() -> cfg.profitStep = cfg.profitStep >= 100_000_000 ? 5_000_000 : cfg.profitStep >= 50_000_000 ? 100_000_000 : cfg.profitStep >= 25_000_000 ? 50_000_000 : cfg.profitStep >= 10_000_000 ? 25_000_000 : 10_000_000));
+				l.add(feature("K19", "Verkaufs-Erinnerung", "Einmalige Chatzeile, wenn dein Blaze-Loot im Inventar mehr wert ist als die Schwelle – erneut erst nach dem Verkaufen"));
+				if (cfg.feature("K19")) l.add(cycle("Schwelle", "Ab diesem Inventarwert erinnern", () -> Fmt.shortNumber(cfg.sellReminderAt, cfg.germanNumbers),
+						() -> cfg.sellReminderAt = cfg.sellReminderAt >= 100_000_000 ? 5_000_000 : cfg.sellReminderAt >= 50_000_000 ? 100_000_000
+								: cfg.sellReminderAt >= 20_000_000 ? 50_000_000 : cfg.sellReminderAt >= 10_000_000 ? 20_000_000 : 10_000_000));
 				// K9: Verbrauchskosten pro Stunde
 				l.add(feature("K9", "Verbrauchskosten", "Gummy (1 pro Stunde, aktueller Preis) und eigene Kosten pro Stunde vom Profit/h abziehen"));
 				if (cfg.feature("K9")) {
@@ -1484,6 +1491,17 @@ public class SettingsScreen extends Screen {
 							l.add(text("Median " + Fmt.time(dev.blazeutils.core.stats.KillHistogram.percentile(ks, 0.5))
 									+ "  ·  90 % unter " + Fmt.time(dev.blazeutils.core.stats.KillHistogram.percentile(ks, 0.9))
 									+ (pct >= 0 ? "  ·  letzter Kill " + Fmt.time(last) + " schneller als " + pct + " %" : "")));
+						}
+					}
+					// C34: Fehler-Trend (falsche Treffer der letzten Kills)
+					if (cfg.feature("C34")) {
+						List<Integer> wh = new java.util.ArrayList<>();
+						for (var e : hist) if (tn.equals(e.tier) && "KILLED".equals(e.outcome)) wh.add(e.wrongHits);
+						var et = dev.blazeutils.core.stats.ErrorTrend.of(wh);
+						if (et != null) {
+							l.add(header("Falsche Treffer T" + runTierFilter + " (letzte " + et.values().size() + " Kills)"));
+							l.add(text(dev.blazeutils.core.stats.Sparkline.of(et.values()) + String.format(Locale.GERMANY, "   Ø vorher %.1f → zuletzt %.1f   ", et.earlier(), et.recent())
+									+ (et.dir() < 0 ? "↓ besser" : et.dir() > 0 ? "↑ mehr Fehler" : "→ gleich")));
 						}
 					}
 				} else {

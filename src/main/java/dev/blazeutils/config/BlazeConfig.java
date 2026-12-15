@@ -82,6 +82,8 @@ public final class BlazeConfig {
 	public String questNote = "";
 	/** K17: Profit-Meilenstein alle … Coins pro Session. */
 	public long profitStep = 10_000_000;
+	/** K19: ab diesem Inventarwert (Blaze-Loot) an das Verkaufen erinnern. */
+	public long sellReminderAt = 20_000_000;
 	/** B3: Boss-HP als 0 = Zahl, 1 = Prozent, 2 = beides. */
 	public int bossHpMode = 0;
 	/** Beim ersten SkyBlock-Betreten kurz bestätigen, dass die Mod läuft. */
@@ -195,6 +197,8 @@ public final class BlazeConfig {
 		c.features.put("E7", true);   // Dolch-Stufen
 		c.features.put("C33", true);  // Kill-Zeit-Verteilung
 		c.features.put("B41", true);  // Dämonen-Countdown
+		c.features.put("K19", true);  // Verkaufs-Erinnerung
+		c.features.put("C34", true);  // Fehler-Trend
 		c.features.put("E8", true);   // Pet-Erinnerung (nur mit eingetragenem Wunsch-Pet)
 		c.features.put("H10", true);  // Falsche-Mobs-Hinweis
 		c.features.put("D16", false); // Drop-Screenshot (Standard aus laut FEATURES)

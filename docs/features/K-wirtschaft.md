@@ -57,3 +57,6 @@ Preise kommen asynchron aus öffentlichen Quellen (Hypixel-Bazaar-API, Lowest-BI
 
 ### K18 · Preis-Watchlist 🟢 P3 (neu)
 - HUD-Element: frei gewählte Blaze-Drops mit aktuellem Preis und 24-h-Trend (K4-Verlauf). Auswahl in Statistik › Profit › „Watchlist-Items“.
+
+### K19 · Verkaufs-Erinnerung 🟢 P3 (neu)
+- Einmalige Chatzeile + Ton, wenn der Blaze-Loot im Inventar (K2) die Schwelle überschreitet (Standard 20M, einstellbar 5M–100M). Erneut erst, wenn der Wert unter die Hälfte gefallen ist. Verkauft wird vom Spieler.

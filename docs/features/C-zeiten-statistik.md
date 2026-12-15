@@ -148,3 +148,6 @@ Beim Session-Ende (manuell oder nach Pause) eine schöne Zusammenfassung im Chat
 
 ### C33 · Kill-Zeit-Verteilung 🟢 P3 (neu)
 - Statistik › Runs, Tier wählen: Balken je Zeitklasse (Breite automatisch 2 s … 5 min, höchstens 8 Balken), Median, 90-%-Wert und „letzter Kill schneller als N % deiner Kills“. Ab 5 Kills.
+
+### C34 · Fehler-Trend 🟢 P3 (neu)
+- Statistik › Runs, Tier wählen: falsche Treffer der letzten 20 Kills als Balkenzeile, Ø ältere gegen jüngere Hälfte → „↓ besser“, „→ gleich“, „↑ mehr Fehler“. Ab 6 Kills.
