@@ -22,6 +22,8 @@ public final class ChatFilterSettings {
 	public Map<String, Boolean> hide = new LinkedHashMap<>();
 	/** Pro Drop: true = anzeigen, false = ausblenden. Fehlt ein Eintrag, gilt der Standard der Drop-Tabelle. */
 	public Map<String, Boolean> showDrop = new LinkedHashMap<>();
+	/** G12: eigene Regeln (regulärer Ausdruck, Teiltreffer) – passende Zeilen werden ausgeblendet. */
+	public java.util.List<String> customHide = new java.util.ArrayList<>();
 
 	public static ChatFilterSettings defaults() {
 		ChatFilterSettings s = new ChatFilterSettings();

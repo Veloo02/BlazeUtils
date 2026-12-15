@@ -27,6 +27,32 @@ public final class ChatFilter {
 	}
 
 	private final Deque<Hidden> log = new ArrayDeque<>();
+	private List<String> compiledFrom = List.of();
+	private List<java.util.regex.Pattern> compiledRules = List.of();
+
+	/** G12: gültige Muster (ungültige werden übersprungen), zwischengespeichert bis sich die Liste ändert. */
+	private List<java.util.regex.Pattern> compiled(List<String> rules) {
+		if (!rules.equals(compiledFrom)) {
+			List<java.util.regex.Pattern> out = new java.util.ArrayList<>();
+			for (String r : rules) {
+				java.util.regex.Pattern p = compile(r);
+				if (p != null) out.add(p);
+			}
+			compiledFrom = List.copyOf(rules);
+			compiledRules = out;
+		}
+		return compiledRules;
+	}
+
+	/** G12: Muster prüfen; null bei leerem oder ungültigem Ausdruck. */
+	public static java.util.regex.Pattern compile(String rule) {
+		if (rule == null || rule.isBlank()) return null;
+		try {
+			return java.util.regex.Pattern.compile(rule.strip());
+		} catch (java.util.regex.PatternSyntaxException ex) {
+			return null;
+		}
+	}
 	private long lastHiddenAt = Long.MIN_VALUE / 2;
 	private long hiddenCount;
 
@@ -46,6 +72,10 @@ public final class ChatFilter {
 
 	private Decision evaluate(ChatEvent e, ChatFilterSettings s, boolean blazeContext, long now) {
 		if (!s.enabled) return Decision.SHOW;
+		// G12: eigene Regeln zuerst
+		if (s.customHide != null && !s.customHide.isEmpty() && e.text() != null) {
+			for (java.util.regex.Pattern p : compiled(s.customHide)) if (p.matcher(e.text()).find()) return new Decision(true, "Eigene Regel");
+		}
 		boolean questScope = !s.onlyDuringBlazeQuest || blazeContext;
 		return switch (e.type()) {
 			case QUEST_STARTED -> rule(s, Keys.QUEST_STARTED, questScope);

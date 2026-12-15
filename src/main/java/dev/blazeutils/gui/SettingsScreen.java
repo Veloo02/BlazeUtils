@@ -114,6 +114,8 @@ public class SettingsScreen extends Screen {
 	/** J7: Kunden-Notiz, E14: eigener Checklisten-Punkt. */
 	private final TextInput carryNoteInput = new TextInput(40, "[^§]");
 	private final TextInput ownCheckInput = new TextInput(40, "[^§]");
+	/** G12: neue eigene Filterregel. */
+	private final TextInput customRuleInput = new TextInput(120, "[^§]");
 	private int quoteTier = 4;
 	/** K5: Auswahl im Preis-Alarm. */
 	private int alertItem;
@@ -184,7 +186,7 @@ public class SettingsScreen extends Screen {
 				return folds(l, key, "Eigene Checkliste");
 			}
 			case PAGE_CHAT -> {
-				if (t == 0) return folds(legacy(OLD_CHAT), key, "Vorschau", "Optionen");
+				if (t == 0) return folds(legacy(OLD_CHAT), key, "Vorschau", "Optionen", "Eigene Regeln");
 				return folds(legacy(OLD_DROPS), key, "Chance auf");
 			}
 			case PAGE_STATS -> {
@@ -336,7 +338,8 @@ public class SettingsScreen extends Screen {
 			"Mayor-Badge „XP ×1,25“ im Session-Panel (Statistik › Splits & Session)",
 			"Suche findet auch Kürzel wie „B41“ (Suchfeld oben)",
 			"Farbwähler zeigt die Lesbarkeit (Kontrast zum Panel)",
-			"Discord-Webhook für PB und seltene Drops, Standard aus (Einstellungen › Allgemein › Discord)");
+			"Discord-Webhook für PB und seltene Drops, Standard aus (Einstellungen › Allgemein › Discord)",
+			"Eigene Chat-Filterregeln per regulärem Ausdruck (Chat › Eigene Regeln)");
 
 	private static final java.util.Map<Item, Integer> SWATCH = new java.util.IdentityHashMap<>();
 	/** D13: Textzeilen mit eigener Farbe (Seltenheit). */
@@ -1019,6 +1022,19 @@ public class SettingsScreen extends Screen {
 				l.add(toggle("Nur bei Blaze-Quests", "Meldungen anderer Slayer nicht anfassen", () -> chat.onlyDuringBlazeQuest, v -> chat.onlyDuringBlazeQuest = v));
 				l.add(toggle("Leerzeilen mit ausblenden", "Trennzeilen direkt nach ausgeblendeten Meldungen", () -> chat.hideAdjacentSeparators, v -> chat.hideAdjacentSeparators = v));
 				l.add(text("Heute ausgeblendet: " + BlazeUtils.CHAT_FILTER.hiddenCount() + " Meldungen"));
+				// G12: eigene Regeln (nur ausblenden)
+				l.add(header("Eigene Regeln"));
+				l.add(text("Regulärer Ausdruck, Teiltreffer reicht – z. B. ^\\[Bazaar\\]  blendet Bazaar-Meldungen aus. Testen unter Einstellungen › Diagnose › Muster-Tester."));
+				l.add(input("Neue Regel", "Passende Chatzeilen werden ausgeblendet (Verlauf: /blazeutils chatlog)", customRuleInput));
+				boolean valid = ChatFilter.compile(customRuleInput.text) != null;
+				l.add(button("Regel hinzufügen", customRuleInput.text.isBlank() ? "" : valid ? "„" + customRuleInput.text.strip() + "“" : "ungültiger Ausdruck", () -> {
+					if (!valid) return;
+					chat.customHide.add(customRuleInput.text.strip());
+					customRuleInput.text = "";
+					focused = null;
+				}));
+				for (String r : List.copyOf(chat.customHide))
+					l.add(button("✘ " + r, ChatFilter.compile(r) == null ? "ungültig – wird ignoriert · Klick entfernt" : "Klick entfernt die Regel", () -> chat.customHide.remove(r)));
 			}
 			case 4 -> {
 				l.add(toggle("Drop-Filter", "Aus = alle Drop-Meldungen werden angezeigt",
