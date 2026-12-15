@@ -202,6 +202,7 @@ public final class BlazeConfig {
 		c.features.put("K19", true);  // Verkaufs-Erinnerung
 		c.features.put("C34", true);  // Fehler-Trend
 		c.features.put("C35", true);  // Müdigkeits-Hinweis
+		c.features.put("E6", true);   // Ausrüstungs-Regeln (nur mit „Name | Lore“-Einträgen)
 		c.features.put("E8", true);   // Pet-Erinnerung (nur mit eingetragenem Wunsch-Pet)
 		c.features.put("H10", true);  // Falsche-Mobs-Hinweis
 		c.features.put("D16", false); // Drop-Screenshot (Standard aus laut FEATURES)

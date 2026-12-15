@@ -324,7 +324,8 @@ public class SettingsScreen extends Screen {
 			"Verkaufs-Erinnerung ab einstellbarem Inventarwert (Statistik › Profit)",
 			"Fehler-Trend: falsche Treffer der letzten 20 Kills (Statistik › Runs, Tier wählen)",
 			"Müdigkeits-Hinweis, wenn deine letzten Kills deutlich langsamer werden (Statistik › Runs)",
-			"Poison-Erinnerung 3 s vor Ablauf (Kampf › Boss-Panel, Standard aus)");
+			"Poison-Erinnerung 3 s vor Ablauf (Kampf › Boss-Panel, Standard aus)",
+			"Ausrüstungs-Regeln „Name | Lore“ in der Checkliste (Spawn › Mehr Vorbereitung)");
 
 	private static final java.util.Map<Item, Integer> SWATCH = new java.util.IdentityHashMap<>();
 	/** D13: Textzeilen mit eigener Farbe (Seltenheit). */
@@ -1086,7 +1087,8 @@ public class SettingsScreen extends Screen {
 				l.add(feature("E1", "Checkliste", "Zeigt im Spawn-Element rot, was fehlt: beide Dolch-Linien in der Hotbar, Smoldering, eigene Items"));
 				l.add(feature("H5", "Miniboss-Panel", "Name, HP und Zeit seit Spawn des aktuellen Minibosses"));
 				l.add(feature("E5", "Miniboss-Alarm", "Kurzer Hinweis bei Miniboss-Spawn + Zähler im Spawn-Element"));
-				l.add(input("Eigenes Item", "Teil des Namens reicht, z. B. „Wither Cloak“ – muss in der Hotbar sein", checklistInput));
+				l.add(feature("E6", "Ausrüstungs-Regeln", "Eintrag „Name | Lore“, z. B. „Pyrochaos | Smoldering V“: ein Item mit diesem Namen (Inventar oder Rüstung) muss die Lore-Zeile haben"));
+				l.add(input("Eigenes Item", "Teil des Namens reicht, z. B. „Wither Cloak“ (muss in der Hotbar sein) – oder „Name | Lore“ als Ausrüstungs-Regel", checklistInput));
 				l.add(button("Zur Checkliste hinzufügen", checklistInput.text.isBlank() ? "" : "„" + checklistInput.text.strip() + "“", () -> {
 					if (checklistInput.text.isBlank()) return;
 					cfg.checklistItems.add(checklistInput.text.strip());

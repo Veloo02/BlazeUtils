@@ -63,11 +63,33 @@ public final class Checklist {
 			out.addAll(dev.blazeutils.core.prep.InventoryCheck.missing(inv, counts,
 					cfg.feature("E11") ? cfg.minFreeSlots : 0, cfg.feature("E12") ? cfg.minPoison : 0));
 		}
+		List<dev.blazeutils.core.prep.GearRule.Item> gear = null;
 		for (String want : cfg.checklistItems) {
 			if (want == null || want.isBlank()) continue;
+			// E6: „Name | Lore“ – ganzes Inventar + Rüstung, Lore muss passen
+			var rule = dev.blazeutils.core.prep.GearRule.parse(want);
+			if (rule.isPresent()) {
+				if (!cfg.feature("E6")) continue;
+				if (gear == null) gear = gear(mc);
+				String p = rule.get().problem(gear);
+				if (p != null) out.add(p);
+				continue;
+			}
 			String w = want.toLowerCase(Locale.ROOT);
 			if (names.stream().noneMatch(n -> n.toLowerCase(Locale.ROOT).contains(w))) out.add(want);
 		}
 		return out;
+	}
+
+	/** E6: alle 36 Slots plus Rüstung mit Name und Lore. */
+	private static List<dev.blazeutils.core.prep.GearRule.Item> gear(Minecraft mc) {
+		List<dev.blazeutils.core.prep.GearRule.Item> l = new ArrayList<>();
+		java.util.function.Consumer<ItemStack> add = st -> {
+			if (st != null && !st.isEmpty()) l.add(new dev.blazeutils.core.prep.GearRule.Item(Text.clean(st.getHoverName().getString()), HeldItem.lore(st)));
+		};
+		for (int i = 0; i < 36; i++) add.accept(mc.player.getInventory().getItem(i));
+		for (var slot : new net.minecraft.world.entity.EquipmentSlot[]{net.minecraft.world.entity.EquipmentSlot.HEAD, net.minecraft.world.entity.EquipmentSlot.CHEST,
+				net.minecraft.world.entity.EquipmentSlot.LEGS, net.minecraft.world.entity.EquipmentSlot.FEET}) add.accept(mc.player.getItemBySlot(slot));
+		return l;
 	}
 }

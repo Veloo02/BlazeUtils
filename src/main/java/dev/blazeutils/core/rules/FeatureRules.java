@@ -85,6 +85,7 @@ public final class FeatureRules {
 		green("K19", "eigenes Inventar + öffentliche Preise, verkaufen macht der Spieler");
 		green("C34", "eigene Statistik aus der Run-Historie");
 		green("C35", "eigene Statistik, nur Chat-Hinweis");
+		green("E6", "liest Namen und Lore der eigenen Items, nur Checkliste");
 		green("E7", "liest Itemnamen im eigenen Inventar");
 		green("E8", "liest Pet-Meldungen im Chat, nur Hinweis");
 		green("H10", "liest die Actionbar und die Sidebar, nur Hinweis");
