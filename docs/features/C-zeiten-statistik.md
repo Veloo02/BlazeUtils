@@ -151,3 +151,6 @@ Beim Session-Ende (manuell oder nach Pause) eine schöne Zusammenfassung im Chat
 
 ### C34 · Fehler-Trend 🟢 P3 (neu)
 - Statistik › Runs, Tier wählen: falsche Treffer der letzten 20 Kills als Balkenzeile, Ø ältere gegen jüngere Hälfte → „↓ besser“, „→ gleich“, „↑ mehr Fehler“. Ab 6 Kills.
+
+### C35 · Müdigkeits-Hinweis 🟢 P3 (neu)
+- Nach jedem Kill: Ø der letzten 5 Kampfzeiten (gleiches Tier, diese Session) gegen den Ø davor. Ab 10 Kills und ≥ 15 % langsamer → einmal „kurze Pause?“ im Chat. Erneut erst, wenn das Tempo wieder auf ≤ 5 % heran ist.

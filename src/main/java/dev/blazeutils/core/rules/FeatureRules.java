@@ -84,6 +84,7 @@ public final class FeatureRules {
 		green("B41", "Rechnung aus sichtbarer Boss-HP und eigenen DPS");
 		green("K19", "eigenes Inventar + öffentliche Preise, verkaufen macht der Spieler");
 		green("C34", "eigene Statistik aus der Run-Historie");
+		green("C35", "eigene Statistik, nur Chat-Hinweis");
 		green("E7", "liest Itemnamen im eigenen Inventar");
 		green("E8", "liest Pet-Meldungen im Chat, nur Hinweis");
 		green("H10", "liest die Actionbar und die Sidebar, nur Hinweis");

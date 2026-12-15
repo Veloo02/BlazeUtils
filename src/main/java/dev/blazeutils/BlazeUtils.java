@@ -444,7 +444,20 @@ public final class BlazeUtils {
 	}
 
 	/** Run auswerten und speichern (verzögert nach dem Kill, damit Drops/Level-Zeile mit drin sind). */
+	private static final dev.blazeutils.core.stats.Fatigue FATIGUE = new dev.blazeutils.core.stats.Fatigue();
+
+	/** C35: letzte Kills deutlich langsamer als vorher in dieser Session → einmal dezent melden. */
+	private static void fatigueCheck(Run run) {
+		if (!config.feature("C35") || run.outcome() != Run.Outcome.KILLED || run.tier() == null) return;
+		java.util.List<Long> ks = new java.util.ArrayList<>();
+		for (Run r : SESSION.runs()) if (r.outcome() == Run.Outcome.KILLED && r.tier() == run.tier() && r.killMs() > 0) ks.add(r.killMs());
+		int slow = FATIGUE.check(ks);
+		if (slow > 0) Messages.info("Deine letzten " + dev.blazeutils.core.stats.Fatigue.RECENT + " Kills waren " + slow
+				+ " % langsamer als vorher in dieser Session – kurze Pause?");
+	}
+
 	private static void finishRun(Run run) {
+		fatigueCheck(run);
 		java.util.List<String> tips = config.feature("M6") ? coachTips(run) : java.util.List.of();
 		double profit = Double.NaN;
 		if (config.feature("D2") && run.outcome() == Run.Outcome.KILLED && PRICES.known() > 0) {

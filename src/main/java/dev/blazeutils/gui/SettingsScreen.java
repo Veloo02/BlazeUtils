@@ -159,7 +159,7 @@ public class SettingsScreen extends Screen {
 				l.add(header("Anzeigen"));
 				l.addAll(pick(f, "Attunement groß + Vorschau", "Boss-HP & Phase", "Dämonen-Panel", "Dolch-Hinweis", "Fire-Pillar-Countdown"));
 				l.add(more("Mehr Anzeigen"));
-				l.addAll(pick(f, "Statuszeile", "Boss-Kompaktzeile", "Säulen-Trefferbalken"));
+				l.addAll(pick(f, "Hotbar-Markierung", "Statuszeile", "Boss-Kompaktzeile", "Säulen-Trefferbalken"));
 				l.add(header("Warnungen"));
 				l.addAll(pick(f, "Fire-Pits-Warnung", "Phasenwechsel-Banner", "Wenig Leben", "Grenze für „Wenig Leben“"));
 				l.add(more("Mehr Warnungen"));
@@ -173,7 +173,7 @@ public class SettingsScreen extends Screen {
 				l.add(header("Anzeigen"));
 				l.addAll(pick(f, "Boss gleich da", "Spawn-Zwischenzeiten", "Mob-Zähler"));
 				l.add(more("Mehr Anzeigen"));
-				l.addAll(pick(f, "Spawn-Kompaktbalken", "Kill-Combo", "Spawn-Tempo-Trend", "„Miniboss möglich“"));
+				l.addAll(pick(f, "Spawn-Kompaktbalken", "Kill-Combo", "Spawn-Tempo-Trend", "„Miniboss möglich“", "Gebiets-Vergleich"));
 				List<Item> prep = legacy(OLD_PREP);
 				l.addAll(moreAfter(prep, "Warnung ohne Smoldering", "Mehr Vorbereitung"));
 				return folds(l, key, "Eigene Checkliste");
@@ -204,7 +204,7 @@ public class SettingsScreen extends Screen {
 						return folds(pr, key, "Watchlist-Items", "Tier-Vergleich", "Loot dieser Session");
 					}
 					default -> {
-						return folds(legacy(OLD_RUNS), key, "Setups", "Top 10");
+						return folds(legacy(OLD_RUNS), key, "Setups", "Top 10", "Auswertungen an/aus");
 					}
 				}
 			}
@@ -227,7 +227,7 @@ public class SettingsScreen extends Screen {
 							scroll = 0;
 						}));
 						l.add(header("Darstellung"));
-						l.addAll(pick(ui, "Farben für gut/schlecht", "Deutsches Zahlenformat", "Knopf im Pausenmenü"));
+						l.addAll(pick(ui, "Farben für gut/schlecht", "Deutsches Zahlenformat", "Knopf im Pausenmenü", "Start-Meldung auf SkyBlock"));
 						l.add(more("Barrierefreiheit"));
 						l.addAll(pick(ui, "Großschrift", "Hoher Kontrast", "Animationen reduzieren", "Untertitel für Töne"));
 						l.addAll(section(ui, "Profil"));
@@ -322,7 +322,8 @@ public class SettingsScreen extends Screen {
 			"Kill-Zeit-Verteilung mit Median und 90-%-Wert (Statistik › Runs, Tier wählen)",
 			"RNG-Meter: geschätzte Spielzeit bis zur Garantie (Statistik › Profit)",
 			"Verkaufs-Erinnerung ab einstellbarem Inventarwert (Statistik › Profit)",
-			"Fehler-Trend: falsche Treffer der letzten 20 Kills (Statistik › Runs, Tier wählen)");
+			"Fehler-Trend: falsche Treffer der letzten 20 Kills (Statistik › Runs, Tier wählen)",
+			"Müdigkeits-Hinweis, wenn deine letzten Kills deutlich langsamer werden (Statistik › Runs)");
 
 	private static final java.util.Map<Item, Integer> SWATCH = new java.util.IdentityHashMap<>();
 	/** D13: Textzeilen mit eigener Farbe (Seltenheit). */
@@ -785,7 +786,6 @@ public class SettingsScreen extends Screen {
 				l.add(feature("B13", "Boss-Kompaktzeile", "Alles in einer Zeile: „T4 · P2/3 · 61.2M · AURIC 5 · ⌛2:41“ – z. B. statt des Boss-Panels"));
 				l.add(feature("B4", "Dämonen-Panel", "Quazii und Typhoeus mit HP und Attunement bzw. IMMUN"));
 				l.add(feature("B40", "Hotbar-Markierung", "Rahmen in Attunement-Farbe um den Hotbar-Slot mit dem passenden Dolch (nur wenn er nicht schon in der Hand ist)"));
-				l.add(feature("B41", "Dämonen-Countdown", "Boss-Panel: „Dämonen bei 100M (4s)“ – Sekunden bis zur nächsten Dämonenphase bei deinen aktuellen DPS"));
 				l.add(feature("B2", "Dolch-Hinweis", "Zeigt unter dem Attunement, ob der Dolch in deiner Hand passt"));
 				l.add(feature("B6", "Fire-Pillar-Countdown", "Sekunden und Treffer der Säule (standardmäßig aus)"));
 				l.add(feature("B22", "Säulen-Trefferbalken", "8 Striche unter dem Säulen-Countdown, je Treffer einer weniger"));
@@ -819,9 +819,7 @@ public class SettingsScreen extends Screen {
 						() -> switch (cfg.bossHpMode) { case 1 -> "Prozent"; case 2 -> "beides"; default -> "Zahl"; },
 						() -> cfg.bossHpMode = (cfg.bossHpMode + 1) % 3));
 				l.add(feature("B29", "Aura-Schaden", "„Aura 575/s“ im Boss-Panel: True Damage der Immolate-Aura in dieser Phase (Wiki-Werte)"));
-				l.add(feature("C30", "DPS-Verlauf", "Runs-Seite → Run aufklappen: DPS über den Kampf als Balkenzeile, │ = Phasengrenze"));
-				l.add(feature("C33", "Kill-Zeit-Verteilung", "Runs-Seite → Tier wählen: Balken je Zeitklasse, Median, 90-%-Wert und wie gut dein letzter Kill war"));
-				l.add(feature("C34", "Fehler-Trend", "Runs-Seite → Tier wählen: falsche Treffer der letzten 20 Kills als Verlauf, wirst du besser?"));
+				l.add(feature("B41", "Dämonen-Countdown", "Boss-Panel: „Dämonen bei 100M (4s)“ – Sekunden bis zur nächsten Dämonenphase bei deinen aktuellen DPS"));
 				l.add(header("Kampf-Helfer"));
 				l.add(feature("B16", "Attunement-Ring", "Vier Kästchen unter dem Attunement: aktuelles groß, nächstes umrandet"));
 				l.add(feature("B18", "Treffer-Feedback", "„−1“ grün bei richtigem Treffer, „✖“ rot bei falschem Attunement (0,3 s)"));
@@ -1507,6 +1505,11 @@ public class SettingsScreen extends Screen {
 				} else {
 					l.add(text("Tipp: Tier wählen → Top 10 der schnellsten Runs."));
 				}
+				l.add(header("Auswertungen an/aus"));
+				l.add(feature("C30", "DPS-Verlauf", "Runs-Seite → Run aufklappen: DPS über den Kampf als Balkenzeile, │ = Phasengrenze"));
+				l.add(feature("C33", "Kill-Zeit-Verteilung", "Runs-Seite → Tier wählen: Balken je Zeitklasse, Median, 90-%-Wert und wie gut dein letzter Kill war"));
+				l.add(feature("C34", "Fehler-Trend", "Runs-Seite → Tier wählen: falsche Treffer der letzten 20 Kills als Verlauf, wirst du besser?"));
+				l.add(feature("C35", "Müdigkeits-Hinweis", "Chatzeile, wenn deine letzten 5 Kills ≥ 15 % langsamer sind als vorher in der Session (ab 10 Kills, einmal bis du wieder schneller bist)"));
 			}
 			case 9 -> {
 				l.add(feature("J1", "Carry-Bosse automatisch zählen", "Boss mit „<Kunde>'s SLAYER BOSS“ stirbt → +1 für den Kunden"));
