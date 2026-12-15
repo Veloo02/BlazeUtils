@@ -45,6 +45,11 @@ public final class Simulation {
 		if (BlazeUtils.RNG.item().isEmpty()) chat(0, "You set your Inferno Demonlord RNG Meter to drop High Class Archfiend Dice!");
 		if (BlazeUtils.RNG.stored() < 0) BlazeUtils.RNG.onStored(121_000);
 		chat(1, "   » Slay " + tier.spawnCombatXp + " Combat XP worth of Blazes.");
+		// S44: eine lokale Actionbar, damit der ActionBarReader in der Simulation etwas sieht (nur Anzeige)
+		at(3, () -> {
+			var mc = net.minecraft.client.Minecraft.getInstance();
+			if (mc.gui != null) mc.gui.hud.setOverlayMessage(net.minecraft.network.chat.Component.literal("§c4,250/4,250❤     §bBlazeUtils-Simulation"), false);
+		});
 		int spawnTicks = 40 * 20 / sp;
 		for (int i = 0; i <= 10; i++) {
 			int xp = tier.spawnCombatXp * i / 10;

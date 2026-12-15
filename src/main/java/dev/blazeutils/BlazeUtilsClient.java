@@ -137,6 +137,7 @@ public class BlazeUtilsClient implements ClientModInitializer {
 		BlazeUtils.runLater();
 		BlazeUtils.inventoryTick(mc);
 		dev.blazeutils.mc.TargetReader.tick(mc);
+		dev.blazeutils.mc.ActionBarReader.tick(mc);
 		trackInput(mc);
 		Simulation.tick();
 		if (Simulation.active()) return; // echte Signale während der Simulation ignorieren

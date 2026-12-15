@@ -50,6 +50,7 @@ public final class DumpWriter {
 
 		b.append("\n== Sidebar (roh | bereinigt) ==\n");
 		b.append("Titel: ").append(SidebarReader.title(mc)).append('\n');
+		b.append("Actionbar: ").append(ActionBarReader.last()).append('\n');
 		for (String line : SidebarReader.rawLines(mc)) {
 			b.append(line).append("   |   ").append(Text.clean(line)).append('\n');
 		}
