@@ -86,8 +86,8 @@ public class BlazeUtilsClient implements ClientModInitializer {
 		ClientTickEvents.END_CLIENT_TICK.register(BlazeUtilsClient::onTick);
 		ClientCommandRegistrationCallback.EVENT.register((dispatcher, buildContext) -> BlazeCommand.register(dispatcher));
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
-			leave("Server verlassen");
-			BlazeUtils.saveAll();
+			guard("Verlassen", () -> leave("Server verlassen"));
+			guard("Speichern", BlazeUtils::saveAll);
 		});
 		ClientLifecycleEvents.CLIENT_STOPPING.register(client -> BlazeUtils.saveAll());
 		BlazeUtils.LOG.info("BlazeUtils geladen");
@@ -133,13 +133,13 @@ public class BlazeUtilsClient implements ClientModInitializer {
 		// A15: Erst-Start-Assistent einmal beim ersten Betreten einer Welt
 		if (!BlazeUtils.config().setupDone && mc.gui.screen() == null && pendingScreen == null) open(new dev.blazeutils.gui.SetupScreen());
 
-		BlazeUtils.tick();
-		BlazeUtils.runLater();
-		BlazeUtils.inventoryTick(mc);
-		dev.blazeutils.mc.TargetReader.tick(mc);
+		guard("Zustand", BlazeUtils::tick);
+		guard("Verzögerte Aktion", BlazeUtils::runLater);
+		guard("Inventar", () -> BlazeUtils.inventoryTick(mc));
+		guard("Ziel-Anzeige", () -> dev.blazeutils.mc.TargetReader.tick(mc));
 		dev.blazeutils.mc.ActionBarReader.tick(mc);
-		trackInput(mc);
-		Simulation.tick();
+		guard("Eingabe", () -> trackInput(mc));
+		guard("Simulation", Simulation::tick);
 		if (Simulation.active()) return; // echte Signale während der Simulation ignorieren
 
 		if (tick % 20 == 0 && mc.level != null) {
@@ -216,8 +216,8 @@ public class BlazeUtilsClient implements ClientModInitializer {
 				dev.blazeutils.BlazeUtils.ERRORS.add(System.currentTimeMillis(), "Sidebar konnte nicht gelesen werden", e);
 			}
 		}
-		SCANNER.tick(mc);
-		BlazeUtils.combatTick();
+		guard("Entity-Scan", () -> SCANNER.tick(mc));
+		guard("Kampf", BlazeUtils::combatTick);
 	}
 
 	// C20: nur lokale Bewegung/Blickrichtung lesen – hält die Session-Uhr wach
@@ -239,5 +239,17 @@ public class BlazeUtilsClient implements ClientModInitializer {
 		lastZ = z;
 		lastYaw = yaw;
 		lastPitch = pitch;
+	}
+
+	private static final java.util.Set<String> GUARD_LOGGED = new java.util.HashSet<>();
+
+	/** Ein fehlerhafter Teil darf nie das Spiel abstürzen lassen: Fehler einmal je Teil loggen, in die Diagnose schreiben, weiter. */
+	private static void guard(String part, Runnable r) {
+		try {
+			r.run();
+		} catch (Exception e) {
+			if (GUARD_LOGGED.add(part)) BlazeUtils.LOG.warn("Fehler in {} (weitere werden nicht geloggt)", part, e);
+			BlazeUtils.ERRORS.add(System.currentTimeMillis(), "Fehler in " + part, e);
+		}
 	}
 }
