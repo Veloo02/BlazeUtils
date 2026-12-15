@@ -97,6 +97,9 @@ public class SettingsScreen extends Screen {
 	private dev.blazeutils.core.loot.SessionLoot.Sort lootSort = dev.blazeutils.core.loot.SessionLoot.Sort.VALUE;
 	private final TextInput carryInput = new TextInput(16, "[A-Za-z0-9_]");
 	private final TextInput checklistInput = new TextInput(32, "[^§]");
+	/** E8: Wunsch-Pet (einmal aus der Config vorbelegt). */
+	private boolean petInputTouched;
+	private final TextInput petInput = new TextInput(32, "[^§]");
 	/** R2: Testfeld für Muster. */
 	private final TextInput patternInput = new TextInput(120, "[^§]");
 	private final TextInput noteInput = new TextInput(80, "[^§]");
@@ -999,6 +1002,27 @@ public class SettingsScreen extends Screen {
 				}
 				l.add(button("Gummy-Timer starten (60 min)", "Falls der Mod das Essen verpasst hat", () -> BlazeUtils.GUMMY.add(BlazeUtils.now(), BlazeUtils.GUMMY_MS)));
 				l.add(button("Gummy-Timer stoppen", "", BlazeUtils.GUMMY::clear));
+				// E7: Dolch-Stufen
+				l.add(feature("E7", "Dolch-Stufen", "Welche Dolche du hast (zuletzt im Inventar gesehen) und welche Stufe als nächstes kommt"));
+				if (cfg.feature("E7")) {
+					var dt = BlazeUtils.records().daggerTiers;
+					for (var line : dev.blazeutils.core.model.DaggerLine.values()) {
+						l.add(text(dev.blazeutils.core.prep.DaggerTiers.describe(line, dt == null ? 0 : dt.getOrDefault(line.name(), 0))));
+					}
+				}
+				// E8: Pet-Erinnerung
+				l.add(feature("E8", "Pet-Erinnerung", "Beim Quest-Start Hinweis, wenn nicht dein Wunsch-Pet aktiv ist (erkannt an „You summoned your …“ / Autopet im Chat)"));
+				if (cfg.feature("E8")) {
+					if (petInput.text.isEmpty() && !cfg.wishPet.isEmpty() && !petInputTouched) petInput.text = cfg.wishPet;
+					l.add(input("Wunsch-Pet", "Teil des Namens reicht, z. B. „Phoenix“ – leer = keine Prüfung", petInput));
+					l.add(button("Wunsch-Pet übernehmen", petInput.text.isBlank() ? "Prüfung aus" : "„" + petInput.text.strip() + "“", () -> {
+						petInputTouched = true;
+						cfg.wishPet = petInput.text.strip();
+					}));
+					var pets = BlazeUtils.PETS;
+					l.add(text("Gerade aktiv: " + (!pets.known() ? "noch unbekannt (Pet einmal neu beschwören)" : pets.active().isEmpty() ? "kein Pet" : pets.active())));
+				}
+				l.add(feature("H10", "Falsche-Mobs-Hinweis", "Combat-XP kommt, aber die Quest bewegt sich nicht → Hinweis „Diese Mobs zählen nicht“"));
 				l.add(header("Checkliste in der Spawnphase"));
 				l.add(feature("E1", "Checkliste", "Zeigt im Spawn-Element rot, was fehlt: beide Dolch-Linien in der Hotbar, Smoldering, eigene Items"));
 				l.add(feature("H5", "Miniboss-Panel", "Name, HP und Zeit seit Spawn des aktuellen Minibosses"));

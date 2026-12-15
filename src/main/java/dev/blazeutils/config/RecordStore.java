@@ -117,6 +117,8 @@ public final class RecordStore {
 	/** D4: RNG-Meter – gewähltes Item und gespeicherte XP (zuletzt gesehen). */
 	public String rngItem = "";
 	public long rngStored = -1;
+	/** E7: höchste zuletzt gesehene Dolch-Stufe je Linie (TWILIGHT/FIREDUST → 1..3). */
+	public java.util.Map<String, Integer> daggerTiers = new java.util.LinkedHashMap<>();
 
 	public SplitRecords forTier(Tier tier) {
 		return records.computeIfAbsent(tier.name(), k -> new SplitRecords(tier.segmentNames().size()));

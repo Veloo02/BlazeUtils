@@ -115,7 +115,9 @@ Titel-Empfang braucht einen Hook (Fabric hat kein fertiges Event) → kleiner Mi
 | S44 | Eigene HP | Actionbar (`overlay == true`), z. B. `❤ 1234/5000` vor weiteren Werten | ❓ | – |
 | S45 | Eigener Tod | Chat beim Tod (enthält „You died“ bzw. „killed by“) | ❓ | – |
 | S46 | Sack-Zusammenfassung | Chat `[Sacks] +80 items. (Last 5s.)`, Hover-Text listet die Items | ❓ | – |
-| S47 | Aktives Pet | Tab-Listen-Widget „Pet“ oder Chat beim Beschwören | ❓ | – |
+| S47 | Aktives Pet | Tab-Listen-Widget „Pet“ oder Chat: `You summoned your <Pet>!`, `You despawned your <Pet>!`, `Autopet equipped your [Lvl N] <Pet>! VIEW RULE` (E8 nutzt den Chat) | ❓ | – |
+| S44b | Combat-XP-Gewinn | Actionbar: `+28.5 Combat (45.2%)` bzw. `+28.5 Combat (1,234/5,000)` zwischen HP und Defense (H10) | ❓ | – |
+| S17c | RNG-Ziel-XP je Item | NEU-Repo `constants/rngscore.json` → `slayer` › `Inferno Demonlord` (in `core/loot/RngMeter.TARGETS` übernommen, Stand 12/2026) | 🟨 | NEU |
 | S48 | Kill-Combo | `+20 Kill Combo +15☯ Combat Wisdom` · `Your Kill Combo has expired! You reached a 3 Kill Combo!` | ✅ | SH Regex-Tests (`RemainingSlayerKills`) |
 | S49 | Trade abgeschlossen | Chat nach einem Handel (z. B. `Trade completed with …`) | ❓ | – |
 | S50 | Party-Liste | Antwort auf `/p list`: `Party Members (3)` + Zeilen mit Namen | ❓ | – |

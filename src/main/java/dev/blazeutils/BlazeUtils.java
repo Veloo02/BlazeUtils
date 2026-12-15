@@ -61,6 +61,10 @@ public final class BlazeUtils {
 	/** B9: Twilight-Arrow-Poison am Boss. */
 	/** D4/D12: RNG-Meter. */
 	public static final dev.blazeutils.core.loot.RngMeter RNG = new dev.blazeutils.core.loot.RngMeter();
+	/** E8: aktives Pet aus dem Chat. */
+	public static final dev.blazeutils.core.prep.PetCheck PETS = new dev.blazeutils.core.prep.PetCheck();
+	/** H10: Combat-XP ohne Quest-Fortschritt. */
+	public static final dev.blazeutils.core.state.WrongMobs WRONG_MOBS = new dev.blazeutils.core.state.WrongMobs();
 	public static final dev.blazeutils.core.state.PoisonTimer POISON = new dev.blazeutils.core.state.PoisonTimer();
 	/** B18/B21/B25/B32/I11: kleine Kampf-Helfer. */
 	public static final dev.blazeutils.core.state.CombatCues.HitFeedback HIT_FEEDBACK = new dev.blazeutils.core.state.CombatCues.HitFeedback();
@@ -213,6 +217,9 @@ public final class BlazeUtils {
 				}
 				SPAWN_ETA.reset();
 				MOBS.reset();
+				WRONG_MOBS.reset();
+				// E8: Wunsch-Pet nicht aktiv?
+				if (config.feature("E8")) PETS.warning(config.wishPet).ifPresent(w -> flash(w, 4_000));
 				spawnXpMax = -1;
 				DPS.reset();
 				FORECAST.reset();
@@ -524,6 +531,8 @@ public final class BlazeUtils {
 			} catch (NumberFormatException ignored) {
 			}
 		}
+		// E8: Pet-Wechsel (Beschwören, Wegschicken, Autopet)
+		if (e.type() == ChatParser.Type.OTHER || e.type() == ChatParser.Type.AUTOPET) PETS.onChat(e.text());
 		// D4: RNG-Meter (Zeile kommt nach jedem Slayer-Kill – nur im Blaze-Kontext übernehmen)
 		if (e.type() == ChatParser.Type.RNG_METER && TRACKER.blazeContext(now)) {
 			RNG.onStored(e.number());
@@ -656,17 +665,28 @@ public final class BlazeUtils {
 	private static long lastWorthAt;
 
 	public static void inventoryTick(net.minecraft.client.Minecraft mc) {
-		if (config == null || mc.player == null || !config.feature("K2")) return;
+		if (config == null || mc.player == null) return;
+		boolean worth = config.feature("K2"), daggers = config.feature("E7");
+		if (!worth && !daggers) return;
 		long now = System.currentTimeMillis();
 		if (now - lastWorthAt < 1_000) return;
 		lastWorthAt = now;
 		java.util.List<dev.blazeutils.core.loot.SellAdvice.Stack> stacks = new java.util.ArrayList<>();
+		java.util.List<String> names = new java.util.ArrayList<>();
 		var inv = mc.player.getInventory();
 		for (int i = 0; i < 36; i++) {
 			var st = inv.getItem(i);
 			if (st == null || st.isEmpty()) continue;
-			stacks.add(new dev.blazeutils.core.loot.SellAdvice.Stack(dev.blazeutils.core.text.Text.clean(st.getHoverName().getString()), st.getCount()));
+			String n = dev.blazeutils.core.text.Text.clean(st.getHoverName().getString());
+			names.add(n);
+			stacks.add(new dev.blazeutils.core.loot.SellAdvice.Stack(n, st.getCount()));
 		}
+		// E7: Dolch-Stufen merken (nur Linien, die gerade im Inventar sind)
+		if (daggers) {
+			if (records.daggerTiers == null) records.daggerTiers = new java.util.LinkedHashMap<>();
+			dev.blazeutils.core.prep.DaggerTiers.owned(names).forEach((line, tier) -> records.daggerTiers.put(line.name(), tier));
+		}
+		if (!worth) return;
 		double tax = 1 - config.sellTaxPercent / 100.0;
 		INV_WORTH = dev.blazeutils.core.loot.SellAdvice.worth(stacks, n -> dev.blazeutils.core.loot.DropTable.find(n).isPresent(),
 				n -> {
@@ -1035,5 +1055,12 @@ public final class BlazeUtils {
 		var t = TRACKER.current() != null && TRACKER.current().tier() != null ? TRACKER.current().tier() : null;
 		double fallback = t != null ? t.slayerXp : 0;
 		return RNG.bossesLeft(0, fallback);
+	}
+
+	/** S44: Actionbar-Zeile (nie gefiltert, nur gelesen) – H10. */
+	public static void onActionBar(String cleaned) {
+		if (config == null || !config.feature("H10")) return;
+		boolean spawning = TRACKER.current() != null && TRACKER.state() == SlayerTracker.State.SPAWNING;
+		if (WRONG_MOBS.onActionBar(cleaned, spawning)) flash("Diese Mobs zählen nicht für deine Blaze-Quest", 4_000);
 	}
 }

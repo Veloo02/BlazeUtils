@@ -56,6 +56,7 @@ public final class ConfigManager {
 		if (cfg.soundPitch == null) cfg.soundPitch = new java.util.LinkedHashMap<>();
 		if (cfg.soundVolumes == null) cfg.soundVolumes = new java.util.LinkedHashMap<>();
 		if (cfg.soundPreset == null) cfg.soundPreset = "Standard";
+		if (cfg.wishPet == null) cfg.wishPet = "";
 		if (cfg.checklistItems == null) cfg.checklistItems = new java.util.ArrayList<>();
 		return cfg;
 	}

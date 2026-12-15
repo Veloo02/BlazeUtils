@@ -70,6 +70,9 @@ public final class FeatureRules {
 		green("C30", "eigene Statistik aus sichtbaren Boss-HP");
 		green("K13", "eigene Statistik, rein lokal");
 		green("B29", "feste Werte aus dem Wiki, nur Anzeige");
+		green("E7", "liest Itemnamen im eigenen Inventar");
+		green("E8", "liest Pet-Meldungen im Chat, nur Hinweis");
+		green("H10", "liest die Actionbar und die Sidebar, nur Hinweis");
 		green("D16", "lokaler Screenshot wie F2, keine Eingabe ans Spiel");
 		green("D13", "nur Farben in eigenen Listen");
 		green("D4", "liest die RNG-Meter-Chatzeile, rechnet Fortschritt, nur Anzeige");

@@ -74,6 +74,8 @@ public final class BlazeConfig {
 	public Map<String, Integer> hudColors = new LinkedHashMap<>();
 	/** K6: Mayor Aatrox „Slashed Pricing“ aktiv → Questkosten halb (nur wenn keine echte Abbuchung erkannt). */
 	public boolean slashedPricing;
+	/** E8: Wunsch-Pet für Blaze (Teil des Namens, leer = keine Prüfung). */
+	public String wishPet = "";
 	/** Name der gewählten Farb-Vorlage („Eigene“ nach Änderungen). */
 	public String hudColorPreset = "Standard";
 	/** Zuletzt gewählte Ton-Vorlage, „Eigene“ nach Änderungen. */
@@ -168,6 +170,9 @@ public final class BlazeConfig {
 		c.features.put("K13", true);  // Profit-Verlauf
 		c.features.put("B29", true);  // Aura-Schaden
 		c.features.put("B9", true);   // Poison-Timer am Boss
+		c.features.put("E7", true);   // Dolch-Stufen
+		c.features.put("E8", true);   // Pet-Erinnerung (nur mit eingetragenem Wunsch-Pet)
+		c.features.put("H10", true);  // Falsche-Mobs-Hinweis
 		c.features.put("D16", false); // Drop-Screenshot (Standard aus laut FEATURES)
 		c.features.put("D13", true);  // Seltenheitsfarben
 		c.features.put("D4", true);   // RNG-Meter in der Session

@@ -21,7 +21,15 @@ public final class ChatHook {
 	}
 
 	private static boolean onGameMessage(Component message, boolean overlay) {
-		if (overlay) return true; // Actionbar (S44) später auswerten, nie filtern
+		if (overlay) {
+			// Actionbar (S44): nur lesen, nie filtern
+			try {
+				if (SidebarReader.onSkyBlock(Minecraft.getInstance())) BlazeUtils.onActionBar(dev.blazeutils.core.text.Text.clean(message.getString()));
+			} catch (Exception e) {
+				BlazeUtils.LOG.debug("Actionbar", e);
+			}
+			return true;
+		}
 		try {
 			String raw = message.getString();
 			DumpWriter.rememberChat(raw);
