@@ -69,6 +69,7 @@ public final class HudRenderer {
 		try {
 			Font font = mc.font;
 			if (!previewAll && cfg.feature("B17")) crosshairRing(g, mc, cfg);
+			if (!previewAll && cfg.feature("B40")) hotbarMark(g, mc);
 			boolean focus = !previewAll && focusActive(cfg);
 			long frameUs = 0;
 			if (!previewAll && cfg.feature("I6") && !cfg.reduceMotion) edgePulse(g, mc, cfg);
@@ -819,13 +820,39 @@ public final class HudRenderer {
 		String hint = switch (check) {
 			case CORRECT -> "Dolch passt";
 			case SWITCH_ATTUNEMENT -> "Rechtsklick: auf " + a.name() + " stellen";
-			case OTHER_DAGGER -> "anderer Dolch: " + DaggerLine.forAttunement(a).map(l -> l == DaggerLine.TWILIGHT ? "Twilight-Linie" : "Firedust-Linie").orElse("");
+			case OTHER_DAGGER -> "anderer Dolch: " + DaggerLine.forAttunement(a).map(l -> l == DaggerLine.TWILIGHT ? "Twilight-Linie" : "Firedust-Linie").orElse("")
+					+ slotHint(cfg, a);
 			default -> "";
 		};
 		if (!hint.isEmpty()) {
 			int col = check == DaggerLine.Check.CORRECT ? Theme.GOOD : Theme.BAD;
 			Ui.textCentered(g, font, hint, cx, at[1] + Math.round(9 * s) + 15, 1, col);
 		}
+	}
+
+	/** B40: „ (Slot 3)“, wenn der passende Dolch in der Hotbar liegt. */
+	private static String slotHint(BlazeConfig cfg, Attunement a) {
+		if (!cfg.feature("B40")) return "";
+		int slot = DaggerLine.slotFor(HeldItem.hotbar(), a);
+		return slot >= 0 ? " (Slot " + (slot + 1) + ")" : "";
+	}
+
+	/**
+	 * B40: Rahmen in Attunement-Farbe um den Hotbar-Slot mit dem passenden Dolch – nur solange er nicht gewählt ist.
+	 * Nur Anzeige; gewechselt wird vom Spieler.
+	 */
+	private static void hotbarMark(GuiGraphicsExtractor g, Minecraft mc) {
+		Attunement a = BlazeUtils.SCAN.attunement;
+		if (a == null || !a.isShield() || BlazeUtils.TRACKER.state() != SlayerTracker.State.BOSS || mc.gui.hud.isHidden()) return;
+		int slot = DaggerLine.slotFor(HeldItem.hotbar(), a);
+		if (slot < 0 || slot == HeldItem.selectedSlot()) return;
+		int w = mc.getWindow().getGuiScaledWidth(), h = mc.getWindow().getGuiScaledHeight();
+		int x = w / 2 - 91 + 1 + slot * 20, y = h - 22 + 1;
+		int c = a.color;
+		g.fill(x, y, x + 20, y + 1, c);
+		g.fill(x, y + 19, x + 20, y + 20, c);
+		g.fill(x, y, x + 1, y + 20, c);
+		g.fill(x + 19, y, x + 20, y + 20, c);
 	}
 
 	// ------------------------------------------------------------------ B17 Fadenkreuz-Markierung

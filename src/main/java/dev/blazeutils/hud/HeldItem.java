@@ -25,6 +25,24 @@ public final class HeldItem {
 		return DaggerLine.check(Text.clean(stack.getHoverName().getString()), lore(stack), boss);
 	}
 
+	/** B40: bereinigte Namen der 9 Hotbar-Slots (leer = nichts). */
+	public static List<String> hotbar() {
+		Minecraft mc = Minecraft.getInstance();
+		List<String> out = new ArrayList<>(9);
+		if (mc.player == null) return out;
+		for (int i = 0; i < 9; i++) {
+			ItemStack st = mc.player.getInventory().getItem(i);
+			out.add(st == null || st.isEmpty() ? "" : Text.clean(st.getHoverName().getString()));
+		}
+		return out;
+	}
+
+	/** B40: gewählter Hotbar-Slot (0–8). */
+	public static int selectedSlot() {
+		Minecraft mc = Minecraft.getInstance();
+		return mc.player == null ? -1 : mc.player.getInventory().getSelectedSlot();
+	}
+
 	public static List<String> lore(ItemStack stack) {
 		List<String> out = new ArrayList<>();
 		ItemLore lore = stack.getComponents().get(DataComponents.LORE);

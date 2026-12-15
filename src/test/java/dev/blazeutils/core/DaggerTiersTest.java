@@ -18,4 +18,13 @@ class DaggerTiersTest {
 		assertEquals("Firedust-Linie: Pyrochaos Dagger (3/3) (höchste Stufe)", DaggerTiers.describe(DaggerLine.FIREDUST, 3));
 		assertTrue(DaggerTiers.describe(DaggerLine.FIREDUST, 0).endsWith("keiner gesehen"));
 	}
+
+	@Test
+	void hotbarSlot() {
+		var bar = List.of("Aspect of the Dragons", "", "✦ Pyrochaos Dagger", "Deathripper Dagger ✪✪");
+		assertEquals(2, DaggerLine.slotFor(bar, dev.blazeutils.core.model.Attunement.AURIC));
+		assertEquals(3, DaggerLine.slotFor(bar, dev.blazeutils.core.model.Attunement.CRYSTAL));
+		assertEquals(-1, DaggerLine.slotFor(bar, dev.blazeutils.core.model.Attunement.IMMUNE));
+		assertEquals(-1, DaggerLine.slotFor(List.of("Stick"), dev.blazeutils.core.model.Attunement.ASHEN));
+	}
 }

@@ -45,6 +45,17 @@ public enum DaggerLine {
 		return Optional.empty();
 	}
 
+	/** B40: Hotbar-Slot (0–8) mit einem Dolch der Linie, die das Attunement trifft; -1 = keiner/IMMUNE. */
+	public static int slotFor(java.util.List<String> hotbarNames, Attunement boss) {
+		if (boss == null) return -1;
+		Optional<DaggerLine> want = forAttunement(boss);
+		if (want.isEmpty() || hotbarNames == null) return -1;
+		for (int i = 0; i < hotbarNames.size() && i < 9; i++) {
+			if (fromItemName(hotbarNames.get(i)).filter(l -> l == want.get()).isPresent()) return i;
+		}
+		return -1;
+	}
+
 	/** Ergebnis von {@link #check}. */
 	public enum Check { NO_DAGGER, CORRECT, SWITCH_ATTUNEMENT, OTHER_DAGGER, BOSS_IMMUNE, UNKNOWN }
 

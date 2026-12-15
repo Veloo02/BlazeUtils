@@ -165,3 +165,6 @@ Boss/Dämonen in Attunement-Farbe tönen – **nur wenn sichtbar, niemals durch 
 
 ### B39 · PB-Tempo 🟢 P2 (neu)
 - HUD-Element: nötige DPS, um die eigene Bestzeit noch zu schlagen (Rest-HP ÷ (PB − bisherige Zeit − kommende Dämonenphasen)), daneben die aktuellen DPS. Grün = schnell genug, rot = zu langsam, „PB nicht mehr drin“.
+
+### B40 · Hotbar-Markierung 🟢 P2 (neu)
+- Rahmen in Attunement-Farbe um den Hotbar-Slot, in dem der passende Dolch liegt (nur im eigenen Bosskampf, nur wenn er nicht schon gewählt ist). Der B2-Hinweis nennt zusätzlich „(Slot 3)“. Gewechselt wird vom Spieler.

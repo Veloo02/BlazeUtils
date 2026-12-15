@@ -176,6 +176,7 @@ public final class BlazeConfig {
 		c.features.put("E16", true);  // Ausrüstungs-Snapshot
 		c.features.put("H3", true);   // Gebiets-Vergleich
 		c.features.put("K15", true);  // Verkaufsplan
+		c.features.put("B40", true);  // Hotbar-Markierung passender Dolch
 		c.features.put("K16", true);  // RNG-Wert pro Stunde
 		c.features.put("B39", true);  // PB-Tempo (Panel standardmäßig aus)
 		c.features.put("B38", true);  // Zeitlimit-Warnung

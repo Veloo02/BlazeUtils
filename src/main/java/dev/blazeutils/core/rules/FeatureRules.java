@@ -74,6 +74,7 @@ public final class FeatureRules {
 		green("E16", "liest Namen der eigenen Ausrüstung, eigene Statistik");
 		green("H3", "eigene Statistik aus Sidebar-Gebiet und Spawnzeiten");
 		green("K15", "Empfehlung aus öffentlichen Preisen, verkaufen macht der Spieler");
+		green("B40", "markiert nur einen Slot, gewechselt wird vom Spieler");
 		green("K16", "Rechnung aus RNG-Chatzeile und öffentlichen Preisen");
 		green("B39", "eigene Bestzeit gegen sichtbare Boss-HP, nur Anzeige");
 		green("B38", "vergleicht eigene Prognose mit dem sichtbaren Timer, nur Hinweis");
