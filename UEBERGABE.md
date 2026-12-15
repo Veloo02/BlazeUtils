@@ -115,6 +115,13 @@ Checkliste:
 - [ ] Nacht 15.12. (später): `/blazeutils price archfiend` (Preis, Angebot, Trend; ohne Angabe → Hinweis); Statistik › Profit › „Loot dieser Session“: „Profit-Anteile je Drop“ (K21, braucht geladene Preise); Runs → Tier wählen → Zeile „Konstanz: ±… s“ (C36, ab 5 Kills); Profil „Alles“ lässt Boss-Kompaktzeile, Spawn-Kompaktbalken und Discord aus
 - **Hinweis:** Das HUD zeigt sich nur auf SkyBlock, während der Simulation oder im Demo-Modus.
 
+### Entscheidungen des Nutzers (15.12. morgens)
+- **Pause** bis der Nutzer auf Hypixel getestet hat (ab ca. 18 Uhr). Bis dahin nichts am Mod ändern.
+- **G8 (Chat stapeln) und G7/G9 (Zeilen kürzen) gewünscht** – einzeln abschaltbar, Standard aus. Erst nach der Pause bauen.
+- **G14 (Boss-Ruhe) nicht gewünscht.**
+- **A9 (Signal-Bus) erst nach einem echten Dump.**
+- **Alte Simulations-Runs automatisch entfernen:** beim Start erkennen (verdächtig gleichmäßige Runs aus alten Versionen), vorher Backup, PBs neu berechnen. Erst nach der Pause bauen.
+
 ### Schritt 3 – Echte Daten vom Nutzer
 - Nutzer bitten: auf Hypixel einen Blaze-Boss machen und währenddessen Menü → Übersicht → „Debug-Dump speichern“ (oder `/blazeutils dump`). Datei liegt in `config/blazeutils/dumps/`.
 - Mit dem Dump die ❓-Signale in `docs/HYPIXEL-SIGNALS.md` prüfen, Muster korrigieren, Status auf ✅ setzen, JUnit-Tests mit den echten Zeilen ergänzen.
