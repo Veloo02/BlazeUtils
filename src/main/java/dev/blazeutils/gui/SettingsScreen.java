@@ -340,7 +340,8 @@ public class SettingsScreen extends Screen {
 			"Farbwähler zeigt die Lesbarkeit (Kontrast zum Panel)",
 			"Discord-Webhook für PB und seltene Drops, Standard aus (Einstellungen › Allgemein › Discord)",
 			"Eigene Chat-Filterregeln per regulärem Ausdruck (Chat › Eigene Regeln)",
-			"Preis-Schnellcheck: /blazeutils price archfiend");
+			"Preis-Schnellcheck: /blazeutils price archfiend",
+			"Profit-Anteile je Drop (Statistik › Profit)");
 
 	private static final java.util.Map<Item, Integer> SWATCH = new java.util.IdentityHashMap<>();
 	/** D13: Textzeilen mit eigener Farbe (Seltenheit). */
@@ -1395,6 +1396,12 @@ public class SettingsScreen extends Screen {
 					case RARITY -> "Seltenheit";
 				}, () -> lootSort = dev.blazeutils.core.loot.SessionLoot.Sort.values()[(lootSort.ordinal() + 1) % 3]));
 				if (rows.isEmpty()) l.add(text("Noch keine Drops in dieser Session."));
+				for (var r : rows) {
+					l.add(rarityText(r.amount() + "× " + r.item() + (r.drops() > 1 && r.amount() != r.drops() ? "  (" + r.drops() + " Drops)" : "")
+							+ (r.value() > 0 ? "   ·   " + Fmt.shortNumber(r.value(), cfg.germanNumbers) : ""), r.item()));
+				}
+				if (!rows.isEmpty()) l.add(text("Summe: " + Fmt.shortNumber(dev.blazeutils.core.loot.SessionLoot.total(rows), cfg.germanNumbers)
+						+ "  (Preise wie im Profit-Tracker, ohne Gebühr)"));
 				// K13: Profit-Verlauf
 				l.add(feature("K13", "Profit-Verlauf", "Kumulierter Session-Profit als Balkenzeile, │ = seltener Drop"));
 				if (cfg.feature("K13") && BlazeUtils.PROFIT_CURVE.size() >= 2) {
@@ -1417,12 +1424,18 @@ public class SettingsScreen extends Screen {
 						l.add(text(n + ":  Session " + se.get(n) + "  ·  Historie (max. 500 Runs) " + all.get(n) + val));
 					}
 				}
-				for (var r : rows) {
-					l.add(rarityText(r.amount() + "× " + r.item() + (r.drops() > 1 && r.amount() != r.drops() ? "  (" + r.drops() + " Drops)" : "")
-							+ (r.value() > 0 ? "   ·   " + Fmt.shortNumber(r.value(), cfg.germanNumbers) : ""), r.item()));
+				// K21: Profit-Anteile je Drop (ganze Historie)
+				l.add(feature("K21", "Profit-Anteile je Drop", "Welcher Drop hat über alle Runs wie viel Prozent deines Drop-Werts gebracht (aktuelle Preise)"));
+				if (cfg.feature("K21")) {
+					List<String> hist = new java.util.ArrayList<>();
+					for (var e : BlazeUtils.records().history) hist.addAll(e.drops);
+					var share = dev.blazeutils.core.loot.DropShare.of(hist, BlazeUtils.PRICES::price, 8);
+					if (share.isEmpty()) l.add(text("Noch keine Drops mit Preis in der Historie."));
+					for (var r : share) {
+						l.add(rarityText(String.format(java.util.Locale.ROOT, "%3.0f %% ", r.percent()) + dev.blazeutils.core.loot.DropShare.bar(r.percent())
+								+ "  " + r.item() + "  ·  " + Fmt.shortNumber(r.value(), cfg.germanNumbers), r.item()));
+					}
 				}
-				if (!rows.isEmpty()) l.add(text("Summe: " + Fmt.shortNumber(dev.blazeutils.core.loot.SessionLoot.total(rows), cfg.germanNumbers)
-						+ "  (Preise wie im Profit-Tracker, ohne Gebühr)"));
 			}
 			case 8 -> {
 				// F8: Notiz zum letzten Run

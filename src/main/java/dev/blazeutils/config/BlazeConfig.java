@@ -240,6 +240,7 @@ public final class BlazeConfig {
 		c.features.put("B35", true);  // Kampf-Zeitleiste unter dem Boss-Panel
 		c.features.put("C17", true);  // getrennte Bestzeiten Kill/Spawn im Splits-Panel
 		c.features.put("D11", true);
+		c.features.put("K21", true); // Profit-Anteile je Drop
 		c.features.put("E3", false);  // „Neue Quest?“ 20 s nach dem Kill
 		c.features.put("E17", true);  // Maddox-Erinnerung nach 5 min
 		c.features.put("L6", true);

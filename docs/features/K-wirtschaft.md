@@ -63,3 +63,6 @@ Preise kommen asynchron aus öffentlichen Quellen (Hypixel-Bazaar-API, Lowest-BI
 
 ### K20 · Preis-Schnellcheck 🟢 P3 (neu)
 - `/blazeutils price <Teil des Namens>` → „Archfiend Dice: Sofort 1,2M · Angebot 1,3M · 24 h ▲ 3 %“ im Chat (nur lokal, aus dem Preis-Cache).
+
+### K21 · Profit-Anteile je Drop 🟢 P3 (neu)
+- Statistik › Profit › „Loot dieser Session“: Top 8 Drops der ganzen Historie nach Wert (aktuelle Preise, ohne Gebühr) mit Prozent-Anteil und Balken („ 42 % ████ Archfiend Dice · 61M“). Logik `core/loot/DropShare`.
