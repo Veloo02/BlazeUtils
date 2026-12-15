@@ -68,6 +68,27 @@ public final class BlazeCommand {
 												+ String.join(", ", dev.blazeutils.config.Profiles.BUILT_IN) + ", " + dev.blazeutils.config.Profiles.CUSTOM);
 										return Command.SINGLE_SUCCESS;
 									})))
+					.then(ClientCommands.literal("price")
+							.then(ClientCommands.argument("item", com.mojang.brigadier.arguments.StringArgumentType.greedyString())
+									.executes(ctx -> {
+										// K20: Preis-Schnellcheck
+										String q = com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "item");
+										var d = dev.blazeutils.core.loot.PriceLine.search(q);
+										if (d.isEmpty()) {
+											Messages.info("Kein Blaze-Drop passt zu „" + q + "“ – z. B. /blazeutils price archfiend");
+											return 1;
+										}
+										var cfg = BlazeUtils.config();
+										String itemName = d.get().name();
+										var price = BlazeUtils.PRICES.price(itemName);
+										String trend = "";
+										var ph = BlazeUtils.records().priceHistory;
+										if (ph != null && price.isPresent())
+											trend = dev.blazeutils.core.loot.PriceHistory.arrow(ph.changePercent(itemName, price.getAsDouble(), System.currentTimeMillis()));
+										Messages.info(dev.blazeutils.core.loot.PriceLine.format(itemName, BlazeUtils.PRICES.quote(itemName),
+												price.isPresent() ? price.getAsDouble() : Double.NaN, trend, cfg.germanNumbers));
+										return 1;
+									})))
 					.then(ClientCommands.literal("chance")
 							.then(ClientCommands.argument("bosse", com.mojang.brigadier.arguments.IntegerArgumentType.integer(1, 100_000))
 									.then(ClientCommands.argument("item", com.mojang.brigadier.arguments.StringArgumentType.greedyString())
@@ -188,6 +209,7 @@ public final class BlazeCommand {
 				{"/blazeutils sim [1-4]", "ganzen Kampf simulieren (ohne Hypixel)"},
 				{"/blazeutils share", "letzte Zeit + Session in die Zwischenablage"},
 				{"/blazeutils chance <Bosse> <Item>", "Chance auf mind. 1 Drop in so vielen T4-Bossen"},
+				{"/blazeutils price <Item>", "Preis eines Blaze-Drops: sofort, Angebot, Lowest BIN, 24-h-Trend"},
 				{"/blazeutils note <Text>", "Notiz an den letzten Run hängen"},
 				{"/blazeutils trainer", "Attunement-Trainer (Übungsspiel, offline)"},
 				{"/blazeutils report", "HTML-Bericht mit Diagrammen (lokale Datei)"},

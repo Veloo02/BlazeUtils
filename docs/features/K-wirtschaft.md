@@ -60,3 +60,6 @@ Preise kommen asynchron aus öffentlichen Quellen (Hypixel-Bazaar-API, Lowest-BI
 
 ### K19 · Verkaufs-Erinnerung 🟢 P3 (neu)
 - Einmalige Chatzeile + Ton, wenn der Blaze-Loot im Inventar (K2) die Schwelle überschreitet (Standard 20M, einstellbar 5M–100M). Erneut erst, wenn der Wert unter die Hälfte gefallen ist. Verkauft wird vom Spieler.
+
+### K20 · Preis-Schnellcheck 🟢 P3 (neu)
+- `/blazeutils price <Teil des Namens>` → „Archfiend Dice: Sofort 1,2M · Angebot 1,3M · 24 h ▲ 3 %“ im Chat (nur lokal, aus dem Preis-Cache).

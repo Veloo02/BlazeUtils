@@ -339,7 +339,8 @@ public class SettingsScreen extends Screen {
 			"Suche findet auch Kürzel wie „B41“ (Suchfeld oben)",
 			"Farbwähler zeigt die Lesbarkeit (Kontrast zum Panel)",
 			"Discord-Webhook für PB und seltene Drops, Standard aus (Einstellungen › Allgemein › Discord)",
-			"Eigene Chat-Filterregeln per regulärem Ausdruck (Chat › Eigene Regeln)");
+			"Eigene Chat-Filterregeln per regulärem Ausdruck (Chat › Eigene Regeln)",
+			"Preis-Schnellcheck: /blazeutils price archfiend");
 
 	private static final java.util.Map<Item, Integer> SWATCH = new java.util.IdentityHashMap<>();
 	/** D13: Textzeilen mit eigener Farbe (Seltenheit). */
