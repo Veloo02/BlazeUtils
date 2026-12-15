@@ -103,6 +103,7 @@ public final class HudRenderer {
 						case "perf" -> perf(g, font, cfg);
 						case "invworth" -> invWorth(g, font, cfg);
 						case "target" -> target(g, font, cfg);
+						case "pace" -> pace(g, font, cfg);
 						default -> {
 						}
 					}
@@ -486,6 +487,30 @@ public final class HudRenderer {
 			b.append("◆ Miniboss möglich");
 		}
 		return b.toString();
+	}
+
+	/** B39: PB-Tempo – nötige DPS für eine neue PB gegen deine aktuellen DPS. */
+	private static void pace(GuiGraphicsExtractor g, Font font, BlazeConfig cfg) {
+		double need = BlazeUtils.pbPaceDps;
+		double now = BlazeUtils.DPS.dps(BlazeUtils.now());
+		if (need < 0 && previewAll) {
+			need = 1_800_000;
+			now = 1_950_000;
+		}
+		if (need < 0) {
+			BOUNDS.remove("pace");
+			return;
+		}
+		HudPos p = pos(cfg, "pace");
+		String text = need == 0 ? "PB nicht mehr drin"
+				: "PB-Tempo " + Fmt.shortNumber(need, cfg.germanNumbers) + "/s" + (now > 0 ? "  ·  du " + Fmt.shortNumber(now, cfg.germanNumbers) + "/s" : "");
+		int col = need == 0 ? Theme.TEXT_3 : now >= need ? Theme.GOOD : Theme.BAD;
+		if (p.color != 0 && need > 0 && now >= need) col = p.color;
+		int sw = Math.round(font.width(text) * p.scale), sh = Math.round(9 * p.scale);
+		int[] at = place(p, sw, sh);
+		BOUNDS.put("pace", new int[]{at[0], at[1], at[0] + sw, at[1] + sh});
+		background(g, cfg, at[0], at[1], sw, sh);
+		Ui.text(g, font, text, at[0], at[1], p.scale, col, Ui.shadow);
 	}
 
 	/** B19: Mob unter dem Fadenkreuz – Name, Level, HP-Balken, Attunement. */
@@ -919,7 +944,11 @@ public final class HudRenderer {
 		boolean coins = cfg.feature("K10") && mobCoins > 0;
 		var rng = BlazeUtils.RNG;
 		boolean rngRow = cfg.feature("D4") && (previewAll || !rng.item().isEmpty() && rng.progress(0) >= 0);
-		int lh = 10, w = 120, h = lh * (7 + (cfg.sessionGoal > 0 || previewAll ? 2 : 0) + (lvl ? 1 : 0) + (coins ? 1 : 0) + (rngRow ? 1 : 0)) + 6;
+		double rngPerHour = cfg.feature("K16") && !rng.item().isEmpty()
+				? rng.valuePerHour(BlazeUtils.PRICES.price(rng.item()).orElse(Double.NaN), se.killsPerHour(), 0) : -1;
+		if (previewAll && cfg.feature("K16") && rngPerHour < 0) rngPerHour = 410_000;
+		boolean rngValue = rngPerHour > 0;
+		int lh = 10, w = 120, h = lh * (7 + (cfg.sessionGoal > 0 || previewAll ? 2 : 0) + (lvl ? 1 : 0) + (coins ? 1 : 0) + (rngRow ? 1 : 0) + (rngValue ? 1 : 0)) + 6;
 		int[] at = place(p, Math.round(w * s), Math.round(h * s));
 		BOUNDS.put("session", new int[]{at[0], at[1], at[0] + Math.round(w * s), at[1] + Math.round(h * s)});
 		background(g, cfg, at[0], at[1], Math.round(w * s), Math.round(h * s));
@@ -960,6 +989,7 @@ public final class HudRenderer {
 			Ui.text(g, font, label, 0, y, 1, Theme.TEXT_2, Ui.shadow);
 			Ui.textRight(g, font, val, w, y, 1, pr >= 1 ? Theme.GOOD : 0xFFE879F9);
 		}
+		if (rngValue) row(g, font, "RNG-Wert/h", Fmt.shortNumber(rngPerHour, cfg.germanNumbers), w, y += lh); // K16
 		long gummy = BlazeUtils.GUMMY.remaining(BlazeUtils.now());
 		if (gummy > 0 && cfg.feature("E2")) {
 			Ui.text(g, font, "Smoldering", 0, y + lh, 1, Theme.TEXT_2, Ui.shadow);

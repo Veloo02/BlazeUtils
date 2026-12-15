@@ -57,4 +57,15 @@ class RngMeterTest {
 		assertEquals(dev.blazeutils.core.parse.ChatParser.Type.RNG_METER, x.type());
 		assertEquals(12_345, x.number());
 	}
+
+	@Test
+	void valuePerHour() {
+		RngMeter r = new RngMeter();
+		r.onSelected("Subzero Inverter"); // 500k XP
+		assertEquals(-1, r.valuePerHour(30_000_000, 20, 0)); // noch kein Schnitt
+		r.onStored(1_000);
+		r.onStored(1_500);
+		// 30M / 500k × 500 XP × 20 Kills/h = 600k/h
+		assertEquals(600_000, r.valuePerHour(30_000_000, 20, 0), 1e-6);
+	}
 }

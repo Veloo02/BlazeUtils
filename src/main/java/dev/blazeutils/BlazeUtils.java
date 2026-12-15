@@ -46,6 +46,8 @@ public final class BlazeUtils {
 	public static final dev.blazeutils.core.stats.DpsMeter DPS = new dev.blazeutils.core.stats.DpsMeter();
 	public static final dev.blazeutils.core.stats.KillForecast FORECAST = new dev.blazeutils.core.stats.KillForecast();
 	public static long killEtaMs = -1;
+	/** B39: nötige DPS für eine neue PB (-1 = keine PB/unbekannt, 0 = nicht mehr möglich). */
+	public static double pbPaceDps = -1;
 	private static int pendingTimerLeft = -1;
 	/** C8/F10: Zusatzwerte der laufenden Session für die Abschlusskarte. */
 	private static int sessionPbs;
@@ -1024,7 +1026,10 @@ public final class BlazeUtils {
 		if (!fighting || run.inDemonPhase()) {
 			DPS.pause();
 			lastHitsLeft = -1;
-			if (!fighting) killEtaMs = -1;
+			if (!fighting) {
+				killEtaMs = -1;
+				pbPaceDps = -1;
+			}
 			return;
 		}
 		DPS.sample(now, SCAN.bossHp);
@@ -1049,6 +1054,14 @@ public final class BlazeUtils {
 		}
 		long fightMs = run.spawnAt() >= 0 ? now - run.spawnAt() : 0;
 		killEtaMs = FORECAST.update(now, fightMs, dev.blazeutils.core.stats.KillForecast.raw(SCAN.bossHp, DPS.dps(now), pending));
+		// B39: nötige DPS, um die PB noch zu schlagen
+		long pbTotal = run.tier() != null ? records.forTier(run.tier()).pbTotal() : -1;
+		if (pbTotal > 0) {
+			double need = dev.blazeutils.core.stats.TimeLimitGuard.requiredDps(SCAN.bossHp, pbTotal - (now - run.questStart), pending);
+			pbPaceDps = need < 0 ? 0 : need;
+		} else {
+			pbPaceDps = -1;
+		}
 		// B38: Prognose passt nicht mehr ins Zeitlimit → einmal warnen, mit nötigen DPS
 		if (config.feature("B38") && TIME_GUARD.observe(now, killEtaMs, SCAN.timerSeconds >= 0 ? SCAN.timerSeconds * 1000L : -1)) {
 			double need = dev.blazeutils.core.stats.TimeLimitGuard.requiredDps(SCAN.bossHp, SCAN.timerSeconds * 1000L, pending);

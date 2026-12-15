@@ -98,6 +98,17 @@ public final class RngMeter {
 		return (int) Math.ceil(Math.max(0, t - stored) / per);
 	}
 
+	/**
+	 * K16: Gegenwert des Meters pro Stunde = Itempreis ÷ Ziel-XP × RNG-XP pro Stunde (gemessener Schnitt pro Kill
+	 * × Kills pro Stunde). -1, wenn etwas fehlt.
+	 */
+	public double valuePerHour(double price, double killsPerHour, long override) {
+		long t = target(override);
+		double per = xpPerKill();
+		if (t <= 0 || per <= 0 || killsPerHour <= 0 || Double.isNaN(price) || price <= 0) return -1;
+		return price / t * per * killsPerHour;
+	}
+
 	/** Bekannten Namen finden (Groß/Klein, Bücher auch ohne „Enchanted Book (…)“). */
 	public static String canonical(String name) {
 		if (name == null) return "";

@@ -48,3 +48,6 @@ Preise kommen asynchron aus öffentlichen Quellen (Hypixel-Bazaar-API, Lowest-BI
 
 ### K15 · Verkaufsplan 🟢 P2 (neu)
 - Statistik › Profit: Blaze-Loot im Inventar, je Item beste Verkaufsart (K3-Logik: sofort, Angebot, Auktionshaus, NPC) und Gesamtwert nach Gebühr. Nur Empfehlung.
+
+### K16 · RNG-Wert pro Stunde 🟢 P3 (neu)
+- Session-Zeile „RNG-Wert/h“: Preis des gewählten RNG-Items ÷ Ziel-XP × gemessene RNG-XP pro Kill × Kills pro Stunde.

@@ -74,6 +74,8 @@ public final class FeatureRules {
 		green("E16", "liest Namen der eigenen Ausrüstung, eigene Statistik");
 		green("H3", "eigene Statistik aus Sidebar-Gebiet und Spawnzeiten");
 		green("K15", "Empfehlung aus öffentlichen Preisen, verkaufen macht der Spieler");
+		green("K16", "Rechnung aus RNG-Chatzeile und öffentlichen Preisen");
+		green("B39", "eigene Bestzeit gegen sichtbare Boss-HP, nur Anzeige");
 		green("B38", "vergleicht eigene Prognose mit dem sichtbaren Timer, nur Hinweis");
 		green("E7", "liest Itemnamen im eigenen Inventar");
 		green("E8", "liest Pet-Meldungen im Chat, nur Hinweis");

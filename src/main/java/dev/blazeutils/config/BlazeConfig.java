@@ -176,6 +176,8 @@ public final class BlazeConfig {
 		c.features.put("E16", true);  // Ausrüstungs-Snapshot
 		c.features.put("H3", true);   // Gebiets-Vergleich
 		c.features.put("K15", true);  // Verkaufsplan
+		c.features.put("K16", true);  // RNG-Wert pro Stunde
+		c.features.put("B39", true);  // PB-Tempo (Panel standardmäßig aus)
 		c.features.put("B38", true);  // Zeitlimit-Warnung
 		c.features.put("E7", true);   // Dolch-Stufen
 		c.features.put("E8", true);   // Pet-Erinnerung (nur mit eingetragenem Wunsch-Pet)
@@ -230,6 +232,7 @@ public final class BlazeConfig {
 		c.features.put("K10", true);  // Mob-Coins in der Session-Anzeige
 		c.hud.put("invworth", new HudPos(Anchor.CENTER_RIGHT, -6, 40, 1.0f));
 		c.hud.put("target", new HudPos(Anchor.CENTER, 100, 0, 1.0f));
+		c.hud.put("pace", new HudPos(Anchor.TOP_CENTER, 0, 92, 1.0f));
 		panelsOff(c);
 		return c;
 	}
@@ -280,6 +283,7 @@ public final class BlazeConfig {
 		HUD_ELEMENTS.put("perf", new String[]{"R8", "Performance-Overlay"});
 		HUD_ELEMENTS.put("invworth", new String[]{"K2", "Inventarwert"});
 		HUD_ELEMENTS.put("target", new String[]{"B19", "Ziel-Anzeige"});
+		HUD_ELEMENTS.put("pace", new String[]{"B39", "PB-Tempo"});
 		HUD_ELEMENTS.put("subtitle", new String[]{"O6", "Untertitel für Töne"});
 		HUD_ELEMENTS.put("signals", new String[]{"R1", "Signal-Monitor"});
 	}

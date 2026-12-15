@@ -785,6 +785,7 @@ public class SettingsScreen extends Screen {
 				l.add(feature("B15", "Kill-Prognose", "„Kill ~0:44“: Rest-HP ÷ DPS + Ø-Dauer der kommenden Dämonenphasen, geglättet"));
 				l.add(feature("B35", "Kampf-Zeitleiste", "Dünne Leiste unter dem Boss-Panel: Säulen, Dämonen, Phasen, Fire Pits, Tode, falsche Treffer"));
 				l.add(feature("B33", "Trefferquote", "Anteil richtiger Treffer (♨-Zähler) gegen falsche Treffer"));
+				l.add(feature("B39", "PB-Tempo", "HUD-Element: wie viel DPS du brauchst, um deine Bestzeit noch zu schlagen – grün, wenn du schnell genug bist"));
 				l.add(feature("B38", "Zeitlimit-Warnung", "Wenn die Kill-Prognose 3 s lang nicht mehr ins Zeitlimit passt: Warnung + nötige DPS"));
 				l.add(feature("B19", "Ziel-Anzeige", "Name, Level, HP und Attunement des Mobs unter deinem Fadenkreuz (nur sichtbare Mobs in Reichweite)"));
 				l.add(feature("B9", "Poison-Timer", "„ᛤ 14s“ im Boss-Panel: wie lange dein Twilight-Arrow-Poison noch wirkt (ab Erscheinen des Symbols, ca. 20 s)"));
@@ -1204,6 +1205,7 @@ public class SettingsScreen extends Screen {
 								rng.onSelected(keys.get((i + 1) % keys.size()));
 								BlazeUtils.records().rngItem = rng.item();
 							}));
+					l.add(feature("K16", "RNG-Wert pro Stunde", "Session-Zeile: Preis des gewählten Items ÷ Ziel-XP × deine RNG-XP pro Stunde – zeigt, was das Meter „nebenbei“ verdient"));
 					if (rng.stored() >= 0) {
 						long target = rng.target(0);
 						int left = BlazeUtils.rngBossesLeft();

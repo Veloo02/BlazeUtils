@@ -162,3 +162,6 @@ Boss/Dämonen in Attunement-Farbe tönen – **nur wenn sichtbar, niemals durch 
 
 ### B38 · Zeitlimit-Warnung 🟢 P2 (neu)
 - Kill-Prognose (B15) passt 3 s lang nicht mehr in den sichtbaren Boss-Timer (S8) → Warnung „ZEITLIMIT IN GEFAHR“ + nötige DPS („Brauchst ~2,1M/s, jetzt 1,6M/s“). Einmal, erneut erst nachdem die Prognose wieder gepasst hat.
+
+### B39 · PB-Tempo 🟢 P2 (neu)
+- HUD-Element: nötige DPS, um die eigene Bestzeit noch zu schlagen (Rest-HP ÷ (PB − bisherige Zeit − kommende Dämonenphasen)), daneben die aktuellen DPS. Grün = schnell genug, rot = zu langsam, „PB nicht mehr drin“.
