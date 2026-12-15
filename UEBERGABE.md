@@ -154,6 +154,7 @@ Checkliste:
 
 ## 6 · Offene Punkte
 
+- **Simulation zählte früher mit (behoben 15.12.):** Bis zu diesem Stand landeten `/blazeutils sim`-Runs in der echten Historie (PB, Erfolge, All-Time). Wer vorher simuliert hat, sollte unter Statistik › Splits & Session „Bestzeiten zurücksetzen“ prüfen (Sim-Runs: T4, ca. 0:54, Drop „Bundle of Magma Arrows“). Jetzt sind Sim-Runs markiert (`Run.simulated`) und zählen nirgends.
 - **Neu im Spiel zu prüfen (15.12.):** E8 Pet-Zeilen (`You summoned your …!`, Autopet) und H10 Actionbar-Combat-XP (`+28.5 Combat (…)`) sind ❓ – mit `/blazeutils dump` bestätigen. Poison-Symbol ᛤ (S39) und RNG-Meter-Zeile (S17) ebenfalls einmal im echten Kampf ansehen. RNG-Ziel-XP stammen aus dem NEU-Repo (Stand 12/2026).
 - **HUD auf Hypixel (Nutzer meldet: zeigt nichts):** Erkennung robuster gemacht, Ursache aber unbestätigt. Nutzer soll auf SkyBlock mit aktiver Blaze-Quest Menü › Einstellungen › Diagnose ansehen und `/blazeutils dump` schicken. Wichtig: Kampf-Panels erscheinen nur mit aktiver Blaze-Quest; und seit dem Umbau sind alle Panels standardmäßig aus (Assistent bzw. Einstellungen › HUD).
 _(Claude Code trägt hier ein, was beim echten Build nicht ging oder später zu klären ist.)_

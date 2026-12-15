@@ -161,6 +161,8 @@ public final class Simulation {
 		at(t, () -> {
 			var e = ChatParser.parse(line);
 			BlazeUtils.TRACKER.onChat(e, BlazeUtils.now());
+			var cur = BlazeUtils.TRACKER.current();
+			if (cur != null) cur.simulated = true;
 			BlazeUtils.onChatEvent(e, BlazeUtils.now());
 		});
 	}

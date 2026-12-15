@@ -21,6 +21,8 @@ public final class Run {
 	public final boolean partial;
 	/** H3: Gebiet der Spawnphase (Sidebar ⏣ …), leer = unbekannt. */
 	public String area = "";
+	/** R3: Run stammt aus der Simulation – zählt nicht für Statistik. */
+	public boolean simulated;
 	Tier tier;
 	boolean blazeConfirmed;
 	long spawnAt = -1;

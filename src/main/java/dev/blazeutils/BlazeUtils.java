@@ -347,119 +347,11 @@ public final class BlazeUtils {
 		if (pendingSummary != null && now() >= pendingAt) {
 			Run run = pendingSummary;
 			pendingSummary = null;
-			java.util.List<String> tips = config.feature("M6") ? coachTips(run) : java.util.List.of();
-			double profit = Double.NaN;
-			if (config.feature("D2") && run.outcome() == Run.Outcome.KILLED && PRICES.known() > 0) {
-				var items = run.drops().stream().map(d -> new dev.blazeutils.core.loot.ProfitCalc.Item(d.item(), d.amount())).toList();
-				double mf = run.drops().stream().mapToDouble(Run.Drop::magicFind).filter(x -> x > 0).average().orElse(-1);
-				var r = dev.blazeutils.core.loot.ProfitCalc.run(run.tier(), items, PRICES::price, config.sellTaxPercent,
-						questCost(run), mf, config.includeDerelict);
-				profit = r.profit();
-				double profitBefore = sessionProfit;
-				sessionProfit += profit;
-				// K17: Profit-Meilenstein der Session
-				long pm = dev.blazeutils.core.goals.Milestones.profitCrossed(profitBefore, sessionProfit, config.profitStep);
-				if (pm > 0 && config.feature("K17")) {
-					alert(dev.blazeutils.core.text.Fmt.shortNumber(pm, config.germanNumbers) + " PROFIT", 0xFFFACC15, 2_500);
-					dev.blazeutils.mc.Sounds.play("rare");
-				}
-				// K13: Profit-Verlauf, seltene Drops markieren
-				PROFIT_CURVE.add(sessionProfit);
-				boolean rare = run.drops().stream().anyMatch(d -> dev.blazeutils.core.loot.DropTable.find(d.item())
-						.map(x -> x.chancePercentT4() > 0 && x.chancePercentT4() <= 1.0).orElse(false));
-				if (rare) PROFIT_RARE.add(PROFIT_CURVE.size() - 1);
-			}
-			// C5: Ø falsche Treffer der bisherigen Kills (vor dem Einrechnen dieses Runs)
-			double avgWrong = run.tier() == null ? Double.NaN : records.meanWrongHits(run.tier().name(), 20);
-			boolean pb = records.add(run, config.ignoreLagRunsForPb);
-			if (!Double.isNaN(profit) && !records.history.isEmpty()) records.history.get(records.history.size() - 1).profit = profit;
-			// E16: Ausrüstung beim Ende merken (nur Namen)
-			if (config.feature("E16") && !records.history.isEmpty()) records.history.get(records.history.size() - 1).gear = gearNow();
-			if (run.outcome() == Run.Outcome.FAILED && run.deaths() == 0 && pendingTimerLeft >= 0 && pendingTimerLeft <= 3 && !records.history.isEmpty()) {
-				records.history.get(records.history.size() - 1).reason = "Zeitlimit";
-			}
-			if (!records.history.isEmpty()) {
-				var last = records.history.get(records.history.size() - 1);
-				last.pillarMs = pendingPillarMs.length == 0 ? null : pendingPillarMs;
-				last.pillarExploded = pendingPillarExploded;
-				last.pillarReactMs = pendingPillarReact;
-				last.dps = pendingDps != null && pendingDps.length > 0 ? pendingDps : null;
-				last.dpsMarks = last.dps == null ? null : pendingDpsMarks;
-				last.attReactMs = pendingAttReact;
-			}
-			// L11: Zähler seit Installation (nur echte Ergebnisse)
-			if (run.outcome() == Run.Outcome.KILLED || run.outcome() == Run.Outcome.FAILED) {
-				if (records.allTime == null) records.allTime = new dev.blazeutils.core.stats.AllTime();
-				int killsBefore = records.allTime.totalKills();
-				int xp = run.tier() == null ? 0 : (int) Math.round(run.tier().slayerXp * Math.max(1.0, config.slayerXpMultiplier));
-				records.allTime.record(run.tier() == null ? "?" : run.tier().name(), run.outcome() == Run.Outcome.KILLED,
-						run.totalMs(), run.spawnAt() < 0 ? 0 : run.endAt() - run.spawnAt(), profit, xp, run.drops().size(), run.deaths(),
-						pendingPillarMs.length, pendingPillarExploded, run.wrongHits(), System.currentTimeMillis());
-				for (Run.Drop d : run.drops()) records.allTime.recordDrop(d.item());
-				// L6: Meilenstein-Feier
-				int ms = dev.blazeutils.core.goals.Milestones.crossed(killsBefore, records.allTime.totalKills());
-				if (ms > 0 && config.feature("L6")) {
-					alert(ms + ". BLAZE-BOSS", 0xFFFACC15, 3_000);
-					String since = java.time.Instant.ofEpochMilli(records.allTime.sinceMillis).atZone(java.time.ZoneId.systemDefault())
-							.format(java.time.format.DateTimeFormatter.ofPattern("dd.MM.yyyy"));
-					Messages.info(ms + ". Blaze-Boss! Seit " + since + " · " + dev.blazeutils.core.text.Fmt.duration(records.allTime.fightMillis) + " Kampfzeit");
-				}
-			}
-			checkGoals();
-			// L9: Wochen-Aufgaben
-			if (config.feature("L9") && run.tier() != null) {
-				records.ensureChallenges(java.time.LocalDate.now(), System.currentTimeMillis());
-				for (var c : records.challenges.onRun(new dev.blazeutils.core.goals.Challenges.Run(run.tier().name(),
-						run.outcome() == Run.Outcome.KILLED, run.totalMs(), run.wrongHits()))) {
-					Messages.info("Wochen-Aufgabe geschafft: " + c.title(dev.blazeutils.core.text.Fmt::time));
-					flash("Wochen-Aufgabe geschafft!", 3_000);
-				}
-			}
-			updateStreaksAndAchievements(run);
-			records.save();
-			Messages.runSummary(run, pb, profit, avgWrong);
-			for (String tip : tips) Messages.info("Tipp: " + tip);
-			// C17: getrennte Bestzeiten (Gesamt hat Vorrang in der Anzeige)
-			if (!pb && run.countsForRecords() && !(config.ignoreLagRunsForPb && run.lag())) {
-				var rec = records.forTier(run.tier());
-				if (rec.lastNewKillPb) flash("Neue Kill-PB T" + run.tier().number + ": " + dev.blazeutils.core.text.Fmt.time(rec.pbKill), 5_000);
-				else if (rec.lastNewSpawnPb) flash("Neue Spawn-PB T" + run.tier().number + ": " + dev.blazeutils.core.text.Fmt.time(rec.pbSpawn), 4_000);
-			}
-			if (pb) sessionPbs++;
-			for (Run.Drop d : run.drops()) {
-				if (d.magicFind() > 0) {
-					sessionMfSum += d.magicFind();
-					sessionMfCount++;
-					double usual = dev.blazeutils.core.stats.SessionSummary.usualMagicFind(records.sessions, 10);
-					if (config.feature("D11") && !mfWarned && dev.blazeutils.core.stats.SessionSummary.lowMagicFind(d.magicFind(), usual)) {
-						mfWarned = true;
-						Messages.info("Magic Find nur " + Math.round(d.magicFind()) + " % (sonst ~" + Math.round(usual) + " %) – Pet oder Ausrüstung vergessen?");
-					}
-				}
-				var price = PRICES.price(d.item());
-				double v = price.isPresent() ? price.getAsDouble() * d.amount() : 0;
-				if (records.allTime != null) records.allTime.offerBestDrop((d.amount() > 1 ? d.amount() + "x " : "") + d.item(), v, System.currentTimeMillis());
-				if (sessionBestDrop.isEmpty() || v > sessionBestDropValue) {
-					sessionBestDrop = (d.amount() > 1 ? d.amount() + "x " : "") + d.item();
-					sessionBestDropValue = v;
-				}
-			}
-			if (pb && config.feature("C15")) alert("NEUE PB!", 0xFFFACC15, 2_500); // C15: PB-Feier (gold, mit Ton)
-			// C14: Zielzeit erreicht → Hinweis + Vorschlag fürs nächste Ziel
-			if (config.feature("C14") && run.tier() != null && run.outcome() == Run.Outcome.KILLED) {
-				Long target = config.targetTimes.get(run.tier().name());
-				if (target != null && dev.blazeutils.core.goals.TargetTime.reached(run.totalMs(), target)) {
-					alert("ZIELZEIT GESCHAFFT", 0xFF4ADE80, 2_500);
-					long next = dev.blazeutils.core.goals.TargetTime.suggest(run.totalMs());
-					Messages.info("Zielzeit T" + run.tier().number + " geschafft! Vorschlag fürs nächste Ziel: " + dev.blazeutils.core.text.Fmt.time(next) + " (Menü → Splits & Session)");
-				}
-			}
-			if (pb) {
-				flash("Neue Bestzeit T" + run.tier().number + "!", 5_000);
-				if (pendingGhost != null && pendingGhost.length() > 2) {
-					records.ghosts.put(run.tier().name(), pendingGhost.compact());
-					records.save();
-				}
+			// R3: Simulierte Runs zählen nirgends (keine PB, Historie, Erfolge, Profit)
+			if (run.simulated) {
+				Messages.info("Simulation beendet (" + dev.blazeutils.core.text.Fmt.time(run.totalMs()) + ") – zählt nicht für Bestzeiten und Statistik.");
+			} else {
+				finishRun(run);
 			}
 		}
 		Run run = TRACKER.current();
@@ -531,6 +423,124 @@ public final class BlazeUtils {
 			records.achievements.add(a.id());
 			Messages.info("Erfolg freigeschaltet: " + a.title() + " – " + a.description());
 			flash("Erfolg: " + a.title(), 5_000);
+		}
+	}
+
+	/** Run auswerten und speichern (verzögert nach dem Kill, damit Drops/Level-Zeile mit drin sind). */
+	private static void finishRun(Run run) {
+		java.util.List<String> tips = config.feature("M6") ? coachTips(run) : java.util.List.of();
+		double profit = Double.NaN;
+		if (config.feature("D2") && run.outcome() == Run.Outcome.KILLED && PRICES.known() > 0) {
+			var items = run.drops().stream().map(d -> new dev.blazeutils.core.loot.ProfitCalc.Item(d.item(), d.amount())).toList();
+			double mf = run.drops().stream().mapToDouble(Run.Drop::magicFind).filter(x -> x > 0).average().orElse(-1);
+			var r = dev.blazeutils.core.loot.ProfitCalc.run(run.tier(), items, PRICES::price, config.sellTaxPercent,
+					questCost(run), mf, config.includeDerelict);
+			profit = r.profit();
+			double profitBefore = sessionProfit;
+			sessionProfit += profit;
+			// K17: Profit-Meilenstein der Session
+			long pm = dev.blazeutils.core.goals.Milestones.profitCrossed(profitBefore, sessionProfit, config.profitStep);
+			if (pm > 0 && config.feature("K17")) {
+				alert(dev.blazeutils.core.text.Fmt.shortNumber(pm, config.germanNumbers) + " PROFIT", 0xFFFACC15, 2_500);
+				dev.blazeutils.mc.Sounds.play("rare");
+			}
+			// K13: Profit-Verlauf, seltene Drops markieren
+			PROFIT_CURVE.add(sessionProfit);
+			boolean rare = run.drops().stream().anyMatch(d -> dev.blazeutils.core.loot.DropTable.find(d.item())
+					.map(x -> x.chancePercentT4() > 0 && x.chancePercentT4() <= 1.0).orElse(false));
+			if (rare) PROFIT_RARE.add(PROFIT_CURVE.size() - 1);
+		}
+		// C5: Ø falsche Treffer der bisherigen Kills (vor dem Einrechnen dieses Runs)
+		double avgWrong = run.tier() == null ? Double.NaN : records.meanWrongHits(run.tier().name(), 20);
+		boolean pb = records.add(run, config.ignoreLagRunsForPb);
+		if (!Double.isNaN(profit) && !records.history.isEmpty()) records.history.get(records.history.size() - 1).profit = profit;
+		// E16: Ausrüstung beim Ende merken (nur Namen)
+		if (config.feature("E16") && !records.history.isEmpty()) records.history.get(records.history.size() - 1).gear = gearNow();
+		if (run.outcome() == Run.Outcome.FAILED && run.deaths() == 0 && pendingTimerLeft >= 0 && pendingTimerLeft <= 3 && !records.history.isEmpty()) {
+			records.history.get(records.history.size() - 1).reason = "Zeitlimit";
+		}
+		if (!records.history.isEmpty()) {
+			var last = records.history.get(records.history.size() - 1);
+			last.pillarMs = pendingPillarMs.length == 0 ? null : pendingPillarMs;
+			last.pillarExploded = pendingPillarExploded;
+			last.pillarReactMs = pendingPillarReact;
+			last.dps = pendingDps != null && pendingDps.length > 0 ? pendingDps : null;
+			last.dpsMarks = last.dps == null ? null : pendingDpsMarks;
+			last.attReactMs = pendingAttReact;
+		}
+		// L11: Zähler seit Installation (nur echte Ergebnisse)
+		if (run.outcome() == Run.Outcome.KILLED || run.outcome() == Run.Outcome.FAILED) {
+			if (records.allTime == null) records.allTime = new dev.blazeutils.core.stats.AllTime();
+			int killsBefore = records.allTime.totalKills();
+			int xp = run.tier() == null ? 0 : (int) Math.round(run.tier().slayerXp * Math.max(1.0, config.slayerXpMultiplier));
+			records.allTime.record(run.tier() == null ? "?" : run.tier().name(), run.outcome() == Run.Outcome.KILLED,
+					run.totalMs(), run.spawnAt() < 0 ? 0 : run.endAt() - run.spawnAt(), profit, xp, run.drops().size(), run.deaths(),
+					pendingPillarMs.length, pendingPillarExploded, run.wrongHits(), System.currentTimeMillis());
+			for (Run.Drop d : run.drops()) records.allTime.recordDrop(d.item());
+			// L6: Meilenstein-Feier
+			int ms = dev.blazeutils.core.goals.Milestones.crossed(killsBefore, records.allTime.totalKills());
+			if (ms > 0 && config.feature("L6")) {
+				alert(ms + ". BLAZE-BOSS", 0xFFFACC15, 3_000);
+				String since = java.time.Instant.ofEpochMilli(records.allTime.sinceMillis).atZone(java.time.ZoneId.systemDefault())
+						.format(java.time.format.DateTimeFormatter.ofPattern("dd.MM.yyyy"));
+				Messages.info(ms + ". Blaze-Boss! Seit " + since + " · " + dev.blazeutils.core.text.Fmt.duration(records.allTime.fightMillis) + " Kampfzeit");
+			}
+		}
+		checkGoals();
+		// L9: Wochen-Aufgaben
+		if (config.feature("L9") && run.tier() != null) {
+			records.ensureChallenges(java.time.LocalDate.now(), System.currentTimeMillis());
+			for (var c : records.challenges.onRun(new dev.blazeutils.core.goals.Challenges.Run(run.tier().name(),
+					run.outcome() == Run.Outcome.KILLED, run.totalMs(), run.wrongHits()))) {
+				Messages.info("Wochen-Aufgabe geschafft: " + c.title(dev.blazeutils.core.text.Fmt::time));
+				flash("Wochen-Aufgabe geschafft!", 3_000);
+			}
+		}
+		updateStreaksAndAchievements(run);
+		records.save();
+		Messages.runSummary(run, pb, profit, avgWrong);
+		for (String tip : tips) Messages.info("Tipp: " + tip);
+		// C17: getrennte Bestzeiten (Gesamt hat Vorrang in der Anzeige)
+		if (!pb && run.countsForRecords() && !(config.ignoreLagRunsForPb && run.lag())) {
+			var rec = records.forTier(run.tier());
+			if (rec.lastNewKillPb) flash("Neue Kill-PB T" + run.tier().number + ": " + dev.blazeutils.core.text.Fmt.time(rec.pbKill), 5_000);
+			else if (rec.lastNewSpawnPb) flash("Neue Spawn-PB T" + run.tier().number + ": " + dev.blazeutils.core.text.Fmt.time(rec.pbSpawn), 4_000);
+		}
+		if (pb) sessionPbs++;
+		for (Run.Drop d : run.drops()) {
+			if (d.magicFind() > 0) {
+				sessionMfSum += d.magicFind();
+				sessionMfCount++;
+				double usual = dev.blazeutils.core.stats.SessionSummary.usualMagicFind(records.sessions, 10);
+				if (config.feature("D11") && !mfWarned && dev.blazeutils.core.stats.SessionSummary.lowMagicFind(d.magicFind(), usual)) {
+					mfWarned = true;
+					Messages.info("Magic Find nur " + Math.round(d.magicFind()) + " % (sonst ~" + Math.round(usual) + " %) – Pet oder Ausrüstung vergessen?");
+				}
+			}
+			var price = PRICES.price(d.item());
+			double v = price.isPresent() ? price.getAsDouble() * d.amount() : 0;
+			if (records.allTime != null) records.allTime.offerBestDrop((d.amount() > 1 ? d.amount() + "x " : "") + d.item(), v, System.currentTimeMillis());
+			if (sessionBestDrop.isEmpty() || v > sessionBestDropValue) {
+				sessionBestDrop = (d.amount() > 1 ? d.amount() + "x " : "") + d.item();
+				sessionBestDropValue = v;
+			}
+		}
+		if (pb && config.feature("C15")) alert("NEUE PB!", 0xFFFACC15, 2_500); // C15: PB-Feier (gold, mit Ton)
+		// C14: Zielzeit erreicht → Hinweis + Vorschlag fürs nächste Ziel
+		if (config.feature("C14") && run.tier() != null && run.outcome() == Run.Outcome.KILLED) {
+			Long target = config.targetTimes.get(run.tier().name());
+			if (target != null && dev.blazeutils.core.goals.TargetTime.reached(run.totalMs(), target)) {
+				alert("ZIELZEIT GESCHAFFT", 0xFF4ADE80, 2_500);
+				long next = dev.blazeutils.core.goals.TargetTime.suggest(run.totalMs());
+				Messages.info("Zielzeit T" + run.tier().number + " geschafft! Vorschlag fürs nächste Ziel: " + dev.blazeutils.core.text.Fmt.time(next) + " (Menü → Splits & Session)");
+			}
+		}
+		if (pb) {
+			flash("Neue Bestzeit T" + run.tier().number + "!", 5_000);
+			if (pendingGhost != null && pendingGhost.length() > 2) {
+				records.ghosts.put(run.tier().name(), pendingGhost.compact());
+				records.save();
+			}
 		}
 	}
 
