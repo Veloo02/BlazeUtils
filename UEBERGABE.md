@@ -111,7 +111,7 @@ Checkliste:
 - [ ] `/bu report` (oder Splits & Session → „HTML-Bericht erstellen“) → [Öffnen] im Chat zeigt die Seite im Browser
 - [ ] Oberfläche: „Hoher Kontrast“ → deckende Panels mit Rahmen; Kampf: Rand-Puls (Standard aus), Ton je Attunement (Standard aus)
 - [ ] Vorbereitung: freie Plätze / Poison erscheinen rot in der Spawn-Checkliste; Purse-Zeile „reicht für T4 7×“
-- [ ] Nacht 15.12.: Boss-Panel „Dämonen bei 100M (4s)“ (B41, mit Poison daneben „Dämonen in 4s“); Runs → Tier wählen → „Kill-Zeiten“-Balken + Median (C33) und „Falsche Treffer“-Verlauf (C34); Profit → RNG-Zeile „≈ 3,2 h“ (ab 3 Kills in der Session); Verkaufs-Erinnerung (K19) mit Blaze-Loot über 20M im Inventar; Spawn › Mehr Vorbereitung: Eintrag „Pyrochaos | Smoldering“ → Checkliste zeigt „… ohne „Smoldering““ (E6); Kampf › Boss-Panel: „Poison-Erinnerung“ (Standard aus)
+- [ ] Nacht 15.12.: Boss-Panel „Dämonen bei 100M (4s)“ (B41, mit Poison daneben „Dämonen in 4s“); Runs → Tier wählen → „Kill-Zeiten“-Balken + Median (C33) und „Falsche Treffer“-Verlauf (C34); Profit → RNG-Zeile „≈ 3,2 h“ (ab 3 Kills in der Session); Verkaufs-Erinnerung (K19) mit Blaze-Loot über 20M im Inventar; Spawn › Mehr Vorbereitung: Eintrag „Pyrochaos | Smoldering“ → Checkliste zeigt „… ohne „Smoldering““ (E6); Kampf › Boss-Panel: „Poison-Erinnerung“ (Standard aus); Extras › Tier-Guide; Farbwähler zeigt „Kontrast x:1“; Einstellungen › Allgemein › Discord: Webhook eintragen → „Testnachricht senden“ (im Container nicht testbar)
 - **Hinweis:** Das HUD zeigt sich nur auf SkyBlock, während der Simulation oder im Demo-Modus.
 
 ### Schritt 3 – Echte Daten vom Nutzer
