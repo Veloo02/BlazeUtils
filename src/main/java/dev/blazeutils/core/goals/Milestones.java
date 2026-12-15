@@ -12,4 +12,11 @@ public final class Milestones {
 		for (int s : STEPS) if (before < s && after >= s) return s;
 		return -1;
 	}
+
+	/** K17: Profit-Schritt (z. B. 10M), der mit diesem Kill überschritten wurde; -1 sonst. step ≤ 0 = aus. */
+	public static long profitCrossed(double before, double after, long step) {
+		if (step <= 0 || after <= before || after < step) return -1;
+		long a = (long) Math.floor(after / step), b = (long) Math.floor(Math.max(0, before) / step);
+		return a > b ? a * step : -1;
+	}
 }

@@ -78,6 +78,8 @@ public final class BlazeConfig {
 	public String wishPet = "";
 	/** E10: Merkzettel beim Quest-Start, z. B. „Blaze-Set = Wardrobe 3“ (leer = aus). */
 	public String questNote = "";
+	/** K17: Profit-Meilenstein alle … Coins pro Session. */
+	public long profitStep = 10_000_000;
 	/** Name der gewählten Farb-Vorlage („Eigene“ nach Änderungen). */
 	public String hudColorPreset = "Standard";
 	/** Zuletzt gewählte Ton-Vorlage, „Eigene“ nach Änderungen. */
@@ -176,6 +178,7 @@ public final class BlazeConfig {
 		c.features.put("E16", true);  // Ausrüstungs-Snapshot
 		c.features.put("H3", true);   // Gebiets-Vergleich
 		c.features.put("K15", true);  // Verkaufsplan
+		c.features.put("K17", true);  // Profit-Meilensteine
 		c.features.put("B40", true);  // Hotbar-Markierung passender Dolch
 		c.features.put("K16", true);  // RNG-Wert pro Stunde
 		c.features.put("B39", true);  // PB-Tempo (Panel standardmäßig aus)

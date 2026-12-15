@@ -1233,6 +1233,9 @@ public class SettingsScreen extends Screen {
 						() -> cfg.sellTaxPercent = cfg.sellTaxPercent < 1 ? 1.25 : cfg.sellTaxPercent < 1.5 ? 2.0 : 0));
 				l.add(toggle("Derelict Ashe schätzen", "Kommt nie im Chat – Ø Menge je Tier × Magic Find", () -> cfg.includeDerelict, v -> cfg.includeDerelict = v));
 				l.add(text("Session-Profit: " + Fmt.shortNumber(BlazeUtils.sessionProfit, cfg.germanNumbers)));
+				l.add(feature("K17", "Profit-Meilensteine", "Kurze Feier + Ton, wenn der Session-Profit die nächste Stufe erreicht"));
+				if (cfg.feature("K17")) l.add(cycle("Stufe", "Alle wie viel Coins gefeiert wird", () -> Fmt.shortNumber(cfg.profitStep, cfg.germanNumbers),
+						() -> cfg.profitStep = cfg.profitStep >= 100_000_000 ? 5_000_000 : cfg.profitStep >= 50_000_000 ? 100_000_000 : cfg.profitStep >= 25_000_000 ? 50_000_000 : cfg.profitStep >= 10_000_000 ? 25_000_000 : 10_000_000));
 				// K9: Verbrauchskosten pro Stunde
 				l.add(feature("K9", "Verbrauchskosten", "Gummy (1 pro Stunde, aktueller Preis) und eigene Kosten pro Stunde vom Profit/h abziehen"));
 				if (cfg.feature("K9")) {

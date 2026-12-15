@@ -355,7 +355,14 @@ public final class BlazeUtils {
 				var r = dev.blazeutils.core.loot.ProfitCalc.run(run.tier(), items, PRICES::price, config.sellTaxPercent,
 						questCost(run), mf, config.includeDerelict);
 				profit = r.profit();
+				double profitBefore = sessionProfit;
 				sessionProfit += profit;
+				// K17: Profit-Meilenstein der Session
+				long pm = dev.blazeutils.core.goals.Milestones.profitCrossed(profitBefore, sessionProfit, config.profitStep);
+				if (pm > 0 && config.feature("K17")) {
+					alert(dev.blazeutils.core.text.Fmt.shortNumber(pm, config.germanNumbers) + " PROFIT", 0xFFFACC15, 2_500);
+					dev.blazeutils.mc.Sounds.play("rare");
+				}
 				// K13: Profit-Verlauf, seltene Drops markieren
 				PROFIT_CURVE.add(sessionProfit);
 				boolean rare = run.drops().stream().anyMatch(d -> dev.blazeutils.core.loot.DropTable.find(d.item())
