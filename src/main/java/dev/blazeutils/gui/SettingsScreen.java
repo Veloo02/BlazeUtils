@@ -870,9 +870,15 @@ public class SettingsScreen extends Screen {
 						long pbT = BlazeUtils.records().forTier(t).pbTotal();
 						Long target = cfg.targetTimes.get(t.name());
 						long gap = target == null ? Long.MIN_VALUE : dev.blazeutils.core.goals.TargetTime.gap(pbT, target);
+						List<Long> tierKills = new java.util.ArrayList<>();
+						for (var e : BlazeUtils.records().history)
+							if (t.name().equals(e.tier) && "KILLED".equals(e.outcome) && e.segmentEnds != null && e.segmentEnds.length > 0)
+								tierKills.add(e.segmentEnds[e.segmentEnds.length - 1]);
+						int rate = target == null ? -1 : dev.blazeutils.core.goals.TargetTime.hitRate(tierKills, target);
+						String rateTxt = rate < 0 ? "" : " · in " + rate + " % der letzten " + Math.min(tierKills.size(), dev.blazeutils.core.goals.TargetTime.RECENT) + " Kills geschafft";
 						String desc = target == null ? (pbT > 0 ? "Klick: Ziel = PB − 3 % (" + Fmt.time(dev.blazeutils.core.goals.TargetTime.suggest(pbT)) + ")" : "Erst eine PB nötig")
 								: gap == Long.MIN_VALUE ? "Ziel " + Fmt.time(target)
-								: gap > 0 ? "Ziel " + Fmt.time(target) + " · noch " + Fmt.timeShort(gap) + " schneller" : "Ziel " + Fmt.time(target) + " geschafft – Klick: neues Ziel";
+								: (gap > 0 ? "Ziel " + Fmt.time(target) + " · noch " + Fmt.timeShort(gap) + " schneller" : "Ziel " + Fmt.time(target) + " geschafft – Klick: neues Ziel") + rateTxt;
 						l.add(cycle("Zielzeit T" + t.number, desc, () -> target == null ? "–" : Fmt.time(target), () -> {
 							long p = BlazeUtils.records().forTier(t).pbTotal();
 							Long cur = cfg.targetTimes.get(t.name());
