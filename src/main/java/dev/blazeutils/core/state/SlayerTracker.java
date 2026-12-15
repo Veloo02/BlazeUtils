@@ -19,11 +19,16 @@ import java.util.List;
  * <ul>
  *   <li>Sidebar ist die Hauptquelle, Chat liefert genaue Zeitpunkte.</li>
  *   <li>Fehlende Zwischenzustände werden nachgezogen (Boss stirbt sofort nach dem Spawn).</li>
- *   <li>„Keine Quest“ in der Sidebar beendet einen Run erst nach {@link #NO_QUEST_GRACE_MS}.</li>
+ *   <li>„Keine Quest“ in der Sidebar beendet einen Run erst nach {@link #NO_QUEST_GRACE_MS} (Spawnphase länger,
+ *   im Bosskampf gar nicht – dort entscheidet der Chat).</li>
  * </ul>
  */
 public final class SlayerTracker {
 	public static final long NO_QUEST_GRACE_MS = 10_000;
+	/** Spawnphase: Slayer-Abschnitt kann wegen voller Sidebar fehlen – länger warten. */
+	public static final long SPAWN_NO_QUEST_GRACE_MS = 90_000;
+	/** Bosskampf ohne sichtbare Quest und ohne Kill-Meldung: nach so langer Zeit abbrechen (Zeitlimit T4 = 3 min). */
+	public static final long BOSS_TIMEOUT_MS = 4 * 60_000;
 	public static final long DROP_WINDOW_MS = 10_000;
 	public static final long MAX_RUN_MS = 30 * 60_000;
 	/** HP muss so weit unter die Schwelle fallen, bevor ohne gesehene Dämonen das Phasenende angenommen wird. */
@@ -172,7 +177,11 @@ public final class SlayerTracker {
 		if (!questVisible) {
 			if (current != null) {
 				if (noQuestSince < 0) noQuestSince = now;
-				else if (now - noQuestSince >= NO_QUEST_GRACE_MS) {
+				// Hypixel kürzt die Sidebar auf 15 Zeilen: bei Events (Holidays …) fällt der Slayer-Abschnitt im Kampf oft weg.
+				// Im Bosskampf beendet deshalb nur Chat (Kill/RNG-Zeile/Fail) den Run – oder nach BOSS_TIMEOUT_MS.
+				else if (state == State.BOSS && current.killAt < 0) {
+					if (current.spawnAt >= 0 && now - current.spawnAt >= BOSS_TIMEOUT_MS) finish(Run.Outcome.ABORTED, "kein Ende erkannt", now);
+				} else if (now - noQuestSince >= (state == State.SPAWNING ? SPAWN_NO_QUEST_GRACE_MS : NO_QUEST_GRACE_MS)) {
 					if (current.killAt >= 0) finish(Run.Outcome.KILLED, "", now);
 					else finish(Run.Outcome.ABORTED, "Quest nicht mehr sichtbar", now);
 				}

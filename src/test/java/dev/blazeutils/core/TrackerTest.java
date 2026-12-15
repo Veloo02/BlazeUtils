@@ -171,6 +171,8 @@ class TrackerTest {
 		t.onSidebar(none, 5_000);
 		assertNotNull(t.current());
 		t.onSidebar(none, 11_500);
+		assertNotNull(t.current(), "Spawnphase: volle Sidebar kann den Slayer-Abschnitt kurz verdrängen");
+		t.onSidebar(none, 1_000 + SlayerTracker.SPAWN_NO_QUEST_GRACE_MS);
 		assertNull(t.current());
 	}
 
@@ -205,5 +207,36 @@ class TrackerTest {
 		assertNull(t.current());
 		chat(t, "   §dRNG Meter §f- §d25,300 Stored XP", 30_000);
 		assertEquals(1, r.finished.size(), "RNG-Zeile ohne Boss zählt nichts");
+	}
+
+	/** Nutzer-Log 15.12. 19:35: Slayer-Abschnitt verschwand im Kampf aus der Sidebar → Run wurde nach 13 s abgebrochen. */
+	@Test
+	void missingQuestInSidebarDuringBossDoesNotAbort() {
+		SlayerTracker t = new SlayerTracker();
+		Recorder r = new Recorder();
+		t.addListener(r);
+		t.onSidebar(sidebar("IV", "(100/28k) Combat XP"), 0);
+		chat(t, "SLAYER BOSS! The Inferno Demonlord IV spawned!", 10_000);
+		var empty = SidebarParser.parse(List.of("SKYBLOCK", "Smoldering Tomb", "Purse: 1,000"));
+		for (long now = 11_000; now <= 40_000; now += 1_000) t.onSidebar(empty, now);
+		assertTrue(r.finished.isEmpty(), "kein Abbruch im Bosskampf");
+		chat(t, "   RNG Meter - 41,250 Stored XP", 36_000);
+		assertEquals(1, r.finished.size());
+		assertEquals(Run.Outcome.KILLED, r.finished.get(0).outcome());
+		assertEquals(26_000, r.finished.get(0).killAt() - r.finished.get(0).spawnAt());
+	}
+
+	@Test
+	void bossWithoutAnyEndSignalTimesOut() {
+		SlayerTracker t = new SlayerTracker();
+		Recorder r = new Recorder();
+		t.addListener(r);
+		chat(t, "SLAYER BOSS! The Inferno Demonlord IV spawned!", 0);
+		var empty = SidebarParser.parse(List.of("SKYBLOCK", "Purse: 1,000"));
+		t.onSidebar(empty, 1_000);
+		t.onSidebar(empty, SlayerTracker.BOSS_TIMEOUT_MS - 1);
+		assertTrue(r.finished.isEmpty());
+		t.onSidebar(empty, SlayerTracker.BOSS_TIMEOUT_MS + 1);
+		assertEquals(Run.Outcome.ABORTED, r.finished.get(0).outcome());
 	}
 }
