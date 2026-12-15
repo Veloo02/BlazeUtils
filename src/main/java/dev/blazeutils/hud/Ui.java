@@ -2,7 +2,6 @@ package dev.blazeutils.hud;
 
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.network.chat.Component;
 
 /** Zeichenhelfer (N2). Alle HUDs und Menüs zeichnen nur hierüber → Design an einer Stelle änderbar. */
 public final class Ui {
@@ -15,13 +14,13 @@ public final class Ui {
 	/** Text mit Skalierung; Minimal-Stil = immer mit Minecraft-Schatten. */
 	public static void text(GuiGraphicsExtractor g, Font font, String s, float x, float y, float scale, int color, boolean shadow) {
 		if (scale == 1f) {
-			g.text(font, Component.literal(s), Math.round(x), Math.round(y), color, shadow);
+			g.text(font, s, Math.round(x), Math.round(y), color, shadow);
 			return;
 		}
 		g.pose().pushMatrix();
 		g.pose().translate(x, y);
 		g.pose().scale(scale, scale);
-		g.text(font, Component.literal(s), 0, 0, color, shadow);
+		g.text(font, s, 0, 0, color, shadow);
 		g.pose().popMatrix();
 	}
 

@@ -72,6 +72,10 @@ Checkliste:
 - [ ] Menü: grüner Punkt vor jedem Feature-Schalter, Maus drüber → „Erlaubt: …“ unten
 - [ ] Menü → Oberfläche: Profil wechseln (Minimal/Alles/…), Fokus-Modus; Taste „Fokus-Modus“ unter Steuerung
 - [ ] Menü → Übersicht: Schnellschalter, Statistik (alle Runs)
+- [ ] Boss-Panel in der Simulation: „ᛤ 17s · Dämonen …“ (Poison-Timer B9)
+- [ ] Session unten rechts: Zeile „RNG High Class … 61 % ~158“ (D4); Statistik › Profit: RNG-Meter, Verkaufsplan (K15), Inventarwert
+- [ ] Einen Mob anschauen (Ziel-Anzeige B19 im HUD an): Name, HP-Balken, Attunement rechts neben dem Fadenkreuz
+- [ ] Einstellungen › HUD › Farben: Farbwähler öffnen, Akzent ändern → HUD ändert sich sofort
 - [ ] Menü → Regeln & Hilfe: Muster-Tester (Zeile mit Strg+V einfügen), Signal-Monitor an → Liste oben rechts
 - [ ] `/bu help`, `/bu share` (Zwischenablage), `/bu regex NICE! SLAYER BOSS SLAIN!`, `/bu profile minimal`
 - [ ] Menü → Splits & Session: „Alles exportieren“ → Datei in `config/blazeutils/export/`
@@ -150,6 +154,7 @@ Checkliste:
 
 ## 6 · Offene Punkte
 
+- **Neu im Spiel zu prüfen (15.12.):** E8 Pet-Zeilen (`You summoned your …!`, Autopet) und H10 Actionbar-Combat-XP (`+28.5 Combat (…)`) sind ❓ – mit `/blazeutils dump` bestätigen. Poison-Symbol ᛤ (S39) und RNG-Meter-Zeile (S17) ebenfalls einmal im echten Kampf ansehen. RNG-Ziel-XP stammen aus dem NEU-Repo (Stand 12/2026).
 - **HUD auf Hypixel (Nutzer meldet: zeigt nichts):** Erkennung robuster gemacht, Ursache aber unbestätigt. Nutzer soll auf SkyBlock mit aktiver Blaze-Quest Menü › Einstellungen › Diagnose ansehen und `/blazeutils dump` schicken. Wichtig: Kampf-Panels erscheinen nur mit aktiver Blaze-Quest; und seit dem Umbau sind alle Panels standardmäßig aus (Assistent bzw. Einstellungen › HUD).
 _(Claude Code trägt hier ein, was beim echten Build nicht ging oder später zu klären ist.)_
 
