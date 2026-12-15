@@ -1059,6 +1059,11 @@ public final class HudRenderer {
 		g.pose().translate(at[0], at[1]);
 		g.pose().scale(s, s);
 		Ui.text(g, font, "Session", 0, 0, 1, Theme.TEXT_3, Ui.shadow);
+		// F3: Mayor-Badge, wenn ein Slayer-XP-Bonus eingestellt ist
+		if (cfg.feature("F3") && cfg.slayerXpMultiplier > 1.0) {
+			String badge = "XP ×" + String.format(java.util.Locale.GERMANY, "%.2f", cfg.slayerXpMultiplier).replaceAll("0+$", "").replaceAll(",$", "");
+			Ui.text(g, font, badge, font.width("Session  "), 0, 1, Theme.GOOD, Ui.shadow);
+		}
 		long nowMs = BlazeUtils.now();
 		boolean afk = cfg.feature("C20") && se.paused(nowMs);
 		Ui.textRight(g, font, (afk ? "PAUSE  " : "") + Fmt.timeShort(se.activeMs(nowMs)), w, 0, 1, afk ? Theme.WARN : Theme.TEXT_3);

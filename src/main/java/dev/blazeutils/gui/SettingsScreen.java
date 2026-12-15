@@ -328,7 +328,8 @@ public class SettingsScreen extends Screen {
 			"Müdigkeits-Hinweis, wenn deine letzten Kills deutlich langsamer werden (Statistik › Runs)",
 			"Poison-Erinnerung 3 s vor Ablauf (Kampf › Boss-Panel, Standard aus)",
 			"Ausrüstungs-Regeln „Name | Lore“ in der Checkliste (Spawn › Mehr Vorbereitung)",
-			"Tier-Guide: Ablauf, Gefahren, Vorbereitung, typische Fehler je Tier (Extras)");
+			"Tier-Guide: Ablauf, Gefahren, Vorbereitung, typische Fehler je Tier (Extras)",
+			"Mayor-Badge „XP ×1,25“ im Session-Panel (Statistik › Splits & Session)");
 
 	private static final java.util.Map<Item, Integer> SWATCH = new java.util.IdentityHashMap<>();
 	/** D13: Textzeilen mit eigener Farbe (Seltenheit). */
@@ -959,6 +960,7 @@ public class SettingsScreen extends Screen {
 					String err = dev.blazeutils.config.Exporter.importLatest();
 					BlazeUtils.flash(err.isEmpty() ? "Sicherung eingespielt" : err, 5_000);
 				}));
+				l.add(feature("F3", "Mayor-Badge", "Kleines „XP ×1,25“ oben im Session-Panel, wenn unten ein Slayer-XP-Bonus eingestellt ist"));
 				l.add(cycle("Slayer-XP-Bonus (Mayor)", "Für XP pro Stunde: ×1 / ×1,25 (Slayer XP Buff) / ×1,5 (Work Smarter)",
 						() -> "×" + String.format(Locale.GERMANY, "%.2f", cfg.slayerXpMultiplier),
 						() -> cfg.slayerXpMultiplier = cfg.slayerXpMultiplier < 1.2 ? 1.25 : cfg.slayerXpMultiplier < 1.4 ? 1.5 : 1.0));
