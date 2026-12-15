@@ -74,7 +74,22 @@ public final class ConfigManager {
 			BlazeConfig.panelsOff(cfg);
 			cfg.setupDone = false; // Assistent einmal zeigen, damit man die Anzeigen auswählt
 		}
+		if (cfg.schemaVersion < 3 && cfg.hud != null) {
+			// 3: alte Standardpositionen, die mit der gewachsenen Session-Anzeige überlappten – nur wenn nie verschoben
+			moveIfDefault(cfg, "invworth", BlazeConfig.Anchor.CENTER_RIGHT, -6, 40);
+			moveIfDefault(cfg, "perf", BlazeConfig.Anchor.TOP_LEFT, 6, 60);
+		}
 		cfg.schemaVersion = BlazeConfig.CURRENT_SCHEMA;
+	}
+
+	/** Element auf die aktuelle Standardposition setzen, wenn es noch auf der alten steht. */
+	static void moveIfDefault(BlazeConfig cfg, String name, BlazeConfig.Anchor anchor, int dx, int dy) {
+		BlazeConfig.HudPos p = cfg.hud.get(name);
+		BlazeConfig.HudPos def = BlazeConfig.defaults().hud.get(name);
+		if (p == null || def == null || p.anchor != anchor || p.dx != dx || p.dy != dy) return;
+		p.anchor = def.anchor;
+		p.dx = def.dx;
+		p.dy = def.dy;
 	}
 
 	public static <T> T read(Path file, Class<T> type) {

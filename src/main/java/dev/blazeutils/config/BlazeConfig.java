@@ -10,7 +10,7 @@ import java.util.Map;
  * Bei Änderungen am Aufbau {@link #schemaVersion} erhöhen und in {@link ConfigManager#migrate} nachziehen (A11).
  */
 public final class BlazeConfig {
-	public static final int CURRENT_SCHEMA = 2;
+	public static final int CURRENT_SCHEMA = 3;
 
 	public int schemaVersion = CURRENT_SCHEMA;
 
@@ -230,7 +230,7 @@ public final class BlazeConfig {
 		c.features.put("K3", true);   // Beste Verkaufsart im Tooltip
 		c.features.put("K6", true);   // Questkosten mit Mayor-Rabatt (Schalter im Menü)
 		c.features.put("K10", true);  // Mob-Coins in der Session-Anzeige
-		c.hud.put("invworth", new HudPos(Anchor.CENTER_RIGHT, -6, 40, 1.0f));
+		c.hud.put("invworth", new HudPos(Anchor.CENTER_RIGHT, -6, -40, 1.0f));
 		c.hud.put("target", new HudPos(Anchor.CENTER, 100, 0, 1.0f));
 		c.hud.put("pace", new HudPos(Anchor.TOP_CENTER, 0, 92, 1.0f));
 		panelsOff(c);
