@@ -53,6 +53,7 @@ Neue Logik immer zuerst in `core/` mit Test, dann anbinden, dann Schalter im GUI
 | `docs/REFERENZ-MODS.md` | Andere Mods als Nachschlagewerk: wo welches Problem schon gelöst ist, bestätigte 26.2-APIs, Lizenzen |
 
 ## Über den Nutzer
+- **Nach jedem Update den Download-Link nennen** (Nutzerwunsch): https://github.com/Veloo02/BlazeUtils/raw/main/download/blazeutils-0.1.0.jar – Jar vorher nach `download/` kopieren und pushen.
 - Azubi Fachinformatiker für Systemintegration, spielt Hypixel SkyBlock auf **Minecraft Java 26.2**.
 - Kommunikation auf **Deutsch**, kurz und praktisch.
 - Er testet im Spiel und liefert Dumps (`/blazeutils dump`) – bei Unklarheiten ihn fragen statt raten.
