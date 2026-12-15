@@ -1051,7 +1051,8 @@ public final class HudRenderer {
 				? rng.valuePerHour(BlazeUtils.PRICES.price(rng.item()).orElse(Double.NaN), se.killsPerHour(), 0) : -1;
 		if (previewAll && cfg.feature("K16") && rngPerHour < 0) rngPerHour = 410_000;
 		boolean rngValue = rngPerHour > 0;
-		int lh = 10, w = 120, h = lh * (7 + (cfg.sessionGoal > 0 || previewAll ? 2 : 0) + (lvl ? 1 : 0) + (coins ? 1 : 0) + (rngRow ? 1 : 0) + (rngValue ? 1 : 0)) + 6;
+		boolean profitRows = cfg.feature("D2") && (BlazeUtils.PRICES.known() > 0 || previewAll);
+		int lh = 10, w = 120, h = lh * (7 + (profitRows ? 1 : 0) + (cfg.sessionGoal > 0 || previewAll ? 2 : 0) + (lvl ? 1 : 0) + (coins ? 1 : 0) + (rngRow ? 1 : 0) + (rngValue ? 1 : 0)) + 6;
 		int[] at = place(p, Math.round(w * s), Math.round(h * s));
 		BOUNDS.put("session", new int[]{at[0], at[1], at[0] + Math.round(w * s), at[1] + Math.round(h * s)});
 		background(g, cfg, at[0], at[1], Math.round(w * s), Math.round(h * s));
@@ -1080,9 +1081,13 @@ public final class HudRenderer {
 		row(g, font, "pro Stunde", (arrow.isEmpty() ? "" : arrow + " ") + String.format(java.util.Locale.ROOT, "%.1f", se.killsPerHour()), w, y += lh);
 		row(g, font, "Ø Kill", Fmt.timeShort(se.averageKillMs()), w, y += lh);
 		row(g, font, "Slayer-XP/h", Fmt.shortNumber(se.xpPerHour(cfg.slayerXpMultiplier), cfg.germanNumbers), w, y += lh);
-		if (cfg.feature("D2") && BlazeUtils.PRICES.known() > 0) {
-			double perHour = se.activeMs() > 0 ? BlazeUtils.sessionProfit * 3_600_000.0 / se.activeMs() : 0;
-			row(g, font, "Profit/h", Fmt.shortNumber(perHour, cfg.germanNumbers), w, y += lh);
+		if (profitRows) {
+			// D2: Profit + Profit/h, alle 15 s mit aktuellen Preisen (Sell Offer / Lowest BIN) neu bewertet
+			double profit = previewAll && BlazeUtils.sessionProfit == 0 ? 6_400_000 : BlazeUtils.sessionProfit;
+			double perHour = previewAll && BlazeUtils.sessionProfit == 0 ? 12_800_000
+					: dev.blazeutils.core.loot.SessionProfit.perHour(BlazeUtils.sessionProfit, se.activeMs());
+			row(g, font, "Profit", Fmt.shortNumber(profit, cfg.germanNumbers), w, y += lh);
+			row(g, font, "Profit/h", Double.isNaN(perHour) ? "–" : Fmt.shortNumber(perHour, cfg.germanNumbers), w, y += lh);
 		}
 		if (coins) row(g, font, "Mob-Coins", Fmt.shortNumber(mobCoins, cfg.germanNumbers), w, y += lh); // K10
 		// D4: RNG-Meter „RNG Duplex I   62 % ~38“
