@@ -362,6 +362,8 @@ public final class BlazeUtils {
 			double avgWrong = run.tier() == null ? Double.NaN : records.meanWrongHits(run.tier().name(), 20);
 			boolean pb = records.add(run, config.ignoreLagRunsForPb);
 			if (!Double.isNaN(profit) && !records.history.isEmpty()) records.history.get(records.history.size() - 1).profit = profit;
+			// E16: Ausrüstung beim Ende merken (nur Namen)
+			if (config.feature("E16") && !records.history.isEmpty()) records.history.get(records.history.size() - 1).gear = gearNow();
 			if (run.outcome() == Run.Outcome.FAILED && run.deaths() == 0 && pendingTimerLeft >= 0 && pendingTimerLeft <= 3 && !records.history.isEmpty()) {
 				records.history.get(records.history.size() - 1).reason = "Zeitlimit";
 			}
@@ -1075,5 +1077,19 @@ public final class BlazeUtils {
 		if (config == null || !config.feature("H10")) return;
 		boolean spawning = TRACKER.current() != null && TRACKER.state() == SlayerTracker.State.SPAWNING;
 		if (WRONG_MOBS.onActionBar(cleaned, spawning)) flash("Diese Mobs zählen nicht für deine Blaze-Quest", 4_000);
+	}
+
+	/** E16: Namen der aktuellen Ausrüstung + aktives Pet (leer = unbekannt). */
+	static java.util.List<String> gearNow() {
+		var mc = net.minecraft.client.Minecraft.getInstance();
+		if (mc == null || mc.player == null) return null;
+		java.util.function.Function<net.minecraft.world.entity.EquipmentSlot, String> n = slot -> {
+			var st = mc.player.getItemBySlot(slot);
+			return st == null || st.isEmpty() ? "" : dev.blazeutils.core.text.Text.clean(st.getHoverName().getString());
+		};
+		return dev.blazeutils.core.prep.GearSnapshot.of(n.apply(net.minecraft.world.entity.EquipmentSlot.MAINHAND),
+				n.apply(net.minecraft.world.entity.EquipmentSlot.HEAD), n.apply(net.minecraft.world.entity.EquipmentSlot.CHEST),
+				n.apply(net.minecraft.world.entity.EquipmentSlot.LEGS), n.apply(net.minecraft.world.entity.EquipmentSlot.FEET),
+				PETS.known() ? PETS.active() : "");
 	}
 }

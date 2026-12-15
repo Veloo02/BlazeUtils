@@ -170,6 +170,8 @@ public final class BlazeConfig {
 		c.features.put("K13", true);  // Profit-Verlauf
 		c.features.put("B29", true);  // Aura-Schaden
 		c.features.put("B9", true);   // Poison-Timer am Boss
+		c.features.put("E16", true);  // Ausrüstungs-Snapshot
+		c.features.put("H3", true);   // Gebiets-Vergleich
 		c.features.put("K15", true);  // Verkaufsplan
 		c.features.put("B38", true);  // Zeitlimit-Warnung
 		c.features.put("E7", true);   // Dolch-Stufen

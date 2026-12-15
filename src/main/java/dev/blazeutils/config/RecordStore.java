@@ -88,6 +88,10 @@ public final class RecordStore {
 		public int[] dpsMarks;
 		/** C22: Setup-Tag zum Zeitpunkt des Runs. */
 		public String tag = "";
+		/** H3: Gebiet der Spawnphase. */
+		public String area = "";
+		/** E16: Ausrüstung beim Ende (Hand, Helm, Brust, Hose, Schuhe, Pet), null bei alten Runs. */
+		public List<String> gear;
 	}
 
 	/** K4: lokaler Preisverlauf, K5: Preis-Alarme. */
@@ -102,11 +106,17 @@ public final class RecordStore {
 
 	/** Schlanke Sicht für Auswertungen in core/ (D8, C22, H7, L12). */
 	public List<dev.blazeutils.core.stats.RunFacts> facts() {
+		return facts(false);
+	}
+
+	/** @param gearAsTag E16: statt des Setup-Tags die Ausrüstungs-Signatur als Tag verwenden */
+	public List<dev.blazeutils.core.stats.RunFacts> facts(boolean gearAsTag) {
 		List<dev.blazeutils.core.stats.RunFacts> out = new ArrayList<>(history.size());
 		for (RunEntry e : history) {
 			boolean has = e.segmentEnds != null && e.segmentEnds.length > 0;
+			String tag = gearAsTag ? dev.blazeutils.core.prep.GearSnapshot.signature(e.gear) : e.tag;
 			out.add(new dev.blazeutils.core.stats.RunFacts(e.dateMillis, e.tier, "KILLED".equals(e.outcome),
-					has ? e.segmentEnds[0] : -1, has && "KILLED".equals(e.outcome) ? e.segmentEnds[e.segmentEnds.length - 1] : -1, e.drops, e.tag));
+					has ? e.segmentEnds[0] : -1, has && "KILLED".equals(e.outcome) ? e.segmentEnds[e.segmentEnds.length - 1] : -1, e.drops, tag));
 		}
 		return out;
 	}
@@ -144,6 +154,7 @@ public final class RecordStore {
 		e.reason = run.endReason() == null ? "" : run.endReason();
 		e.deaths = run.deaths();
 		e.tag = currentTag == null ? "" : currentTag;
+		e.area = run.area == null ? "" : run.area;
 		if (run.outcome() == Run.Outcome.FAILED && run.deaths() > 0) e.reason = "Tod";
 		for (Run.Drop d : run.drops()) e.drops.add(d.amount() + "x " + d.item());
 		history.add(e);

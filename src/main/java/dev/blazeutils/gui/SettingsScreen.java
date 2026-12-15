@@ -741,6 +741,19 @@ public class SettingsScreen extends Screen {
 				l.add(feature("H14", "Spawn-Kompaktbalken", "Statt Panel nur ein dünner Balken über der Hotbar"));
 				l.add(feature("H11", "Kill-Combo", "Aktuelle Kill-Combo aus dem Chat im Spawn-Panel"));
 				l.add(feature("H7", "Spawn-Tempo-Trend", "Mini-Balken: Combat-XP pro Minute der letzten 5 Spawnphasen, Pfeil = schneller/langsamer"));
+				l.add(feature("H3", "Gebiets-Vergleich", "Ø Spawnzeit je Gebiet (Smoldering Tomb, Stronghold, Wasteland …) aus deinen Runs, ab 3 Runs pro Gebiet"));
+				if (cfg.feature("H3")) {
+					java.util.List<java.util.Map.Entry<String, Long>> sp = new java.util.ArrayList<>();
+					for (var e : BlazeUtils.records().history) {
+						if (e.area == null || e.segmentEnds == null || e.segmentEnds.length == 0) continue;
+						sp.add(java.util.Map.entry(e.area, e.segmentEnds[0]));
+					}
+					var rows = dev.blazeutils.core.stats.AreaCompare.rows(sp);
+					if (rows.isEmpty()) l.add(text("Noch zu wenig Runs mit Gebiet (ab 3 je Gebiet)."));
+					for (var r : rows) l.add(text(r.area() + ":  Ø Spawn " + Fmt.time(r.avgSpawnMs()) + "  (" + r.runs() + " Runs)"));
+					String sum = dev.blazeutils.core.stats.AreaCompare.summary(rows);
+					if (!sum.isEmpty()) l.add(text("→ " + sum));
+				}
 				l.add(feature("H4", "„Miniboss möglich“", "Ab T3: Hinweis, sobald seit dem letzten Miniboss 19 % Fortschritt dazukamen (Wiki-Regel)"));
 				l.add(feature("B13", "Boss-Kompaktzeile", "Alles in einer Zeile: „T4 · P2/3 · 61.2M · AURIC 5 · ⌛2:41“ – z. B. statt des Boss-Panels"));
 				l.add(feature("B4", "Dämonen-Panel", "Quazii und Typhoeus mit HP und Attunement bzw. IMMUN"));
@@ -1011,6 +1024,7 @@ public class SettingsScreen extends Screen {
 						l.add(text(dev.blazeutils.core.prep.DaggerTiers.describe(line, dt == null ? 0 : dt.getOrDefault(line.name(), 0))));
 					}
 				}
+				l.add(feature("E16", "Ausrüstungs-Snapshot", "Beim Kill Waffe, Rüstung und Pet am Run merken → Runs-Seite: Vergleich nach Ausrüstung (Filter T1–T5)"));
 				// E8: Pet-Erinnerung
 				l.add(feature("E8", "Pet-Erinnerung", "Beim Quest-Start Hinweis, wenn nicht dein Wunsch-Pet aktiv ist (erkannt an „You summoned your …“ / Autopet im Chat)"));
 				if (cfg.feature("E8")) {
@@ -1333,6 +1347,10 @@ public class SettingsScreen extends Screen {
 					final long key = e.dateMillis;
 					l.add(new Item(Kind.BUTTON, "T" + tn + "   " + res + "   ·   " + when, desc, null, null,
 							() -> expandedRun = expandedRun == key ? -1 : key, () -> expandedRun == key ? "▾" : "▸"));
+					if (expandedRun == key && e.gear != null) {
+						String gd = dev.blazeutils.core.prep.GearSnapshot.describe(e.gear);
+						if (!gd.isEmpty()) l.add(text("      " + gd)); // E16
+					}
 					if (expandedRun == key && e.timeline != null && !e.timeline.isEmpty()) {
 						// B35: Zeitleiste des Kampfs
 						l.add(text("      " + dev.blazeutils.core.state.FightTimeline.decode(e.timeline).summary(Fmt::timeShort)));
@@ -1369,6 +1387,13 @@ public class SettingsScreen extends Screen {
 					if (tagRows.size() >= 2) {
 						l.add(header("Setups T" + runTierFilter + " (Ø Kill-Zeit)"));
 						for (var r : tagRows) l.add(text(r.tag() + ":  " + Fmt.time(r.meanMs()) + "  (" + Fmt.delta(r.deltaMs()) + " zum Ø, " + r.runs() + " Runs)"));
+					}
+					// E16: dasselbe automatisch nach Ausrüstung (Brustpanzer · Pet)
+					var gearRows = cfg.feature("E16") ? dev.blazeutils.core.stats.TagStats.of(BlazeUtils.records().facts(true), tn) : List.<dev.blazeutils.core.stats.TagStats.Row>of();
+					if (gearRows.size() >= 2) {
+						l.add(header("Ausrüstung T" + runTierFilter + " (Ø Kill-Zeit)"));
+						for (var r : gearRows) l.add(text((r.tag().equals("ohne Tag") ? "unbekannt" : r.tag()) + ":  " + Fmt.time(r.meanMs())
+								+ "  (" + Fmt.delta(r.deltaMs()) + " zum Ø, " + r.runs() + " Runs)"));
 					}
 					List<dev.blazeutils.core.stats.TopRuns.Entry> entries = new java.util.ArrayList<>();
 					for (var e : hist) {

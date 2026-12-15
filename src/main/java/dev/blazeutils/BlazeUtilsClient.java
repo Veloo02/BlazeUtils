@@ -193,6 +193,7 @@ public class BlazeUtilsClient implements ClientModInitializer {
 						BlazeUtils.SPAWN_ETA.add(now, info.xpCurrent(), info.xpMax());
 						BlazeUtils.MOBS.observe(info.xpCurrent()); // H2
 						BlazeUtils.WRONG_MOBS.onProgress(info.xpCurrent()); // H10
+						if (BlazeUtils.TRACKER.current() != null && info.area().isPresent() && SidebarParser.isBlazeArea(info.area().get())) BlazeUtils.TRACKER.current().area = info.area().get(); // H3
 						BlazeUtils.spawnXpMax = info.xpMax();
 						var cur = BlazeUtils.TRACKER.current();
 						if (cur != null) BlazeUtils.SPAWN_SPLITS.onProgress(now - cur.questStart, info.progress()); // H12/H4

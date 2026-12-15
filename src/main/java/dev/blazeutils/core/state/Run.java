@@ -19,6 +19,8 @@ public final class Run {
 	public final long questStart;
 	/** Run begann nicht mit „SLAYER QUEST STARTED!“ (z. B. Mod mitten in der Quest geladen) → keine PB. */
 	public final boolean partial;
+	/** H3: Gebiet der Spawnphase (Sidebar ⏣ …), leer = unbekannt. */
+	public String area = "";
 	Tier tier;
 	boolean blazeConfirmed;
 	long spawnAt = -1;
