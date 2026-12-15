@@ -1183,7 +1183,7 @@ public class SettingsScreen extends Screen {
 							BlazeUtils.flash("Layout „" + cfg.layout + "“ – Feinschliff im HUD-Editor", 2_500);
 						}));
 				l.add(header("Profil"));
-				l.add(cycle("Profil laden", "Standard · Minimal (nur Attunement/Phase) · Alles · Carry · Streamer (große Splits). Fire Pillar bleibt, wie er ist",
+				l.add(cycle("Profil laden", "Standard · Minimal (nur Attunement/Phase) · Alles (ohne Kompakt-Doppel und Discord) · Carry · Streamer (große Splits). Fire Pillar bleibt, wie er ist",
 						() -> cfg.profile, () -> {
 							var all = dev.blazeutils.config.Profiles.BUILT_IN;
 							int i = all.indexOf(cfg.profile);
