@@ -878,6 +878,23 @@ public final class HudRenderer {
 		}
 	}
 
+	/**
+	 * B40: welches Attunement gerade zählt – das des Bosses; in der Dämonenphase das des angeschauten Dämons (B19),
+	 * sonst das des einzigen angreifbaren Dämons. null = nichts Sinnvolles.
+	 */
+	private static Attunement markAttunement() {
+		var scan = BlazeUtils.SCAN;
+		if (scan.attunement != null && scan.attunement.isShield()) return scan.attunement;
+		if (!scan.demonsVisible) return null;
+		var t = dev.blazeutils.mc.TargetReader.attunement;
+		if (dev.blazeutils.mc.TargetReader.visible() && t != null && t.isShield()) return t;
+		Attunement q = scan.quaziiHp != 0 ? scan.quaziiAttunement : null, ty = scan.typhoeusHp != 0 ? scan.typhoeusAttunement : null;
+		boolean qs = q != null && q.isShield(), ts = ty != null && ty.isShield();
+		if (qs && !ts) return q;
+		if (ts && !qs) return ty;
+		return null;
+	}
+
 	/** B40: „ (Slot 3)“, wenn der passende Dolch in der Hotbar liegt. */
 	private static String slotHint(BlazeConfig cfg, Attunement a) {
 		if (!cfg.feature("B40")) return "";
@@ -890,8 +907,8 @@ public final class HudRenderer {
 	 * Nur Anzeige; gewechselt wird vom Spieler.
 	 */
 	private static void hotbarMark(GuiGraphicsExtractor g, Minecraft mc) {
-		Attunement a = BlazeUtils.SCAN.attunement;
-		if (a == null || !a.isShield() || BlazeUtils.TRACKER.state() != SlayerTracker.State.BOSS || mc.gui.hud.isHidden()) return;
+		Attunement a = markAttunement();
+		if (a == null || BlazeUtils.TRACKER.state() != SlayerTracker.State.BOSS || mc.gui.hud.isHidden()) return;
 		int slot = DaggerLine.slotFor(HeldItem.hotbar(), a);
 		if (slot < 0 || slot == HeldItem.selectedSlot()) return;
 		int w = mc.getWindow().getGuiScaledWidth(), h = mc.getWindow().getGuiScaledHeight();
