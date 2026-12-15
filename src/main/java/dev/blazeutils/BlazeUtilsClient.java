@@ -168,6 +168,11 @@ public class BlazeUtilsClient implements ClientModInitializer {
 					if (!skyBlockGreeted) {
 						skyBlockGreeted = true;
 						if (BlazeUtils.config().greetOnSkyBlock) Messages.info("BlazeUtils aktiv: SkyBlock erkannt. Anzeigen erscheinen, sobald eine Blaze-Quest läuft (Menü: Taste I).");
+						if (BlazeUtils.config().seenChanges < dev.blazeutils.gui.SettingsScreen.CHANGES_ID) {
+							BlazeUtils.config().seenChanges = dev.blazeutils.gui.SettingsScreen.CHANGES_ID;
+							Messages.info("BlazeUtils wurde aktualisiert – " + dev.blazeutils.gui.SettingsScreen.CHANGES.size()
+									+ " Neuerungen: Taste I › Einstellungen › Regeln & Hilfe › „Was ist neu“.");
+						}
 					}
 					int parsesBefore = SIDEBAR.parses();
 					SidebarParser.SidebarInfo info = SIDEBAR.get(lines);

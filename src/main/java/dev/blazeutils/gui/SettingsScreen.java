@@ -281,8 +281,10 @@ public class SettingsScreen extends Screen {
 					}
 					default -> {
 						List<Item> h = legacy(OLD_HELP);
+						l.add(header("Was ist neu (" + CHANGES.size() + " Punkte)"));
+						for (String c : CHANGES) l.add(text("• " + c));
 						for (String s : new String[]{"Hilfe", "Was der Mod darf", "Andere Mods", "Warum ist das erlaubt?"}) l.addAll(section(h, s));
-						return folds(l, key, "Warum ist das erlaubt?");
+						return folds(l, key, "Was ist neu", "Warum ist das erlaubt?");
 					}
 				}
 			}
@@ -300,6 +302,23 @@ public class SettingsScreen extends Screen {
 	}
 
 	/** Farbfeld rechts neben einer Zeile (Farb-Einstellungen). */
+	/** Neuigkeiten mit Fundort (Einstellungen › Regeln & Hilfe). Bei neuen Punkten {@link #CHANGES_ID} erhöhen. */
+	public static final int CHANGES_ID = 2;
+	public static final List<String> CHANGES = List.of(
+			"Farben: alle HUD-Farben frei per Farbwähler, Farb-Vorlagen (Einstellungen › HUD › Farben)",
+			"Töne: je Ereignis Ton, Tonhöhe, Lautstärke + lustige Vorlagen (Einstellungen › Töne)",
+			"Poison-Timer „ᛤ 14s“ im Boss-Panel (Kampf)",
+			"Ziel-Anzeige: Name, HP, Attunement des Mobs unter dem Fadenkreuz (HUD-Element)",
+			"Zeitlimit-Warnung mit nötigen DPS, PB-Tempo (HUD-Element), Boss-HP auch in Prozent (Kampf)",
+			"Hotbar-Rahmen um den passenden Dolch, auch in der Dämonenphase (Kampf)",
+			"RNG-Meter: Fortschritt + Bosse bis Garantie, Planer, RNG-Wert/h (Statistik › Profit)",
+			"Verkaufsplan, beste Verkaufsart im Tooltip, Inventarwert, Preis-Watchlist, Profit-Meilensteine (Statistik › Profit)",
+			"Mob-Coins und Aatrox-Rabatt in der Session (Statistik › Profit)",
+			"Dolch-Stufen, Pet-Erinnerung, Merkzettel beim Quest-Start, Falsche-Mobs-Hinweis (Spawn › Mehr Vorbereitung)",
+			"Gebiets-Vergleich der Spawnzeiten (Spawn), Vergleich nach Ausrüstung (Statistik › Runs, Tier wählen)",
+			"Seltenheitsfarben in Drop-Listen, Drop-Screenshot (Standard aus)",
+			"Simulation zählt nicht mehr für Bestzeiten und Statistik");
+
 	private static final java.util.Map<Item, Integer> SWATCH = new java.util.IdentityHashMap<>();
 	/** D13: Textzeilen mit eigener Farbe (Seltenheit). */
 	private static final java.util.Map<Item, Integer> TEXT_COLOR = new java.util.IdentityHashMap<>();
