@@ -145,3 +145,6 @@ Beim Session-Ende (manuell oder nach Pause) eine schöne Zusammenfassung im Chat
 
 ### C32 · Session-Vergleich 🟢 P3
 - Aktuelle Session neben letzter und bester Session: Bosse/h, Ø Kill, Profit/h, falsche Treffer.
+
+### C33 · Kill-Zeit-Verteilung 🟢 P3 (neu)
+- Statistik › Runs, Tier wählen: Balken je Zeitklasse (Breite automatisch 2 s … 5 min, höchstens 8 Balken), Median, 90-%-Wert und „letzter Kill schneller als N % deiner Kills“. Ab 5 Kills.

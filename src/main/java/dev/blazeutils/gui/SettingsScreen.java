@@ -303,7 +303,7 @@ public class SettingsScreen extends Screen {
 
 	/** Farbfeld rechts neben einer Zeile (Farb-Einstellungen). */
 	/** Neuigkeiten mit Fundort (Einstellungen › Regeln & Hilfe). Bei neuen Punkten {@link #CHANGES_ID} erhöhen. */
-	public static final int CHANGES_ID = 2;
+	public static final int CHANGES_ID = 3;
 	public static final List<String> CHANGES = List.of(
 			"Farben: alle HUD-Farben frei per Farbwähler, Farb-Vorlagen (Einstellungen › HUD › Farben)",
 			"Töne: je Ereignis Ton, Tonhöhe, Lautstärke + lustige Vorlagen (Einstellungen › Töne)",
@@ -317,7 +317,10 @@ public class SettingsScreen extends Screen {
 			"Dolch-Stufen, Pet-Erinnerung, Merkzettel beim Quest-Start, Falsche-Mobs-Hinweis (Spawn › Mehr Vorbereitung)",
 			"Gebiets-Vergleich der Spawnzeiten (Spawn), Vergleich nach Ausrüstung (Statistik › Runs, Tier wählen)",
 			"Seltenheitsfarben in Drop-Listen, Drop-Screenshot (Standard aus)",
-			"Simulation zählt nicht mehr für Bestzeiten und Statistik");
+			"Simulation zählt nicht mehr für Bestzeiten und Statistik",
+			"Dämonen-Countdown „Dämonen bei 100M (4s)“ im Boss-Panel (Kampf)",
+			"Kill-Zeit-Verteilung mit Median und 90-%-Wert (Statistik › Runs, Tier wählen)",
+			"RNG-Meter: geschätzte Spielzeit bis zur Garantie (Statistik › Profit)");
 
 	private static final java.util.Map<Item, Integer> SWATCH = new java.util.IdentityHashMap<>();
 	/** D13: Textzeilen mit eigener Farbe (Seltenheit). */
@@ -780,6 +783,7 @@ public class SettingsScreen extends Screen {
 				l.add(feature("B13", "Boss-Kompaktzeile", "Alles in einer Zeile: „T4 · P2/3 · 61.2M · AURIC 5 · ⌛2:41“ – z. B. statt des Boss-Panels"));
 				l.add(feature("B4", "Dämonen-Panel", "Quazii und Typhoeus mit HP und Attunement bzw. IMMUN"));
 				l.add(feature("B40", "Hotbar-Markierung", "Rahmen in Attunement-Farbe um den Hotbar-Slot mit dem passenden Dolch (nur wenn er nicht schon in der Hand ist)"));
+				l.add(feature("B41", "Dämonen-Countdown", "Boss-Panel: „Dämonen bei 100M (4s)“ – Sekunden bis zur nächsten Dämonenphase bei deinen aktuellen DPS"));
 				l.add(feature("B2", "Dolch-Hinweis", "Zeigt unter dem Attunement, ob der Dolch in deiner Hand passt"));
 				l.add(feature("B6", "Fire-Pillar-Countdown", "Sekunden und Treffer der Säule (standardmäßig aus)"));
 				l.add(feature("B22", "Säulen-Trefferbalken", "8 Striche unter dem Säulen-Countdown, je Treffer einer weniger"));
@@ -814,6 +818,7 @@ public class SettingsScreen extends Screen {
 						() -> cfg.bossHpMode = (cfg.bossHpMode + 1) % 3));
 				l.add(feature("B29", "Aura-Schaden", "„Aura 575/s“ im Boss-Panel: True Damage der Immolate-Aura in dieser Phase (Wiki-Werte)"));
 				l.add(feature("C30", "DPS-Verlauf", "Runs-Seite → Run aufklappen: DPS über den Kampf als Balkenzeile, │ = Phasengrenze"));
+				l.add(feature("C33", "Kill-Zeit-Verteilung", "Runs-Seite → Tier wählen: Balken je Zeitklasse, Median, 90-%-Wert und wie gut dein letzter Kill war"));
 				l.add(header("Kampf-Helfer"));
 				l.add(feature("B16", "Attunement-Ring", "Vier Kästchen unter dem Attunement: aktuelles groß, nächstes umrandet"));
 				l.add(feature("B18", "Treffer-Feedback", "„−1“ grün bei richtigem Treffer, „✖“ rot bei falschem Attunement (0,3 s)"));
@@ -1235,7 +1240,8 @@ public class SettingsScreen extends Screen {
 						int left = BlazeUtils.rngBossesLeft();
 						l.add(text("Gespeichert: " + Fmt.shortNumber(rng.stored(), cfg.germanNumbers)
 								+ (target > 0 ? " / " + Fmt.shortNumber(target, cfg.germanNumbers) + String.format(Locale.GERMANY, " (%.0f %%)", rng.progress(0) * 100) : "")
-								+ (left >= 0 ? " · ca. " + left + " Bosse" : "")));
+								+ (left >= 0 ? " · ca. " + left + " Bosse" : "")
+								+ rngHours(left)));
 					} else {
 						l.add(text("Noch keine RNG-Zeile gesehen – kommt nach dem nächsten Kill."));
 					}
@@ -1462,6 +1468,22 @@ public class SettingsScreen extends Screen {
 							var t = top.get(r);
 							String when = java.time.Instant.ofEpochMilli(t.dateMillis()).atZone(java.time.ZoneId.systemDefault()).format(df);
 							l.add(text((r + 1) + ".  " + Fmt.time(t.totalMs()) + "   ·   " + when + (t.lag() ? "   · LAG" : "")));
+						}
+					}
+					// C33: Verteilung der Kill-Zeiten
+					if (cfg.feature("C33")) {
+						long[] ks = new long[entries.size()];
+						for (int k = 0; k < ks.length; k++) ks[k] = entries.get(k).totalMs();
+						var buckets = dev.blazeutils.core.stats.KillHistogram.of(ks);
+						if (!buckets.isEmpty()) {
+							l.add(header("Kill-Zeiten T" + runTierFilter + " (" + ks.length + " Kills)"));
+							for (var b : buckets)
+								l.add(text(Fmt.timeShort(b.fromMs()) + "–" + Fmt.timeShort(b.toMs()) + "   " + (b.bar().isEmpty() ? "·" : b.bar()) + "  " + b.count()));
+							long last = ks[ks.length - 1];
+							int pct = dev.blazeutils.core.stats.KillHistogram.fasterThanPercent(ks, last);
+							l.add(text("Median " + Fmt.time(dev.blazeutils.core.stats.KillHistogram.percentile(ks, 0.5))
+									+ "  ·  90 % unter " + Fmt.time(dev.blazeutils.core.stats.KillHistogram.percentile(ks, 0.9))
+									+ (pct >= 0 ? "  ·  letzter Kill " + Fmt.time(last) + " schneller als " + pct + " %" : "")));
 						}
 					}
 				} else {
@@ -1720,6 +1742,15 @@ public class SettingsScreen extends Screen {
 		if (ev > 0) {
 			l.add(text("Erwartungswert seltene Drops pro T4-Boss: " + Fmt.shortNumber(ev, cfg.germanNumbers) + " (Chance × aktueller Preis)"));
 		}
+	}
+
+	/** D4: Spielzeit bis zur RNG-Garantie bei deinem Session-Tempo (ab 3 Kills). */
+	private static String rngHours(int bossesLeft) {
+		var se = BlazeUtils.SESSION;
+		if (bossesLeft <= 0 || se.kills() < 3) return "";
+		double h = dev.blazeutils.core.stats.Stats.hoursUntil(bossesLeft, se.killsPerHour());
+		if (Double.isInfinite(h)) return "";
+		return h < 1 ? " · ≈ " + Math.max(1, Math.round(h * 60)) + " min" : String.format(Locale.GERMANY, " · ≈ %.1f h", h);
 	}
 
 	/** D13: Zeile in Seltenheitsfarbe des Items (Schalter D13). */

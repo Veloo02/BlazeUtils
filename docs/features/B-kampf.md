@@ -168,3 +168,6 @@ Boss/Dämonen in Attunement-Farbe tönen – **nur wenn sichtbar, niemals durch 
 
 ### B40 · Hotbar-Markierung 🟢 P2 (neu)
 - Rahmen in Attunement-Farbe um den Hotbar-Slot, in dem der passende Dolch liegt (nur im eigenen Bosskampf, nur wenn er nicht schon gewählt ist). Der B2-Hinweis nennt zusätzlich „(Slot 3)“. Gewechselt wird vom Spieler.
+
+### B41 · Dämonen-Countdown 🟢 P3 (neu)
+- Boss-Panel: „Dämonen bei 100M (4s)“ – Sekunden bis zur nächsten Dämonen-Schwelle aus Rest-HP und aktuellen DPS (B14). Über 99 s oder ohne DPS wird nichts gezeigt.

@@ -17,13 +17,13 @@ public final class Fmt {
 		return minutes + ":" + two(seconds) + "." + t;
 	}
 
-	/** 178_000 → „2:58“. */
 	/** Kurze Dauer mit zwei Nachkommastellen: 720 → „0,72 s“. */
 	public static String seconds(long ms) {
 		if (ms < 0) return "–";
 		return String.format(java.util.Locale.GERMANY, "%.2f s", ms / 1000.0);
 	}
 
+	/** 178_000 → „2:58“. */
 	public static String timeShort(long ms) {
 		if (ms < 0) return "–";
 		long s = (ms + 500) / 1000;

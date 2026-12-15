@@ -193,6 +193,8 @@ public final class BlazeConfig {
 		c.features.put("B39", true);  // PB-Tempo (Panel standardmäßig aus)
 		c.features.put("B38", true);  // Zeitlimit-Warnung
 		c.features.put("E7", true);   // Dolch-Stufen
+		c.features.put("C33", true);  // Kill-Zeit-Verteilung
+		c.features.put("B41", true);  // Dämonen-Countdown
 		c.features.put("E8", true);   // Pet-Erinnerung (nur mit eingetragenem Wunsch-Pet)
 		c.features.put("H10", true);  // Falsche-Mobs-Hinweis
 		c.features.put("D16", false); // Drop-Screenshot (Standard aus laut FEATURES)

@@ -319,6 +319,10 @@ public final class HudRenderer {
 		long next = tier.nextSplitHp(hp, max);
 		String info = next > 0 ? "Dämonen bei " + Fmt.shortNumber(next, cfg.germanNumbers)
 				: tier.hasFirePits() ? "Fire Pits aktiv" : "letzte Phase";
+		// B41: Sekunden bis zur Dämonen-Schwelle bei aktuellen DPS
+		int demonEta = cfg.feature("B41") && next > 0
+				? dev.blazeutils.core.stats.PhaseEta.seconds(hp, next, previewAll ? 1_400_000 : BlazeUtils.DPS.dps(BlazeUtils.now())) : -1;
+		if (demonEta > 0) info += " (" + demonEta + "s)";
 		// B29: Immolate-Aura (True DMG/s) dieser Phase
 		if (cfg.feature("B29") && !(run != null && run.inDemonPhase())) {
 			int aura = dev.blazeutils.core.model.Aura.dps(tier.number, (double) hp / max);
@@ -329,7 +333,8 @@ public final class HudRenderer {
 		if (previewAll && poisonLeft < 0) poisonLeft = 14;
 		if (cfg.feature("B9") && poisonLeft >= 0) {
 			String pz = "ᛤ " + (poisonLeft > 0 ? poisonLeft + "s" : "läuft");
-			if (font.width(pz + " · " + info) > w) info = next > 0 ? "Dämonen " + Fmt.shortNumber(next, cfg.germanNumbers) : info.split(" · ")[0];
+			if (font.width(pz + " · " + info) > w) info = next > 0
+					? (demonEta > 0 ? "Dämonen in " + demonEta + "s" : "Dämonen " + Fmt.shortNumber(next, cfg.germanNumbers)) : info.split(" · ")[0];
 			int pw = font.width(pz + " · ");
 			int total = pw + font.width(info);
 			float x0 = w / 2f - total / 2f;
