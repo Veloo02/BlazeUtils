@@ -447,7 +447,6 @@ public final class BlazeUtils {
 		}
 	}
 
-	/** Run auswerten und speichern (verzögert nach dem Kill, damit Drops/Level-Zeile mit drin sind). */
 	private static final dev.blazeutils.core.stats.Fatigue FATIGUE = new dev.blazeutils.core.stats.Fatigue();
 
 	/** C35: letzte Kills deutlich langsamer als vorher in dieser Session → einmal dezent melden. */
@@ -460,6 +459,7 @@ public final class BlazeUtils {
 				+ " % langsamer als vorher in dieser Session – kurze Pause?");
 	}
 
+	/** Run auswerten und speichern (verzögert nach dem Kill, damit Drops/Level-Zeile mit drin sind). */
 	private static void finishRun(Run run) {
 		fatigueCheck(run);
 		java.util.List<String> tips = config.feature("M6") ? coachTips(run) : java.util.List.of();
@@ -766,7 +766,7 @@ public final class BlazeUtils {
 					return p.isPresent() ? p.getAsDouble() * tax : Double.NaN;
 				});
 		// K19: Verkaufs-Erinnerung (einmal je Überschreiten)
-		if (config.feature("K19") && SELL_REMINDER.observe(INV_WORTH.total(), config.sellReminderAt)) {
+		if (config.feature("K19") && dev.blazeutils.mc.SidebarReader.onSkyBlock(mc) && SELL_REMINDER.observe(INV_WORTH.total(), config.sellReminderAt)) {
 			Messages.info("Blaze-Loot im Inventar: " + dev.blazeutils.core.text.Fmt.shortNumber(INV_WORTH.total(), config.germanNumbers)
 					+ " – Zeit zum Verkaufen? Verkaufsplan: Menü › Statistik › Profit");
 			dev.blazeutils.mc.Sounds.play("info");
