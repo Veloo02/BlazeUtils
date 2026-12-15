@@ -55,6 +55,8 @@ public class SettingsScreen extends Screen {
 	private static int chanceIdx = 2;
 	/** M3: Tier-Filter im Lexikon (0 = alle). */
 	private static int lexiconTier = 4;
+	/** M4: gewähltes Tier im Tier-Guide. */
+	private static int guideTier = 4;
 	/** Alte Bereichs-Nummern (vor dem Umbau), nur noch intern für die Inhalte. */
 	private static final int OLD_OVERVIEW = 0, OLD_FIGHT = 1, OLD_SPLITS = 2, OLD_CHAT = 3, OLD_DROPS = 4, OLD_PREP = 5, OLD_UI = 6,
 			OLD_PROFIT = 7, OLD_RUNS = 8, OLD_CARRY = 9, OLD_HELP = 10;
@@ -291,8 +293,8 @@ public class SettingsScreen extends Screen {
 			default -> {
 				if (t == 0) {
 					List<Item> h = legacy(OLD_HELP);
-					for (String s : new String[]{"Training", "Mechanik-Lexikon", "Glossar"}) l.addAll(section(h, s));
-					return folds(l, key, "Mechanik-Lexikon", "Glossar");
+					for (String s : new String[]{"Training", "Mechanik-Lexikon", "Tier-Guide", "Glossar"}) l.addAll(section(h, s));
+					return folds(l, key, "Mechanik-Lexikon", "Tier-Guide", "Glossar");
 				}
 				List<Item> c = legacy(OLD_CARRY);
 				c = moreAfter(c, "Carry-Bosse automatisch zählen", "Mehr Carry-Funktionen");
@@ -325,7 +327,8 @@ public class SettingsScreen extends Screen {
 			"Fehler-Trend: falsche Treffer der letzten 20 Kills (Statistik › Runs, Tier wählen)",
 			"Müdigkeits-Hinweis, wenn deine letzten Kills deutlich langsamer werden (Statistik › Runs)",
 			"Poison-Erinnerung 3 s vor Ablauf (Kampf › Boss-Panel, Standard aus)",
-			"Ausrüstungs-Regeln „Name | Lore“ in der Checkliste (Spawn › Mehr Vorbereitung)");
+			"Ausrüstungs-Regeln „Name | Lore“ in der Checkliste (Spawn › Mehr Vorbereitung)",
+			"Tier-Guide: Ablauf, Gefahren, Vorbereitung, typische Fehler je Tier (Extras)");
 
 	private static final java.util.Map<Item, Integer> SWATCH = new java.util.IdentityHashMap<>();
 	/** D13: Textzeilen mit eigener Farbe (Seltenheit). */
@@ -1663,14 +1666,23 @@ public class SettingsScreen extends Screen {
 						() -> lexiconTier = (lexiconTier + 1) % 5));
 				for (var e : dev.blazeutils.core.coach.Lexicon.forTier(lexiconTier)) {
 					l.add(text(e.name() + "  (ab T" + e.minTier() + ")"));
-					for (String line : dev.blazeutils.core.coach.Lexicon.wrap(e.text(), 80)) l.add(text("   " + line));
-					for (String line : dev.blazeutils.core.coach.Lexicon.wrap("Tipp: " + e.tip(), 80)) l.add(text("   " + line));
+					l.add(text("• " + e.text()));
+					l.add(text("• Tipp: " + e.tip()));
 				}
+				// M4: Tier-Guide
+				l.add(header("Tier-Guide"));
+				l.add(cycle("Tier", "Karte für dieses Tier", () -> "T" + guideTier, () -> guideTier = guideTier % 4 + 1));
+				for (var sec : dev.blazeutils.core.coach.TierGuide.of(guideTier)) {
+					l.add(text(sec.title()));
+					for (String line : sec.lines()) l.add(text("• " + line));
+				}
+				Tier gt = Tier.fromNumber(guideTier).orElse(Tier.IV);
+				var rec = BlazeUtils.records().forTier(gt);
+				if (rec.pbTotal() > 0) l.add(text("Deine PB auf T" + guideTier + ": " + Fmt.time(rec.pbTotal())));
 				// M8: Glossar
 				l.add(header("Glossar"));
 				for (String[] gl : dev.blazeutils.core.coach.Lexicon.GLOSSARY) {
-					var lines = dev.blazeutils.core.coach.Lexicon.wrap(gl[0] + ": " + gl[1], 80);
-					for (int i = 0; i < lines.size(); i++) l.add(text((i == 0 ? "" : "   ") + lines.get(i)));
+					l.add(text(gl[0] + ": " + gl[1]));
 				}
 				l.add(button("Erstkontakt-Tipps zurücksetzen", "Zeigt die einmaligen Tipps (M5) beim nächsten Mal wieder", () -> {
 					BlazeUtils.records().tipsSeen.clear();
