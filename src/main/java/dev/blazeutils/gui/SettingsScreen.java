@@ -257,7 +257,7 @@ public class SettingsScreen extends Screen {
 								cfg.hudColors.put(ck, col);
 								cfg.hudColorPreset = "Eigene";
 								BlazeUtils.applyTheme();
-							})));
+							}).withContrastAgainst("panel".equals(ck) ? Theme.TEXT : 0xFF000000 | Theme.PANEL_RGB)));
 							SWATCH.put(ci, Theme.current(ck));
 							l.add(ci);
 						}
@@ -330,7 +330,8 @@ public class SettingsScreen extends Screen {
 			"Ausrüstungs-Regeln „Name | Lore“ in der Checkliste (Spawn › Mehr Vorbereitung)",
 			"Tier-Guide: Ablauf, Gefahren, Vorbereitung, typische Fehler je Tier (Extras)",
 			"Mayor-Badge „XP ×1,25“ im Session-Panel (Statistik › Splits & Session)",
-			"Suche findet auch Kürzel wie „B41“ (Suchfeld oben)");
+			"Suche findet auch Kürzel wie „B41“ (Suchfeld oben)",
+			"Farbwähler zeigt die Lesbarkeit (Kontrast zum Panel)");
 
 	private static final java.util.Map<Item, Integer> SWATCH = new java.util.IdentityHashMap<>();
 	/** D13: Textzeilen mit eigener Farbe (Seltenheit). */

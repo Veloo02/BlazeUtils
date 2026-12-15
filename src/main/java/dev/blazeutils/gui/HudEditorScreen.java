@@ -112,7 +112,8 @@ public class HudEditorScreen extends Screen {
 		final String sel = selected;
 		y = property(g, font, x1, x2, y, "Farbe", colName, () -> dev.blazeutils.BlazeUtilsClient.open(new ColorPickerScreen(this,
 				"Farbe: " + (meta != null ? meta[1] : sel), p.color == 0 ? Theme.ACCENT : p.color, Theme.ACCENT,
-				c -> update(cfg.pos(sel), q -> q.color = c)).withDefault(() -> update(cfg.pos(sel), q -> q.color = 0))));
+				c -> update(cfg.pos(sel), q -> q.color = c)).withDefault(() -> update(cfg.pos(sel), q -> q.color = 0))
+				.withContrastAgainst(0xFF000000 | Theme.PANEL_RGB)));
 		y = property(g, font, x1, x2, y, "Schatten", p.shadow ? "an" : "aus", () -> update(p, q -> q.shadow = !q.shadow));
 		String bg = p.bgAlpha < 0 ? "global" : p.bgAlpha == 0 ? "aus" : Math.round(p.bgAlpha / 2.55) + " %";
 		y = property(g, font, x1, x2, y, "Hintergrund", bg,

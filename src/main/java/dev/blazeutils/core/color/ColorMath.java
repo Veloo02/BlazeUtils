@@ -78,6 +78,22 @@ public final class ColorMath {
 		return (argb & 0xFF000000) | (r << 16) | (g << 8) | b;
 	}
 
+	/** O8: Kontrastverhältnis nach WCAG (1 … 21), Alpha wird ignoriert. */
+	public static double contrast(int a, int b) {
+		double la = luminance(a), lb = luminance(b);
+		return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
+	}
+
+	/** Relative Helligkeit (WCAG 2), 0 = schwarz, 1 = weiß. */
+	public static double luminance(int argb) {
+		return 0.2126 * channel((argb >> 16) & 0xFF) + 0.7152 * channel((argb >> 8) & 0xFF) + 0.0722 * channel(argb & 0xFF);
+	}
+
+	private static double channel(int c) {
+		double v = c / 255.0;
+		return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+	}
+
 	private static float clamp01(float f) {
 		return Math.max(0, Math.min(1, f));
 	}

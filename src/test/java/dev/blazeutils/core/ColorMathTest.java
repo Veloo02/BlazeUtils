@@ -34,4 +34,12 @@ class ColorMathTest {
 	void darken() {
 		assertEquals(0xFF803505, ColorMath.darken(0xFFFF6A0A, 0.5f));
 	}
+
+	@Test
+	void contrast() {
+		assertEquals(21.0, ColorMath.contrast(0xFFFFFFFF, 0xFF000000), 0.01);
+		assertEquals(1.0, ColorMath.contrast(0xFF808080, 0xFF808080), 1e-9);
+		assertTrue(ColorMath.contrast(0xFFF4F4F5, 0xFF0F0F11) > 4.5); // Standardtext auf Panel
+		assertTrue(ColorMath.contrast(0xFF1E1E24, 0xFF0F0F11) < 4.5); // Dunkelgrau auf Panel
+	}
 }

@@ -51,6 +51,14 @@ public class ColorPickerScreen extends Screen {
 	/** Optional: „Standard“ setzt nicht eine Farbe, sondern führt das aus (z. B. „Theme-Farbe benutzen“) und schließt. */
 	private Runnable onDefault;
 
+	/** O8: Hintergrund, gegen den die Lesbarkeit geprüft wird (null = keine Prüfung, z. B. beim Hintergrund selbst). */
+	private Integer contrastBg;
+
+	public ColorPickerScreen withContrastAgainst(int bg) {
+		this.contrastBg = bg | 0xFF000000;
+		return this;
+	}
+
 	public ColorPickerScreen withDefault(Runnable r) {
 		this.onDefault = r;
 		return this;
@@ -137,6 +145,12 @@ public class ColorPickerScreen extends Screen {
 		g.fill(px + 1, fy + 73, px + pw - 1, fy + 85, Theme.BG_INPUT);
 		Ui.text(g, font, hexText + (hexFocused && (System.currentTimeMillis() / 500) % 2 == 0 ? "_" : ""), px + 3, fy + 75, 1, Theme.TEXT, false);
 		hits.add(new Hit(px, fy + 72, px + pw, fy + 86, () -> hexFocused = true));
+		// O8: Lesbarkeit auf dem Panel (WCAG: ab 4,5 : 1 gut lesbar)
+		if (contrastBg != null) {
+			double cr = ColorMath.contrast(color(), contrastBg);
+			String ct = String.format(java.util.Locale.GERMANY, "Kontrast %.1f:1", cr) + (cr < 4.5 ? " – schwer lesbar" : "");
+			Ui.text(g, font, fit(font, ct, pw), px, fy + 89, 1, cr >= 4.5 ? Theme.GOOD : Theme.WARN, false);
+		}
 
 		// Vorschläge + zuletzt benutzt
 		int sy = fy + SV + 6;
@@ -301,5 +315,11 @@ public class ColorPickerScreen extends Screen {
 	@Override
 	public boolean isPauseScreen() {
 		return false;
+	}
+
+	private static String fit(Font font, String t, int w) {
+		if (font.width(t) <= w) return t;
+		while (t.length() > 1 && font.width(t + "…") > w) t = t.substring(0, t.length() - 1);
+		return t + "…";
 	}
 }
