@@ -311,8 +311,9 @@ public class SettingsScreen extends Screen {
 
 	/** Farbfeld rechts neben einer Zeile (Farb-Einstellungen). */
 	/** Neuigkeiten mit Fundort (Einstellungen › Regeln & Hilfe). Bei neuen Punkten {@link #CHANGES_ID} erhöhen. */
-	public static final int CHANGES_ID = 3;
+	public static final int CHANGES_ID = 4;
 	public static final List<String> CHANGES = List.of(
+			"Profit: Preise alle 15 s (Bazaar Sell Offer / Lowest BIN), Session-Profit + Profit/h immer mit aktuellen Preisen",
 			"Farben: alle HUD-Farben frei per Farbwähler, Farb-Vorlagen (Einstellungen › HUD › Farben)",
 			"Töne: je Ereignis Ton, Tonhöhe, Lautstärke + lustige Vorlagen (Einstellungen › Töne)",
 			"Poison-Timer „ᛤ 14s“ im Boss-Panel (Kampf)",
@@ -1316,11 +1317,19 @@ public class SettingsScreen extends Screen {
 						}
 					}
 				}
-				l.add(feature("D2", "Profit-Tracker", "Wert der Drops − Questkosten; Preise von der Hypixel-Bazaar-API (alle 5 min)"));
+				l.add(feature("D2", "Profit-Tracker", "Wert der Drops − Questkosten; Bazaar Sell Offer bzw. Lowest BIN, ganze Session wird bei jedem Abruf neu bewertet"));
+				l.add(cycle("Preise abrufen alle", "Bazaar + Auktionshaus (Lowest BIN), nur auf SkyBlock – sonst alle 5 min", () -> cfg.priceRefreshSeconds + " s",
+						() -> cfg.priceRefreshSeconds = cfg.priceRefreshSeconds <= 15 ? 30 : cfg.priceRefreshSeconds <= 30 ? 60 : cfg.priceRefreshSeconds <= 60 ? 300 : 15));
 				l.add(cycle("Verkaufsgebühr", "Wird vom Verkaufswert abgezogen", () -> String.format(Locale.GERMANY, "%.2f %%", cfg.sellTaxPercent),
 						() -> cfg.sellTaxPercent = cfg.sellTaxPercent < 1 ? 1.25 : cfg.sellTaxPercent < 1.5 ? 2.0 : 0));
 				l.add(toggle("Derelict Ashe schätzen", "Kommt nie im Chat – Ø Menge je Tier × Magic Find", () -> cfg.includeDerelict, v -> cfg.includeDerelict = v));
-				l.add(text("Session-Profit: " + Fmt.shortNumber(BlazeUtils.sessionProfit, cfg.germanNumbers)));
+				{
+					double pph = dev.blazeutils.core.loot.SessionProfit.perHour(BlazeUtils.sessionProfit, BlazeUtils.SESSION.activeMs());
+					long age = BlazeUtils.PRICES.lastUpdateMillis() < 0 ? -1 : (System.currentTimeMillis() - BlazeUtils.PRICES.lastUpdateMillis()) / 1000;
+					l.add(text("Session-Profit: " + Fmt.shortNumber(BlazeUtils.sessionProfit, cfg.germanNumbers)
+							+ (Double.isNaN(pph) ? "" : " · " + Fmt.shortNumber(pph, cfg.germanNumbers) + "/h")
+							+ (age < 0 ? " · noch keine Preise" : " · Preise vor " + (age < 120 ? age + " s" : age / 60 + " min"))));
+				}
 				// K18: Preis-Watchlist
 				l.add(feature("K18", "Preis-Watchlist", "HUD-Element: gewählte Items mit aktuellem Preis und 24-h-Trend (Panel im HUD-Editor einschalten)"));
 				l.add(feature("K17", "Profit-Meilensteine", "Kurze Feier + Ton, wenn der Session-Profit die nächste Stufe erreicht"));
@@ -1380,7 +1389,12 @@ public class SettingsScreen extends Screen {
 					BlazeUtils.PRICES.start();
 					java.util.concurrent.CompletableFuture.runAsync(BlazeUtils.PRICES::refreshNow);
 				}));
-				l.add(button("Session-Profit zurücksetzen", "", () -> BlazeUtils.sessionProfit = 0));
+				l.add(button("Session-Profit zurücksetzen", "", () -> {
+					BlazeUtils.sessionProfit = 0;
+					BlazeUtils.SESSION_PROFIT.clear();
+					BlazeUtils.PROFIT_CURVE.clear();
+					BlazeUtils.PROFIT_RARE.clear();
+				}));
 				if (cfg.feature("K18")) {
 					l.add(header("Watchlist-Items (" + cfg.watchItems.size() + " gewählt)"));
 					for (var d : dev.blazeutils.core.loot.DropTable.DROPS) {

@@ -73,3 +73,9 @@ Nach jedem Kill kommt im Chat `RNG Meter - <XP> Stored XP` (S17); gewähltes Ite
 
 ### D20 · Derelict-Ashe-Schätzung 🟢 P2
 - Fallback ohne Sack-Meldung: Ø Menge je Tier (T1 12 · T2 24 · T3 48 · T4 80) × Magic-Find-Faktor (D11), klar als „geschätzt“ markiert.
+
+## D2 – Preise alle 15 s, Session wird neu bewertet (0.2.2, Nutzerwunsch)
+- Auf SkyBlock alle 15 s (Menü: 15/30/60/300 s) Bazaar + Lowest BIN abrufen, sonst alle 5 min. Item-Liste (Namen) nur stündlich.
+- Bazaar-Preis = **Sell Offer** (niedrigstes Verkaufsangebot, in der API `quick_status.buyPrice`), ohne Angebot Sofortverkauf (`core/loot/PricePick`). Nicht-Bazaar-Items: Lowest BIN (moulberry.codes).
+- Jeder Kill merkt sich Drops, Tier, Questkosten und Magic Find (`core/loot/SessionProfit`); nach jedem Abruf werden Session-Profit, Profit/h und Profit-Verlauf (K13) mit aktuellen Preisen komplett neu gerechnet.
+- Preis-Cache auf Platte höchstens einmal pro Minute.

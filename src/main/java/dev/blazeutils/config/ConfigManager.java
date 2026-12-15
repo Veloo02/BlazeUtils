@@ -17,7 +17,9 @@ import java.nio.file.StandardCopyOption;
  * Kaputte Dateien werden als *.broken gesichert und durch Standardwerte ersetzt – das Spiel crasht nie.
  */
 public final class ConfigManager {
-	public static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
+	// NaN/Infinity erlauben (z. B. „kein Profit“ in der Session-Zusammenfassung) – sonst scheitert das ganze Speichern
+	public static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping()
+			.serializeSpecialFloatingPointValues().setStrictness(com.google.gson.Strictness.LENIENT).create();
 
 	private ConfigManager() {
 	}

@@ -20,11 +20,11 @@ import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 
 /**
- * Preise für Profit (D2/K11). Lädt alle 5 Minuten im Hintergrund – nie im Render-/Tick-Thread (P9):
+ * Preise für Profit (D2/K11). Lädt alle 15 s (auf SkyBlock, sonst alle 5 min) im Hintergrund – nie im Render-/Tick-Thread (P9):
  * <ul>
- *   <li>Bazaar: {@code https://api.hypixel.net/v2/skyblock/bazaar} (öffentlich, ohne Key) → Instant-Sell</li>
+ *   <li>Bazaar: {@code https://api.hypixel.net/v2/skyblock/bazaar} (öffentlich, ohne Key) → Sell-Offer-Preis (niedrigstes Verkaufsangebot)</li>
  *   <li>Item-Namen → IDs: {@code https://api.hypixel.net/v2/resources/skyblock/items}</li>
- *   <li>Lowest BIN: {@code https://moulberry.codes/lowestbin.json} (Fallback für Nicht-Bazaar-Items)</li>
+ *   <li>Lowest BIN: {@code https://moulberry.codes/lowestbin.json} (für Auktionshaus-Items)</li>
  * </ul>
  * Vorbild: BlazeOverlay {@code PriceService} (MIT). Normale Webabrufe – keine Minecraft-Server-Kommunikation.
  * P9: Verbindungs-Timeout 5 s, letzter Stand liegt in {@code config/blazeutils/prices.json} (Offline-Start),
@@ -85,7 +85,22 @@ public final class PriceService {
 			t.setDaemon(true);
 			return t;
 		});
-		scheduler.scheduleWithFixedDelay(this::refreshNow, 0, 5, TimeUnit.MINUTES);
+		// Alle 15 s (einstellbar): Bazaar + Lowest BIN. Außerhalb von SkyBlock nur alle 5 Minuten.
+		scheduler.schedule(this::loop, 0, TimeUnit.SECONDS);
+	}
+
+	private void loop() {
+		try {
+			refreshNow();
+		} finally {
+			long sec = 300;
+			try {
+				var cfg = BlazeUtils.config();
+				if (cfg != null && onSkyBlock) sec = Math.max(10, cfg.priceRefreshSeconds);
+			} catch (Exception ignored) {
+			}
+			if (scheduler != null) scheduler.schedule(this::loop, sec, TimeUnit.SECONDS);
+		}
 	}
 
 	/** Preis pro Stück für einen Anzeigenamen (z. B. „Kelvin Inverter“). */
@@ -121,9 +136,16 @@ public final class PriceService {
 		return byName.size();
 	}
 
+	/** Item-ID → Anzeigename klein und NPC-Preis; selten neu geladen (große Datei). */
+	private volatile Map<String, String> idNames = Map.of();
+	private volatile Map<String, Double> idNpc = Map.of();
+	private volatile long itemsLoadedAt = -1;
+	private static final long ITEMS_EVERY_MS = 60 * 60_000L;
+
 	public void refreshNow() {
 		try {
-			CompletableFuture<String> bz = get(BAZAAR), items = get(ITEMS), bin = get(LOWEST_BIN);
+			boolean needItems = idNames.isEmpty() || System.currentTimeMillis() - itemsLoadedAt > ITEMS_EVERY_MS;
+			CompletableFuture<String> bz = get(BAZAAR), bin = get(LOWEST_BIN), items = needItems ? get(ITEMS) : null;
 			Map<String, Double> idPrice = new HashMap<>();
 			Map<String, double[]> idQuote = new HashMap<>(); // [sofort, Angebot, Woche, BIN, NPC]
 			boolean binFailed = false;
@@ -131,7 +153,7 @@ public final class PriceService {
 				JsonObject bins = JsonParser.parseString(bin.get(15, TimeUnit.SECONDS)).getAsJsonObject();
 				for (Map.Entry<String, JsonElement> e : bins.entrySet()) {
 					double v = e.getValue().getAsDouble();
-					idPrice.put(e.getKey(), v);
+					idPrice.put(e.getKey(), v); // Auktionshaus: Lowest BIN
 					idQuote.put(e.getKey(), new double[]{Double.NaN, Double.NaN, Double.NaN, v, Double.NaN});
 				}
 			} catch (Exception e) {
@@ -140,23 +162,37 @@ public final class PriceService {
 			JsonObject products = JsonParser.parseString(bz.get(15, TimeUnit.SECONDS)).getAsJsonObject().getAsJsonObject("products");
 			for (Map.Entry<String, JsonElement> e : products.entrySet()) {
 				JsonObject qs = e.getValue().getAsJsonObject().getAsJsonObject("quick_status");
-				if (qs != null && qs.has("sellPrice")) {
-					idPrice.put(e.getKey(), qs.get("sellPrice").getAsDouble()); // Bazaar gewinnt
-					idQuote.put(e.getKey(), new double[]{qs.get("sellPrice").getAsDouble(),
-							qs.has("buyPrice") ? qs.get("buyPrice").getAsDouble() : Double.NaN,
-							qs.has("sellMovingWeek") ? qs.get("sellMovingWeek").getAsDouble() : Double.NaN, Double.NaN, Double.NaN});
+				if (qs == null || !qs.has("sellPrice")) continue;
+				double instant = qs.get("sellPrice").getAsDouble();
+				// Hypixel nennt den niedrigsten Verkaufsangebots-Preis „buyPrice“ (dafür kauft man sofort)
+				double offer = qs.has("buyPrice") ? qs.get("buyPrice").getAsDouble() : Double.NaN;
+				double used = dev.blazeutils.core.loot.PricePick.bazaar(instant, offer);
+				if (Double.isNaN(used)) continue;
+				idPrice.put(e.getKey(), used); // Bazaar gewinnt, und zwar mit dem Sell-Offer-Preis
+				idQuote.put(e.getKey(), new double[]{instant, offer,
+						qs.has("sellMovingWeek") ? qs.get("sellMovingWeek").getAsDouble() : Double.NaN, Double.NaN, Double.NaN});
+			}
+			if (items != null) {
+				Map<String, String> names = new HashMap<>();
+				Map<String, Double> npcs = new HashMap<>();
+				for (JsonElement el : JsonParser.parseString(items.get(15, TimeUnit.SECONDS)).getAsJsonObject().getAsJsonArray("items")) {
+					JsonObject o = el.getAsJsonObject();
+					if (!o.has("name") || !o.has("id")) continue;
+					String id = o.get("id").getAsString();
+					names.put(id, normalize(o.get("name").getAsString()));
+					if (o.has("npc_sell_price")) npcs.put(id, o.get("npc_sell_price").getAsDouble());
 				}
+				idNames = names;
+				idNpc = npcs;
+				itemsLoadedAt = System.currentTimeMillis();
 			}
 			Map<String, Double> names = new HashMap<>();
 			Map<String, double[]> nameQuotes = new HashMap<>();
-			for (JsonElement el : JsonParser.parseString(items.get(15, TimeUnit.SECONDS)).getAsJsonObject().getAsJsonArray("items")) {
-				JsonObject o = el.getAsJsonObject();
-				String id = o.get("id").getAsString();
-				if (!o.has("name")) continue;
-				String n = normalize(o.get("name").getAsString());
+			for (Map.Entry<String, String> e : idNames.entrySet()) {
+				String id = e.getKey(), n = e.getValue();
 				Double p = idPrice.get(id);
 				if (p != null) names.put(n, p);
-				double npc = o.has("npc_sell_price") ? o.get("npc_sell_price").getAsDouble() : Double.NaN;
+				double npc = idNpc.getOrDefault(id, Double.NaN);
 				double[] q = idQuote.get(id);
 				if (q != null || !Double.isNaN(npc)) {
 					double[] a = q != null ? q.clone() : new double[]{Double.NaN, Double.NaN, Double.NaN, Double.NaN, Double.NaN};
@@ -170,17 +206,22 @@ public final class PriceService {
 				double[] q = idQuote.get(e.getValue());
 				if (q != null) nameQuotes.put(normalize(e.getKey()), q);
 			}
+			if (names.isEmpty()) throw new IllegalStateException("keine Preise");
 			byName = names;
 			quotes = fromArrays(nameQuotes);
 			lastUpdate = System.currentTimeMillis();
 			errorLogged = false;
-			Cache c = new Cache();
-			c.savedAt = lastUpdate;
-			c.prices = names;
-			c.quotes = nameQuotes;
-			dev.blazeutils.config.ConfigManager.save(cacheFile(), c);
+			// Platte nur jede Minute beschreiben, nicht alle 15 s
+			if (lastUpdate - lastSaved >= 60_000) {
+				lastSaved = lastUpdate;
+				Cache c = new Cache();
+				c.savedAt = lastUpdate;
+				c.prices = names;
+				c.quotes = nameQuotes;
+				dev.blazeutils.config.ConfigManager.save(cacheFile(), c);
+			}
 			lastError = binFailed ? "Lowest BIN nicht erreichbar" : "";
-			// K4/K5: Verlauf und Alarme im Haupt-Thread (RecordStore wird dort gespeichert)
+			// K4/K5 + D2-Neuberechnung im Haupt-Thread (RecordStore wird dort gespeichert)
 			net.minecraft.client.Minecraft.getInstance().execute(BlazeUtils::onPricesUpdated);
 		} catch (Exception e) {
 			lastError = byName.isEmpty() ? "Preise nicht erreichbar" : "offline – letzter Stand wird genutzt";
@@ -191,6 +232,10 @@ public final class PriceService {
 			}
 		}
 	}
+
+	private volatile long lastSaved = -1;
+	/** Vom Tick gesetzt: auf SkyBlock schneller abrufen. */
+	public static volatile boolean onSkyBlock;
 
 	private CompletableFuture<String> get(String url) {
 		HttpRequest req = HttpRequest.newBuilder(URI.create(url)).timeout(Duration.ofSeconds(10))

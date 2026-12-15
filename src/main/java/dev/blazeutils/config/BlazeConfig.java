@@ -102,6 +102,8 @@ public final class BlazeConfig {
 	public String soundPreset = "Standard";
 	/** K8: Verkaufsgebühr in Prozent (Bazaar Standard 1,25). */
 	public double sellTaxPercent = 1.25;
+	/** D2: Preisabruf (Bazaar + Lowest BIN) alle so viele Sekunden, solange man auf SkyBlock ist. */
+	public int priceRefreshSeconds = 15;
 	/** D20: geschätzte Derelict Ashe einrechnen. */
 	public boolean includeDerelict = true;
 	/** A16: zuletzt gewähltes Profil (nur Anzeige) und das eigene Profil. */

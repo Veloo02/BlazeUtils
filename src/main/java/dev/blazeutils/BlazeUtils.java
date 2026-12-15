@@ -95,6 +95,7 @@ public final class BlazeUtils {
 		if (records.priceAlerts == null) records.priceAlerts = new dev.blazeutils.core.loot.PriceAlerts();
 		long nowMs = System.currentTimeMillis();
 		boolean changed = false;
+		if (config.feature("D2")) repriceSession();
 		if (config.feature("K4")) {
 			for (var d : dev.blazeutils.core.loot.DropTable.DROPS) {
 				var p = PRICES.price(d.name());
@@ -132,6 +133,17 @@ public final class BlazeUtils {
 	public static final dev.blazeutils.mc.PriceService PRICES = new dev.blazeutils.mc.PriceService();
 	/** D2: Profit der laufenden Session. */
 	public static double sessionProfit;
+	/** D2: Drops jedes Kills der Session – Profit wird bei jedem Preis-Update (15 s) mit aktuellen Preisen neu gerechnet. */
+	public static final dev.blazeutils.core.loot.SessionProfit SESSION_PROFIT = new dev.blazeutils.core.loot.SessionProfit();
+
+	/** D2: Session-Profit und Verlauf mit den aktuellen Preisen (Sell Offer / Lowest BIN) neu rechnen. */
+	public static void repriceSession() {
+		if (config == null || SESSION_PROFIT.size() == 0 || PRICES.known() == 0) return;
+		var curve = SESSION_PROFIT.curve(PRICES::price, config.sellTaxPercent, config.includeDerelict);
+		PROFIT_CURVE.clear();
+		PROFIT_CURVE.addAll(curve);
+		sessionProfit = curve.get(curve.size() - 1);
+	}
 	/** K13: kumulierter Profit nach jedem Kill dieser Session; Indizes mit seltenem Drop. */
 	public static final java.util.List<Double> PROFIT_CURVE = new java.util.ArrayList<>();
 	public static final java.util.List<Integer> PROFIT_RARE = new java.util.ArrayList<>();
@@ -470,6 +482,9 @@ public final class BlazeUtils {
 			var r = dev.blazeutils.core.loot.ProfitCalc.run(run.tier(), items, PRICES::price, config.sellTaxPercent,
 					questCost(run), mf, config.includeDerelict);
 			profit = r.profit();
+			boolean rareKill = run.drops().stream().anyMatch(d -> dev.blazeutils.core.loot.DropTable.find(d.item())
+					.map(x -> x.chancePercentT4() > 0 && x.chancePercentT4() <= 1.0).orElse(false));
+			SESSION_PROFIT.add(new dev.blazeutils.core.loot.SessionProfit.Kill(run.tier(), items, questCost(run), mf, rareKill));
 			double profitBefore = sessionProfit;
 			sessionProfit += profit;
 			// K17: Profit-Meilenstein der Session
@@ -480,9 +495,7 @@ public final class BlazeUtils {
 			}
 			// K13: Profit-Verlauf, seltene Drops markieren
 			PROFIT_CURVE.add(sessionProfit);
-			boolean rare = run.drops().stream().anyMatch(d -> dev.blazeutils.core.loot.DropTable.find(d.item())
-					.map(x -> x.chancePercentT4() > 0 && x.chancePercentT4() <= 1.0).orElse(false));
-			if (rare) PROFIT_RARE.add(PROFIT_CURVE.size() - 1);
+			if (rareKill) PROFIT_RARE.add(PROFIT_CURVE.size() - 1);
 		}
 		// C5: Ø falsche Treffer der bisherigen Kills (vor dem Einrechnen dieses Runs)
 		double avgWrong = run.tier() == null ? Double.NaN : records.meanWrongHits(run.tier().name(), 20);
@@ -863,6 +876,9 @@ public final class BlazeUtils {
 	public static void resetSession() {
 		var copy = SESSION.snapshot();
 		double profit = sessionProfit;
+		var profitKills = SESSION_PROFIT.kills();
+		var curveCopy = new java.util.ArrayList<>(PROFIT_CURVE);
+		var rareCopy = new java.util.ArrayList<>(PROFIT_RARE);
 		int pbs = sessionPbs;
 		String bestDrop = sessionBestDrop;
 		double bestValue = sessionBestDropValue, mfSum = sessionMfSum;
@@ -874,6 +890,11 @@ public final class BlazeUtils {
 		offerUndo("Session", () -> {
 			SESSION.copyFrom(copy);
 			sessionProfit = profit;
+			SESSION_PROFIT.restore(profitKills);
+			PROFIT_CURVE.clear();
+			PROFIT_CURVE.addAll(curveCopy);
+			PROFIT_RARE.clear();
+			PROFIT_RARE.addAll(rareCopy);
 			sessionPbs = pbs;
 			sessionBestDrop = bestDrop;
 			sessionBestDropValue = bestValue;
@@ -924,6 +945,7 @@ public final class BlazeUtils {
 			if (card && config.feature("C8")) for (String line : sum.card(config.germanNumbers)) Messages.info(line);
 		}
 		sessionProfit = 0;
+		SESSION_PROFIT.clear();
 		PROFIT_CURVE.clear();
 		PROFIT_RARE.clear();
 		sessionPbs = 0;

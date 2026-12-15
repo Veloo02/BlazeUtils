@@ -85,10 +85,11 @@ public class BlazeUtilsClient implements ClientModInitializer {
 
 		ClientTickEvents.END_CLIENT_TICK.register(BlazeUtilsClient::onTick);
 		ClientCommandRegistrationCallback.EVENT.register((dispatcher, buildContext) -> BlazeCommand.register(dispatcher));
-		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
+		// DISCONNECT kommt aus dem Netzwerk-Thread – Zustand nur im Spiel-Thread anfassen
+		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> client.execute(() -> {
 			guard("Verlassen", () -> leave("Server verlassen"));
 			guard("Speichern", BlazeUtils::saveAll);
-		});
+		}));
 		ClientLifecycleEvents.CLIENT_STOPPING.register(client -> BlazeUtils.saveAll());
 		BlazeUtils.LOG.info("BlazeUtils geladen ({})", modVersion());
 	}
@@ -155,6 +156,7 @@ public class BlazeUtilsClient implements ClientModInitializer {
 			try {
 				List<String> lines = SidebarReader.rawLines(mc);
 				boolean onSkyBlock = SidebarReader.onSkyBlock(mc);
+				dev.blazeutils.mc.PriceService.onSkyBlock = onSkyBlock;
 				if (onSkyBlock) {
 					offSkyBlockChecks = 0;
 					wasOnSkyBlock = true;
