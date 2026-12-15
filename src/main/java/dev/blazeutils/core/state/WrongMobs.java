@@ -11,7 +11,7 @@ import java.util.regex.Pattern;
 public final class WrongMobs {
 	/** So viele Combat-XP-Gewinne ohne Sidebar-Fortschritt lösen den Hinweis aus. */
 	public static final int THRESHOLD = 5;
-	private static final Pattern COMBAT = Pattern.compile("\\+([0-9][0-9,]*(?:\\.[0-9]+)?) Combat \\(");
+	private static final Pattern COMBAT = Pattern.compile("\\+([0-9][0-9,]*(?:\\.[0-9]+)?) Combat \\(([^)]*)\\)");
 
 	private long lastProgress = -1;
 	private int gainsWithoutProgress;
@@ -37,15 +37,20 @@ public final class WrongMobs {
 		lastProgress = xp;
 	}
 
-	/** Actionbar-Zeile; true = jetzt Hinweis zeigen. */
+	/** Nur der Combat-Teil „+28.5 Combat (45.2%)“ – HP/Mana daneben ändern sich ständig. */
+	static String combatPart(String actionBar) {
+		if (actionBar == null) return "";
+		Matcher m = COMBAT.matcher(actionBar);
+		return m.find() ? m.group() : "";
+	}
+
+	/** Actionbar-Zeile; true = jetzt Hinweis zeigen. Dieselbe Combat-Anzeige zählt nur einmal. */
 	public boolean onActionBar(String cleaned, boolean spawnPhase) {
-		if (!spawnPhase || warned || cleaned == null || cleaned.equals(lastBar)) {
-			lastBar = cleaned == null ? "" : cleaned;
-			return false;
-		}
-		lastBar = cleaned;
-		if (combatGain(cleaned).isEmpty()) return false;
-		if (lastProgress < 0) return false;
+		String part = combatPart(cleaned);
+		if (part.isEmpty()) return false;
+		if (part.equals(lastBar)) return false;
+		lastBar = part;
+		if (!spawnPhase || warned || lastProgress < 0) return false;
 		if (++gainsWithoutProgress >= THRESHOLD) {
 			warned = true;
 			return true;
