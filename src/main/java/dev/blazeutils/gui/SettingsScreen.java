@@ -1279,7 +1279,8 @@ public class SettingsScreen extends Screen {
 			case 7 -> {
 				l.add(feature("K1", "Preis im Tooltip", "Blaze-Drops: Wert pro Stück/Stapel, T4-Chance, Bosse seit letztem Drop"));
 				l.add(feature("K3", "Beste Verkaufsart", "Tooltip: sofort verkaufen, Verkaufsangebot (+X %), NPC oder Auktionshaus – nur Hinweis"));
-				l.add(feature("K10", "Mob-Coins", "Purse-Zuwachs in der Spawnphase (Coins von normalen Mobs) – eigene Zeile in der Session-Anzeige"));
+				l.add(feature("K10", "Mob-Coins", "Purse-Zuwachs in der Spawnphase (Coins von normalen Mobs) – Wert steht hier im Menü"));
+				if (cfg.feature("K10")) l.add(text("Mob-Coins diese Session: " + Fmt.shortNumber(BlazeUtils.MOB_COINS.session(), cfg.germanNumbers)));
 				l.add(toggle("Aatrox: Slashed Pricing", "Mayor-Perk aktiv → Questkosten halb (nur falls die echte Abbuchung nicht im Chat erkannt wird, K6)",
 						() -> cfg.slashedPricing, v -> cfg.slashedPricing = v));
 				l.add(feature("K2", "Inventarwert", "HUD-Element: Wert des Blaze-Loots in deinem Inventar, wertvollste Posten zuerst"));
@@ -1314,7 +1315,11 @@ public class SettingsScreen extends Screen {
 								rng.onSelected(keys.get((i + 1) % keys.size()));
 								BlazeUtils.records().rngItem = rng.item();
 							}));
-					l.add(feature("K16", "RNG-Wert pro Stunde", "Session-Zeile: Preis des gewählten Items ÷ Ziel-XP × deine RNG-XP pro Stunde – zeigt, was das Meter „nebenbei“ verdient"));
+					l.add(feature("K16", "RNG-Wert pro Stunde", "Preis des gewählten Items ÷ Ziel-XP × deine RNG-XP pro Stunde – zeigt, was das Meter „nebenbei“ verdient (Wert hier im Menü)"));
+					if (cfg.feature("K16") && !rng.item().isEmpty()) {
+						double v = rng.valuePerHour(BlazeUtils.PRICES.price(rng.item()).orElse(Double.NaN), BlazeUtils.SESSION.killsPerHour(), 0);
+						if (v > 0) l.add(text("RNG-Wert diese Session: " + Fmt.shortNumber(v, cfg.germanNumbers) + "/h"));
+					}
 					if (rng.stored() >= 0) {
 						long target = rng.target(0);
 						int left = BlazeUtils.rngBossesLeft();

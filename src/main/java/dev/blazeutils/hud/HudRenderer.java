@@ -1042,17 +1042,17 @@ public final class HudRenderer {
 		if (se.kills() == 0 && BlazeUtils.TRACKER.current() == null && !previewAll) return;
 		HudPos p = pos(cfg, "session");
 		float s = p.scale;
-		boolean lvl = cfg.feature("L1") && (BlazeUtils.records().slayerLevel >= 0 || previewAll);
+		boolean lvl = false; // Nutzerwunsch: LVL nicht im Session-Panel
 		long mobCoins = previewAll && BlazeUtils.MOB_COINS.session() == 0 ? 84_200 : BlazeUtils.MOB_COINS.session();
-		boolean coins = cfg.feature("K10") && mobCoins > 0;
+		boolean coins = false; // Nutzerwunsch: Mob-Coins nicht im Session-Panel
 		var rng = BlazeUtils.RNG;
-		boolean rngRow = cfg.feature("D4") && (previewAll || !rng.item().isEmpty() && rng.progress(0) >= 0);
+		boolean rngRow = false; // Nutzerwunsch: RNG-Meter nicht im Session-Panel
 		double rngPerHour = cfg.feature("K16") && !rng.item().isEmpty()
 				? rng.valuePerHour(BlazeUtils.PRICES.price(rng.item()).orElse(Double.NaN), se.killsPerHour(), 0) : -1;
 		if (previewAll && cfg.feature("K16") && rngPerHour < 0) rngPerHour = 410_000;
-		boolean rngValue = rngPerHour > 0;
+		boolean rngValue = false; // Nutzerwunsch: RNG-Wert/h nicht im Session-Panel
 		boolean profitRows = cfg.feature("D2") && (BlazeUtils.PRICES.known() > 0 || previewAll);
-		int lh = 10, w = 120, h = lh * (7 + (profitRows ? 1 : 0) + (cfg.sessionGoal > 0 || previewAll ? 2 : 0) + (lvl ? 1 : 0) + (coins ? 1 : 0) + (rngRow ? 1 : 0) + (rngValue ? 1 : 0)) + 6;
+		int lh = 10, w = 120, h = lh * (6 + (profitRows ? 1 : 0) + (cfg.sessionGoal > 0 || previewAll ? 2 : 0) + (lvl ? 1 : 0) + (coins ? 1 : 0) + (rngRow ? 1 : 0) + (rngValue ? 1 : 0)) + 6;
 		int[] at = place(p, Math.round(w * s), Math.round(h * s));
 		BOUNDS.put("session", new int[]{at[0], at[1], at[0] + Math.round(w * s), at[1] + Math.round(h * s)});
 		background(g, cfg, at[0], at[1], Math.round(w * s), Math.round(h * s));
@@ -1080,7 +1080,6 @@ public final class HudRenderer {
 		}
 		row(g, font, "pro Stunde", (arrow.isEmpty() ? "" : arrow + " ") + String.format(java.util.Locale.ROOT, "%.1f", se.killsPerHour()), w, y += lh);
 		row(g, font, "Ø Kill", Fmt.timeShort(se.averageKillMs()), w, y += lh);
-		row(g, font, "Slayer-XP/h", Fmt.shortNumber(se.xpPerHour(cfg.slayerXpMultiplier), cfg.germanNumbers), w, y += lh);
 		if (profitRows) {
 			// D2: Profit + Profit/h, alle 15 s mit aktuellen Preisen (Sell Offer / Lowest BIN) neu bewertet
 			double profit = previewAll && BlazeUtils.sessionProfit == 0 ? 6_400_000 : BlazeUtils.sessionProfit;
