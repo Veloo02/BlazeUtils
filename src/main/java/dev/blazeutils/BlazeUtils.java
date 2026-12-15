@@ -344,6 +344,10 @@ public final class BlazeUtils {
 		}
 		// B9: Poison-Timer (auch in der Simulation)
 		POISON.observe(TRACKER.current() != null && TRACKER.state() == SlayerTracker.State.BOSS && SCAN.poison, now());
+		if (config.feature("B9") && config.poisonWarn && POISON.warnDue(now(), 3)) {
+			flash("ᛤ Poison läuft ab – neu auftragen", 2_000);
+			dev.blazeutils.mc.Sounds.play("info");
+		}
 		minibossDone(MINIBOSS.poll(now(), false));
 		String reminder = REMINDERS.check(now(), config.feature("E3"), config.feature("E17"));
 		if (reminder != null) Messages.info(reminder);

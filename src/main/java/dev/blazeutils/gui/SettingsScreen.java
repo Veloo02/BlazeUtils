@@ -323,7 +323,8 @@ public class SettingsScreen extends Screen {
 			"RNG-Meter: geschätzte Spielzeit bis zur Garantie (Statistik › Profit)",
 			"Verkaufs-Erinnerung ab einstellbarem Inventarwert (Statistik › Profit)",
 			"Fehler-Trend: falsche Treffer der letzten 20 Kills (Statistik › Runs, Tier wählen)",
-			"Müdigkeits-Hinweis, wenn deine letzten Kills deutlich langsamer werden (Statistik › Runs)");
+			"Müdigkeits-Hinweis, wenn deine letzten Kills deutlich langsamer werden (Statistik › Runs)",
+			"Poison-Erinnerung 3 s vor Ablauf (Kampf › Boss-Panel, Standard aus)");
 
 	private static final java.util.Map<Item, Integer> SWATCH = new java.util.IdentityHashMap<>();
 	/** D13: Textzeilen mit eigener Farbe (Seltenheit). */
@@ -815,6 +816,7 @@ public class SettingsScreen extends Screen {
 				l.add(feature("B38", "Zeitlimit-Warnung", "Wenn die Kill-Prognose 3 s lang nicht mehr ins Zeitlimit passt: Warnung + nötige DPS"));
 				l.add(feature("B19", "Ziel-Anzeige", "Name, Level, HP und Attunement des Mobs unter deinem Fadenkreuz (nur sichtbare Mobs in Reichweite)"));
 				l.add(feature("B9", "Poison-Timer", "„ᛤ 14s“ im Boss-Panel: wie lange dein Twilight-Arrow-Poison noch wirkt (ab Erscheinen des Symbols, ca. 20 s)"));
+				if (cfg.feature("B9")) l.add(toggle("Poison-Erinnerung", "Ton + kurzer Hinweis, wenn das Poison nur noch 3 s hält", () -> cfg.poisonWarn, v -> cfg.poisonWarn = v));
 				l.add(cycle("Boss-HP anzeigen als", "Im Boss-Panel: Zahl (61.2M), Prozent (68 %) oder beides",
 						() -> switch (cfg.bossHpMode) { case 1 -> "Prozent"; case 2 -> "beides"; default -> "Zahl"; },
 						() -> cfg.bossHpMode = (cfg.bossHpMode + 1) % 3));

@@ -66,6 +66,7 @@ Restzeit klein im Boss-Panel; bei < 30 s gelb, < 10 s rot + optional Ton. Verhin
 ### B9 · Twilight-Arrow-Poison 🟢 P3
 **Quelle:** S39 (`ᛤ` am Boss-Tag).
 Kleines Symbol im Boss-Panel mit Restzeit (ca. 20 s) – damit man weiß, wann man neu vergiften muss.
+- Optional (Standard aus): Ton + Hinweis „Poison läuft ab“, wenn nur noch 3 s übrig sind – einmal je Auftragen.
 
 ### B10 · → siehe G3
 

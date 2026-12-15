@@ -30,4 +30,18 @@ class PoisonTimerTest {
 		p.reset();
 		assertEquals(0, p.applications());
 	}
+
+	@Test
+	void warnsOncePerApplication() {
+		PoisonTimer p = new PoisonTimer();
+		assertFalse(p.warnDue(0, 3));
+		p.observe(true, 0);
+		assertFalse(p.warnDue(16_000, 3)); // noch 4 s
+		assertTrue(p.warnDue(17_500, 3));
+		assertFalse(p.warnDue(18_500, 3));
+		assertFalse(p.warnDue(25_000, 3)); // abgelaufen
+		p.observe(false, 26_000);
+		p.observe(true, 27_000);
+		assertTrue(p.warnDue(44_500, 3));
+	}
 }

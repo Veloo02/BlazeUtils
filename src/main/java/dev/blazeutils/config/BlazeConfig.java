@@ -88,6 +88,8 @@ public final class BlazeConfig {
 	public int bossHpMode = 0;
 	/** Beim ersten SkyBlock-Betreten kurz bestätigen, dass die Mod läuft. */
 	public boolean greetOnSkyBlock = true;
+	/** B9: Ton + Hinweis, wenn das Poison nur noch 3 s hält (Standard aus). */
+	public boolean poisonWarn;
 	/** Zuletzt gezeigte Neuigkeiten ({@code SettingsScreen.CHANGES_ID}). */
 	public int seenChanges = 0;
 	/** Name der gewählten Farb-Vorlage („Eigene“ nach Änderungen). */
