@@ -48,6 +48,8 @@ public final class BlazeUtils {
 	public static long killEtaMs = -1;
 	/** B39: nötige DPS für eine neue PB (-1 = keine PB/unbekannt, 0 = nicht mehr möglich). */
 	public static double pbPaceDps = -1;
+	/** Hinweis „alle Anzeigen aus“ schon gezeigt (einmal pro Spielstart). */
+	private static boolean panelsHintShown;
 	private static int pendingTimerLeft = -1;
 	/** C8/F10: Zusatzwerte der laufenden Session für die Abschlusskarte. */
 	private static int sessionPbs;
@@ -325,6 +327,21 @@ public final class BlazeUtils {
 
 	/** Jeden Client-Tick: verzögerte Run-Auswertung (Drops kommen nach dem Kill). */
 	public static void tick() {
+		// Hilfe: Blaze-Quest läuft, aber keine Anzeige ist an → einmal pro Spielstart sagen, wo man sie einschaltet
+		if (!panelsHintShown && TRACKER.current() != null && TRACKER.current().blazeConfirmed() && !TRACKER.current().simulated) {
+			boolean any = false;
+			for (String[] e : BlazeConfig.HUD_ELEMENTS.values()) {
+				if (!BlazeConfig.ALWAYS_ON.contains(e[0]) && config.feature(e[0])) {
+					any = true;
+					break;
+				}
+			}
+			panelsHintShown = true;
+			if (!any || !config.hudEnabled) {
+				Messages.info(!config.hudEnabled ? "BlazeUtils-HUD ist ausgeschaltet – Taste I › Einstellungen › HUD (oder Taste „HUD an/aus“)."
+						: "Blaze-Quest erkannt, aber alle Anzeigen sind aus. Taste I › Einstellungen › HUD › HUD-Elemente oder /blazeutils setup.");
+			}
+		}
 		// B9: Poison-Timer (auch in der Simulation)
 		POISON.observe(TRACKER.current() != null && TRACKER.state() == SlayerTracker.State.BOSS && SCAN.poison, now());
 		minibossDone(MINIBOSS.poll(now(), false));

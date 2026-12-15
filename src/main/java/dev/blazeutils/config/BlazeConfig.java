@@ -84,6 +84,8 @@ public final class BlazeConfig {
 	public long profitStep = 10_000_000;
 	/** B3: Boss-HP als 0 = Zahl, 1 = Prozent, 2 = beides. */
 	public int bossHpMode = 0;
+	/** Beim ersten SkyBlock-Betreten kurz bestätigen, dass die Mod läuft. */
+	public boolean greetOnSkyBlock = true;
 	/** Name der gewählten Farb-Vorlage („Eigene“ nach Änderungen). */
 	public String hudColorPreset = "Standard";
 	/** Zuletzt gewählte Ton-Vorlage, „Eigene“ nach Änderungen. */

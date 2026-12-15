@@ -1165,6 +1165,7 @@ public class SettingsScreen extends Screen {
 						() -> cfg.panelBackgroundAlpha == 0 ? "aus" : Math.round(cfg.panelBackgroundAlpha / 2.55) + " %",
 						() -> cfg.panelBackgroundAlpha = cfg.panelBackgroundAlpha >= 200 ? 0 : cfg.panelBackgroundAlpha + 50));
 				l.add(toggle("Deutsches Zahlenformat", "„1,2 Mio.“ statt „1.2M“", () -> cfg.germanNumbers, v -> cfg.germanNumbers = v));
+				l.add(toggle("Start-Meldung auf SkyBlock", "Einmal pro Spielstart „BlazeUtils aktiv: SkyBlock erkannt“ im Chat", () -> cfg.greetOnSkyBlock, v -> cfg.greetOnSkyBlock = v));
 				l.add(header("HUD-Elemente"));
 				for (var e : BlazeConfig.HUD_ELEMENTS.entrySet()) {
 					String id = e.getValue()[0];

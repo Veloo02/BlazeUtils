@@ -46,6 +46,7 @@ public class BlazeUtilsClient implements ClientModInitializer {
 	private static final SidebarCache SIDEBAR = new SidebarCache();
 	/** P10: Wie viele Sidebar-Prüfungen hintereinander eine Nicht-SkyBlock-Sidebar (10 Ticks je Prüfung, 6 = 3 s). */
 	private static int offSkyBlockChecks;
+	private static boolean skyBlockGreeted;
 	private static boolean wasOnSkyBlock;
 	private static final int LEAVE_AFTER_CHECKS = 6;
 
@@ -163,6 +164,11 @@ public class BlazeUtilsClient implements ClientModInitializer {
 				}
 				if (onSkyBlock) {
 					BlazeUtils.dailyRecap();
+					// Einmal pro Spielstart bestätigen, dass die Mod SkyBlock erkannt hat (hilft bei „HUD zeigt nichts“)
+					if (!skyBlockGreeted) {
+						skyBlockGreeted = true;
+						if (BlazeUtils.config().greetOnSkyBlock) Messages.info("BlazeUtils aktiv: SkyBlock erkannt. Anzeigen erscheinen, sobald eine Blaze-Quest läuft (Menü: Taste I).");
+					}
 					int parsesBefore = SIDEBAR.parses();
 					SidebarParser.SidebarInfo info = SIDEBAR.get(lines);
 					if (SIDEBAR.parses() != parsesBefore && info.isBlazeQuest()) {
