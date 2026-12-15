@@ -100,6 +100,9 @@ public class SettingsScreen extends Screen {
 	/** E8: Wunsch-Pet (einmal aus der Config vorbelegt). */
 	private boolean petInputTouched;
 	private final TextInput petInput = new TextInput(32, "[^§]");
+	/** E10: Merkzettel. */
+	private final TextInput questNoteInput = new TextInput(48, "[^§]");
+	private boolean questNoteTouched;
 	/** R2: Testfeld für Muster. */
 	private final TextInput patternInput = new TextInput(120, "[^§]");
 	private final TextInput noteInput = new TextInput(80, "[^§]");
@@ -1023,6 +1026,15 @@ public class SettingsScreen extends Screen {
 					for (var line : dev.blazeutils.core.model.DaggerLine.values()) {
 						l.add(text(dev.blazeutils.core.prep.DaggerTiers.describe(line, dt == null ? 0 : dt.getOrDefault(line.name(), 0))));
 					}
+				}
+				l.add(feature("E10", "Merkzettel beim Quest-Start", "Eigener Hinweis, z. B. „Blaze-Set = Wardrobe 3“ – es wird nichts automatisch angezogen"));
+				if (cfg.feature("E10")) {
+					if (questNoteInput.text.isEmpty() && !cfg.questNote.isEmpty() && !questNoteTouched) questNoteInput.text = cfg.questNote;
+					l.add(input("Merkzettel", "Erscheint kurz bei jedem Blaze-Quest-Start – leer = aus", questNoteInput));
+					l.add(button("Merkzettel übernehmen", questNoteInput.text.isBlank() ? "aus" : "„" + questNoteInput.text.strip() + "“", () -> {
+						questNoteTouched = true;
+						cfg.questNote = questNoteInput.text.strip();
+					}));
 				}
 				l.add(feature("E16", "Ausrüstungs-Snapshot", "Beim Kill Waffe, Rüstung und Pet am Run merken → Runs-Seite: Vergleich nach Ausrüstung (Filter T1–T5)"));
 				// E8: Pet-Erinnerung

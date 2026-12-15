@@ -222,6 +222,8 @@ public final class BlazeUtils {
 				WRONG_MOBS.reset();
 				// E8: Wunsch-Pet nicht aktiv?
 				if (config.feature("E8")) PETS.warning(config.wishPet).ifPresent(w -> flash(w, 4_000));
+				// E10: eigener Merkzettel (nach der Pet-Meldung, damit beide lesbar sind)
+				if (config.feature("E10") && !config.questNote.isBlank()) later(4_200, () -> flash(config.questNote.strip(), 4_000));
 				spawnXpMax = -1;
 				DPS.reset();
 				FORECAST.reset();

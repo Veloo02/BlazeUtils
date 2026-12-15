@@ -76,6 +76,8 @@ public final class BlazeConfig {
 	public boolean slashedPricing;
 	/** E8: Wunsch-Pet für Blaze (Teil des Namens, leer = keine Prüfung). */
 	public String wishPet = "";
+	/** E10: Merkzettel beim Quest-Start, z. B. „Blaze-Set = Wardrobe 3“ (leer = aus). */
+	public String questNote = "";
 	/** Name der gewählten Farb-Vorlage („Eigene“ nach Änderungen). */
 	public String hudColorPreset = "Standard";
 	/** Zuletzt gewählte Ton-Vorlage, „Eigene“ nach Änderungen. */
@@ -170,6 +172,7 @@ public final class BlazeConfig {
 		c.features.put("K13", true);  // Profit-Verlauf
 		c.features.put("B29", true);  // Aura-Schaden
 		c.features.put("B9", true);   // Poison-Timer am Boss
+		c.features.put("E10", true);  // Wardrobe-Notiz (nur mit Text)
 		c.features.put("E16", true);  // Ausrüstungs-Snapshot
 		c.features.put("H3", true);   // Gebiets-Vergleich
 		c.features.put("K15", true);  // Verkaufsplan
