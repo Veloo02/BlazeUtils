@@ -63,6 +63,8 @@ public final class SlayerTracker {
 	private Run lastFinished;
 	private long noQuestSince = -1;
 	/** Nach einem Run-Ende darf die (verzögerte) Sidebar so lange keinen neuen Run im Bosskampf starten. */
+	/** So lange nach Quest-Annahme per Chat gilt ein Boss-/Slain-Stand der Sidebar als veraltet (Auto-Slayer). */
+	static final long STALE_SIDEBAR_MS = 8_000;
 	static final long SIDEBAR_RESTART_BLOCK_MS = 30_000;
 	/** Wann der eigene Boss zuletzt mit HP gesehen wurde (für die Kill-Zeit, wenn nur die verspätete RNG-Zeile kommt). */
 	private long lastHpAt = -1;
@@ -110,6 +112,7 @@ public final class SlayerTracker {
 				// Fallback: Quest-Start nicht gesehen (Zeile von anderer Mod ausgeblendet, Auto-Slayer) → Run hier beginnen
 				if (current == null && e.text().contains("Inferno Demonlord")) {
 					start(now, true);
+			current.sidebarSawSpawning = true; // von der Sidebar selbst erkannt → Stand ist aktuell
 					current.blazeConfirmed = true;
 					String t = e.text().replaceFirst("^.*Inferno Demonlord\\s+", "").replaceFirst("\\s*spawned!.*$", "");
 					Tier.parse(t).ifPresent(tier -> {
@@ -215,6 +218,11 @@ public final class SlayerTracker {
 			current.tier = t;
 			if (current.maxHp < t.bossHp) current.maxHp = t.bossHp;
 		});
+		if (info.state() == QuestState.SPAWNING) current.sidebarSawSpawning = true;
+		// Auto-Slayer: „SLAYER QUEST STARTED!“ kommt im selben Moment wie COMPLETE, die Sidebar zeigt aber
+		// noch ein paar Sekunden den alten Kampf („Slay the boss!“/„Boss slain!“) → nicht als Spawn/Kill der neuen Quest werten
+		boolean stale = !current.sidebarSawSpawning && current.spawnAt < 0 && now - current.acceptedAt < STALE_SIDEBAR_MS;
+		if (stale && (info.state() == QuestState.BOSS || info.state() == QuestState.SLAIN)) return;
 		switch (info.state()) {
 			case BOSS -> {
 				if (current.spawnAt < 0) spawn(now);

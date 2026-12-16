@@ -298,4 +298,28 @@ class TrackerTest {
 		assertEquals(1_234, info.xpCurrent());
 		assertEquals(28_000, info.xpMax());
 	}
+
+	@Test
+	void autoSlayerStaleSidebarDoesNotKillNewQuest() {
+		// Nutzer-Dump 16.12.: Drops → QUEST COMPLETE → sofort QUEST STARTED, Sidebar zeigt noch den alten Kampf
+		SlayerTracker t = new SlayerTracker();
+		Recorder r = new Recorder();
+		t.addListener(r);
+		chat(t, "  SLAYER QUEST STARTED!", 0);
+		t.onSidebar(sidebar("IV", "(0/28,000) Combat XP"), 100);
+		t.onSidebar(sidebar("IV", "(500/28,000) Combat XP"), 5_000);
+		chat(t, "SLAYER BOSS! The Inferno Demonlord IV spawned!", 20_000);
+		t.onSidebar(sidebar("IV", "Slay the boss!"), 20_500);
+		chat(t, "VERY RARE DROP! (Bundle of Magma Arrows) (+179 Magic Find)", 60_000);
+		chat(t, "  SLAYER QUEST COMPLETE!", 60_400);
+		chat(t, "  SLAYER QUEST STARTED!", 60_401);
+		t.onSidebar(sidebar("IV", "Slay the boss!"), 60_500);
+		t.onSidebar(sidebar("IV", "Boss slain!"), 61_000);
+		t.onSidebar(sidebar("IV", "Boss slain!"), 62_000);
+		t.onSidebar(sidebar("IV", "(0/28,000) Combat XP"), 63_000);
+		assertEquals(1, r.finished.size(), "nur der echte Kill");
+		assertEquals(1, r.finished.get(0).drops().size());
+		assertNotNull(t.current());
+		assertEquals(SlayerTracker.State.SPAWNING, t.state());
+	}
 }

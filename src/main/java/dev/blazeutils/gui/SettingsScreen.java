@@ -292,8 +292,9 @@ public class SettingsScreen extends Screen {
 
 	/** Farbfeld rechts neben einer Zeile (Farb-Einstellungen). */
 	/** Neuigkeiten mit Fundort (Einstellungen › Regeln & Hilfe). Bei neuen Punkten {@link #CHANGES_ID} erhöhen. */
-	public static final int CHANGES_ID = 13;
+	public static final int CHANGES_ID = 14;
 	public static final List<String> CHANGES = List.of(
+			"Auto-slayer fix: a new quest is no longer counted as killed right away – profit counts every real kill",
 			"Session panel also in your inventory, with Stop/Resume and Reset buttons (profit uses prices refreshed every 15 s)",
 			"Drop names with Magic Find stars fixed – rare drop lines are filtered again, Blaze Ashes hidden by default",
 			"Quest timer starts with your first Blaze kill; spawn panel shows as soon as the quest is detected",

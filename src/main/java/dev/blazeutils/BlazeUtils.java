@@ -146,12 +146,13 @@ public final class BlazeUtils {
 	private static Run shownFor;
 	/** G5: Zusammenfassung erst kurz nach dem Kill, damit die Drops schon drin sind. */
 	private static final long SUMMARY_DELAY_MS = 2_500;
-	private static Run pendingSummary;
+	/** Wartende Auswertungen – Warteschlange, damit ein zweites Run-Ende innerhalb von 2,5 s das erste nicht überschreibt. */
+	private record Pending(Run run, dev.blazeutils.core.splits.Ghost ghost, int timerLeft, long at) { }
+	private static final java.util.ArrayDeque<Pending> PENDING = new java.util.ArrayDeque<>();
 	/** C13: Verlauf des laufenden Kampfes und des zuletzt beendeten (für die PB). */
 	public static dev.blazeutils.core.splits.Ghost currentGhost = new dev.blazeutils.core.splits.Ghost();
 	private static dev.blazeutils.core.splits.Ghost pendingGhost;
 	private static long lastGhostSample;
-	private static long pendingAt;
 
 	/** P8: in diesem Run gesehene Signale. */
 	private static final Set<String> SEEN_SIGNALS = new HashSet<>();
@@ -275,11 +276,8 @@ public final class BlazeUtils {
 				SIGNALS.add(now(), "Run", run.outcome() + (run.endReason().isEmpty() ? "" : " (" + run.endReason() + ")"));
 				checkSignals(run);
 				// C25: Zeitlimit erkennen – Timer-Tag stand zuletzt auf ≤ 3 s
-				pendingTimerLeft = SCAN.timerSeconds;
 				POISON.reset();
-				pendingSummary = run;
-				pendingGhost = currentGhost;
-				pendingAt = now() + SUMMARY_DELAY_MS;
+				PENDING.add(new Pending(run, currentGhost, SCAN.timerSeconds, now() + SUMMARY_DELAY_MS));
 			}
 
 			@Override
@@ -350,9 +348,11 @@ public final class BlazeUtils {
 			Messages.info("Self-test: " + selfTestFailures.size() + " patterns don't match their example line ("
 					+ String.join(", ", selfTestFailures) + "). Detection may be incomplete.");
 		}
-		if (pendingSummary != null && now() >= pendingAt) {
-			Run run = pendingSummary;
-			pendingSummary = null;
+		while (!PENDING.isEmpty() && now() >= PENDING.peek().at()) {
+			Pending p = PENDING.poll();
+			Run run = p.run();
+			pendingGhost = p.ghost();
+			pendingTimerLeft = p.timerLeft();
 			// R3: Simulierte Runs zählen nirgends (keine PB, Historie, Erfolge, Profit)
 			if (run.simulated) {
 				Messages.info("Simulation finished (" + dev.blazeutils.core.text.Fmt.time(run.totalMs()) + ") – doesn't count for PBs or stats.");

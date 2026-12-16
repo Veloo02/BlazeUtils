@@ -21,6 +21,8 @@ public final class Run {
 	/** Wann die Quest angenommen/erkannt wurde. */
 	public final long acceptedAt;
 	/** Uhr läuft erst ab dem ersten Quest-Fortschritt (Nutzerwunsch 0.3.2). */
+	/** Sidebar hat für diesen Run schon die Spawnphase gezeigt (sonst ist ein Boss-Stand evtl. vom alten Run). */
+	boolean sidebarSawSpawning;
 	boolean timerStarted;
 	/** Erster gesehener Quest-Fortschritt (XP aus der Sidebar), -1 = noch keiner. */
 	long firstXp = -1;
