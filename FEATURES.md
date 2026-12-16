@@ -1,6 +1,6 @@
 # BlazeUtils – Feature-Katalog
 
-> **0.2.7: Alle Fire-Pillar-Features sind auf Nutzerwunsch entfernt** (B6, B22, B23, B24, B25, C27, M2 und Pillar-Teile anderer Features). Nicht wieder einbauen.
+> **0.2.7: Alle Fire-Pillar-Features sind auf Nutzerwunsch entfernt** (B6, B22, B23, B24, B25, C27, M2 und Pillar-Teile anderer Features). Nicht wieder einbauen. **0.2.9:** B7 (Fire-Pits-Warnung) ebenfalls entfernt.
 
 > **Umsetzungsstand (14.12.2026 Nacht):** rund 155 Features sind schon im Code – Liste in `CLAUDE.md` → „Schon umgesetzte Features“. Alles andere ist offen.
 
@@ -72,7 +72,7 @@ Die Details stehen je Bereich in `docs/features/`. Spielfakten: `docs/BLAZE-MECH
 |---|---|---|
 | **M0 – Fundament** | Projekt + CI, A1, A7, A9, A19, A20, P3, R3 | Mod lädt, Dump funktioniert, Simulation läuft; Nutzer schickt Dump aus echtem Kampf |
 | **M1 – Erster spielbarer Stand** | A2, A8, A11, A3/N4 (Grundmenü), A4/N6, N1, N2, N9, N11, N12, B1, B3, B36, C3, D19, G0–G3, G6, G11, P1, P2, P4, P9, P10 | Attunement, Phase, Session, Chat-Filter im Spiel |
-| **M2 – Alleinstellung** | B2, B5, B7, B8, B14, B15, B17, B20, B31, B33, B35, C1, C4, C5, C9, C10, C17, C18, E5, F6, G4, G5, H1, H13, I1 | Splits & Kampf-Komfort komplett |
+| **M2 – Alleinstellung** | B2, B5, B8, B14, B15, B17, B20, B31, B33, B35, C1, C4, C5, C9, C10, C17, C18, E5, F6, G4, G5, H1, H13, I1 | Splits & Kampf-Komfort komplett |
 | **M3 – Auswertung & Loot** | B4, C2, C7, C11, C13, C16, C25, C29, C31, D1, D2, D6, D10, D17, D20, E1, E2, E15, K1, K7, K8, K11, L1, L3, M6, N14, N15 | Statistik, Profit, Ziele |
 | **M4 – Ausbau** | alle übrigen P2, danach P3 nach Lust und Laune | Release 1.0 und Updates |
 

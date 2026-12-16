@@ -61,7 +61,7 @@ public final class ConfigManager {
 		if (cfg.soundPreset == null) cfg.soundPreset = "Standard";
 		// 0.2.7: Fire-Pillar-Features entfernt (Nutzerwunsch)
 		if (cfg.hud != null) cfg.hud.remove("pillar");
-		if (cfg.features != null) for (String id : new String[]{"B6", "B22", "B24", "B25", "C27", "M2"}) cfg.features.remove(id);
+		if (cfg.features != null) for (String id : new String[]{"B6", "B7", "B22", "B24", "B25", "C27", "M2"}) cfg.features.remove(id);
 		// 0.2.7: Menü auf Englisch – alte deutsche Vorlagen-Namen umbenennen
 		cfg.hudColorPreset = renamed(cfg.hudColorPreset);
 		cfg.soundPreset = renamed(cfg.soundPreset);

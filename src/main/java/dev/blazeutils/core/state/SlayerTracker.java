@@ -239,10 +239,6 @@ public final class SlayerTracker {
 		Tier tier = current.tier;
 		if (tier == null || current.maxHp <= 0) return;
 		double frac = (double) hp / current.maxHp;
-		// B35: Fire Pits ab 1/3 HP (nur T3/T4)
-		if (tier.hasFirePits() && frac <= 1.0 / 3.0 && current.timeline.count(FightTimeline.Type.FIRE_PITS) == 0) {
-			current.markEvent(FightTimeline.Type.FIRE_PITS, now);
-		}
 		double[] splits = tier.splitFractions();
 		for (int i = 0; i < splits.length; i++) {
 			if (current.thresholdAt[i] < 0 && frac <= splits[i] + 1e-9) {

@@ -30,7 +30,6 @@ public final class FeatureRules {
 		green("B2", "compares the dagger in your hand with the visible attunement – you switch yourself");
 		green("B3", "reads HP from the visible boss nametag and works out the phase");
 		green("B4", "shows HP and attunement from the visible demon nametags");
-		green("B7", "warning from the boss HP the nametag already shows");
 		green("B14", "calculates damage per second from the visible boss HP");
 		green("B15", "estimate from visible HP and your own past runs");
 		green("B17", "only colors the crosshair using info the game already shows");

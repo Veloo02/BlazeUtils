@@ -317,7 +317,7 @@ public final class HudRenderer {
 		Ui.hairBar(g, 0, 12, w, (double) hp / max, main, splits);
 		long next = tier.nextSplitHp(hp, max);
 		String info = next > 0 ? "Demons at " + Fmt.shortNumber(next, cfg.germanNumbers)
-				: tier.hasFirePits() ? "Fire Pits active" : "last phase";
+				: "last phase";
 		// B41: Sekunden bis zur Dämonen-Schwelle bei aktuellen DPS
 		int demonEta = cfg.feature("B41") && next > 0
 				? dev.blazeutils.core.stats.PhaseEta.seconds(hp, next, previewAll ? 1_400_000 : BlazeUtils.DPS.dps(BlazeUtils.now())) : -1;
@@ -372,7 +372,7 @@ public final class HudRenderer {
 
 	/**
 	 * B35: dünne Zeitleiste. Breite = erwartete Kampfdauer (Kill-PB, mindestens die bisherige Zeit).
-	 * Dämonen violett, Phasengrenzen weiß, Fire Pits rot, Tode rot und hoch, falsche Treffer kurz und rot.
+	 * Dämonen violett, Phasengrenzen weiß, Tode rot und hoch, falsche Treffer kurz und rot.
 	 */
 	private static void timelineBar(GuiGraphicsExtractor g, Run run, Tier tier, int w, int y) {
 		List<dev.blazeutils.core.state.FightTimeline.Event> events;
@@ -398,7 +398,6 @@ public final class HudRenderer {
 			switch (e.type()) {
 				case DEMONS_START -> g.fill(x, y, x + 1, y + 4, 0xFFC084FC);
 				case DEMONS_END -> g.fill(x, y, x + 1, y + 4, 0xFFF4F4F5);
-				case FIRE_PITS -> g.fill(x, y, x + 1, y + 4, Theme.BAD);
 				case DEATH -> g.fill(x, y - 1, x + 2, y + 5, Theme.BAD);
 				case WRONG_HIT -> g.fill(x, y + 2, x + 1, y + 4, Theme.BAD);
 			}
@@ -1150,7 +1149,7 @@ public final class HudRenderer {
 		long left = BlazeUtils.alertUntil - System.currentTimeMillis();
 		boolean live = left > 0 && !BlazeUtils.alertText.isEmpty();
 		if (!live && !previewAll) return;
-		String text = live ? BlazeUtils.alertText : "FIRE PITS!";
+		String text = live ? BlazeUtils.alertText : "BOSS SPAWNED!";
 		int color = live ? BlazeUtils.alertColor : Theme.BAD;
 		HudPos p = pos(cfg, "alert");
 		int w = Math.round(font.width(text) * p.scale), h = Math.round(9 * p.scale);

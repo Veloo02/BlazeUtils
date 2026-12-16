@@ -170,7 +170,7 @@ public class SettingsScreen extends Screen {
 				l.add(more("More Displays"));
 				l.addAll(pick(f, "Hotbar Dagger Highlight", "Status Line", "Compact Boss Line"));
 				l.add(header("Warnings"));
-				l.addAll(pick(f, "Fire Pits Warning", "Phase Change Banner", "Low Health", "Low health limit"));
+				l.addAll(pick(f, "Phase Change Banner", "Low Health", "Low health limit"));
 				l.add(more("More Warnings"));
 				l.addAll(pick(f, "Rare Drop Alert", "Inventory Full", "Crosshair Marker", "Screen Edge Pulse"));
 				l.addAll(section(f, "Boss Panel"));
@@ -313,8 +313,9 @@ public class SettingsScreen extends Screen {
 
 	/** Farbfeld rechts neben einer Zeile (Farb-Einstellungen). */
 	/** Neuigkeiten mit Fundort (Einstellungen › Regeln & Hilfe). Bei neuen Punkten {@link #CHANGES_ID} erhöhen. */
-	public static final int CHANGES_ID = 6;
+	public static final int CHANGES_ID = 7;
 	public static final List<String> CHANGES = List.of(
+			"Fire Pits warning removed",
 			"Everything is in English now: menu, HUD, chat messages, help. Feature names and descriptions are clearer",
 			"Attunement panel: only the current attunement and \"Next\" – the dagger hint line is gone",
 			"All Fire Pillar features removed",
@@ -819,7 +820,6 @@ public class SettingsScreen extends Screen {
 					BlazeUtils.alert("TEST", 0xFFFACC15, 1_500);
 				}));
 				l.add(feature("D3", "Rare Drop Alert", "Show a title on rare drops."));
-				l.add(feature("B7", "Fire Pits Warning", "Warn before the Fire Pits phase."));
 				l.add(feature("B31", "Phase Change Banner", "Show a title when the phase changes."));
 				l.add(feature("H13", "Boss Spawning Soon", "Warn when the boss is about to spawn."));
 				l.add(feature("B17", "Crosshair Marker", "Color the crosshair by dagger match."));
@@ -1239,7 +1239,7 @@ public class SettingsScreen extends Screen {
 				l.add(header("Test"));
 				l.add(button("Test warning", "Close the menu to see it.", () -> {
 					onClose();
-					BlazeUtils.alert("FIRE PITS!", 0xFFF87171, 2_000);
+					BlazeUtils.alert("BOSS SPAWNED!", 0xFFF87171, 2_000);
 				}));
 				l.add(button("Test rare drop alert", "", () -> {
 					onClose();

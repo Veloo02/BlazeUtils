@@ -11,8 +11,7 @@ public final class Tips {
 	public static final Map<String, String> FIRST_CONTACT = Map.of(
 			"demons", "Demon phase: Quazii first, then Typhoeus – the other one is immune.",
 			"miniboss", "Miniboss! It gives extra Combat XP and Derelict Ashe.",
-			"wrong", "Wrong attunement: dagger hits with the wrong attunement deal almost no damage.",
-			"firepits", "Fire Pits: move aside right after the warning.");
+			"wrong", "Wrong attunement: dagger hits with the wrong attunement deal almost no damage.");
 
 	private Tips() {
 	}
@@ -27,7 +26,7 @@ public final class Tips {
 	/** B34: kurzer Tipp für Tier und Phase (Phase 0 = Dämonen), null wenn keiner. */
 	public static String phaseTip(int tier, int phase) {
 		if (phase == 0) return tier >= 2 ? "Demons have shields – set your dagger to the shown attunement." : "Quazii first, then Typhoeus.";
-		if (tier >= 3 && phase == 3) return "Last phase: Fire Pits – keep moving.";
+		if (tier >= 3 && phase == 3) return "Last phase – keep moving.";
 		if (tier >= 3 && phase == 2) return "ROFLcopter: walk out of Quazii's beam, otherwise he heals.";
 		if (tier >= 2 && phase == 1) return "Hellion Shield: the attunement changes after 8 correct hits.";
 		return null;

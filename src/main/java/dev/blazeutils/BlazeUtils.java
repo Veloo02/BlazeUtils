@@ -404,17 +404,6 @@ public final class BlazeUtils {
 			SHOWN.clear();
 			shownFor = run;
 		}
-		if (run != null && run.tier() != null && run.maxHp() > 0 && run.lastHp() > 0 && run.tier().hasFirePits() && config.feature("B7")) {
-			double f = (double) run.lastHp() / run.maxHp();
-			if (f <= 0.36 && f > 1.0 / 3.0 && SHOWN.add("pits-soon")) {
-				flash("Fire Pits incoming", 3_000);
-				dev.blazeutils.mc.Sounds.play("info");
-			}
-			if (f <= 1.0 / 3.0 && SHOWN.add("pits")) {
-				alert("FIRE PITS!", 0xFFF87171, 2_000);
-				tip("firepits");
-			}
-		}
 		if (run != null && TRACKER.state() == dev.blazeutils.core.state.SlayerTracker.State.SPAWNING && config.feature("H13")
 				&& SPAWN_ETA.progress() >= 0.9 && SHOWN.add("spawn-soon")) {
 			flash("Boss spawning soon", 3_000);

@@ -36,7 +36,6 @@ class TimelineTest {
 		assertEquals(20_000, ev.get(1).atMs());
 		assertEquals(Type.DEMONS_END, ev.get(2).type());
 		assertEquals(30_000, ev.get(2).atMs());
-		assertEquals(1, t.current().timeline().count(Type.FIRE_PITS), "Fire Pits nur einmal");
 		assertEquals(2, t.current().timeline().count(Type.DEMONS_START));
 	}
 

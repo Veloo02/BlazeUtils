@@ -133,7 +133,6 @@ public final class BlazeConfig {
 		c.features.put("C3", true);   // Session
 		c.features.put("G0", true);   // Chat-Filter
 		c.features.put("B2", true);   // Dolch-Hinweis
-		c.features.put("B7", true);   // Fire-Pits-Warnung
 		c.features.put("B31", true);  // Phasenwechsel-Banner
 		c.features.put("C16", true);  // Lag-Erkennung
 		c.features.put("E2", true);   // Gummy-Timer
