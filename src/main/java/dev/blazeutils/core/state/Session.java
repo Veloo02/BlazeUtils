@@ -32,8 +32,24 @@ public final class Session implements SlayerTracker.Listener {
 		this.pauseAfterMs = pauseAfterMs;
 	}
 
+	/** Vom Spieler angehalten (Knopf „Stop“ im Inventar): keine Zeit, keine Kills, kein Profit. */
+	private boolean stopped;
+
+	public boolean stopped() {
+		return stopped;
+	}
+
+	/** Anhalten bzw. fortsetzen; beim Fortsetzen zählt die Zeit dazwischen nicht. */
+	public void setStopped(boolean stop, long now) {
+		if (stopped == stop) return;
+		if (stop && start >= 0) activity(now); // laufende Lücke noch mitnehmen
+		stopped = stop;
+		if (!stop && start >= 0) lastActivity = now;
+	}
+
 	/** Aktivität melden (Quest-Ereignis, Kill, Eingabe). Lange Lücken zählen nicht als aktive Zeit. */
 	public void activity(long now) {
+		if (stopped) return;
 		if (start < 0) {
 			start = now;
 			lastActivity = now;
@@ -66,6 +82,7 @@ public final class Session implements SlayerTracker.Listener {
 	/** Aktive Zeit inklusive der laufenden Lücke (für eine tickende Uhr); während einer Pause steht sie. */
 	public long activeMs(long now) {
 		if (start < 0) return 0;
+		if (stopped) return activeMs;
 		long gap = now - lastActivity;
 		return gap > 0 && gap <= pauseAfterMs ? activeMs + gap : activeMs;
 	}
@@ -117,6 +134,7 @@ public final class Session implements SlayerTracker.Listener {
 
 	@Override
 	public void onQuestStarted(Run run) {
+		if (stopped) return;
 		if (autoSplitMs > 0 && start >= 0 && hasRuns() && run.acceptedAt - lastActivity > autoSplitMs) {
 			if (onEnded != null) onEnded.accept(snapshot());
 			reset();
@@ -133,6 +151,7 @@ public final class Session implements SlayerTracker.Listener {
 
 	@Override
 	public void onRunFinished(Run run) {
+		if (stopped) return;
 		activity(run.endAt);
 		runs.add(run);
 		if (run.outcome() == Run.Outcome.KILLED) {
@@ -190,6 +209,7 @@ public final class Session implements SlayerTracker.Listener {
 	}
 
 	public void reset() {
+		stopped = false;
 		start = -1;
 		lastActivity = -1;
 		activeMs = 0;

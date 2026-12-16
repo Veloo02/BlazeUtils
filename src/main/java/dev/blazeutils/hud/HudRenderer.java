@@ -101,7 +101,6 @@ public final class HudRenderer {
 						case "subtitle" -> subtitle(g, font, cfg);
 						case "status" -> status(g, font, cfg);
 						case "perf" -> perf(g, font, cfg);
-						case "loot" -> loot(g, font, cfg);
 						case "target" -> target(g, font, cfg);
 						case "pace" -> pace(g, font, cfg);
 						case "watch" -> watch(g, font, cfg);
@@ -518,154 +517,6 @@ public final class HudRenderer {
 
 	// ------------------------------------------------------------------ R8 Performance-Overlay
 
-	/** K22: Profit-Tracker auf dem HUD (im Inventar zeichnet {@link #lootTracker} mit Knöpfen). */
-	private static void loot(GuiGraphicsExtractor g, Font font, BlazeConfig cfg) {
-		Screen sc = Minecraft.getInstance().gui.screen();
-		if (sc instanceof net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<?>) return; // dort zeichnet der Inventar-Hook
-		if (cfg.lootInventoryOnly && !previewAll) {
-			BOUNDS.remove("loot");
-			return;
-		}
-		var data = BlazeUtils.lootData(cfg.lootMode == 1);
-		if (!previewAll && data.view().kills() == 0 && data.view().lines().isEmpty()) {
-			BOUNDS.remove("loot");
-			return;
-		}
-		lootTracker(g, font, cfg, data, false);
-	}
-
-	/** Knopf-Bereiche des Trackers im Inventar: {x1, y1, x2, y2, Aktion 0=Session 1=Total 2=Reset}. */
-	public static final List<int[]> LOOT_BUTTONS = new java.util.ArrayList<>();
-
-	private static final int C_TITLE = 0xFFFFAA00, C_AMOUNT = 0xFFAAAAAA, C_VALUE = 0xFFFFAA00, C_LABEL = 0xFFFFFF55,
-			C_COST = 0xFFFF5555, C_GOOD = 0xFF55FF55;
-
-	/** Zeichnet den Tracker an seiner HUD-Position; mit {@code buttons} darunter [Session] [Total] [Reset]. */
-	public static void lootTracker(GuiGraphicsExtractor g, Font font, BlazeConfig cfg, BlazeUtils.LootData data, boolean buttons) {
-		boolean de = cfg.germanNumbers, total = cfg.lootMode == 1;
-		var v = data.view();
-		List<Object[]> rows = new java.util.ArrayList<>(); // {Text links, Farbe, Text Mitte, Farbe, Text rechts, Farbe}
-		rows.add(new Object[]{"Inferno Demonlord" + data.tierLabel() + " Profit Tracker" + (total ? " (Total)" : ""), C_TITLE, "", 0, "", 0});
-		var lines = v.lines();
-		if (lines.isEmpty() && previewAll) {
-			lines = List.of(new dev.blazeutils.core.loot.ProfitTracker.Line("High Class Archfiend Dice", 1, 21_000_000),
-					new dev.blazeutils.core.loot.ProfitTracker.Line("Kelvin Inverter", 2, 274_000),
-					new dev.blazeutils.core.loot.ProfitTracker.Line("Blaze Ashes", 44, 88_000));
-		}
-		int shown = 0;
-		for (var l : lines) {
-			if (shown++ >= 12) break;
-			rows.add(new Object[]{" " + fmtAmount(l.amount(), de) + "x", C_AMOUNT, l.item(), dev.blazeutils.core.loot.DropRarity.forItem(l.item()),
-					l.value() > 0 ? Fmt.shortNumber(l.value(), de) : "?", C_VALUE});
-		}
-		if (lines.isEmpty()) rows.add(new Object[]{" No drops yet", C_AMOUNT, "", 0, "", 0});
-		rows.add(new Object[]{" Slayer Spawn Costs: ", C_AMOUNT, "", 0, (v.spawnCost() > 0 ? "-" : "") + Fmt.shortNumber(v.spawnCost(), de), C_COST});
-		rows.add(new Object[]{"Bosses killed: " + v.kills(), C_LABEL, "", 0, "", 0});
-		double profit = v.profit();
-		rows.add(new Object[]{(total ? "Total" : "Session") + " Profit: ", C_LABEL, "", 0, coins(profit, de), profit < 0 ? C_COST : C_VALUE});
-		double ph = v.perHour(data.uptimeMs());
-		rows.add(new Object[]{"Profit Per Hour: ", C_LABEL, "", 0, Double.isNaN(ph) ? "–" : coins(ph, de), ph < 0 ? C_COST : C_VALUE});
-		rows.add(new Object[]{(total ? "Total" : "Session") + " Uptime: ", C_LABEL, "", 0, uptime(data.uptimeMs()), C_GOOD});
-		if (BlazeUtils.PRICES.known() == 0) {
-			String err = BlazeUtils.PRICES.lastError();
-			rows.add(new Object[]{"Prices: " + (err == null || err.isEmpty() ? "loading…" : err), C_COST, "", 0, "", 0});
-		} else if (v.unpriced() > 0) {
-			rows.add(new Object[]{v.unpriced() + " item(s) without price", C_AMOUNT, "", 0, "", 0});
-		}
-
-		// Spaltenbreiten: Item-Zeilen haben Menge | Name | Wert, die übrigen Label + Wert direkt dahinter
-		int amountW = 0, nameW = 0, valueW = 0, plainW = 0;
-		for (Object[] r : rows) {
-			if (!((String) r[2]).isEmpty()) {
-				amountW = Math.max(amountW, font.width((String) r[0]));
-				nameW = Math.max(nameW, font.width((String) r[2]));
-				valueW = Math.max(valueW, font.width((String) r[4]));
-			} else plainW = Math.max(plainW, font.width((String) r[0]) + font.width((String) r[4]));
-		}
-		int itemW = amountW + 4 + nameW + 8 + valueW;
-		int w = Math.max(itemW, plainW);
-		if (buttons) w = Math.max(w, font.width("Session") + font.width("Total") + font.width("Reset Session") + 32);
-		int lh = 10;
-		int h = rows.size() * lh + (buttons ? 14 : 0);
-		HudPos p = pos(cfg, "loot");
-		float s = p.scale;
-		int[] at;
-		int sw, sh;
-		if (buttons) {
-			// Im Inventar: links neben das Inventar (176 px breit, mittig), notfalls kleiner, damit nichts verdeckt wird
-			var win = Minecraft.getInstance().getWindow();
-			int free = (win.getGuiScaledWidth() - 176) / 2 - 12;
-			if (w * s > free && free > 40) s = (float) free / w;
-			sw = Math.round(w * s);
-			sh = Math.round(h * s);
-			at = new int[]{Math.max(4, (win.getGuiScaledWidth() - 176) / 2 - 8 - sw), Math.max(4, (win.getGuiScaledHeight() - sh) / 2)};
-		} else {
-			sw = Math.round(w * s);
-			sh = Math.round(h * s);
-			at = place(p, sw, sh);
-		}
-		BOUNDS.put("loot", new int[]{at[0], at[1], at[0] + sw, at[1] + sh});
-		if (buttons) {
-			int a = p.bgAlpha <= 0 ? 0x90 : p.bgAlpha;
-			g.fill(at[0] - 4, at[1] - 3, at[0] + sw + 4, at[1] + sh + 3, (a << 24));
-		} else background(g, cfg, at[0], at[1], sw, sh);
-		g.pose().pushMatrix();
-		g.pose().translate(at[0], at[1]);
-		g.pose().scale(s, s);
-		for (int i = 0; i < rows.size(); i++) {
-			Object[] r = rows.get(i);
-			int y = i * lh;
-			String left = (String) r[0], mid = (String) r[2], right = (String) r[4];
-			if (!mid.isEmpty()) {
-				Ui.textRight(g, font, left, amountW, y, 1, (int) r[1]);
-				Ui.text(g, font, mid, amountW + 4, y, 1, (int) r[3], true);
-				Ui.text(g, font, right, amountW + 4 + nameW + 8, y, 1, (int) r[5], true);
-			} else {
-				Ui.text(g, font, left, 0, y, 1, (int) r[1], true);
-				if (!right.isEmpty()) Ui.text(g, font, right, font.width(left), y, 1, (int) r[5], true);
-			}
-		}
-		g.pose().popMatrix();
-		LOOT_BUTTONS.clear();
-		if (buttons) {
-			// Knöpfe in Tracker-Koordinaten zeichnen (mitskaliert), Trefferflächen in Bildschirm-Koordinaten merken
-			float by = rows.size() * lh + 2;
-			float bx = 0;
-			String[] labels = {"Session", "Total", "Reset Session"};
-			g.pose().pushMatrix();
-			g.pose().translate(at[0], at[1]);
-			g.pose().scale(s, s);
-			for (int i = 0; i < 3; i++) {
-				int bw = font.width(labels[i]) + 8;
-				boolean active = (i == 0 && !total) || (i == 1 && total);
-				int x0 = Math.round(bx), y0 = Math.round(by);
-				g.fill(x0, y0, x0 + bw, y0 + 12, active ? 0xFF3A3A3A : 0xFF1E1E1E);
-				g.fill(x0, y0 + 11, x0 + bw, y0 + 12, active ? C_TITLE : 0xFF555555);
-				Ui.text(g, font, labels[i], x0 + 4, y0 + 2, 1, i == 2 ? C_COST : active ? C_TITLE : C_AMOUNT, true);
-				LOOT_BUTTONS.add(new int[]{Math.round(at[0] + x0 * s), Math.round(at[1] + y0 * s), Math.round(at[0] + (x0 + bw) * s),
-						Math.round(at[1] + (y0 + 12) * s), i});
-				bx += bw + 4;
-			}
-			g.pose().popMatrix();
-		}
-	}
-
-	private static String fmtAmount(long n, boolean de) {
-		String s = String.format(java.util.Locale.ROOT, "%,d", n);
-		return de ? s.replace(',', '.') : s;
-	}
-
-	private static String coins(double v, boolean de) {
-		String s = String.format(java.util.Locale.ROOT, "%,d", Math.round(v));
-		return (de ? s.replace(',', '.') : s) + " coins";
-	}
-
-	private static String uptime(long ms) {
-		long sec = Math.max(0, ms) / 1000;
-		long h = sec / 3600, m = sec % 3600 / 60, sc = sec % 60;
-		return h > 0 ? h + "h " + m + "m " + sc + "s" : m + "m " + sc + "s";
-	}
-
 	private static void perf(GuiGraphicsExtractor g, Font font, BlazeConfig cfg) {
 		var pm = BlazeUtils.PERF;
 		List<String> lines = new java.util.ArrayList<>();
@@ -1013,8 +864,19 @@ public final class HudRenderer {
 	// ------------------------------------------------------------------ C3 Session
 
 	private static void session(GuiGraphicsExtractor g, Font font, BlazeConfig cfg) {
+		Screen sc = Minecraft.getInstance().gui.screen();
+		if (sc instanceof net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<?> && cfg.sessionInInventory) return; // dort zeichnet der Inventar-Hook
+		sessionPanel(g, font, cfg, false);
+	}
+
+	/** Knöpfe im Inventar: {x1, y1, x2, y2, Aktion 0 = Stop/Resume, 1 = Reset}. */
+	public static final List<int[]> SESSION_BUTTONS = new java.util.concurrent.CopyOnWriteArrayList<>();
+
+	/** C3 Session-Panel; im Inventar immer sichtbar und mit Knopf „Reset Session“ darunter. */
+	public static void sessionPanel(GuiGraphicsExtractor g, Font font, BlazeConfig cfg, boolean inventory) {
 		Session se = BlazeUtils.SESSION;
-		if (se.kills() == 0 && BlazeUtils.TRACKER.current() == null && !previewAll) return;
+		if (!inventory && se.kills() == 0 && BlazeUtils.TRACKER.current() == null && !previewAll) return;
+		if (inventory) style(pos(cfg, "session"));
 		HudPos p = pos(cfg, "session");
 		float s = p.scale;
 		boolean lvl = false; // Nutzerwunsch: LVL nicht im Session-Panel
@@ -1032,7 +894,7 @@ public final class HudRenderer {
 		g.pose().pushMatrix();
 		g.pose().translate(at[0], at[1]);
 		g.pose().scale(s, s);
-		Ui.text(g, font, "Session", 0, 0, 1, Theme.TEXT_3, Ui.shadow);
+		Ui.text(g, font, se.stopped() ? "Session (stopped)" : "Session", 0, 0, 1, se.stopped() ? Theme.WARN : Theme.TEXT_3, Ui.shadow);
 		// F3: Mayor-Badge, wenn ein Slayer-XP-Bonus eingestellt ist
 		if (cfg.feature("F3") && cfg.slayerXpMultiplier > 1.0) {
 			String badge = "XP ×" + String.format(java.util.Locale.ROOT, "%.2f", cfg.slayerXpMultiplier).replaceAll("0+$", "").replaceAll("\\.$", "");
@@ -1097,6 +959,22 @@ public final class HudRenderer {
 			g.fill(0, y + lh, bw, y + lh + 1, kills >= goal ? Theme.GOOD : main);
 		}
 		g.pose().popMatrix();
+		if (inventory) {
+			SESSION_BUTTONS.clear();
+			boolean stopped = se.stopped();
+			String[] labels = {stopped ? "Resume" : "Stop", "Reset"};
+			int[] colors = {stopped ? 0xFF55FF55 : 0xFFFFAA00, 0xFFFF5555};
+			int bx = at[0], by = at[1] + Math.round(h * s) + 4;
+			if (by + 14 > Minecraft.getInstance().getWindow().getGuiScaledHeight()) by = at[1] - 18; // Panel unten am Rand → Knöpfe darüber
+			for (int i = 0; i < 2; i++) {
+				int bw = font.width(labels[i]) + 10;
+				g.fill(bx, by, bx + bw, by + 12, 0xFF1E1E1E);
+				g.fill(bx, by + 11, bx + bw, by + 12, colors[i]);
+				Ui.text(g, font, labels[i], bx + 5, by + 2, 1, colors[i], true);
+				SESSION_BUTTONS.add(new int[]{bx, by, bx + bw, by + 12, i});
+				bx += bw + 4;
+			}
+		}
 	}
 
 	private static void row(GuiGraphicsExtractor g, Font font, String label, String value, int w, int y) {

@@ -292,9 +292,9 @@ public class SettingsScreen extends Screen {
 
 	/** Farbfeld rechts neben einer Zeile (Farb-Einstellungen). */
 	/** Neuigkeiten mit Fundort (Einstellungen › Regeln & Hilfe). Bei neuen Punkten {@link #CHANGES_ID} erhöhen. */
-	public static final int CHANGES_ID = 12;
+	public static final int CHANGES_ID = 13;
 	public static final List<String> CHANGES = List.of(
-			"Profit Tracker: session or total profit with items, spawn costs, profit per hour – also in your inventory with Session/Total/Reset buttons",
+			"Session panel also in your inventory, with Stop/Resume and Reset buttons (profit uses prices refreshed every 15 s)",
 			"Drop names with Magic Find stars fixed – rare drop lines are filtered again, Blaze Ashes hidden by default",
 			"Quest timer starts with your first Blaze kill; spawn panel shows as soon as the quest is detected",
 			"No more double-counted boss right after a kill",
@@ -813,6 +813,7 @@ public class SettingsScreen extends Screen {
 						() -> cfg.ignoreLagRunsForPb, v -> cfg.ignoreLagRunsForPb = v));
 				l.add(header("Session"));
 				l.add(feature("C3", "Session Panel", "Show your session stats."));
+				l.add(toggle("Session panel in inventory", "Show it with a reset button in your inventory.", () -> cfg.sessionInInventory, v -> cfg.sessionInInventory = v));
 				l.add(cycle("Session Goal", "Boss goal for the session.", () -> cfg.sessionGoal == 0 ? "off" : cfg.sessionGoal + " bosses", () -> {
 					int[] goals = {0, 10, 25, 50, 75, 100, 150, 200};
 					int i = 0;
@@ -1137,11 +1138,6 @@ public class SettingsScreen extends Screen {
 				l.add(feature("K3", "Best Sell Method", "Show the best way to sell in tooltips."));
 				l.add(toggle("Aatrox: Slashed Pricing", "Halve the quest cost.",
 						() -> cfg.slashedPricing, v -> cfg.slashedPricing = v));
-				l.add(feature("K22", "Profit Tracker", "Show your session and total profit."));
-				if (cfg.feature("K22")) {
-					l.add(cycle("Show", "Session or all-time profit.", () -> cfg.lootMode == 1 ? "Total" : "Session", () -> cfg.lootMode = cfg.lootMode == 1 ? 0 : 1));
-					l.add(toggle("Only in inventory", "Show the tracker only with an inventory open.", () -> cfg.lootInventoryOnly, v -> cfg.lootInventoryOnly = v));
-				}
 				// K15: Verkaufsplan – je Item die beste Verkaufsart
 				l.add(feature("K15", "Sell Plan", "Show how to sell your Blaze loot."));
 				if (cfg.feature("K15")) {

@@ -209,7 +209,7 @@ public final class BlazeUtils {
 		RNG.restore(records.rngItem, records.rngStored);
 		if (records.signalWatch == null) records.signalWatch = new dev.blazeutils.core.perf.SignalWatch();
 		otherMods = dev.blazeutils.core.rules.ModCompat.installed(net.fabricmc.loader.api.FabricLoader.getInstance()::isModLoaded);
-		if (config.feature("D2") || config.feature("K22")) PRICES.start();
+		if (config.feature("D2")) PRICES.start();
 		if (records.sessions == null) records.sessions = new java.util.ArrayList<>();
 		SESSION.setAutoSplit(SESSION_SPLIT_MS, old -> {
 			archiveSession(old, true);
@@ -396,7 +396,7 @@ public final class BlazeUtils {
 	private static void finishRun(Run run) {
 		double profit = Double.NaN;
 		// Kill immer merken; ohne Preise wird er neu bewertet, sobald Preise da sind (repriceSession)
-		if (config.feature("D2") && run.outcome() == Run.Outcome.KILLED) {
+		if (config.feature("D2") && run.outcome() == Run.Outcome.KILLED && !SESSION.stopped()) {
 			var items = run.drops().stream().map(d -> new dev.blazeutils.core.loot.ProfitCalc.Item(d.item(), d.amount())).toList();
 			double mf = run.drops().stream().mapToDouble(Run.Drop::magicFind).filter(x -> x > 0).average().orElse(-1);
 			var r = dev.blazeutils.core.loot.ProfitCalc.run(run.tier(), items, PRICES::price, config.sellTaxPercent,
@@ -549,54 +549,6 @@ public final class BlazeUtils {
 		dev.blazeutils.hud.Theme.apply(config.palette, config.highContrast, config.hudColors);
 	}
 
-
-	/** K22: Daten für den Profit-Tracker (Session oder gesamt). */
-	public record LootData(dev.blazeutils.core.loot.ProfitTracker.View view, long uptimeMs, String tierLabel) {
-	}
-
-	public static LootData lootData(boolean total) {
-		java.util.Map<String, Long> amounts = new java.util.LinkedHashMap<>();
-		double cost = 0;
-		int kills;
-		long uptime;
-		dev.blazeutils.core.model.Tier lastTier = null;
-		if (total) {
-			var at = records.allTime;
-			if (at.dropAmounts != null) amounts.putAll(at.dropAmounts);
-			kills = at.killsTotal();
-			for (var t : dev.blazeutils.core.model.Tier.values()) {
-				int n = (at.kills == null ? 0 : at.kills.getOrDefault(t.name(), 0)) + (at.fails == null ? 0 : at.fails.getOrDefault(t.name(), 0));
-				cost += (double) n * t.questCost;
-			}
-			uptime = at.questMillis;
-		} else {
-			for (Run r : SESSION.runs()) {
-				for (Run.Drop d : r.drops()) amounts.merge(dev.blazeutils.core.parse.ChatParser.cleanItem(d.item()), Math.max(1, d.amount()), Long::sum);
-				if (r.outcome() == Run.Outcome.KILLED || r.outcome() == Run.Outcome.FAILED) {
-					long c = questCost(r);
-					if (c > 0) cost += c;
-				}
-				if (r.tier() != null) lastTier = r.tier();
-			}
-			kills = SESSION.kills();
-			uptime = SESSION.activeMs(now());
-		}
-		Run cur = TRACKER.current();
-		if (cur != null && cur.tier() != null) lastTier = cur.tier();
-		var view = dev.blazeutils.core.loot.ProfitTracker.build(amounts, kills, cost, PRICES::price, config.sellTaxPercent);
-		return new LootData(view, uptime, lastTier == null ? "" : " " + romanTier(lastTier.number));
-	}
-
-	private static String romanTier(int n) {
-		return switch (n) {
-			case 1 -> "I";
-			case 2 -> "II";
-			case 3 -> "III";
-			case 4 -> "IV";
-			case 5 -> "V";
-			default -> "";
-		};
-	}
 
 	/** K6: echte Abbuchung, sonst Tier-Preis (mit Aatrox „Slashed Pricing“ halbiert). */
 	public static long questCost(Run run) {

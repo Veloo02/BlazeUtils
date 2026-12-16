@@ -82,7 +82,7 @@ public class BlazeUtilsClient implements ClientModInitializer {
 		ChatHook.register();
 		dev.blazeutils.mc.Tooltips.register();
 		dev.blazeutils.mc.PauseMenuButton.register();
-		dev.blazeutils.mc.LootInventory.register();
+		dev.blazeutils.mc.SessionInventory.register();
 
 		ClientTickEvents.END_CLIENT_TICK.register(BlazeUtilsClient::onTick);
 		ClientCommandRegistrationCallback.EVENT.register((dispatcher, buildContext) -> BlazeCommand.register(dispatcher));
@@ -159,7 +159,7 @@ public class BlazeUtilsClient implements ClientModInitializer {
 				boolean onSkyBlock = SidebarReader.onSkyBlock(mc);
 				dev.blazeutils.mc.PriceService.onSkyBlock = onSkyBlock;
 				// Preise auch starten, wenn Profit/Tracker erst später eingeschaltet wurde (start() ist idempotent)
-				if (onSkyBlock && (BlazeUtils.config().feature("D2") || BlazeUtils.config().feature("K22"))) BlazeUtils.PRICES.start();
+				if (onSkyBlock && BlazeUtils.config().feature("D2")) BlazeUtils.PRICES.start();
 				if (onSkyBlock) {
 					offSkyBlockChecks = 0;
 					wasOnSkyBlock = true;
