@@ -77,15 +77,6 @@ class ParserTest {
 	}
 
 	@Test
-	void pillar() {
-		var p = NameplateParser.pillar("7s 8 hits").orElseThrow();
-		assertEquals(7, p.seconds());
-		assertEquals(8, p.hits());
-		assertEquals(1, NameplateParser.pillar("2s 1 hit").orElseThrow().hits());
-		assertTrue(NameplateParser.pillar("Slay the boss!").isEmpty());
-	}
-
-	@Test
 	void ownerIsExact() {
 		assertEquals("Kaiserlingo", NameplateParser.owner("Kaiserlingo's SLAYER BOSS").orElseThrow());
 		assertTrue(NameplateParser.isOwnedBy("Kaiserlingo's SLAYER BOSS", "Kaiserlingo"));

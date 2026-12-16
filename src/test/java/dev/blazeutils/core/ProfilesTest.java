@@ -21,17 +21,16 @@ class ProfilesTest {
 	}
 
 	@Test
-	void pillarAndCrosshairStayAsTheUserSetThem() {
+	void crosshairStaysAsTheUserSetIt() {
 		BlazeConfig c = BlazeConfig.defaults();
 		assertTrue(Profiles.apply(c, "Everything"));
-		assertFalse(c.feature("B6"), "Fire Pillar bleibt aus (Wunsch des Nutzers)");
 		assertFalse(c.feature("B17"));
 		assertTrue(c.feature("C1"));
 		assertFalse(c.feature("B13"), "Kompaktzeile doppelt zum Boss-Panel");
 		assertFalse(c.feature("Q6"), "Discord nie per Profil");
-		c.features.put("B6", true);
+		c.features.put("B17", true);
 		Profiles.apply(c, "Minimal");
-		assertTrue(c.feature("B6"), "selbst eingeschaltet bleibt eingeschaltet");
+		assertTrue(c.feature("B17"), "selbst eingeschaltet bleibt eingeschaltet");
 	}
 
 	@Test

@@ -26,7 +26,7 @@ public class SetupScreen extends Screen {
 	/** Auswählbare Panels: Feature-ID, Name. */
 	private static final String[][] CHOICES = {
 			{"B1", "Attunement"}, {"B3", "Boss HP & Phase"},
-			{"B4", "Demons"}, {"B6", "Fire Pillar"},
+			{"B4", "Demons"},
 			{"H1", "Spawn Progress"}, {"C1", "Splits"},
 			{"C3", "Session"}, {"F12", "Status Line"},
 			{"B13", "Compact Boss Line"}, {"H5", "Miniboss"},

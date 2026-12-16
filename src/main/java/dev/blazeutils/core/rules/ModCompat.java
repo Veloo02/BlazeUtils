@@ -13,7 +13,7 @@ public final class ModCompat {
 	}
 
 	public static final List<KnownMod> KNOWN = List.of(
-			new KnownMod("skyhanni", "SkyHanni", "Fire Pillar, slayer chat filter, slayer profit"),
+			new KnownMod("skyhanni", "SkyHanni", "slayer chat filter, slayer profit"),
 			new KnownMod("skyblocker", "Skyblocker", "slayer displays and PBs"),
 			new KnownMod("nofrills", "NoFrills", "slayer helpers and chat filter"),
 			new KnownMod("kaisers_slayers", "Kaiser's Slayers", "slayer splits and timer"),

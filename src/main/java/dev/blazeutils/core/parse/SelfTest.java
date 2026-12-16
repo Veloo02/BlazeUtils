@@ -23,7 +23,6 @@ public final class SelfTest {
 			new Check("Player chat triggers nothing", "[MVP+] Steve: SLAYER QUEST STARTED!", s -> ChatParser.parse(s).type() == ChatParser.Type.OTHER),
 			new Check("Boss nametag (S8)", "☠ Inferno Demonlord 45M❤ ASHEN ♨8", s -> NameplateParser.boss(s).isPresent()),
 			new Check("Attunement (S9)", "AURIC ♨5", s -> NameplateParser.attunement(s).map(a -> a.hitsLeft() == 5).orElse(false)),
-			new Check("Fire Pillar (S13)", "7s 8 hits", s -> NameplateParser.pillar(s).isPresent()),
 			new Check("Owner (S7)", "Kaiserlingo's SLAYER BOSS", s -> NameplateParser.owner(s).map("Kaiserlingo"::equals).orElse(false)),
 			new Check("Demon (S11)", "ⓆⓊⒶⓏⒾⒾ 500k❤", NameplateParser::isDemon),
 			new Check("Sidebar Quest (S5)", "Inferno Demonlord IV",

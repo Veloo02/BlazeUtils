@@ -41,7 +41,6 @@ public final class PatternTester {
 		NameplateParser.boss(clean).ifPresent(t -> out.add("Nametag: boss · HP " + t.hp() + (t.dead() ? " (dead)" : "")));
 		NameplateParser.attunement(clean).ifPresent(a -> out.add("Nametag: attunement " + a.attunement()
 				+ (a.hitsLeft() >= 0 ? " · " + a.hitsLeft() + " hits" : "")));
-		NameplateParser.pillar(clean).ifPresent(p -> out.add("Nametag: Fire Pillar " + p.seconds() + " s · " + p.hits() + " hits"));
 		NameplateParser.owner(clean).ifPresent(o -> out.add("Nametag: boss of \"" + o + "\""));
 		if (NameplateParser.isDemon(clean)) out.add("Nametag: demon " + (NameplateParser.isQuazii(clean) ? "Quazii" : "Typhoeus"));
 		NameplateParser.timerSeconds(clean).ifPresent(sec -> out.add("Nametag: time limit " + sec + " s"));

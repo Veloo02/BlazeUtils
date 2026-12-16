@@ -4,9 +4,7 @@ import dev.blazeutils.core.export.CsvExport;
 import dev.blazeutils.core.export.Diagnose;
 import dev.blazeutils.core.goals.SlayerLevel;
 import dev.blazeutils.core.perf.ErrorLog;
-import dev.blazeutils.core.state.PillarTracker;
 import dev.blazeutils.core.stats.AllTime;
-import dev.blazeutils.core.stats.PillarStats;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -14,33 +12,6 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 
 class ProgressTest {
-	@Test
-	void pillarDestroyedAndExploded() {
-		PillarTracker p = new PillarTracker();
-		p.observe(1_000, 7);
-		p.observe(2_000, 6);
-		p.observe(4_100, -1); // mit 6 s Rest verschwunden → zerstört nach 3,1 s
-		p.observe(10_000, 2);
-		p.observe(11_000, 1);
-		p.observe(12_000, -1); // bei 1 s verschwunden → explodiert
-		assertEquals(1, p.destroyed());
-		assertEquals(1, p.exploded());
-		assertArrayEquals(new long[]{3_100}, p.destroyTimes());
-		p.observe(13_000, 7);
-		p.reset();
-		p.observe(14_000, -1);
-		assertTrue(p.pillars().isEmpty());
-	}
-
-	@Test
-	void pillarSummaryLine() {
-		var s = PillarStats.summarize(List.of(new PillarStats.Entry(new long[]{3_000, 3_200}, 0), new PillarStats.Entry(null, 1)));
-		assertEquals(2, s.destroyed());
-		assertEquals(3.1, s.meanSeconds(), 1e-9);
-		assertEquals("Avg pillar broken in 3,1 s (best 3,0 s) · 1 explosion in 2 Runs", s.line(true));
-		assertEquals("No pillars recorded yet", PillarStats.summarize(List.of()).line(true));
-	}
-
 	@Test
 	void allTimeCounts() {
 		AllTime a = new AllTime();

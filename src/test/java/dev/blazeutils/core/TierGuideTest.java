@@ -16,7 +16,7 @@ class TierGuideTest {
 			for (var s : g) assertFalse(s.lines().isEmpty(), s.title());
 		}
 		String t1 = String.join(" ", TierGuide.of(1).get(1).lines());
-		assertFalse(t1.contains("Fire Pillars"));
+		assertFalse(t1.contains("Hellion Shield:"));
 		String t4 = String.join(" ", TierGuide.of(4).get(1).lines());
 		assertTrue(t4.contains("Trail of Fire") && t4.contains("Fire Pits"));
 	}

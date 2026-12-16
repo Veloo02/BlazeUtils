@@ -23,7 +23,6 @@ public final class NameplateParser {
 	private static final Pattern BOSS_TIER = Pattern.compile("Inferno Demonlord\\s+(IV|III|II|I|V|[1-5])\\b");
 	private static final Pattern ATTUNEMENT = Pattern.compile("\\b(ASHEN|SPIRIT|CRYSTAL|AURIC|IMMUNE)\\b");
 	private static final Pattern HITS = Pattern.compile("♨\\s*(\\d+)|(\\d+)\\s*[Hh]its?\\b");
-	private static final Pattern PILLAR = Pattern.compile("^(\\d+)s (\\d+) hits?$");
 	private static final Pattern OWNER = Pattern.compile("^(?<name>.+?)'(?:s | )SLAYER BOSS$");
 	private static final Pattern TIMER = Pattern.compile("(?<!\\d)(\\d{1,2}):(\\d{2})(?!\\d)");
 
@@ -36,10 +35,6 @@ public final class NameplateParser {
 
 	/** Attunement + verbleibende Treffer (Treffer -1 = unbekannt). */
 	public record AttunementTag(Attunement attunement, int hitsLeft) {
-	}
-
-	/** Fire Pillar: Sekunden bis zur Explosion und benötigte Treffer. */
-	public record PillarTag(int seconds, int hits) {
 	}
 
 	public static Optional<BossTag> boss(String cleaned) {
@@ -73,13 +68,6 @@ public final class NameplateParser {
 			hits = Integer.parseInt(h.group(1) != null ? h.group(1) : h.group(2));
 		}
 		return Optional.of(new AttunementTag(a, hits));
-	}
-
-	public static Optional<PillarTag> pillar(String cleaned) {
-		if (cleaned == null) return Optional.empty();
-		Matcher m = PILLAR.matcher(cleaned.strip());
-		if (!m.matches()) return Optional.empty();
-		return Optional.of(new PillarTag(Integer.parseInt(m.group(1)), Integer.parseInt(m.group(2))));
 	}
 
 	/** Besitzer aus {@code Name's SLAYER BOSS}. */

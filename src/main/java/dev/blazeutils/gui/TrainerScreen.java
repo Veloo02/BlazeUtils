@@ -165,6 +165,6 @@ public class TrainerScreen extends Screen {
 	/** Für die Statuszeile im Menü. */
 	public static String bestText() {
 		long b = BlazeUtils.records().trainerBest;
-		return b > 0 ? "Record " + b + " points · " + BlazeUtils.records().trainerRuns + " rounds" : "no round yet";
+		return b > 0 ? "Record " + b + " points · " + BlazeUtils.records().trainerRuns + " rounds" : "No rounds yet";
 	}
 }

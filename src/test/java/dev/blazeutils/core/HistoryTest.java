@@ -16,7 +16,6 @@ class HistoryTest {
 		e.segmentEnds = new long[]{30_000, 150_000};
 		e.timeline = List.of("S1000");
 		e.wrongBySegment = new int[]{1, 0};
-		e.pillarMs = new long[]{3_000};
 		e.drops.add("2x Enchanted Blaze Powder");
 		e.dateMillis = 100;
 		return e;
@@ -28,7 +27,7 @@ class HistoryTest {
 		for (int i = 0; i < 5; i++) h.add(entry("KILLED"));
 		assertEquals(3, RecordStore.trimDetails(h, 2));
 		assertNull(h.get(0).timeline);
-		assertNull(h.get(2).pillarMs);
+		assertNull(h.get(2).timeline);
 		assertNotNull(h.get(3).timeline);
 		assertArrayEquals(new long[]{30_000, 150_000}, h.get(0).segmentEnds);
 		assertEquals(0, RecordStore.trimDetails(h, 2));

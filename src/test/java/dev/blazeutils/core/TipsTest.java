@@ -13,8 +13,8 @@ class TipsTest {
 	@Test
 	void firstContactOnce() {
 		Set<String> seen = new HashSet<>();
-		assertNotNull(Tips.firstContact("pillar", seen));
-		assertNull(Tips.firstContact("pillar", seen));
+		assertNotNull(Tips.firstContact("demons", seen));
+		assertNull(Tips.firstContact("demons", seen));
 		assertNull(Tips.firstContact("gibtsnicht", seen));
 	}
 

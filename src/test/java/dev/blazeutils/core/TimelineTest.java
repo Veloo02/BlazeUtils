@@ -44,7 +44,7 @@ class TimelineTest {
 	void nothingBeforeSpawn() {
 		SlayerTracker t = new SlayerTracker();
 		t.onChat(ChatParser.parse("  SLAYER QUEST STARTED!"), 0);
-		t.current().markEvent(Type.PILLAR, 1_000);
+		t.current().markEvent(Type.DEMONS_START, 1_000);
 		assertTrue(t.current().timeline().events().isEmpty());
 	}
 
@@ -53,14 +53,14 @@ class TimelineTest {
 		FightTimeline a = new FightTimeline();
 		for (Type type : Type.values()) a.add(type, 1_000L * (type.ordinal() + 1));
 		List<String> codes = a.encode();
-		assertEquals("S1000", codes.get(0));
+		assertEquals("D1000", codes.get(0));
 		FightTimeline b = FightTimeline.decode(codes);
 		assertEquals(a.events(), b.events());
 	}
 
 	@Test
 	void decodeSkipsBrokenEntries() {
-		FightTimeline t = FightTimeline.decode(List.of("S100", "Q5", "Dabc", "", "E200"));
+		FightTimeline t = FightTimeline.decode(List.of("D100", "S5", "Dabc", "", "E200"));
 		assertEquals(2, t.events().size());
 		assertTrue(FightTimeline.decode(null).events().isEmpty());
 	}
@@ -68,11 +68,10 @@ class TimelineTest {
 	@Test
 	void summaryIsReadable() {
 		FightTimeline t = new FightTimeline();
-		t.add(Type.PILLAR, 12_000);
 		t.add(Type.WRONG_HIT, 13_000);
 		t.add(Type.WRONG_HIT, 14_000);
 		t.add(Type.DEMONS_START, 31_000);
-		assertEquals("Pillar " + Fmt.timeShort(12_000) + "  ·  Demons " + Fmt.timeShort(31_000) + "  ·  ✗ 2", t.summary(Fmt::timeShort));
+		assertEquals("Demons " + Fmt.timeShort(31_000) + "  ·  ✗ 2", t.summary(Fmt::timeShort));
 	}
 
 	@Test

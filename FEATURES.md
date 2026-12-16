@@ -1,5 +1,7 @@
 # BlazeUtils – Feature-Katalog
 
+> **0.2.7: Alle Fire-Pillar-Features sind auf Nutzerwunsch entfernt** (B6, B22, B23, B24, B25, C27, M2 und Pillar-Teile anderer Features). Nicht wieder einbauen.
+
 > **Umsetzungsstand (14.12.2026 Nacht):** rund 155 Features sind schon im Code – Liste in `CLAUDE.md` → „Schon umgesetzte Features“. Alles andere ist offen.
 
 Fabric-Mod für **Minecraft 26.2**, komplett auf den **Blaze Slayer (Inferno Demonlord)** auf Hypixel SkyBlock ausgerichtet.

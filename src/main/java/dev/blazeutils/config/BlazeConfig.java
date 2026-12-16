@@ -129,7 +129,6 @@ public final class BlazeConfig {
 		c.features.put("G9", false);  // Schlüsselwörter markieren
 		c.features.put("B1", true);   // Attunement XL + Vorschau
 		c.features.put("B3", true);   // Boss-HP & Phase
-		c.features.put("B6", false);  // Fire-Pillar-Countdown – Wunsch des Nutzers: aus
 		c.features.put("C1", true);   // Inferno Splits
 		c.features.put("C3", true);   // Session
 		c.features.put("G0", true);   // Chat-Filter
@@ -147,7 +146,6 @@ public final class BlazeConfig {
 		c.hud.put("boss", new HudPos(Anchor.TOP_CENTER, 0, 26, 1.0f));
 		c.hud.put("attunement", new HudPos(Anchor.CENTER, 0, 16, 2.0f));
 		c.hud.put("session", new HudPos(Anchor.BOTTOM_RIGHT, -6, -6, 1.0f));
-		c.hud.put("pillar", new HudPos(Anchor.CENTER, 0, -44, 2.0f));
 		c.hud.put("spawn", new HudPos(Anchor.TOP_CENTER, 0, 26, 1.0f));
 		c.hud.put("demons", new HudPos(Anchor.TOP_LEFT, 5, 125, 1.0f));
 		c.features.put("B4", true);   // Dämonen-Panel
@@ -169,7 +167,6 @@ public final class BlazeConfig {
 		c.features.put("B16", false); // Attunement-Ring
 		c.features.put("B18", false); // Treffer-Feedback
 		c.features.put("B21", true);  // Dämonen-Fortschritt + Prognose
-		c.features.put("B25", true);  // Säulen-Rettungshinweis
 		c.features.put("B32", true);  // Boss nicht sichtbar
 		c.features.put("B34", false); // Phasen-Tipps
 		c.features.put("M5", true);   // Erstkontakt-Tipps
@@ -188,10 +185,8 @@ public final class BlazeConfig {
 		c.features.put("D15", true);  // Shard-Tracker
 		c.features.put("R8", false);  // Performance-Overlay
 		c.features.put("C14", true);  // Zielzeit
-		c.features.put("C27", true);  // Säulen-Reaktionszeit
 		c.features.put("C28", true);  // Attunement-Reaktionszeit
 		c.features.put("O5", false);  // Ton je Attunement
-		c.features.put("B22", true);  // Säulen-Trefferbalken
 		c.features.put("I6", false);  // Bildschirmrand-Puls
 		c.features.put("H11", true);  // Kill-Combo
 		c.features.put("E13", true);  // Coins-Check
@@ -314,7 +309,6 @@ public final class BlazeConfig {
 		HUD_ELEMENTS.put("bossline", new String[]{"B13", "Compact Boss Line"});
 		HUD_ELEMENTS.put("attunement", new String[]{"B1", "Attunement"});
 		HUD_ELEMENTS.put("demons", new String[]{"B4", "Demons"});
-		HUD_ELEMENTS.put("pillar", new String[]{"B6", "Fire Pillar"});
 		HUD_ELEMENTS.put("session", new String[]{"C3", "Session"});
 		HUD_ELEMENTS.put("carry", new String[]{"J3", "Carry"});
 		HUD_ELEMENTS.put("hint", new String[]{"I1b", "Hints"});

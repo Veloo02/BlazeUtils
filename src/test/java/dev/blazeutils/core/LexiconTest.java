@@ -10,7 +10,7 @@ class LexiconTest {
 	void tiersFilter() {
 		assertEquals(Lexicon.ALL.size(), Lexicon.forTier(4).size());
 		assertTrue(Lexicon.forTier(1).stream().noneMatch(e -> e.name().equals("Hellion Shield")));
-		assertTrue(Lexicon.forTier(2).stream().anyMatch(e -> e.name().equals("Fire Pillars")));
+		assertTrue(Lexicon.forTier(2).stream().anyMatch(e -> e.name().equals("Hellion Shield")));
 		for (var e : Lexicon.ALL) {
 			assertFalse(e.text().isBlank());
 			assertFalse(e.tip().isBlank());

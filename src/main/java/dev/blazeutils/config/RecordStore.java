@@ -15,7 +15,7 @@ import java.util.Map;
  */
 public final class RecordStore {
 	public static final int MAX_HISTORY = 500;
-	/** P5: Detaildaten (Zeitleiste, Treffer je Abschnitt, Säulen) nur für die letzten so vielen Runs. */
+	/** P5: Detaildaten (Zeitleiste, Treffer je Abschnitt) nur für die letzten so vielen Runs. */
 	public static final int DETAIL_RUNS = 200;
 	/** F10: so viele Sessions bleiben im Archiv. */
 	public static final int MAX_SESSIONS = 100;
@@ -48,9 +48,6 @@ public final class RecordStore {
 	/** M1: bester Trainer-Wert (Punkte, kleiner = besser), -1 = keiner. */
 	public long trainerBest = -1;
 	public int trainerRuns;
-	/** M2: Säulen-Trainer (Punkte, kleiner = besser). */
-	public long pillarTrainerBest = -1;
-	public int pillarTrainerRuns;
 	/** F10: abgeschlossene Sessions. */
 	public List<dev.blazeutils.core.stats.SessionSummary> sessions = new ArrayList<>();
 
@@ -71,17 +68,13 @@ public final class RecordStore {
 		public List<String> drops = new ArrayList<>();
 		/** C26: Tode in diesem Run. */
 		public int deaths;
-		/** B24: Zerstörungszeiten der Säulen (ms), null = keine. */
-		public long[] pillarMs;
-		public int pillarExploded;
 		/** F8: eigene Notiz zum Run. */
 		public String note = "";
 		/** C25: Grund fürs Ende („Zeitlimit“, „Lobbywechsel“ …), leer bei Kill. */
 		public String reason = "";
 		/** D2: Profit dieses Runs (null = ohne Preise). */
 		public Double profit;
-		/** C27/C28: Ø Reaktionszeit Säule → erster Treffer bzw. Attunement-Wechsel → erster richtiger Treffer (−1 = keine). */
-		public long pillarReactMs = -1;
+		/** C28: Ø Reaktionszeit Attunement-Wechsel → erster richtiger Treffer (−1 = keine). */
 		public long attReactMs = -1;
 		/** C30: DPS je 2-s-Fenster ab Spawn und Phasengrenzen (Fenster-Index); null bei alten/gekürzten Runs. */
 		public int[] dps;
@@ -273,12 +266,11 @@ public final class RecordStore {
 		int trimmed = 0;
 		for (int i = 0; i < history.size() - keep; i++) {
 			RunEntry e = history.get(i);
-			if (e.timeline == null && e.wrongBySegment == null && e.pillarMs == null && e.dps == null) continue;
+			if (e.timeline == null && e.wrongBySegment == null && e.dps == null) continue;
 			e.dps = null;
 			e.dpsMarks = null;
 			e.timeline = null;
 			e.wrongBySegment = null;
-			e.pillarMs = null;
 			trimmed++;
 		}
 		return trimmed;
@@ -295,18 +287,6 @@ public final class RecordStore {
 			n++;
 		}
 		return n == 0 ? Double.NaN : sum / n;
-	}
-
-	/** B24: Säulen der letzten {@code limit} Runs eines Tiers (null = alle Tiers). */
-	public dev.blazeutils.core.stats.PillarStats.Summary pillarSummary(String tier, int limit) {
-		List<dev.blazeutils.core.stats.PillarStats.Entry> l = new ArrayList<>();
-		for (int i = history.size() - 1; i >= 0 && l.size() < limit; i--) {
-			RunEntry e = history.get(i);
-			if (tier != null && !tier.equals(e.tier)) continue;
-			if (e.timeline == null || !("KILLED".equals(e.outcome) || "FAILED".equals(e.outcome))) continue;
-			l.add(new dev.blazeutils.core.stats.PillarStats.Entry(e.pillarMs, e.pillarExploded));
-		}
-		return dev.blazeutils.core.stats.PillarStats.summarize(l);
 	}
 
 	/** Für {@code core.stats.RunAnalytics}. */

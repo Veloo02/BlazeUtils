@@ -31,7 +31,7 @@ public final class BlazeUtils {
 	public static final SlayerTracker TRACKER = new SlayerTracker();
 	public static final Session SESSION = new Session();
 	public static final ChatFilter CHAT_FILTER = new ChatFilter();
-	/** Letztes Ergebnis des Entity-Scanners (Attunement, Dämonen, Pillar …) für die HUDs. */
+	/** Letztes Ergebnis des Entity-Scanners (Attunement, Dämonen …) für die HUDs. */
 	public static final ScanState SCAN = new ScanState();
 	/** C4/H1: Spawn-Fortschritt und ETA. */
 	public static final SpawnEta SPAWN_ETA = new SpawnEta();
@@ -60,8 +60,6 @@ public final class BlazeUtils {
 	private static boolean mfWarned;
 	/** C8: neue Session nach so langer Pause. */
 	public static final long SESSION_SPLIT_MS = 30 * 60_000L;
-	/** B24: Säulen des laufenden Kampfes. */
-	public static final dev.blazeutils.core.state.PillarTracker PILLARS = new dev.blazeutils.core.state.PillarTracker();
 	/** B9: Twilight-Arrow-Poison am Boss. */
 	/** D4/D12: RNG-Meter. */
 	public static final dev.blazeutils.core.loot.RngMeter RNG = new dev.blazeutils.core.loot.RngMeter();
@@ -75,12 +73,8 @@ public final class BlazeUtils {
 	/** B18/B21/B25/B32/I11: kleine Kampf-Helfer. */
 	public static final dev.blazeutils.core.state.CombatCues.HitFeedback HIT_FEEDBACK = new dev.blazeutils.core.state.CombatCues.HitFeedback();
 	public static final dev.blazeutils.core.state.CombatCues.DemonProgress DEMON_PROGRESS = new dev.blazeutils.core.state.CombatCues.DemonProgress();
-	public static final dev.blazeutils.core.state.CombatCues.PillarRescue PILLAR_RESCUE = new dev.blazeutils.core.state.CombatCues.PillarRescue();
 	public static final dev.blazeutils.core.state.CombatCues.BossVisibility BOSS_VIS = new dev.blazeutils.core.state.CombatCues.BossVisibility();
-	private static final dev.blazeutils.core.state.CombatCues.CountdownTick TICK_PILLAR = new dev.blazeutils.core.state.CombatCues.CountdownTick();
 	private static final dev.blazeutils.core.state.CombatCues.CountdownTick TICK_TIMER = new dev.blazeutils.core.state.CombatCues.CountdownTick();
-	private static long[] pendingPillarMs = new long[0];
-	private static int pendingPillarExploded;
 	/** C27/C28: Reaktionszeiten des laufenden Kampfes; H11 Kill-Combo; E13 letzte Purse. */
 	public static final dev.blazeutils.core.state.Reactions REACTIONS = new dev.blazeutils.core.state.Reactions();
 	public static final dev.blazeutils.core.state.ComboTracker COMBO = new dev.blazeutils.core.state.ComboTracker();
@@ -117,7 +111,7 @@ public final class BlazeUtils {
 	public static boolean newbie() {
 		return records != null && records.allTime != null && records.allTime.totalKills() < 25;
 	}
-	private static long pendingPillarReact = -1, pendingAttReact = -1;
+	private static long pendingAttReact = -1;
 	private static dev.blazeutils.core.model.Attunement lastToneAtt;
 	public static int correctHits;
 	private static int lastHitsLeft = -1;
@@ -272,7 +266,6 @@ public final class BlazeUtils {
 				SPAWN_SPLITS.reset();
 				minibossDone(MINIBOSS.poll(now(), true));
 				MINIBOSS.reset();
-				PILLARS.reset();
 				POISON.reset();
 			}
 
@@ -313,15 +306,11 @@ public final class BlazeUtils {
 				checkSignals(run);
 				// C25: Zeitlimit erkennen – Timer-Tag stand zuletzt auf ≤ 3 s
 				pendingTimerLeft = SCAN.timerSeconds;
-				pendingPillarMs = PILLARS.destroyTimes();
-				pendingPillarExploded = PILLARS.exploded();
-				pendingPillarReact = REACTIONS.pillarMean();
 				pendingDps = DPS_TRACE.encode();
 				pendingDpsMarks = DPS_TRACE.marks().stream().mapToInt(Integer::intValue).toArray();
 				DPS_TRACE.reset();
 				pendingAttReact = REACTIONS.attunementMean();
 				REACTIONS.reset();
-				PILLARS.reset();
 				POISON.reset();
 				pendingSummary = run;
 				pendingGhost = currentGhost;
@@ -527,9 +516,6 @@ public final class BlazeUtils {
 		}
 		if (!records.history.isEmpty()) {
 			var last = records.history.get(records.history.size() - 1);
-			last.pillarMs = pendingPillarMs.length == 0 ? null : pendingPillarMs;
-			last.pillarExploded = pendingPillarExploded;
-			last.pillarReactMs = pendingPillarReact;
 			last.dps = pendingDps != null && pendingDps.length > 0 ? pendingDps : null;
 			last.dpsMarks = last.dps == null ? null : pendingDpsMarks;
 			last.attReactMs = pendingAttReact;
@@ -541,7 +527,7 @@ public final class BlazeUtils {
 			int xp = run.tier() == null ? 0 : (int) Math.round(run.tier().slayerXp * Math.max(1.0, config.slayerXpMultiplier));
 			records.allTime.record(run.tier() == null ? "?" : run.tier().name(), run.outcome() == Run.Outcome.KILLED,
 					run.totalMs(), run.spawnAt() < 0 ? 0 : run.endAt() - run.spawnAt(), profit, xp, run.drops().size(), run.deaths(),
-					pendingPillarMs.length, pendingPillarExploded, run.wrongHits(), System.currentTimeMillis());
+					0, 0, run.wrongHits(), System.currentTimeMillis());
 			for (Run.Drop d : run.drops()) records.allTime.recordDrop(d.item());
 			// L6: Meilenstein-Feier
 			int ms = dev.blazeutils.core.goals.Milestones.crossed(killsBefore, records.allTime.totalKills());
@@ -1057,8 +1043,6 @@ public final class BlazeUtils {
 
 	private static long lastLowHpAlert;
 	private static long lastInvCheck;
-	/** B35: Säule war beim letzten Tick sichtbar. */
-	private static boolean pillarVisible;
 
 	/** Jeden Tick nach dem Entity-Scan. */
 	static void combatTick() {
@@ -1082,26 +1066,9 @@ public final class BlazeUtils {
 			}
 			if (full && once("inventar")) alert("INVENTORY FULL", 0xFFFBBF24, 2_000);
 		}
-		// B35: neue Säule auf der Zeitleiste markieren (Säulen-Tag taucht auf)
-		boolean pillarNow = SCAN.pillarSeconds >= 0;
-		if (pillarNow && !pillarVisible && run != null && TRACKER.state() == SlayerTracker.State.BOSS) {
-			run.markEvent(dev.blazeutils.core.state.FightTimeline.Type.PILLAR, now);
-		}
-		pillarVisible = pillarNow;
 		boolean ownBoss = run != null && TRACKER.state() == SlayerTracker.State.BOSS;
-		if (ownBoss) PILLARS.observe(now, SCAN.pillarSeconds);
-		if (ownBoss && pillarNow) tip("pillar");
-		// B25: Säule bei deinem Tempo nicht mehr zu schaffen → einmal pro Säule warnen
-		PILLAR_RESCUE.observe(now, ownBoss ? SCAN.pillarSeconds : -1, SCAN.pillarHits);
-		if (!pillarNow) SHOWN.remove("pillar-rescue");
-		if (ownBoss && config.feature("B25") && PILLAR_RESCUE.impossible(SCAN.pillarSeconds, SCAN.pillarHits) && once("pillar-rescue")) {
-			alert("PILLAR CAN'T BE BROKEN IN TIME", 0xFFF87171, 1_500);
-			flash("Get Wither Cloak / Mithril Coat ready!", 2_500);
-		}
-		// I11: Countdown-Ticken (Säule und Zeitlimit, letzte 3 s)
+		// I11: Countdown-Ticken (Zeitlimit, letzte 3 s)
 		if (config.feature("I11")) {
-			float pp = TICK_PILLAR.observe(ownBoss ? SCAN.pillarSeconds : -1);
-			if (!Float.isNaN(pp)) dev.blazeutils.mc.Sounds.play("tick", pp);
 			float tp = TICK_TIMER.observe(ownBoss ? SCAN.timerSeconds : -1);
 			if (!Float.isNaN(tp)) dev.blazeutils.mc.Sounds.play("tick", tp);
 		}
@@ -1113,7 +1080,6 @@ public final class BlazeUtils {
 		}
 		// C27/C28: Reaktionszeiten
 		if (ownBoss) {
-			REACTIONS.observePillar(now, SCAN.pillarSeconds, SCAN.pillarHits);
 			REACTIONS.observeAttunement(now, SCAN.attunement, SCAN.hitsLeft);
 		}
 		// O5: eigener Ton je Attunement beim Wechsel

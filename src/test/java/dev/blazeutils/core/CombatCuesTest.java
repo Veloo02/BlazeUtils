@@ -32,18 +32,6 @@ class CombatCuesTest {
 	}
 
 	@Test
-	void pillarRescue() {
-		var p = new CombatCues.PillarRescue();
-		p.observe(0, 7, 8);
-		assertFalse(p.impossible(7, 8)); // 8 Treffer bei 2/s = 4 s
-		p.observe(2_000, 5, 7);  // nur 0,5 Treffer/s
-		assertEquals(0.5, p.hitsPerSecond(), 1e-9);
-		assertTrue(p.impossible(5, 7));
-		p.observe(3_000, -1, -1);
-		assertEquals(2.0, p.hitsPerSecond(), 1e-9);
-	}
-
-	@Test
 	void bossVisibility() {
 		var b = new CombatCues.BossVisibility();
 		assertFalse(b.observe(0, true, false, false));

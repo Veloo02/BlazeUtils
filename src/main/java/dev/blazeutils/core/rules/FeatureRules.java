@@ -30,7 +30,6 @@ public final class FeatureRules {
 		green("B2", "compares the dagger in your hand with the visible attunement – you switch yourself");
 		green("B3", "reads HP from the visible boss nametag and works out the phase");
 		green("B4", "shows HP and attunement from the visible demon nametags");
-		green("B6", "reads the visible pillar countdown; you hit it yourself");
 		green("B7", "warning from the boss HP the nametag already shows");
 		green("B14", "calculates damage per second from the visible boss HP");
 		green("B15", "estimate from visible HP and your own past runs");
@@ -41,7 +40,6 @@ public final class FeatureRules {
 		green("B16", "shows the visible attunement as a ring – display only");
 		green("B18", "derives hits from the visible ♨ counter and the chat message");
 		green("B21", "calculates with the visible demon HP");
-		green("B25", "compares the pillar's visible time and hits left");
 		green("B32", "only notices that the boss nametag is missing");
 		green("B34", "short text tips, no action");
 		green("M5", "one-time text tips, no action");
@@ -60,10 +58,8 @@ public final class FeatureRules {
 		green("D15", "own stats from drop messages");
 		green("R8", "only measures this mod");
 		green("C14", "own goal, local only");
-		green("C27", "measures visible pillar hits");
 		green("C28", "measures the visible ♨ counter");
 		green("O5", "local sound from the visible attunement");
-		green("B22", "different look for the visible hits left");
 		green("I6", "visual effect from visible values");
 		green("H11", "display from chat messages");
 		green("E13", "reads the visible purse in the sidebar");
@@ -165,7 +161,6 @@ public final class FeatureRules {
 		// 🟡 – nicht gebaut, aber falls doch: standardmäßig aus
 		yellow("B11", "changes what you see – grey area, at your own risk");
 		yellow("B12", "colors entities – grey area, at your own risk");
-		yellow("B23", "direction arrow to the pillar – grey area, at your own risk");
 	}
 
 	private FeatureRules() {

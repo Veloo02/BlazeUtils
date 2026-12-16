@@ -34,7 +34,6 @@ public final class TierGuide {
 		List<String> danger = new ArrayList<>();
 		String[] aura = {"45/65/115", "65/130/190", "80/160/320", "385/575/955"};
 		danger.add("Immolate: true damage per second per phase " + aura[i] + ".");
-		if (tier >= 2) danger.add("Fire Pillars every 20 s (T2 from 50 %, T3/T4 from 66.7 %): 7 s, 8 hits – otherwise huge true damage to everyone.");
 		if (tier >= 3) danger.add("Fire Pits from 33.3 %: up to 5 pits, 1.5 s warning – get out immediately.");
 		if (tier >= 3) danger.add("ROFLcopter (Quazii): rotating beam, heals Quazii by 20 %.");
 		if (tier == 4) danger.add("Trail of Fire (Typhoeus): contact deals a lot of true damage.");
@@ -44,14 +43,12 @@ public final class TierGuide {
 		List<String> prep = new ArrayList<>();
 		prep.add("Smoldering active (Re-heated Gummy Polar Bear, 1 h).");
 		if (tier >= 2) prep.add("Both dagger lines in the hotbar: Twilight (Spirit/Crystal) and Firedust (Ashen/Auric).");
-		if (tier >= 2) prep.add("Against the pillar: Wither Cloak Sword or Mithril Coat block the pillar damage.");
 		prep.add("Bring Twilight Arrow Poison (symbol ᛤ on the boss, lasts about 20 s).");
 		if (tier >= 3) prep.add("Inventory space for minibosses and drops (minibosses in the spawn phase from T3).");
 		out.add(new Section("Preparation", prep));
 
 		List<String> mistakes = new ArrayList<>();
 		if (tier >= 2) mistakes.add("Wrong attunement → hits barely count (99 % reduction). BlazeUtils shows the next attunement and the matching hotbar slot.");
-		if (tier >= 2) mistakes.add("Hit the pillar too late → turn around and hit it right after the fireball.");
 		mistakes.add("Slow demon phase → the demon panel shows who can be hit right now.");
 		if (tier >= 3) mistakes.add("Stood in the Fire Pits.");
 		mistakes.add("Smoldering expired → keep an eye on the Gummy timer.");

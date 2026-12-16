@@ -8,7 +8,7 @@ import java.util.Objects;
 
 /**
  * R1 Signal-Monitor: die letzten erkannten Signale (Chat, Sidebar, Namensschilder, Zustand) mit Zeit.
- * Zeigt sofort, ob z. B. die Pillar-Erkennung greift. Gleiche Meldung direkt hintereinander wird zusammengefasst.
+ * Zeigt sofort, ob z. B. die Attunement-Erkennung greift. Gleiche Meldung direkt hintereinander wird zusammengefasst.
  */
 public final class SignalLog {
 	public static final int SIZE = 15;

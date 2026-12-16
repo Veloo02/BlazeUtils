@@ -45,7 +45,7 @@ public final class DumpWriter {
 		b.append("Tracker: ").append(BlazeUtils.TRACKER.state()).append("  Run: ").append(BlazeUtils.TRACKER.current()).append('\n');
 		b.append("Scan: boss=").append(BlazeUtils.SCAN.bossFound).append(" hp=").append(BlazeUtils.SCAN.bossHp)
 				.append(" att=").append(BlazeUtils.SCAN.attunement).append(' ').append(BlazeUtils.SCAN.hitsLeft)
-				.append(" demons=").append(BlazeUtils.SCAN.demonsVisible).append(" pillar=").append(BlazeUtils.SCAN.pillarSeconds)
+				.append(" demons=").append(BlazeUtils.SCAN.demonsVisible)
 				.append('\n');
 
 		b.append("\n== Sidebar (raw | cleaned) ==\n");

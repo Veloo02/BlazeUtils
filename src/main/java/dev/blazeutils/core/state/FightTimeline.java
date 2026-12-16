@@ -7,12 +7,12 @@ import java.util.List;
 /**
  * B35 Kampf-Zeitleiste: Ereignisse eines Bosskampfs mit Zeit relativ zum Spawn (ms).
  * Phasengrenzen = Ende einer Dämonenphase ({@link Type#DEMONS_END}).
- * Wird vom Tracker (Phasen, Dämonen, Tode, falsche Treffer) und vom Scanner (Säulen) gefüttert,
+ * Wird vom Tracker (Phasen, Dämonen, Tode, falsche Treffer) gefüttert,
  * im Boss-Panel als dünne Leiste gezeichnet und nach dem Kill im Run-Detail (C11) gezeigt.
  */
 public final class FightTimeline {
 	public enum Type {
-		PILLAR('S', "Pillar"), DEMONS_START('D', "Demons"), DEMONS_END('E', "next phase"),
+		DEMONS_START('D', "Demons"), DEMONS_END('E', "next phase"),
 		FIRE_PITS('F', "Fire Pits"), DEATH('X', "Death"), WRONG_HIT('W', "wrong hit");
 
 		/** Ein Buchstabe zum Speichern – nie ändern, sonst passen alte runs.json nicht mehr. */
@@ -73,7 +73,7 @@ public final class FightTimeline {
 		return t;
 	}
 
-	/** Lesbare Kurzfassung für das Run-Detail, z. B. „Säule 0:12 · Dämonen 0:31 · ✗ 3“. */
+	/** Lesbare Kurzfassung für das Run-Detail, z. B. „Demons 0:31 · ✗ 3“. */
 	public String summary(java.util.function.LongFunction<String> time) {
 		StringBuilder b = new StringBuilder();
 		for (Event e : events) {

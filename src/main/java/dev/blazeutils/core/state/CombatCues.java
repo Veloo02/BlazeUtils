@@ -7,7 +7,7 @@ import java.util.Deque;
 
 /**
  * Kleine Kampf-Helfer, alle nur aus sichtbaren Namensschildern/Chat abgeleitet:
- * B18 Treffer-Feedback, B21 Dämonen-Fortschritt, B25 Säulen-Rettungshinweis, B32 Boss nicht sichtbar, I11 Countdown-Ticken.
+ * B18 Treffer-Feedback, B21 Dämonen-Fortschritt, B32 Boss nicht sichtbar, I11 Countdown-Ticken (Zeitlimit).
  */
 public final class CombatCues {
 	private CombatCues() {
@@ -76,41 +76,6 @@ public final class CombatCues {
 			long dt = b.at - a.at, dhp = a.hp - b.hp;
 			if (dt < 1_000 || dhp <= 0) return -1;
 			return Math.round(b.hp / (dhp / (double) dt));
-		}
-	}
-
-	/** B25: Säule rechnerisch nicht mehr zu schaffen? Rate = eigene Treffer/s an dieser Säule (Start 2/s). */
-	public static final class PillarRescue {
-		public static final double DEFAULT_HITS_PER_SECOND = 2.0;
-		private long firstAt = -1;
-		private int firstHits = -1;
-		private int lastHits = -1;
-		private long lastAt;
-
-		public void observe(long now, int seconds, int hits) {
-			if (seconds < 0 || hits < 0) {
-				firstAt = -1;
-				firstHits = -1;
-				lastHits = -1;
-				return;
-			}
-			if (firstAt < 0) {
-				firstAt = now;
-				firstHits = hits;
-			}
-			lastHits = hits;
-			lastAt = now;
-		}
-
-		public double hitsPerSecond() {
-			if (firstAt < 0 || lastAt - firstAt < 1_500 || firstHits <= lastHits) return DEFAULT_HITS_PER_SECOND;
-			return (firstHits - lastHits) / ((lastAt - firstAt) / 1000.0);
-		}
-
-		/** true, wenn die Resttreffer bei deinem Tempo nicht mehr in die Restzeit passen. */
-		public boolean impossible(int seconds, int hits) {
-			if (seconds < 0 || hits <= 0) return false;
-			return hits / Math.max(0.1, hitsPerSecond()) > seconds + 0.5;
 		}
 	}
 

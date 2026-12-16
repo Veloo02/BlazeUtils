@@ -36,7 +36,7 @@ public final class HudRenderer {
 	/** Einrichtungs-Assistent: Vorschau mit Beispieldaten, aber nur für eingeschaltete Elemente. */
 	public static boolean previewOnlyEnabled;
 	/** F2 Fokus-Modus: nur diese Elemente bleiben sichtbar. */
-	public static final java.util.Set<String> FOCUS_ELEMENTS = java.util.Set.of("attunement", "pillar", "boss", "bossline", "alert");
+	public static final java.util.Set<String> FOCUS_ELEMENTS = java.util.Set.of("attunement", "boss", "bossline", "alert");
 	/** F2: per Taste umgeschaltet. */
 	public static boolean focus;
 
@@ -94,7 +94,6 @@ public final class HudRenderer {
 						case "signals" -> signals(g, font, cfg);
 						case "attunement" -> attunement(g, font, cfg);
 						case "demons" -> demons(g, font, cfg);
-						case "pillar" -> pillar(g, font, cfg);
 						case "session" -> session(g, font, cfg);
 						case "carry" -> carry(g, font, cfg);
 						case "hint" -> flash(g, font, cfg);
@@ -373,7 +372,7 @@ public final class HudRenderer {
 
 	/**
 	 * B35: dünne Zeitleiste. Breite = erwartete Kampfdauer (Kill-PB, mindestens die bisherige Zeit).
-	 * Säulen orange, Dämonen violett, Phasengrenzen weiß, Fire Pits rot, Tode rot und hoch, falsche Treffer kurz und rot.
+	 * Dämonen violett, Phasengrenzen weiß, Fire Pits rot, Tode rot und hoch, falsche Treffer kurz und rot.
 	 */
 	private static void timelineBar(GuiGraphicsExtractor g, Run run, Tier tier, int w, int y) {
 		List<dev.blazeutils.core.state.FightTimeline.Event> events;
@@ -383,7 +382,6 @@ public final class HudRenderer {
 			elapsed = BlazeUtils.now() - run.spawnAt();
 		} else if (previewAll) {
 			var demo = new dev.blazeutils.core.state.FightTimeline();
-			demo.add(dev.blazeutils.core.state.FightTimeline.Type.PILLAR, 9_000);
 			demo.add(dev.blazeutils.core.state.FightTimeline.Type.DEMONS_START, 24_000);
 			demo.add(dev.blazeutils.core.state.FightTimeline.Type.WRONG_HIT, 27_000);
 			demo.add(dev.blazeutils.core.state.FightTimeline.Type.DEMONS_END, 36_000);
@@ -398,7 +396,6 @@ public final class HudRenderer {
 		for (var e : events) {
 			int x = (int) Math.min(w - 1, e.atMs() * w / span);
 			switch (e.type()) {
-				case PILLAR -> g.fill(x, y, x + 1, y + 4, 0xFFFB923C);
 				case DEMONS_START -> g.fill(x, y, x + 1, y + 4, 0xFFC084FC);
 				case DEMONS_END -> g.fill(x, y, x + 1, y + 4, 0xFFF4F4F5);
 				case FIRE_PITS -> g.fill(x, y, x + 1, y + 4, Theme.BAD);
@@ -669,13 +666,12 @@ public final class HudRenderer {
 
 	// ------------------------------------------------------------------ I6 Bildschirmrand-Puls
 
-	/** Rote Vignette (max. 25 % Deckkraft, 2 Hz) bei Säule ≤ 2 s oder wenig eigenen HP im Bosskampf. */
+	/** Rote Vignette (max. 25 % Deckkraft, 2 Hz) bei wenig eigenen HP im Bosskampf. */
 	private static void edgePulse(GuiGraphicsExtractor g, Minecraft mc, BlazeConfig cfg) {
 		boolean fight = BlazeUtils.TRACKER.current() != null && BlazeUtils.TRACKER.state() == SlayerTracker.State.BOSS;
 		if (!fight || mc.player == null) return;
-		int ps = BlazeUtils.SCAN.pillarSeconds;
 		boolean lowHp = mc.player.getMaxHealth() > 0 && mc.player.getHealth() / mc.player.getMaxHealth() * 100 < cfg.lowHpPercent;
-		if (!(ps >= 0 && ps <= 2) && !lowHp) return;
+		if (!lowHp) return;
 		double phase = (System.currentTimeMillis() % 500) / 500.0;
 		double strength = 0.5 + 0.5 * Math.sin(phase * Math.PI * 2);
 		int sw = mc.getWindow().getGuiScaledWidth(), sh = mc.getWindow().getGuiScaledHeight();
@@ -984,30 +980,6 @@ public final class HudRenderer {
 		if (att != null && !dead) {
 			boolean immune = att == Attunement.IMMUNE;
 			Ui.textRight(g, font, immune ? "IMMUN" : att.name(), w, y, 1, att.color);
-		}
-	}
-
-	// ------------------------------------------------------------------ B6 Pillar (Standard aus)
-
-	private static void pillar(GuiGraphicsExtractor g, Font font, BlazeConfig cfg) {
-		ScanState scan = BlazeUtils.SCAN;
-		int sec = scan.pillarSeconds >= 0 ? scan.pillarSeconds : (previewAll ? 4 : -1);
-		if (sec < 0) return;
-		HudPos p = pos(cfg, "pillar");
-		int w = 80, h = 30;
-		int[] at = place(p, w, h);
-		BOUNDS.put("pillar", new int[]{at[0], at[1], at[0] + w, at[1] + h});
-		int col = sec <= 2 ? Theme.BAD : sec <= 4 ? Theme.WARN : main;
-		Ui.textCentered(g, font, sec + "s", at[0] + w / 2f, at[1], p.scale, col);
-		int hits = scan.pillarHits >= 0 ? scan.pillarHits : (previewAll ? 5 : 8);
-		Ui.textCentered(g, font, hits + " hits", at[0] + w / 2f, at[1] + Math.round(9 * p.scale) + 2, 1, Theme.TEXT_3);
-		// B22: 8 Segmente, je Treffer eines weniger
-		if (cfg.feature("B22")) {
-			int sy = at[1] + Math.round(9 * p.scale) + 13, seg = 8, gap = 2, sw = (w - (seg - 1) * gap) / seg;
-			for (int i = 0; i < seg; i++) {
-				int x = at[0] + i * (sw + gap);
-				g.fill(x, sy, x + sw, sy + 2, i < hits ? col : Theme.HAIR_TRACK);
-			}
 		}
 	}
 

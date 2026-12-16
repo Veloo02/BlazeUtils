@@ -33,13 +33,11 @@ public final class EntityScanner {
 	}
 	private static final double RANGE = 40;
 	private static final double DEMON_RANGE = 15;
-	private static final double PILLAR_RANGE = 22;
 
 	private Vec3 lastOwnerPos;
 	private final dev.blazeutils.core.perf.SignalLog.Change watchBoss = new dev.blazeutils.core.perf.SignalLog.Change();
 	private final dev.blazeutils.core.perf.SignalLog.Change watchAtt = new dev.blazeutils.core.perf.SignalLog.Change();
 	private final dev.blazeutils.core.perf.SignalLog.Change watchDemons = new dev.blazeutils.core.perf.SignalLog.Change();
-	private final dev.blazeutils.core.perf.SignalLog.Change watchPillar = new dev.blazeutils.core.perf.SignalLog.Change();
 
 	private record Tag(Entity entity, String text) {
 	}
@@ -126,19 +124,6 @@ public final class EntityScanner {
 			}
 		}
 
-		// 4) Fire Pillar (S13) – nur eigene (≤ 22 Blöcke vom Boss), nächste zuerst
-		double best = Double.MAX_VALUE;
-		for (Tag t : tags) {
-			var pillar = NameplateParser.pillar(t.text);
-			if (pillar.isEmpty()) continue;
-			double d = t.entity.position().distanceTo(center);
-			if (d <= PILLAR_RANGE && d < best) {
-				best = d;
-				s.pillarSeconds = pillar.get().seconds();
-				s.pillarHits = pillar.get().hits();
-			}
-		}
-
 		// 4a) H5: Miniboss der Spawnphase (Namensschild im Umkreis des Spielers)
 		if (BlazeUtils.MINIBOSS.waiting()) {
 			double bestMb = Double.MAX_VALUE;
@@ -165,9 +150,6 @@ public final class EntityScanner {
 			BlazeUtils.SIGNALS.add(now, "Tag", "Attunement " + s.attunement + (s.hitsLeft >= 0 ? " ♨" + s.hitsLeft : ""));
 		}
 		if (watchDemons.changed(s.demonsVisible ? "yes" : "no")) BlazeUtils.SIGNALS.add(now, "Tag", s.demonsVisible ? "demons visible" : "demons gone");
-		if (watchPillar.changed(s.pillarSeconds >= 0 ? "yes" : null) && s.pillarSeconds >= 0) {
-			BlazeUtils.SIGNALS.add(now, "Tag", "Fire Pillar " + s.pillarSeconds + " s");
-		}
 		SlayerTracker tracker = BlazeUtils.TRACKER;
 		if (s.bossFound && s.bossHp > 0) tracker.onBossHp(s.bossHp, now);
 		tracker.onDemonsVisible(s.demonsVisible, now);

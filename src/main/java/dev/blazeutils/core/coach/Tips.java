@@ -9,7 +9,6 @@ import java.util.Set;
  */
 public final class Tips {
 	public static final Map<String, String> FIRST_CONTACT = Map.of(
-			"pillar", "Fire Pillar: 8 hits in 7 seconds – otherwise the explosion hits everyone!",
 			"demons", "Demon phase: Quazii first, then Typhoeus – the other one is immune.",
 			"miniboss", "Miniboss! It gives extra Combat XP and Derelict Ashe.",
 			"wrong", "Wrong attunement: dagger hits with the wrong attunement deal almost no damage.",

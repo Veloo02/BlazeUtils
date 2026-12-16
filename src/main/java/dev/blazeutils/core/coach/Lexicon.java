@@ -22,9 +22,6 @@ public final class Lexicon {
 			new Entry("Hellion Shield", 2,
 					"99 % damage reduction. Only dagger hits with the matching attunement get through. After 8 correct hits it changes: Ashen → Spirit → Auric → Crystal → Ashen.",
 					"Twilight dagger: Spirit/Crystal · Firedust dagger: Ashen/Auric. The preview shows the next attunement."),
-			new Entry("Fire Pillars", 2,
-					"T2 from 50 %, T3/T4 from 66.7 % HP, every 20 s. Fireball charges 3.5 s, then pillar: 7 s, 8 left clicks. Otherwise true damage = 1000 × max HP to everyone.",
-					"Wither Cloak Sword or Mithril Coat block the explosion. Breakable without a Wisp pet since July 2026."),
 			new Entry("ROFLcopter", 3,
 					"Quazii spins a beam: 1,500 true damage (changelog: 2,000) and heals Quazii by 20 % (T3 1 M, T4 2 M).",
 					"Walk out of the beam instead of tanking it – the heal costs more time than the damage."),
@@ -51,8 +48,7 @@ public final class Lexicon {
 			new String[]{"Derelict Ashe", "Guaranteed drop (64–96 at T4), never shows in chat."},
 			new String[]{"RNG Meter", "Collects Slayer XP towards a chosen rare drop until it's guaranteed."},
 			new String[]{"Magic Find", "Raises drop chances; shown at the end of every drop message."},
-			new String[]{"Smoldering", "Effect from the Re-heated Gummy Polar Bear (1 h), needed in the Blaze areas."},
-			new String[]{"Fire Pillar", "Pillar after a fireball: 8 hits in 7 s, otherwise it explodes."});
+			new String[]{"Smoldering", "Effect from the Re-heated Gummy Polar Bear (1 h), needed in the Blaze areas."});
 
 	private Lexicon() {
 	}

@@ -20,21 +20,6 @@ class ReactionTest {
 	}
 
 	@Test
-	void pillarReaction() {
-		Reactions r = new Reactions();
-		r.observePillar(1_000, 7, 8);
-		r.observePillar(1_400, 7, 8);
-		r.observePillar(1_800, 6, 7);
-		r.observePillar(2_000, 6, 6);
-		assertEquals(800, r.pillarMean());
-		r.observePillar(3_000, -1, -1);
-		r.observePillar(10_000, 7, 8);
-		r.observePillar(10_400, 7, 7);
-		assertEquals(600, r.pillarMean());
-		assertEquals(2, r.pillarCount());
-	}
-
-	@Test
 	void attunementReactionStartsAtSwitch() {
 		Reactions r = new Reactions();
 		r.observeAttunement(0, Attunement.ASHEN, 8);   // erster Blick: keine Messung

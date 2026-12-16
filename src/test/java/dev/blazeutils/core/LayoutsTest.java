@@ -11,12 +11,12 @@ class LayoutsTest {
 	void layoutKeepsStyleAndFeatures() {
 		BlazeConfig c = BlazeConfig.defaults();
 		c.pos("splits").color = 0xFF123456;
-		c.features.put("B6", true);
+		c.features.put("B17", true);
 		assertTrue(Layouts.apply(c, "Streamer"));
 		assertEquals(1.5f, c.pos("splits").scale);
 		assertEquals(BlazeConfig.Anchor.TOP_RIGHT, c.pos("splits").anchor);
 		assertEquals(0xFF123456, c.pos("splits").color);
-		assertTrue(c.feature("B6"));
+		assertTrue(c.feature("B17"));
 		assertEquals("Streamer", c.layout);
 	}
 

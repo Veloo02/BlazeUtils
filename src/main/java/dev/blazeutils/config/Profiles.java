@@ -6,14 +6,14 @@ import java.util.Map;
 
 /**
  * A16 Einstellungs-Profile: Vorlagen für die Feature-Schalter (und bei „Streamer“ die Größe der Splits).
- * Der Fire-Pillar-Countdown (B6) und die Fadenkreuz-Markierung (B17) bleiben, wie der Nutzer sie eingestellt hat.
+ * Die Fadenkreuz-Markierung (B17) bleibt, wie der Nutzer sie eingestellt hat.
  * Zusätzlich ein eigenes Profil, das man speichern und wieder laden kann.
  */
 public final class Profiles {
 	public static final List<String> BUILT_IN = List.of("Standard", "Minimal", "Everything", "Carry", "Streamer");
 	public static final String CUSTOM = "Custom";
 	/** Werden von Profilen nie verändert (Wunsch des Nutzers bzw. Geschmackssache). */
-	static final List<String> KEEP = List.of("B6", "B17");
+	static final List<String> KEEP = List.of("B17");
 	/** Minimal: nur Attunement, Phase (Boss-Panel) und große Warnungen. */
 	/** Empfohlene Panels für „Standard“: Attunement, Boss, Dämonen, Splits, Spawn, Session. */
 	public static final List<String> RECOMMENDED = List.of("B1", "B3", "B4", "C1", "H1", "C3");
