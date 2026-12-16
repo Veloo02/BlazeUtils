@@ -96,6 +96,8 @@ public final class PriceService {
 	private final HttpClient http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build();
 	private ScheduledExecutorService scheduler;
 	private volatile Map<String, Double> byName = Map.of();
+	/** Preise nach SkyBlock-ID (für Bücher/Runen, deren Anzeigename die Items-API nicht kennt). */
+	private volatile Map<String, Double> byId = Map.of();
 	/** K3: Verkaufsarten je Item (Anzeigename klein). */
 	private volatile Map<String, dev.blazeutils.core.loot.SellAdvice.Quote> quotes = Map.of();
 	private volatile long lastUpdate = -1;
@@ -153,6 +155,9 @@ public final class PriceService {
 	/** Preis pro Stück für einen Anzeigenamen (z. B. „Kelvin Inverter“). */
 	public OptionalDouble price(String displayName) {
 		Double p = byName.get(normalize(displayName));
+		if (p == null) p = byName.get(normalize(dev.blazeutils.core.loot.ItemIds.canonical(displayName)));
+		// Bücher/Runen: ID aus dem Namen ableiten („Enchanted Book (Fire Aspect III)“ → ENCHANTMENT_FIRE_ASPECT_3)
+		if (p == null) p = dev.blazeutils.core.loot.ItemIds.guessId(Text.clean(displayName)).map(byId::get).orElse(null);
 		return p == null ? OptionalDouble.empty() : OptionalDouble.of(p);
 	}
 
@@ -264,6 +269,7 @@ public final class PriceService {
 			}
 			if (names.isEmpty()) throw new IllegalStateException("no prices");
 			byName = names;
+			byId = Map.copyOf(idPrice);
 			quotes = fromArrays(nameQuotes);
 			lastUpdate = System.currentTimeMillis();
 			errorLogged = false;

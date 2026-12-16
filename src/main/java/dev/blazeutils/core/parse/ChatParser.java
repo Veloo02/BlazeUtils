@@ -176,7 +176,7 @@ public final class ChatParser {
 		if (s.startsWith("(")) s = s.substring(1).strip();
 		while (s.endsWith(")") && s.chars().filter(c -> c == ')').count() > s.chars().filter(c -> c == '(').count())
 			s = s.substring(0, s.length() - 1).strip();
-		return s;
+		return dev.blazeutils.core.loot.ItemIds.canonical(s); // „Fire Aspect 3“ → „Fire Aspect III“
 	}
 
 	static ChatEvent parseDrop(String text, String rarity, String rest) {
