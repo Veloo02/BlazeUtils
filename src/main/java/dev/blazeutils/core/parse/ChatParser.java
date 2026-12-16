@@ -170,6 +170,8 @@ public final class ChatParser {
 	public static String cleanItem(String name) {
 		if (name == null) return "";
 		String s = name.strip();
+		// „RARE DROP! Inferno Fragment (3.5% Chance)“ – Chance-Endung statt Magic Find
+		s = s.replaceAll("\\(\\s*[0-9][0-9,.]*\\s*%\\s*Chance\\)\\s*$", "").strip();
 		s = s.replaceAll("\\)?\\s*\\(\\+\\s*[0-9][0-9,.]*%?\\s*[^\\sA-Za-z0-9()]{0,2}\\s*Magic Find\\)?\\s*$", "").strip();
 		if (s.startsWith("(")) s = s.substring(1).strip();
 		while (s.endsWith(")") && s.chars().filter(c -> c == ')').count() > s.chars().filter(c -> c == '(').count())

@@ -12,9 +12,12 @@ import java.util.Optional;
 public final class DropTable {
 	/** Ab dieser Chance (in %) oder seltener wird ein Drop standardmäßig im Chat angezeigt. */
 	public static final double DEFAULT_SHOW_AT_OR_BELOW_PERCENT = 0.25;
+	/** Drops, deren Chatzeile standardmäßig sichtbar bleibt, auch wenn sie häufiger sind (Nutzerwunsch). */
+	static final java.util.Set<String> ALWAYS_SHOWN = java.util.Set.of("Inferno Fragment");
 
 	public record BlazeDrop(String name, double chancePercentT4, int minSlayerLevel, boolean spawnPhase) {
 		public boolean defaultVisible() {
+			if (ALWAYS_SHOWN.contains(name)) return true;
 			return !spawnPhase && chancePercentT4 > 0 && chancePercentT4 <= DEFAULT_SHOW_AT_OR_BELOW_PERCENT;
 		}
 
@@ -53,7 +56,9 @@ public final class DropTable {
 			new BlazeDrop("Nether Wart Distillate", 0, 0, true),
 			new BlazeDrop("Derelict Ashe", 100, 0, false),
 			// Normale Blazes in der Spawnphase (Smoldering Tomb) – Nutzer-Screenshot 0.3.3, Chance unbekannt
-			new BlazeDrop("Blaze Ashes", 0, 0, true));
+			new BlazeDrop("Blaze Ashes", 0, 0, true),
+			// „RARE DROP! Inferno Fragment (3.5% Chance)“ (Nutzer 16.12.) – zählt zum Profit, Chatzeile standardmäßig sichtbar
+			new BlazeDrop("Inferno Fragment", 3.5, 1, false));
 
 	private DropTable() {
 	}

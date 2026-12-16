@@ -292,8 +292,9 @@ public class SettingsScreen extends Screen {
 
 	/** Farbfeld rechts neben einer Zeile (Farb-Einstellungen). */
 	/** Neuigkeiten mit Fundort (Einstellungen › Regeln & Hilfe). Bei neuen Punkten {@link #CHANGES_ID} erhöhen. */
-	public static final int CHANGES_ID = 15;
+	public static final int CHANGES_ID = 16;
 	public static final List<String> CHANGES = List.of(
+			"Inferno Fragments count towards profit (chat line can be hidden in the drop filter)",
 			"Hide profit: session panel shows Hidden but keeps tracking (button in inventory)",
 			"Auto-slayer fix: a new quest is no longer counted as killed right away – profit counts every real kill",
 			"Session panel also in your inventory, with Stop/Resume and Reset buttons (profit uses prices refreshed every 15 s)",

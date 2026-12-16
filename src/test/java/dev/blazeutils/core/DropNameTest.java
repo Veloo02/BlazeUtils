@@ -25,6 +25,17 @@ class DropNameTest {
 	}
 
 	@Test
+	void infernoFragmentWithChanceSuffix() {
+		var e = ChatParser.parse("RARE DROP! Inferno Fragment (3.5% Chance)");
+		assertEquals(ChatParser.Type.DROP, e.type());
+		assertEquals("Inferno Fragment", e.name());
+		assertEquals(1, e.number());
+		assertTrue(dev.blazeutils.core.loot.DropTable.find("Inferno Fragment").isPresent());
+		var s = new dev.blazeutils.core.chat.ChatFilterSettings();
+		assertTrue(dev.blazeutils.core.chat.ChatFilter.visible("Inferno Fragment", s), "Chatzeile standardmäßig sichtbar");
+	}
+
+	@Test
 	void blazeAshesHiddenByDefault() {
 		var s = new dev.blazeutils.core.chat.ChatFilterSettings();
 		assertFalse(dev.blazeutils.core.chat.ChatFilter.visible("Blaze Ashes", s));
