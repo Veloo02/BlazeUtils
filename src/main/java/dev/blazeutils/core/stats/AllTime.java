@@ -65,10 +65,19 @@ public final class AllTime {
 		return true;
 	}
 
+	/** K22: Stückzahl je Item über alle Runs (für die Gesamt-Loot-Anzeige). */
+	public Map<String, Long> dropAmounts = new LinkedHashMap<>();
+
 	public void recordDrop(String item) {
+		recordDrop(item, 1);
+	}
+
+	public void recordDrop(String item, long amount) {
 		if (item == null || item.isBlank()) return;
 		if (dropItems == null) dropItems = new LinkedHashMap<>();
+		if (dropAmounts == null) dropAmounts = new LinkedHashMap<>();
 		dropItems.merge(item.strip(), 1, Integer::sum);
+		dropAmounts.merge(item.strip(), Math.max(1, amount), Long::sum);
 	}
 
 	public void record(String tier, boolean killed, long questMs, long fightMs, double profit, int slayerXp,

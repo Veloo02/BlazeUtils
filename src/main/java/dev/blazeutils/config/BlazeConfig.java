@@ -221,7 +221,7 @@ public final class BlazeConfig {
 		c.hud.put("bossline", new HudPos(Anchor.TOP_CENTER, 0, 4, 1.0f));
 		c.features.put("K3", true);   // Beste Verkaufsart im Tooltip
 		c.features.put("K6", true);   // Questkosten mit Mayor-Rabatt (Schalter im Menü)
-		c.hud.put("invworth", new HudPos(Anchor.CENTER_RIGHT, -6, -40, 1.0f));
+		c.hud.put("loot", new HudPos(Anchor.CENTER_RIGHT, -6, -40, 1.0f));
 		c.hud.put("target", new HudPos(Anchor.CENTER, 100, 0, 1.0f));
 		c.hud.put("pace", new HudPos(Anchor.TOP_CENTER, 0, 92, 1.0f));
 		c.hud.put("watch", new HudPos(Anchor.TOP_RIGHT, -6, 110, 1.0f));
@@ -271,7 +271,7 @@ public final class BlazeConfig {
 		HUD_ELEMENTS.put("alert", new String[]{"I1", "Big Warnings"});
 		HUD_ELEMENTS.put("status", new String[]{"F12", "Status Line"});
 		HUD_ELEMENTS.put("perf", new String[]{"R8", "Performance Overlay"});
-		HUD_ELEMENTS.put("invworth", new String[]{"K2", "Inventory Value"});
+		HUD_ELEMENTS.put("loot", new String[]{"K22", "Loot Tracker"});
 		HUD_ELEMENTS.put("target", new String[]{"B19", "Target Info"});
 		HUD_ELEMENTS.put("pace", new String[]{"B39", "PB Pace"});
 		HUD_ELEMENTS.put("watch", new String[]{"K18", "Price Watchlist"});

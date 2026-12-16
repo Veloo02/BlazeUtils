@@ -93,12 +93,21 @@ public final class ConfigManager {
 		}
 		if (cfg.schemaVersion < 3 && cfg.hud != null) {
 			// 3: alte Standardpositionen, die mit der gewachsenen Session-Anzeige überlappten – nur wenn nie verschoben
-			moveIfDefault(cfg, "invworth", BlazeConfig.Anchor.CENTER_RIGHT, -6, 40);
+			moveIfDefault(cfg, "loot", BlazeConfig.Anchor.CENTER_RIGHT, -6, 40);
 			moveIfDefault(cfg, "perf", BlazeConfig.Anchor.TOP_LEFT, 6, 60);
 		}
 		if (cfg.schemaVersion < 4 && cfg.soundVolume <= 1.0f) {
 			// 4: Töne waren zu leise (Nutzerwunsch 0.3.0) – einmalig auf 200 %
 			cfg.soundVolume = 2.0f;
+		}
+		// 0.3.3: K2 Inventarwert ersetzt durch K22 Loot-Tracker (Session + gesamt), Position übernehmen
+		if (cfg.hud != null && cfg.hud.containsKey("invworth")) {
+			if (!cfg.hud.containsKey("loot")) cfg.hud.put("loot", cfg.hud.get("invworth"));
+			cfg.hud.remove("invworth");
+		}
+		if (cfg.features != null && cfg.features.containsKey("K2")) {
+			cfg.features.putIfAbsent("K22", cfg.features.get("K2"));
+			cfg.features.remove("K2");
 		}
 		cfg.schemaVersion = BlazeConfig.CURRENT_SCHEMA;
 	}

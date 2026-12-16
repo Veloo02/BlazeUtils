@@ -192,7 +192,8 @@ public final class RecordStore {
 					0, 0, e.wrongHits, e.dateMillis);
 			for (String d : e.drops) {
 				int x = d.indexOf("x ");
-				allTime.recordDrop(x > 0 && d.substring(0, x).chars().allMatch(Character::isDigit) ? d.substring(x + 2) : d);
+				boolean counted = x > 0 && d.substring(0, x).chars().allMatch(Character::isDigit);
+				allTime.recordDrop(counted ? d.substring(x + 2) : d, counted ? Long.parseLong(d.substring(0, x)) : 1);
 			}
 		}
 	}
@@ -248,6 +249,11 @@ public final class RecordStore {
 		if (s.sessions == null) s.sessions = new ArrayList<>();
 		if (s.allTime == null) s.allTime = new dev.blazeutils.core.stats.AllTime();
 		s.seedAllTime();
+		// 0.3.3: alte Daten ohne Stückzahlen – Anzahl Drops als Menge übernehmen
+		if ((s.allTime.dropAmounts == null || s.allTime.dropAmounts.isEmpty()) && s.allTime.dropItems != null) {
+			s.allTime.dropAmounts = new java.util.LinkedHashMap<>();
+			s.allTime.dropItems.forEach((k, v) -> s.allTime.dropAmounts.put(k, (long) v));
+		}
 		return s;
 	}
 

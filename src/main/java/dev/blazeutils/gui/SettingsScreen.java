@@ -292,8 +292,9 @@ public class SettingsScreen extends Screen {
 
 	/** Farbfeld rechts neben einer Zeile (Farb-Einstellungen). */
 	/** Neuigkeiten mit Fundort (Einstellungen › Regeln & Hilfe). Bei neuen Punkten {@link #CHANGES_ID} erhöhen. */
-	public static final int CHANGES_ID = 10;
+	public static final int CHANGES_ID = 11;
 	public static final List<String> CHANGES = List.of(
+			"Inventory value replaced by Loot Tracker: session loot and total loot (Profit › Loot Tracker)",
 			"Quest timer starts with your first Blaze kill; spawn panel shows as soon as the quest is detected",
 			"No more double-counted boss right after a kill",
 			"Leaner mod: removed fight analysis, coach & tips, achievements/challenges, extra stats, session cards, spawn extras, carry, export & share, trainer",
@@ -1135,12 +1136,7 @@ public class SettingsScreen extends Screen {
 				l.add(feature("K3", "Best Sell Method", "Show the best way to sell in tooltips."));
 				l.add(toggle("Aatrox: Slashed Pricing", "Halve the quest cost.",
 						() -> cfg.slashedPricing, v -> cfg.slashedPricing = v));
-				l.add(feature("K2", "Inventory Value", "Show the value of your Blaze loot."));
-				if (cfg.feature("K2") && BlazeUtils.INV_WORTH.total() > 0) {
-					var w = BlazeUtils.INV_WORTH;
-					l.add(text("In inventory now: " + Fmt.shortNumber(w.total(), cfg.germanNumbers)
-							+ (w.unknown() > 0 ? "  (" + w.unknown() + " items without price)" : "")));
-				}
+				l.add(feature("K22", "Loot Tracker", "Show your session and total loot."));
 				// K15: Verkaufsplan – je Item die beste Verkaufsart
 				l.add(feature("K15", "Sell Plan", "Show how to sell your Blaze loot."));
 				if (cfg.feature("K15")) {

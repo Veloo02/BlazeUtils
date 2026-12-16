@@ -423,7 +423,7 @@ public final class BlazeUtils {
 			records.allTime.record(run.tier() == null ? "?" : run.tier().name(), run.outcome() == Run.Outcome.KILLED,
 					run.totalMs(), run.spawnAt() < 0 ? 0 : run.endAt() - run.spawnAt(), profit, xp, run.drops().size(), run.deaths(),
 					0, 0, run.wrongHits(), System.currentTimeMillis());
-			for (Run.Drop d : run.drops()) records.allTime.recordDrop(d.item());
+			for (Run.Drop d : run.drops()) records.allTime.recordDrop(d.item(), d.amount());
 		}
 		checkGoals();
 		updateStreaks(run);
@@ -568,7 +568,7 @@ public final class BlazeUtils {
 
 	public static void inventoryTick(net.minecraft.client.Minecraft mc) {
 		if (config == null || mc.player == null) return;
-		boolean worth = config.feature("K2") || config.feature("K19"), daggers = config.feature("E7"), plan = config.feature("K15");
+		boolean worth = config.feature("K19"), daggers = config.feature("E7"), plan = config.feature("K15");
 		if (!worth && !daggers && !plan) return;
 		long now = System.currentTimeMillis();
 		if (now - lastWorthAt < 1_000) return;

@@ -44,6 +44,19 @@ public final class SessionLoot {
 		return rows;
 	}
 
+	/** K22: Tabelle aus Stückzahlen je Item (z. B. alle Runs), nach Wert sortiert. */
+	public static List<Row> fromAmounts(Map<String, Long> amounts, Function<String, OptionalDouble> price) {
+		List<Row> rows = new ArrayList<>();
+		if (amounts == null) return rows;
+		amounts.forEach((item, n) -> {
+			OptionalDouble p = price.apply(item);
+			double chance = DropTable.find(item).map(DropTable.BlazeDrop::chancePercentT4).orElse(0.0);
+			rows.add(new Row(item, n, 0, p.isPresent() ? p.getAsDouble() * n : 0, chance));
+		});
+		rows.sort(Comparator.comparingDouble(Row::value).reversed().thenComparing(Row::item));
+		return rows;
+	}
+
 	public static double total(List<Row> rows) {
 		double s = 0;
 		for (Row r : rows) s += r.value();

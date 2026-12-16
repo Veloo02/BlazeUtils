@@ -100,7 +100,7 @@ public final class HudRenderer {
 						case "subtitle" -> subtitle(g, font, cfg);
 						case "status" -> status(g, font, cfg);
 						case "perf" -> perf(g, font, cfg);
-						case "invworth" -> invWorth(g, font, cfg);
+						case "loot" -> loot(g, font, cfg);
 						case "target" -> target(g, font, cfg);
 						case "pace" -> pace(g, font, cfg);
 						case "watch" -> watch(g, font, cfg);
@@ -517,41 +517,49 @@ public final class HudRenderer {
 
 	// ------------------------------------------------------------------ R8 Performance-Overlay
 
-	/** K2: Blaze-Loot im Inventar mit Wert, die drei wertvollsten Posten darunter. */
-	private static void invWorth(GuiGraphicsExtractor g, Font font, BlazeConfig cfg) {
-		var w = BlazeUtils.INV_WORTH;
-		List<String[]> rows = new java.util.ArrayList<>();
-		double total = w.total();
-		if (previewAll && total <= 0) {
-			total = 14_350_000;
-			rows.add(new String[]{"Kelvin Inverter", Fmt.shortNumber(9_800_000, cfg.germanNumbers)});
-			rows.add(new String[]{"Blaze Rod Distillate", Fmt.shortNumber(3_100_000, cfg.germanNumbers)});
-			rows.add(new String[]{"Glowstone Distillate", Fmt.shortNumber(1_450_000, cfg.germanNumbers)});
+	/** K22: Loot der Session und insgesamt, je mit Gesamtwert und den wertvollsten Items. */
+	private static void loot(GuiGraphicsExtractor g, Font font, BlazeConfig cfg) {
+		boolean de = cfg.germanNumbers;
+		var session = dev.blazeutils.core.loot.SessionLoot.table(BlazeUtils.SESSION.runs(), BlazeUtils.PRICES::price,
+				dev.blazeutils.core.loot.SessionLoot.Sort.VALUE);
+		var total = dev.blazeutils.core.loot.SessionLoot.fromAmounts(BlazeUtils.records().allTime.dropAmounts, BlazeUtils.PRICES::price);
+		List<String[]> rows = new java.util.ArrayList<>();   // {links, rechts, "h" = Kopfzeile}
+		if (previewAll && session.isEmpty() && total.isEmpty()) {
+			rows.add(new String[]{"Session loot", Fmt.shortNumber(2_400_000, de), "h"});
+			rows.add(new String[]{"Scorched Power Crystal", Fmt.shortNumber(1_200_000, de), ""});
+			rows.add(new String[]{"Total loot", Fmt.shortNumber(48_300_000, de), "h"});
+			rows.add(new String[]{"High Class Archfiend Dice", Fmt.shortNumber(21_000_000, de), ""});
 		} else {
-			if (total <= 0) {
-				BOUNDS.remove("invworth");
+			if (session.isEmpty() && total.isEmpty()) {
+				BOUNDS.remove("loot");
 				return;
 			}
-			for (int i = 0; i < w.rows().size() && i < 3; i++) {
-				var r = w.rows().get(i);
-				rows.add(new String[]{r.getKey(), Fmt.shortNumber(r.getValue(), cfg.germanNumbers)});
-			}
+			addLoot(rows, "Session loot", session, de);
+			addLoot(rows, "Total loot", total, de);
 		}
-		HudPos p = pos(cfg, "invworth");
-		String head = "Loot in inventory  " + Fmt.shortNumber(total, cfg.germanNumbers);
-		int wdt = font.width(head);
+		HudPos p = pos(cfg, "loot");
+		int wdt = 0;
 		for (String[] r : rows) wdt = Math.max(wdt, font.width(r[0] + "  " + r[1]));
-		int h = 10 + rows.size() * 10;
+		int h = rows.size() * 10;
 		int sw = Math.round(wdt * p.scale), sh = Math.round(h * p.scale);
 		int[] at = place(p, sw, sh);
-		BOUNDS.put("invworth", new int[]{at[0], at[1], at[0] + sw, at[1] + sh});
+		BOUNDS.put("loot", new int[]{at[0], at[1], at[0] + sw, at[1] + sh});
 		background(g, cfg, at[0], at[1], sw, sh);
-		Ui.text(g, font, "Loot in inventory", at[0], at[1], p.scale, Theme.TEXT_2, Ui.shadow);
-		Ui.textRight(g, font, Fmt.shortNumber(total, cfg.germanNumbers), at[0] + sw, at[1], p.scale, p.color != 0 ? p.color : Theme.GOLD);
 		for (int i = 0; i < rows.size(); i++) {
-			float y = at[1] + (i + 1) * 10 * p.scale;
-			Ui.text(g, font, rows.get(i)[0], at[0], y, p.scale, Theme.TEXT_3, Ui.shadow);
-			Ui.textRight(g, font, rows.get(i)[1], at[0] + sw, y, p.scale, main);
+			float y = at[1] + i * 10 * p.scale;
+			boolean head = "h".equals(rows.get(i)[2]);
+			Ui.text(g, font, rows.get(i)[0], at[0], y, p.scale, head ? Theme.TEXT_2 : Theme.TEXT_3, Ui.shadow);
+			Ui.textRight(g, font, rows.get(i)[1], at[0] + sw, y, p.scale, head ? (p.color != 0 ? p.color : Theme.GOLD) : main);
+		}
+	}
+
+	/** Kopfzeile mit Gesamtwert + die drei wertvollsten Items (mit Menge). */
+	private static void addLoot(List<String[]> rows, String title, List<dev.blazeutils.core.loot.SessionLoot.Row> table, boolean de) {
+		rows.add(new String[]{title, Fmt.shortNumber(dev.blazeutils.core.loot.SessionLoot.total(table), de), "h"});
+		if (table.isEmpty()) rows.add(new String[]{"No drops yet", "", ""});
+		for (int i = 0; i < table.size() && i < 3; i++) {
+			var r = table.get(i);
+			rows.add(new String[]{(r.amount() > 1 ? r.amount() + "× " : "") + r.item(), r.value() > 0 ? Fmt.shortNumber(r.value(), de) : "", ""});
 		}
 	}
 
