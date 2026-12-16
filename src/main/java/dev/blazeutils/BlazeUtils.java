@@ -493,7 +493,7 @@ public final class BlazeUtils {
 		checkGoals();
 		updateStreaks(run);
 		records.save();
-		Messages.runSummary(run, pb, profit, avgWrong);
+		if (config.killSummary) Messages.runSummary(run, pb, profit, avgWrong);
 		// D4: RNG-Fortschritt unter der Zusammenfassung
 		if (config.feature("D4") && run.outcome() == Run.Outcome.KILLED && !RNG.item().isEmpty() && RNG.progress(0) >= 0) {
 			int left = rngBossesLeft();

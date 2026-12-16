@@ -292,8 +292,9 @@ public class SettingsScreen extends Screen {
 
 	/** Farbfeld rechts neben einer Zeile (Farb-Einstellungen). */
 	/** Neuigkeiten mit Fundort (Einstellungen › Regeln & Hilfe). Bei neuen Punkten {@link #CHANGES_ID} erhöhen. */
-	public static final int CHANGES_ID = 24;
+	public static final int CHANGES_ID = 25;
 	public static final List<String> CHANGES = List.of(
+			"Kill summary line can be turned off (Chat › Messages › Debug), tracking keeps running",
 			"Hidden: \"You equipped Loadout N!\" and the Millennia-Old Blaze Ashes drop line",
 			"Kill line without wrong hits; Fine Opal Gemstone hidden + priced; holiday reminders hidden right after joining",
 			"Hidden by default: boss/miniboss spawn lines, holiday reminders, radio, immune-to-magic, Event EXP, mob cocoons (Chat › Hide other)",
@@ -960,6 +961,9 @@ public class SettingsScreen extends Screen {
 				}));
 				for (String r : List.copyOf(chat.customHide))
 					l.add(button("✘ " + r, ChatFilter.compile(r) == null ? "invalid – ignored · click removes" : "Click removes the rule", () -> chat.customHide.remove(r)));
+				// Nutzerwunsch 0.3.20: Kill-Zeile „◆ T4 0:42.7 · +306k · …“ abschaltbar, Tracking läuft weiter
+				l.add(header("Debug"));
+				l.add(toggle("Kill summary", "Show the kill line with time, profit and drops.", () -> cfg.killSummary, v -> cfg.killSummary = v));
 			}
 			case 4 -> {
 				l.add(toggle("Drop Filter", "Hide drop messages for the items you choose.",

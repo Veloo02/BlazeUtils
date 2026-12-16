@@ -28,6 +28,8 @@ public final class BlazeConfig {
 	public boolean hideProfit = false;
 	/** D2: wertvoller Drop → kurze Zeile „◆ Inferno Fragment +1.6M“ (zählt sofort zum Profit). */
 	public boolean dropValueLine = true;
+	/** Kill-Zeile „◆ T4 0:42.7 · +306k · …“ im Chat (Nutzerwunsch 0.3.20). */
+	public boolean killSummary = true;
 	/** E1: weitere Items, die in der Hotbar sein sollen (Teil des Namens reicht, z. B. „Wither Cloak“). */
 	public java.util.List<String> checklistItems = new java.util.ArrayList<>();
 	/** K18: Bazaar-Watchlist (Anzeigenamen aus der DropTable). */
