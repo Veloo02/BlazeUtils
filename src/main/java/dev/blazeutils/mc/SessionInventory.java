@@ -40,7 +40,11 @@ public final class SessionInventory {
 				for (int[] b : HudRenderer.SESSION_BUTTONS) {
 					if (event.x() >= b[0] && event.x() < b[2] && event.y() >= b[1] && event.y() < b[3]) {
 						if (b[4] == 0) BlazeUtils.SESSION.setStopped(!BlazeUtils.SESSION.stopped(), BlazeUtils.now());
-						else BlazeUtils.resetSession();
+						else if (b[4] == 1) BlazeUtils.resetSession();
+						else {
+							BlazeUtils.config().hideProfit = !BlazeUtils.config().hideProfit;
+							dev.blazeutils.config.ConfigManager.saveConfig(BlazeUtils.config());
+						}
 						return false; // Klick gehört zum Knopf, nicht ans Inventar
 					}
 				}

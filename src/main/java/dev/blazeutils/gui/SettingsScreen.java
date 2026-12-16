@@ -292,8 +292,9 @@ public class SettingsScreen extends Screen {
 
 	/** Farbfeld rechts neben einer Zeile (Farb-Einstellungen). */
 	/** Neuigkeiten mit Fundort (Einstellungen › Regeln & Hilfe). Bei neuen Punkten {@link #CHANGES_ID} erhöhen. */
-	public static final int CHANGES_ID = 14;
+	public static final int CHANGES_ID = 15;
 	public static final List<String> CHANGES = List.of(
+			"Hide profit: session panel shows Hidden but keeps tracking (button in inventory)",
 			"Auto-slayer fix: a new quest is no longer counted as killed right away – profit counts every real kill",
 			"Session panel also in your inventory, with Stop/Resume and Reset buttons (profit uses prices refreshed every 15 s)",
 			"Drop names with Magic Find stars fixed – rare drop lines are filtered again, Blaze Ashes hidden by default",
@@ -815,6 +816,7 @@ public class SettingsScreen extends Screen {
 				l.add(header("Session"));
 				l.add(feature("C3", "Session Panel", "Show your session stats."));
 				l.add(toggle("Session panel in inventory", "Show it with a reset button in your inventory.", () -> cfg.sessionInInventory, v -> cfg.sessionInInventory = v));
+				l.add(toggle("Hide profit", "Show Hidden instead of profit, still tracked.", () -> cfg.hideProfit, v -> cfg.hideProfit = v));
 				l.add(cycle("Session Goal", "Boss goal for the session.", () -> cfg.sessionGoal == 0 ? "off" : cfg.sessionGoal + " bosses", () -> {
 					int[] goals = {0, 10, 25, 50, 75, 100, 150, 200};
 					int i = 0;

@@ -24,6 +24,8 @@ public final class BlazeConfig {
 	public int splitsLayout = 0;
 	/** C3: Session-Panel auch im Inventar zeigen (mit Knopf „Reset Session“). */
 	public boolean sessionInInventory = true;
+	/** C3/D2: Profit im Session-Panel verdecken („Hidden“), wird weiter gezählt. */
+	public boolean hideProfit = false;
 	/** E1: weitere Items, die in der Hotbar sein sollen (Teil des Namens reicht, z. B. „Wither Cloak“). */
 	public java.util.List<String> checklistItems = new java.util.ArrayList<>();
 	/** K18: Bazaar-Watchlist (Anzeigenamen aus der DropTable). */

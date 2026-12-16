@@ -592,7 +592,7 @@ public final class HudRenderer {
 				if (rec != null) delta = rec.liveDelta(run.currentSegment(), ms);
 			}
 			long active = se.activeMs(now);
-			double pph = active > 60_000 && BlazeUtils.sessionProfit != 0 ? BlazeUtils.sessionProfit * 3_600_000.0 / active : Double.NaN;
+			double pph = !cfg.hideProfit && active > 60_000 && BlazeUtils.sessionProfit != 0 ? BlazeUtils.sessionProfit * 3_600_000.0 / active : Double.NaN;
 			text = dev.blazeutils.core.text.CompactLine.status(tier, ms, delta, se.killsPerHour(), pph, cfg.germanNumbers);
 		}
 		HudPos p = pos(cfg, "status");
@@ -869,7 +869,7 @@ public final class HudRenderer {
 		sessionPanel(g, font, cfg, false);
 	}
 
-	/** Knöpfe im Inventar: {x1, y1, x2, y2, Aktion 0 = Stop/Resume, 1 = Reset}. */
+	/** Knöpfe im Inventar: {x1, y1, x2, y2, Aktion 0 = Stop/Resume, 1 = Reset, 2 = Profit verdecken/zeigen}. */
 	public static final List<int[]> SESSION_BUTTONS = new java.util.concurrent.CopyOnWriteArrayList<>();
 
 	/** C3 Session-Panel; im Inventar immer sichtbar und mit Knopf „Reset Session“ darunter. */
@@ -912,8 +912,9 @@ public final class HudRenderer {
 			double profit = previewAll && BlazeUtils.sessionProfit == 0 ? 6_400_000 : BlazeUtils.sessionProfit;
 			double perHour = previewAll && BlazeUtils.sessionProfit == 0 ? 12_800_000
 					: dev.blazeutils.core.loot.SessionProfit.perHour(BlazeUtils.sessionProfit, se.activeMs());
-			row(g, font, "Profit", Fmt.shortNumber(profit, cfg.germanNumbers), w, y += lh);
-			row(g, font, "Profit/h", Double.isNaN(perHour) ? "–" : Fmt.shortNumber(perHour, cfg.germanNumbers), w, y += lh);
+			// Hide: Profit läuft weiter, wird nur nicht gezeigt (Überraschung am Session-Ende)
+			row(g, font, "Profit", cfg.hideProfit ? "Hidden" : Fmt.shortNumber(profit, cfg.germanNumbers), w, y += lh);
+			row(g, font, "Profit/h", cfg.hideProfit ? "Hidden" : Double.isNaN(perHour) ? "–" : Fmt.shortNumber(perHour, cfg.germanNumbers), w, y += lh);
 		}
 		// D4: RNG-Meter „RNG Duplex I   62 % ~38“
 		if (rngRow) {
@@ -962,11 +963,11 @@ public final class HudRenderer {
 		if (inventory) {
 			SESSION_BUTTONS.clear();
 			boolean stopped = se.stopped();
-			String[] labels = {stopped ? "Resume" : "Stop", "Reset"};
-			int[] colors = {stopped ? 0xFF55FF55 : 0xFFFFAA00, 0xFFFF5555};
+			String[] labels = {stopped ? "Resume" : "Stop", "Reset", cfg.hideProfit ? "Show profit" : "Hide profit"};
+			int[] colors = {stopped ? 0xFF55FF55 : 0xFFFFAA00, 0xFFFF5555, 0xFF55FFFF};
 			int bx = at[0], by = at[1] + Math.round(h * s) + 4;
 			if (by + 14 > Minecraft.getInstance().getWindow().getGuiScaledHeight()) by = at[1] - 18; // Panel unten am Rand → Knöpfe darüber
-			for (int i = 0; i < 2; i++) {
+			for (int i = 0; i < labels.length; i++) {
 				int bw = font.width(labels[i]) + 10;
 				g.fill(bx, by, bx + bw, by + 12, 0xFF1E1E1E);
 				g.fill(bx, by + 11, bx + bw, by + 12, colors[i]);
