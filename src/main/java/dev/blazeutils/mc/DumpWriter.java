@@ -60,10 +60,19 @@ public final class DumpWriter {
 				.append(" stopped=").append(BlazeUtils.SESSION.stopped()).append(" profit=").append(Math.round(BlazeUtils.sessionProfit))
 				.append(" profitKills=").append(BlazeUtils.SESSION_PROFIT.size()).append('\n');
 		var runs = BlazeUtils.SESSION.runs();
-		for (int i = Math.max(0, runs.size() - 8); i < runs.size(); i++) {
+		for (int i = Math.max(0, runs.size() - 20); i < runs.size(); i++) {
 			var r = runs.get(i);
 			b.append("Run ").append(i + 1).append(": ").append(r.outcome()).append(" T").append(r.tier() == null ? "?" : r.tier().number)
 					.append(" partial=").append(r.partial).append(" sim=").append(r.simulated).append(" cost=").append(r.questCost()).append('\n');
+			if (cfg != null) {
+				// Aufschlüsselung wie im Session-Panel: Drops (nach Gebühr) + Derelict-Schätzung − Questkosten
+				var items = r.drops().stream().map(d -> new dev.blazeutils.core.loot.ProfitCalc.Item(d.item(), d.amount())).toList();
+				double mf = r.drops().stream().mapToDouble(dev.blazeutils.core.state.Run.Drop::magicFind).filter(x -> x > 0).average().orElse(-1);
+				var res = dev.blazeutils.core.loot.ProfitCalc.run(r.tier(), items, prices::price, cfg.sellTaxPercent,
+						BlazeUtils.questCost(r), mf, cfg.includeDerelict);
+				b.append(String.format(java.util.Locale.ROOT, "   = drops %,.0f + derelict %,.0f - cost %,.0f = %,.0f (unpriced %d, mf %.0f)%n",
+						res.dropValue(), res.derelictValue(), res.cost(), res.profit(), res.unpriced(), mf));
+			}
 			for (var d : r.drops()) {
 				var pr = prices.price(d.item());
 				b.append("   ").append(d.amount()).append("x '").append(d.item()).append("' -> ")
