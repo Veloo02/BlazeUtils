@@ -15,7 +15,7 @@ class ItemIdsTest {
 		assertEquals(ChatParser.Type.DROP, e.type());
 		assertEquals("Enchanted Book (Fire Aspect III)", e.name());
 		assertTrue(DropTable.find(e.name()).isPresent());
-		assertTrue(dev.blazeutils.core.chat.ChatFilter.visible(e.name(), new dev.blazeutils.core.chat.ChatFilterSettings()));
+		assertFalse(dev.blazeutils.core.chat.ChatFilter.visible(e.name(), new dev.blazeutils.core.chat.ChatFilterSettings())); // 0.3.22: ausgeblendet
 		var d = ChatParser.parse("VERY RARE DROP! (Enchanted Book (Duplex 1)) (+179 Magic Find)");
 		assertEquals("Enchanted Book (Duplex I)", d.name());
 		assertEquals("Enchanted Book (Duplex I)", DropTable.find(d.name()).orElseThrow().name());
