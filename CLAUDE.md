@@ -54,6 +54,7 @@ Ein clientseitiger Fabric-Mod für **Hypixel SkyBlock**, komplett auf den **Blaz
 - **0.3.19 (Nutzerwunsch):** „You equipped Loadout N!“ ausgeblendet (Gruppe `LOADOUT`, auch vor SkyBlock-Erkennung), „Millennia-Old Blaze Ashes“ nicht mehr in `ALWAYS_SHOWN` (Chatzeile aus, zählt weiter zum Profit). Schema 6 setzt beides in bestehenden Configs.
 - **0.3.20 (Nutzerwunsch):** Kill-Zeile („◆ T4 0:42.7 · +306k · Drops“) abschaltbar: `cfg.killSummary` (Standard an), Menü Chat › Messages › Abschnitt „Debug“. Nur die Chatzeile, Tracking/Profit laufen weiter. Dump 21:21 bestätigt: 6 Kills korrekt, Opal-Gemstone mit Preis, Filter greifen.
 - **0.3.21 (Nutzerwunsch):** „RNG METER! Reselected the … for Blaze Slayer! CLICK HERE …“ ausgeblendet (Gruppe `RNG_RESELECT`, Schema 7) und setzt bei Blaze das RNG-Item wie RNG_SET. Kill-Zeile bei FAILED sagte noch „gescheitert“ → „failed“.
+- **0.3.22 (Nutzerwunsch):** Drop-Zeile „Enchanted Book (Fire Aspect 3)“ standardmäßig ausgeblendet (aus `ALWAYS_SHOWN` raus, Schema 8 setzt `showDrop` false), zählt weiter zum Profit. `ALWAYS_SHOWN` = nur noch Inferno Fragment.
 - **Bewusst offen:** A9 (Signal-Bus – größerer Umbau, erst mit Nutzer absprechen), D10 (Sack-Meldungen – braucht Dump)
 Alles andere aus FEATURES.md ist offen – Reihenfolge laut Meilensteinen.
 

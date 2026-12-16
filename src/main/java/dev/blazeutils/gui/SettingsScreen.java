@@ -292,8 +292,9 @@ public class SettingsScreen extends Screen {
 
 	/** Farbfeld rechts neben einer Zeile (Farb-Einstellungen). */
 	/** Neuigkeiten mit Fundort (Einstellungen › Regeln & Hilfe). Bei neuen Punkten {@link #CHANGES_ID} erhöhen. */
-	public static final int CHANGES_ID = 26;
+	public static final int CHANGES_ID = 27;
 	public static final List<String> CHANGES = List.of(
+			"Hidden: Fire Aspect 3 book drop line (still counted in profit)",
 			"Hidden: \"RNG METER! Reselected the …\" message",
 			"Kill summary line can be turned off (Chat › Messages › Debug), tracking keeps running",
 			"Hidden: \"You equipped Loadout N!\" and the Millennia-Old Blaze Ashes drop line",

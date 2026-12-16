@@ -117,6 +117,9 @@ public final class ConfigManager {
 		if (cfg.schemaVersion < 7 && cfg.chat != null && cfg.chat.hide != null) {
 			cfg.chat.hide.put(ChatFilterSettings.Keys.RNG_RESELECT, true); // 7: Nutzerwunsch 0.3.21
 		}
+		if (cfg.schemaVersion < 8 && cfg.chat != null && cfg.chat.showDrop != null) {
+			cfg.chat.showDrop.put("Enchanted Book (Fire Aspect III)", false); // 8: Nutzerwunsch 0.3.22
+		}
 		// 0.3.5: Inventarwert (K2) und Profit-Tracker (K22) entfernt – Session-Panel zeigt Profit, auch im Inventar
 		if (cfg.hud != null) {
 			cfg.hud.remove("invworth");
