@@ -1,6 +1,6 @@
 # BlazeUtils – Feature-Katalog
 
-> **0.2.7: Alle Fire-Pillar-Features sind auf Nutzerwunsch entfernt** (B6, B22, B23, B24, B25, C27, M2 und Pillar-Teile anderer Features). Nicht wieder einbauen. **0.2.9:** B7 (Fire-Pits-Warnung) ebenfalls entfernt.
+> **0.2.7: Alle Fire-Pillar-Features sind auf Nutzerwunsch entfernt** (B6, B22, B23, B24, B25, C27, M2 und Pillar-Teile anderer Features). Nicht wieder einbauen. **0.2.9:** B7 (Fire-Pits-Warnung) ebenfalls entfernt. **0.3.0:** außerdem entfernt (Nutzerwunsch): B29, B33, B34, B35, C8, C19, C21, C22, C28, C30, C33, C34, C35, C36, E16, F4, H2, H3, H7, H10, H11, H12, J1–J13, L4, L6, L9, L12, K17, M1, M5, M6, M10, Q3, Q6, Q8 – nicht wieder einbauen.
 
 > **Umsetzungsstand (14.12.2026 Nacht):** rund 155 Features sind schon im Code – Liste in `CLAUDE.md` → „Schon umgesetzte Features“. Alles andere ist offen.
 

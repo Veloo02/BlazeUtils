@@ -40,12 +40,10 @@ class DpsTest {
 	}
 
 	@Test
-	void demonAverageAndAccuracy() {
+	void demonAverage() {
 		var hist = java.util.List.of(new long[]{10_000, 30_000, 38_000, 60_000}, new long[]{12_000, 35_000, 47_000, -1},
 				new long[]{10_000, -1, -1, -1}, new long[]{10_000, 20_000, 500_000, 510_000});
 		assertEquals(10_000, KillForecast.averageSegmentMs(hist, 2, 7_000));   // 8 s und 12 s, Ausreißer raus
 		assertEquals(7_000, KillForecast.averageSegmentMs(java.util.List.of(), 2, 7_000));
-		assertEquals(0.75, KillForecast.accuracy(3, 1), 1e-9);
-		assertTrue(Double.isNaN(KillForecast.accuracy(0, 0)));
 	}
 }

@@ -95,7 +95,6 @@ public final class HudRenderer {
 						case "attunement" -> attunement(g, font, cfg);
 						case "demons" -> demons(g, font, cfg);
 						case "session" -> session(g, font, cfg);
-						case "carry" -> carry(g, font, cfg);
 						case "hint" -> flash(g, font, cfg);
 						case "alert" -> alert(g, font, cfg);
 						case "subtitle" -> subtitle(g, font, cfg);
@@ -289,10 +288,9 @@ public final class HudRenderer {
 
 		HudPos p = pos(cfg, "boss");
 		float s = p.scale;
-		boolean extra = cfg.feature("B14") || cfg.feature("B15") || cfg.feature("B33");
-		boolean timeline = cfg.feature("B35");
+		boolean extra = cfg.feature("B14") || cfg.feature("B15");
 		int baseH = extra ? 52 : 42;
-		int w = 140, h = baseH + (timeline ? 6 : 0);
+		int w = 140, h = baseH;
 		int[] at = place(p, Math.round(w * s), Math.round(h * s));
 		BOUNDS.put("boss", new int[]{at[0], at[1], at[0] + Math.round(w * s), at[1] + Math.round(h * s)});
 		background(g, cfg, at[0], at[1], Math.round(w * s), Math.round(h * s));
@@ -322,12 +320,7 @@ public final class HudRenderer {
 		int demonEta = cfg.feature("B41") && next > 0
 				? dev.blazeutils.core.stats.PhaseEta.seconds(hp, next, previewAll ? 1_400_000 : BlazeUtils.DPS.dps(BlazeUtils.now())) : -1;
 		if (demonEta > 0) info += " (" + demonEta + "s)";
-		// B29: Immolate-Aura (True DMG/s) dieser Phase
-		if (cfg.feature("B29") && !(run != null && run.inDemonPhase())) {
-			int aura = dev.blazeutils.core.model.Aura.dps(tier.number, (double) hp / max);
-			if (aura > 0) info += " · Aura " + aura + "/s";
-		}
-		// B9: Twilight-Arrow-Poison – Restzeit vorne, Aura weicht bei Platzmangel
+		// B9: Twilight-Arrow-Poison – Restzeit vorne, Zusatz weicht bei Platzmangel
 		int poisonLeft = BlazeUtils.POISON.secondsLeft(BlazeUtils.now());
 		if (previewAll && poisonLeft < 0) poisonLeft = 14;
 		if (cfg.feature("B9") && poisonLeft >= 0) {
@@ -353,58 +346,16 @@ public final class HudRenderer {
 		} else if (previewAll) {
 			Ui.textCentered(g, font, "Ghost +3,0 %", w / 2f, 28, 1, Theme.GOOD);
 		}
-		// B14 DPS · B15 Kill-Prognose · B33 Trefferquote – eine ruhige Zeile
+		// B14 DPS · B15 Kill-Prognose – eine ruhige Zeile
 		if (extra) {
 			boolean live = show && run != null;
 			long now = BlazeUtils.now();
 			double dps = live ? BlazeUtils.DPS.dps(now) : 1_400_000;
 			long eta = live ? BlazeUtils.killEtaMs : 44_000;
-			double acc = live ? dev.blazeutils.core.stats.KillForecast.accuracy(BlazeUtils.correctHits, run.wrongHits()) : 0.94;
 			if (cfg.feature("B14") && dps > 0) Ui.text(g, font, Fmt.shortNumber(dps, cfg.germanNumbers) + "/s", 0, 39, 1, Theme.TEXT_3, Ui.shadow);
 			if (cfg.feature("B15") && eta >= 0) Ui.textCentered(g, font, "Kill ~" + Fmt.timeShort(eta), w / 2f, 39, 1, Theme.TEXT_2);
-			if (cfg.feature("B33") && !Double.isNaN(acc)) {
-				Ui.textRight(g, font, Math.round(acc * 100) + " %", w, 39, 1, acc >= 0.95 ? Theme.GOOD : acc >= 0.85 ? Theme.TEXT_3 : Theme.WARN);
-			}
 		}
-		if (timeline) timelineBar(g, run, tier, w, baseH + 1);
 		g.pose().popMatrix();
-	}
-
-	/**
-	 * B35: dünne Zeitleiste. Breite = erwartete Kampfdauer (Kill-PB, mindestens die bisherige Zeit).
-	 * Dämonen violett, Phasengrenzen weiß, Tode rot und hoch, falsche Treffer kurz und rot.
-	 */
-	private static void timelineBar(GuiGraphicsExtractor g, Run run, Tier tier, int w, int y) {
-		List<dev.blazeutils.core.state.FightTimeline.Event> events;
-		long elapsed;
-		if (run != null && run.spawnAt() >= 0) {
-			events = run.timeline().events();
-			elapsed = BlazeUtils.now() - run.spawnAt();
-		} else if (previewAll) {
-			var demo = new dev.blazeutils.core.state.FightTimeline();
-			demo.add(dev.blazeutils.core.state.FightTimeline.Type.DEMONS_START, 24_000);
-			demo.add(dev.blazeutils.core.state.FightTimeline.Type.WRONG_HIT, 27_000);
-			demo.add(dev.blazeutils.core.state.FightTimeline.Type.DEMONS_END, 36_000);
-			events = demo.events();
-			elapsed = 41_000;
-		} else {
-			return;
-		}
-		long pbKill = BlazeUtils.records().forTier(tier).pbKill;
-		long span = Math.max(Math.max(elapsed, pbKill > 0 ? pbKill : 90_000), 1);
-		Ui.hair(g, 0, w, y + 2, Theme.HAIR);
-		for (var e : events) {
-			int x = (int) Math.min(w - 1, e.atMs() * w / span);
-			switch (e.type()) {
-				case DEMONS_START -> g.fill(x, y, x + 1, y + 4, 0xFFC084FC);
-				case DEMONS_END -> g.fill(x, y, x + 1, y + 4, 0xFFF4F4F5);
-				case DEATH -> g.fill(x, y - 1, x + 2, y + 5, Theme.BAD);
-				case WRONG_HIT -> g.fill(x, y + 2, x + 1, y + 4, Theme.BAD);
-			}
-		}
-		// Jetzt-Marker
-		int now = (int) Math.min(w - 1, elapsed * w / span);
-		g.fill(now, y + 1, now + 1, y + 3, main);
 	}
 
 	// ------------------------------------------------------------------ C4/H1 Spawnphase (an der Boss-Position)
@@ -452,50 +403,9 @@ public final class HudRenderer {
 		g.pose().popMatrix();
 	}
 
-	/** H12 Zwischenzeiten gegen die besten, H4 „Miniboss möglich“. */
+	/** H4 „Miniboss möglich“. */
 	private static String spawnExtra(BlazeConfig cfg, int tier) {
-		StringBuilder b = new StringBuilder();
-		if (cfg.feature("H12")) {
-			var best = BlazeUtils.records().spawnQuarters == null ? null
-					: BlazeUtils.records().spawnQuarters.get(dev.blazeutils.core.model.Tier.fromNumber(tier).map(Enum::name).orElse("IV"));
-			for (int i = 0; i < dev.blazeutils.core.state.SpawnSplits.MARKS.length; i++) {
-				Long d = previewAll ? Long.valueOf(i == 0 ? -1_200 : 800) : BlazeUtils.SPAWN_SPLITS.delta(i, best);
-				if (d == null || (previewAll && i == 2)) continue;
-				if (b.length() > 0) b.append("  ");
-				b.append(Math.round(dev.blazeutils.core.state.SpawnSplits.MARKS[i] * 100)).append("% ").append(Fmt.delta(d));
-			}
-		}
-		// H2: Mob-Kills dieser Quest und Rest bis zum Boss
-		if (cfg.feature("H2")) {
-			int k = previewAll ? 17 : BlazeUtils.MOBS.kills();
-			int left = previewAll ? 26 : BlazeUtils.MOBS.killsLeft(BlazeUtils.spawnXpMax);
-			if (k > 0) {
-				if (b.length() > 0) b.append("  ·  ");
-				b.append(k).append(" Kills").append(left >= 0 ? " · ~" + left + " to boss" : "");
-			}
-		}
-		// H11: Kill-Combo
-		if (cfg.feature("H11")) {
-			long combo = previewAll ? 20 : BlazeUtils.COMBO.current(BlazeUtils.now());
-			if (combo > 0) {
-				if (b.length() > 0) b.append("  ·  ");
-				b.append("Combo ").append(combo);
-			}
-		}
-		// H7: Spawn-Tempo der letzten Quests (XP/min) mit Pfeil
-		if (cfg.feature("H7")) {
-			var tr = previewAll ? List.of(900.0, 1000.0, 1150.0) : BlazeUtils.spawnTrend(dev.blazeutils.core.model.Tier.fromNumber(tier).orElse(null));
-			if (tr.size() >= 3) {
-				if (b.length() > 0) b.append("  ·  ");
-				int dir = dev.blazeutils.core.stats.SpawnTrend.direction(tr);
-				b.append(dev.blazeutils.core.stats.SpawnTrend.sparkline(tr)).append(dir > 0 ? " ↑" : dir < 0 ? " ↓" : " →");
-			}
-		}
-		if (cfg.feature("H4") && (previewAll || BlazeUtils.SPAWN_SPLITS.minibossPossible(tier))) {
-			if (b.length() > 0) b.append("  ·  ");
-			b.append("◆ Miniboss possible");
-		}
-		return b.toString();
+		return cfg.feature("H4") && (previewAll || BlazeUtils.SPAWN_SPLITS.minibossPossible(tier)) ? "◆ Miniboss possible" : "";
 	}
 
 	/** K18: Preis-Watchlist – gewählte Items mit Preis und 24-h-Trend. */
@@ -835,10 +745,6 @@ public final class HudRenderer {
 		BOUNDS.put("attunement", new int[]{at[0], at[1], at[0] + w, at[1] + h});
 		int cx = at[0] + w / 2;
 		Ui.textCentered(g, font, main, cx, at[1], s, a.color);
-		// M10: Neuling-Modus – Erklärzeile über dem Attunement (bis 25 Kills)
-		if (cfg.feature("M10") && (previewAll || BlazeUtils.newbie())) {
-			Ui.textCentered(g, font, dev.blazeutils.core.coach.Wiki.attunementHint(a), cx, at[1] - 11, 1, Theme.TEXT_3);
-		}
 		// B18: kurzes Treffer-Feedback rechts neben dem Attunement
 		String fb = cfg.feature("B18") ? BlazeUtils.HIT_FEEDBACK.current(BlazeUtils.now()) : (previewAll ? "−1" : null);
 		if (fb != null) {
@@ -1029,14 +935,7 @@ public final class HudRenderer {
 		Ui.hair(g, 0, w, lh + 1, Theme.HAIR);
 		int y = lh + 4;
 		row(g, font, "Bosses", Integer.toString(se.kills()), w, y);
-		String arrow = "";
-		if (cfg.feature("C19")) {
-			List<Long> kt = new java.util.ArrayList<>();
-			for (Run r : se.runs()) if (r.outcome() == Run.Outcome.KILLED) kt.add(r.killAt());
-			arrow = dev.blazeutils.core.stats.Trend.arrow(se.killsPerHour(),
-					dev.blazeutils.core.stats.Trend.recentPerHour(kt, BlazeUtils.now(), dev.blazeutils.core.stats.Trend.WINDOW_MS), se.activeMs());
-		}
-		row(g, font, "per hour", (arrow.isEmpty() ? "" : arrow + " ") + String.format(java.util.Locale.ROOT, "%.1f", se.killsPerHour()), w, y += lh);
+		row(g, font, "per hour", String.format(java.util.Locale.ROOT, "%.1f", se.killsPerHour()), w, y += lh);
 		if (profitRows) {
 			// D2: Profit + Profit/h, alle 15 s mit aktuellen Preisen (Sell Offer / Lowest BIN) neu bewertet
 			double profit = previewAll && BlazeUtils.sessionProfit == 0 ? 6_400_000 : BlazeUtils.sessionProfit;
@@ -1088,52 +987,6 @@ public final class HudRenderer {
 			int bw = (int) Math.round(w * dev.blazeutils.core.goals.SessionGoal.progress(kills, goal));
 			g.fill(0, y + lh, w, y + lh + 1, Theme.HAIR);
 			g.fill(0, y + lh, bw, y + lh + 1, kills >= goal ? Theme.GOOD : main);
-		}
-		g.pose().popMatrix();
-	}
-
-	// ------------------------------------------------------------------ J3 Carry
-
-	private static void carry(GuiGraphicsExtractor g, Font font, BlazeConfig cfg) {
-		var current = BlazeUtils.CARRY.current();
-		if (current.isEmpty() && !previewAll) return;
-		String name = current.map(c -> c.name).orElse("Steve");
-		String progress = current.map(c -> c.done + "/" + c.ordered + " T" + c.tier).orElse("4/10 T4");
-		long owed = current.map(dev.blazeutils.core.carry.CarryBook.Customer::owed).orElse(3_000_000L);
-		long waiting = BlazeUtils.CARRY.customers.stream().filter(c -> !c.finished()).count() - 1;
-		// J8: Kunden-Bosse in der Nähe, parallel zum eigenen Boss
-		java.util.Map<String, long[]> bosses = new java.util.LinkedHashMap<>(BlazeUtils.SCAN.customerBosses);
-		if (bosses.isEmpty() && previewAll) bosses.put("Steve", new long[]{61_000_000, 150_000_000, 4});
-		HudPos p = pos(cfg, "carry");
-		float s = p.scale;
-		boolean hasNote = cfg.feature("J7") && (previewAll || current.map(c -> c.note != null && !c.note.isEmpty()).orElse(false));
-		int lh = 10, w = 120, h = lh * 4 + 6 + bosses.size() * (lh + 4) + (hasNote ? lh : 0);
-		int[] at = place(p, Math.round(w * s), Math.round(h * s));
-		BOUNDS.put("carry", new int[]{at[0], at[1], at[0] + Math.round(w * s), at[1] + Math.round(h * s)});
-		background(g, cfg, at[0], at[1], Math.round(w * s), Math.round(h * s));
-		g.pose().pushMatrix();
-		g.pose().translate(at[0], at[1]);
-		g.pose().scale(s, s);
-		Ui.text(g, font, "Carry", 0, 0, 1, Theme.TEXT_3, Ui.shadow);
-		if (waiting > 0) Ui.textRight(g, font, "+" + waiting + " waiting", w, 0, 1, Theme.TEXT_3);
-		Ui.hair(g, 0, w, lh + 1, Theme.HAIR);
-		row(g, font, name, progress, w, lh + 4);
-		row(g, font, owed >= 0 ? "Owed" : "Balance", Fmt.shortNumber(Math.abs(owed), cfg.germanNumbers), w, lh * 2 + 4);
-		int y = lh * 3 + 6;
-		// J7: Kunden-Notiz
-		String note = current.map(c -> c.note == null ? "" : c.note).orElse(previewAll ? "pays upfront" : "");
-		if (cfg.feature("J7") && !note.isEmpty()) {
-			Ui.text(g, font, font.plainSubstrByWidth(note, w), 0, y - 2, 1, Theme.TEXT_3, Ui.shadow);
-			y += lh;
-		}
-		for (var b : bosses.entrySet()) {
-			long hp = b.getValue()[0], max = b.getValue()[1];
-			var tier = Tier.fromNumber((int) b.getValue()[2]);
-			String phase = tier.isPresent() && max > 0 ? "  P" + Math.max(1, tier.get().phaseFor((double) hp / max)) : "";
-			Ui.text(g, font, b.getKey() + phase, 0, y, 1, Theme.TEXT_2, Ui.shadow);
-			Ui.textRight(g, font, Fmt.shortNumber(hp, cfg.germanNumbers), w, y, 1, main);
-			if (max > 0) Ui.hairBar(g, 0, y + 10, w, (double) hp / max, main);
-			y += lh + 4;
 		}
 		g.pose().popMatrix();
 	}

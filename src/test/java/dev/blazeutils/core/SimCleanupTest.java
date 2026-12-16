@@ -15,7 +15,6 @@ class SimCleanupTest {
 		e.outcome = "KILLED";
 		e.segmentEnds = ends;
 		e.drops = new java.util.ArrayList<>(drop == null ? List.of() : List.of(drop));
-		e.area = area;
 		return e;
 	}
 
@@ -29,7 +28,6 @@ class SimCleanupTest {
 		for (int i = 0; i < SIM.length; i++) slow[i] = SIM[i] * 2;
 		assertTrue(RecordStore.looksLikeOldSim(entry(slow, "1x Bundle of Magma Arrows", "")));
 		// echter Run: anderes Gebiet / anderer Drop / andere Form
-		assertFalse(RecordStore.looksLikeOldSim(entry(SIM, "1x Bundle of Magma Arrows", "Smoldering Tomb")));
 		assertFalse(RecordStore.looksLikeOldSim(entry(SIM, "2x Enchanted Blaze Powder", "")));
 		assertFalse(RecordStore.looksLikeOldSim(entry(new long[]{20000, 30000, 33000, 38000, 41000, 45000}, "1x Bundle of Magma Arrows", "")));
 	}

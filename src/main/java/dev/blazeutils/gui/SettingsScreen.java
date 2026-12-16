@@ -59,7 +59,7 @@ public class SettingsScreen extends Screen {
 	private static int guideTier = 4;
 	/** Alte Bereichs-Nummern (vor dem Umbau), nur noch intern für die Inhalte. */
 	private static final int OLD_OVERVIEW = 0, OLD_FIGHT = 1, OLD_SPLITS = 2, OLD_CHAT = 3, OLD_DROPS = 4, OLD_PREP = 5, OLD_UI = 6,
-			OLD_PROFIT = 7, OLD_RUNS = 8, OLD_CARRY = 9, OLD_HELP = 10;
+			OLD_PROFIT = 7, OLD_RUNS = 8, OLD_HELP = 10;
 
 	/** Hauptseiten links, je Seite optionale Unter-Tabs oben. */
 	private static final String[] PAGES = {"Fight", "Spawn", "Chat", "Stats", "Settings", "Extras"};
@@ -70,7 +70,7 @@ public class SettingsScreen extends Screen {
 			{"Messages", "Drops"},
 			{"Overview", "Splits & Session", "Profit", "Runs"},
 			{"General", "Sounds", "HUD", "Diagnostics", "Rules & Help"},
-			{"Training", "Carry"},
+			{},
 	};
 	public static final int PAGE_KAMPF = 0, PAGE_SPAWN = 1, PAGE_CHAT = 2, PAGE_STATS = 3, PAGE_SETTINGS = 4, PAGE_EXTRAS = 5;
 
@@ -97,7 +97,6 @@ public class SettingsScreen extends Screen {
 	}
 
 	private dev.blazeutils.core.loot.SessionLoot.Sort lootSort = dev.blazeutils.core.loot.SessionLoot.Sort.VALUE;
-	private final TextInput carryInput = new TextInput(16, "[A-Za-z0-9_]");
 	private final TextInput checklistInput = new TextInput(32, "[^§]");
 	/** E8: Wunsch-Pet (einmal aus der Config vorbelegt). */
 	private boolean petInputTouched;
@@ -108,30 +107,17 @@ public class SettingsScreen extends Screen {
 	/** R2: Testfeld für Muster. */
 	private final TextInput patternInput = new TextInput(120, "[^§]");
 	private final TextInput noteInput = new TextInput(80, "[^§]");
-	/** Q6: Discord-Webhook-Adresse. */
-	private final TextInput webhookInput = new TextInput(200, "[^§ ]");
-	private boolean webhookTouched;
-	/** J7: Kunden-Notiz, E14: eigener Checklisten-Punkt. */
-	private final TextInput carryNoteInput = new TextInput(40, "[^§]");
+	/** E14: eigener Checklisten-Punkt. */
 	private final TextInput ownCheckInput = new TextInput(40, "[^§]");
 	/** G12: neue eigene Filterregel. */
 	private final TextInput customRuleInput = new TextInput(120, "[^§]");
 	/** G9: neues Schlüsselwort. */
 	private final TextInput highlightInput = new TextInput(30, "[^§]");
-	private int quoteTier = 4;
 	/** K5: Auswahl im Preis-Alarm. */
 	private int alertItem;
 	private int alertStep = 3;
-	private int quoteCount = 10;
-	/** C22: Setup-Tag. */
-	private final TextInput tagInput = new TextInput(20, "[^§]");
 	private TextInput focused;
 	private final java.util.Map<Item, TextInput> inputs = new java.util.IdentityHashMap<>();
-	private int carryTier = 4;
-	private int carryCount = 10;
-	private long carryPrice = 1_000_000;
-	private static final int[] CARRY_COUNTS = {1, 3, 5, 10, 15, 20, 25, 50};
-	private static final long[] CARRY_PRICES = {0, 250_000, 500_000, 750_000, 1_000_000, 1_500_000, 2_000_000, 3_000_000, 5_000_000};
 	private String search = "";
 	private boolean searchFocused;
 	private double scroll;
@@ -180,9 +166,9 @@ public class SettingsScreen extends Screen {
 			case PAGE_SPAWN -> {
 				List<Item> f = legacy(OLD_FIGHT);
 				l.add(header("Displays"));
-				l.addAll(pick(f, "Boss Spawning Soon", "Spawn Splits", "Mob Counter"));
+				l.addAll(pick(f, "Boss Spawning Soon", "Miniboss Possible"));
 				l.add(more("More Displays"));
-				l.addAll(pick(f, "Compact Spawn Bar", "Kill Combo", "Spawn Speed Trend", "Miniboss Possible", "Area Comparison"));
+				l.addAll(pick(f, "Compact Spawn Bar"));
 				List<Item> prep = legacy(OLD_PREP);
 				l.addAll(moreAfter(prep, "No Smoldering Warning", "More Prep"));
 				return folds(l, key, "Custom Checklist");
@@ -197,9 +183,8 @@ public class SettingsScreen extends Screen {
 						List<Item> o = legacy(OLD_OVERVIEW);
 						l.addAll(intro(o));
 						for (String h : new String[]{"Current Session", "Personal Bests", "Recent Runs", "Stats (all", "Since install", "When you",
-								"Drops per 100", "Drop History", "Year in Review", "Dry Streaks", "Achievements"}) l.addAll(section(o, h));
-						return folds(l, key, "Stats (all", "Since install", "When you", "Drops per 100", "Drop History", "Year in Review",
-								"Dry Streaks", "Achievements");
+								"Drops per 100", "Drop History", "Dry Streaks"}) l.addAll(section(o, h));
+						return folds(l, key, "Stats (all", "Since install", "When you", "Drops per 100", "Drop History", "Dry Streaks");
 					}
 					case 1 -> {
 						List<Item> sp = legacy(OLD_SPLITS);
@@ -213,7 +198,7 @@ public class SettingsScreen extends Screen {
 						return folds(pr, key, "Watchlist items", "Tier Comparison", "Session Loot");
 					}
 					default -> {
-						return folds(legacy(OLD_RUNS), key, "Setups", "Top 10", "Stats on/off");
+						return folds(legacy(OLD_RUNS), key, "Top 10", "Stats on/off");
 					}
 				}
 			}
@@ -241,8 +226,7 @@ public class SettingsScreen extends Screen {
 						l.addAll(pick(ui, "Large Text", "High Contrast", "Reduce Animations", "Sound Subtitles"));
 						l.addAll(section(ui, "Profile"));
 						l.addAll(section(ui, "Focus Mode"));
-						l.addAll(section(ui, "Discord"));
-						return folds(l, key, "Focus Mode", "Discord");
+						return folds(l, key, "Focus Mode");
 					}
 					case 2 -> {
 						List<Item> ui = legacy(OLD_UI);
@@ -299,59 +283,22 @@ public class SettingsScreen extends Screen {
 				}
 			}
 			default -> {
-				if (t == 0) {
-					List<Item> h = legacy(OLD_HELP);
-					for (String s : new String[]{"Training", "Mechanics Guide", "Tier Guide", "Glossary"}) l.addAll(section(h, s));
-					return folds(l, key, "Mechanics Guide", "Tier Guide", "Glossary");
-				}
-				List<Item> c = legacy(OLD_CARRY);
-				c = moreAfter(c, "Auto-count carry bosses", "More Carry Options");
-				return folds(c, key, "Carry Earnings", "Price Calculator");
+				List<Item> h = legacy(OLD_HELP);
+				for (String s : new String[]{"Wiki", "Mechanics Guide", "Tier Guide", "Glossary"}) l.addAll(section(h, s));
+				return folds(l, key, "Mechanics Guide", "Tier Guide", "Glossary");
 			}
 		}
 	}
 
 	/** Farbfeld rechts neben einer Zeile (Farb-Einstellungen). */
 	/** Neuigkeiten mit Fundort (Einstellungen › Regeln & Hilfe). Bei neuen Punkten {@link #CHANGES_ID} erhöhen. */
-	public static final int CHANGES_ID = 7;
+	public static final int CHANGES_ID = 8;
 	public static final List<String> CHANGES = List.of(
+			"Leaner mod: removed fight analysis, coach & tips, achievements/challenges, extra stats, session cards, spawn extras, carry, export & share, trainer",
+			"Sounds louder: volume up to 500 % (Fight › Warnings, right-click goes back)",
 			"Fire Pits warning removed",
-			"Everything is in English now: menu, HUD, chat messages, help. Feature names and descriptions are clearer",
-			"Attunement panel: only the current attunement and \"Next\" – the dagger hint line is gone",
-			"All Fire Pillar features removed",
-			"Chat: stack repeated lines (×2), compact drop lines, highlight keywords – all off by default (Chat › Filter)",
-			"Mob coins: sales, bank and trades no longer count",
-			"Profit: prices every 15 s (Bazaar sell offer / Lowest BIN), session profit + profit/h always with current prices",
-			"Colors: every HUD color via color picker, color presets (Settings › HUD › Colors)",
-			"Sounds: sound, pitch, volume per event + fun presets (Settings › Sounds)",
-			"Poison timer \"ᛤ 14s\" in the boss panel (Fight)",
-			"Target info: name, HP, attunement of the mob under the crosshair (HUD element)",
-			"Time limit warning with required DPS, PB pace (HUD element), boss HP in percent (Fight)",
-			"Hotbar frame around the right dagger, also in the demon phase (Fight)",
-			"RNG meter: progress + bosses to guarantee, planner, RNG value/h (Stats › Profit)",
-			"Sell plan, best sell method in tooltip, inventory value, price watchlist, profit milestones (Stats › Profit)",
-			"Mob coins and Aatrox discount in the session (Stats › Profit)",
-			"Dagger tiers, pet reminder, quest-start note, wrong-mobs hint (Spawn › More Prep)",
-			"Spawn time by area (Spawn), compare by gear (Stats › Runs, pick tier)",
-			"Rarity colors in drop lists, drop screenshot (off by default)",
-			"Simulation no longer counts for PBs and stats",
-			"Demon countdown \"Demons at 100M (4s)\" in the boss panel (Fight)",
-			"Kill time distribution with median and 90th percentile (Stats › Runs, pick tier)",
-			"RNG meter: estimated playtime to guarantee (Stats › Profit)",
-			"Sell reminder from a set inventory value (Stats › Profit)",
-			"Mistake trend: wrong hits of the last 20 kills (Stats › Runs, pick tier)",
-			"Fatigue hint when your recent kills get much slower (Stats › Runs)",
-			"Poison reminder 3 s before it ends (Fight › Boss Panel, off by default)",
-			"Gear rules \"Name | Lore\" in the checklist (Spawn › More Prep)",
-			"Tier guide: flow, dangers, prep, common mistakes per tier (Extras)",
-			"Mayor badge \"XP ×1.25\" in the session panel (Stats › Splits & Session)",
-			"Search also finds IDs like \"B41\" (search box at the top)",
-			"Color picker shows readability (contrast to panel)",
-			"Discord webhook for PBs and rare drops, off by default (Settings › General › Discord)",
-			"Custom chat filter rules via regex (Chat › Custom Rules)",
-			"Quick price check: /blazeutils price archfiend",
-			"Profit share per drop (Stats › Profit)",
-			"Consistency of your kill times (Stats › Runs, pick tier)");
+			"Everything is in English now: menu, HUD, chat messages, help",
+			"All Fire Pillar features removed");
 
 	private static final java.util.Map<Item, Integer> SWATCH = new java.util.IdentityHashMap<>();
 	/** D13: Textzeilen mit eigener Farbe (Seltenheit). */
@@ -732,15 +679,6 @@ public class SettingsScreen extends Screen {
 						}
 					}
 				}
-				// L12: Jahresrückblick (im Dezember auch automatisch oben auf der Seite sinnvoll)
-				if (cfg.feature("L12")) {
-					int year = java.time.LocalDate.now().getYear();
-					var yr = dev.blazeutils.core.stats.YearReview.of(BlazeUtils.records().facts(), year, java.time.ZoneId.systemDefault()).lines();
-					if (!yr.isEmpty()) {
-						l.add(header("Year in review " + year));
-						for (String line : yr) l.add(text(line));
-					}
-				}
 				l.add(header("Recent Runs"));
 				var hist = BlazeUtils.records().history;
 				int shown = 0;
@@ -763,11 +701,6 @@ public class SettingsScreen extends Screen {
 					double luck = dev.blazeutils.core.loot.DropStats.luckIndex(dropStats(), t4Kills, 0.25);
 					if (!Double.isNaN(luck)) l.add(text(String.format(Locale.ROOT, "Luck index rare drops (T4, %d bosses): %.2f×  (1 = normal)", t4Kills, luck)));
 				}
-				l.add(header("Achievements (" + BlazeUtils.records().achievements.size() + "/" + dev.blazeutils.core.goals.Achievements.ALL.size() + ")"));
-				for (var a : dev.blazeutils.core.goals.Achievements.ALL) {
-					boolean got = BlazeUtils.records().achievements.contains(a.id());
-					l.add(text((got ? "✔ " : "· ") + a.title() + " – " + a.description()));
-				}
 				l.add(header("Quick Actions"));
 				l.add(button("Edit HUD", "Move panels (drag) and scale (scroll)", () -> BlazeUtilsClient.open(new HudEditorScreen(this))));
 				l.add(button("Simulate fight (T4)", "Try all displays without Hypixel.", () -> {
@@ -788,24 +721,7 @@ public class SettingsScreen extends Screen {
 				l.add(feature("B1", "Attunement Display", "Show the boss attunement and the next one."));
 				l.add(feature("B3", "Boss HP & Phase", "Show boss phase and HP."));
 				l.add(feature("F12", "Status Line", "Show your key stats in one line."));
-				l.add(feature("H12", "Spawn Splits", "Compare spawn progress to your best."));
-				l.add(feature("H2", "Mob Counter", "Count your kills in the spawn phase."));
 				l.add(feature("H14", "Compact Spawn Bar", "Show spawn progress as a thin bar."));
-				l.add(feature("H11", "Kill Combo", "Show your kill combo."));
-				l.add(feature("H7", "Spawn Speed Trend", "Show your recent spawn speed."));
-				l.add(feature("H3", "Area Comparison", "Compare spawn times per area."));
-				if (cfg.feature("H3")) {
-					java.util.List<java.util.Map.Entry<String, Long>> sp = new java.util.ArrayList<>();
-					for (var e : BlazeUtils.records().history) {
-						if (e.area == null || e.segmentEnds == null || e.segmentEnds.length == 0) continue;
-						sp.add(java.util.Map.entry(e.area, e.segmentEnds[0]));
-					}
-					var rows = dev.blazeutils.core.stats.AreaCompare.rows(sp);
-					if (rows.isEmpty()) l.add(text("Not enough runs with an area yet (3 per area needed)."));
-					for (var r : rows) l.add(text(r.area() + ":  avg spawn " + Fmt.time(r.avgSpawnMs()) + "  (" + r.runs() + " runs)"));
-					String sum = dev.blazeutils.core.stats.AreaCompare.summary(rows);
-					if (!sum.isEmpty()) l.add(text("→ " + sum));
-				}
 				l.add(feature("H4", "Miniboss Possible", "Show when a miniboss can spawn."));
 				l.add(feature("B13", "Compact Boss Line", "Show all boss info in one line."));
 				l.add(feature("B4", "Demon Panel", "Show HP and attunement of the demons."));
@@ -813,8 +729,10 @@ public class SettingsScreen extends Screen {
 				l.add(feature("B2", "Dagger Hint", "Show if your dagger matches the attunement."));
 				l.add(header("Warnings"));
 				l.add(toggle("Sounds", "Short local sounds on warnings and rare drops", () -> cfg.soundsEnabled, v -> cfg.soundsEnabled = v));
-				l.add(cycle("Volume", "", () -> Math.round(cfg.soundVolume * 100) + " %",
-						() -> cfg.soundVolume = cfg.soundVolume >= 1f ? 0.2f : Math.min(1f, cfg.soundVolume + 0.2f)));
+				Item masterVol = cycle("Volume", "Up to 500 %. Right-click goes back.", () -> Math.round(cfg.soundVolume * 100) + " %",
+						() -> cfg.soundVolume = dev.blazeutils.core.sound.SoundBoard.stepMasterVolume(cfg.soundVolume, 1));
+				ALT.put(masterVol, () -> cfg.soundVolume = dev.blazeutils.core.sound.SoundBoard.stepMasterVolume(cfg.soundVolume, -1));
+				l.add(masterVol);
 				l.add(button("Test sounds", "Play the warning, hint and rare drop sounds.", () -> {
 					dev.blazeutils.mc.Sounds.play("warn");
 					BlazeUtils.alert("TEST", 0xFFFACC15, 1_500);
@@ -830,8 +748,6 @@ public class SettingsScreen extends Screen {
 				l.add(header("Boss panel: bottom line"));
 				l.add(feature("B14", "Live DPS", "Show your live DPS."));
 				l.add(feature("B15", "Kill ETA", "Show the estimated kill time."));
-				l.add(feature("B35", "Fight Timeline", "Show a timeline of the fight."));
-				l.add(feature("B33", "Hit Accuracy", "Show your correct hit rate."));
 				l.add(feature("B39", "PB Pace", "Show the DPS needed to beat your PB."));
 				l.add(feature("B38", "Time Limit Warning", "Warn when the time limit is at risk."));
 				l.add(feature("B19", "Target Info", "Show info about the mob you look at."));
@@ -840,15 +756,12 @@ public class SettingsScreen extends Screen {
 				l.add(cycle("Show boss HP as", "Show the boss HP as number, percent or both.",
 						() -> switch (cfg.bossHpMode) { case 1 -> "Percent"; case 2 -> "both"; default -> "Number"; },
 						() -> cfg.bossHpMode = (cfg.bossHpMode + 1) % 3));
-				l.add(feature("B29", "Aura Damage", "Show the Immolate aura damage."));
 				l.add(feature("B41", "Demon Countdown", "Show the time until the next demon phase."));
 				l.add(header("Fight Helpers"));
 				l.add(feature("B16", "Attunement Ring", "Show all attunements as a ring."));
 				l.add(feature("B18", "Hit Feedback", "Show feedback on correct and wrong hits."));
 				l.add(feature("B21", "Demon Progress", "Show demon HP bars."));
 				l.add(feature("B32", "Boss Not Visible", "Warn when your boss disappears."));
-				l.add(feature("B34", "Phase Tips", "Show a tip when the phase changes."));
-				l.add(feature("M5", "First-Time Tips", "Show a tip the first time you see something new."));
 				l.add(feature("I11", "Countdown Ticks", "Tick in the last seconds of the time limit."));
 				l.add(feature("O5", "Sound per Attunement", "Play a sound for each attunement."));
 			}
@@ -888,22 +801,6 @@ public class SettingsScreen extends Screen {
 						}));
 					}
 				}
-				// C28: Reaktionszeit
-				l.add(feature("C28", "Attunement Reaction Time", "Track your reaction to attunement changes."));
-				{
-					long aSum = 0;
-					int aN = 0;
-					var hs = BlazeUtils.records().history;
-					for (int i = Math.max(0, hs.size() - 20); i < hs.size(); i++) {
-						var e = hs.get(i);
-						if (e.attReactMs > 0) {
-							aSum += e.attReactMs;
-							aN++;
-						}
-					}
-					String react = cfg.feature("C28") && aN > 0 ? "Switch → correct hit avg " + Fmt.seconds(aSum / aN) : "";
-					if (!react.isBlank()) l.add(text("Last 20 runs: " + react.strip()));
-				}
 				l.add(feature("C13", "Ghost Comparison", "Show how far ahead of your PB you are."));
 				l.add(feature("C16", "Lag Detection", "Mark runs with server lag."));
 				l.add(toggle("Don't count lag runs as PB", "Lag runs don't count as PB.",
@@ -916,7 +813,6 @@ public class SettingsScreen extends Screen {
 					while (i < goals.length && goals[i] != cfg.sessionGoal) i++;
 					cfg.sessionGoal = goals[(i + 1) % goals.length];
 				}));
-				l.add(feature("C19", "Bosses/h Trend", "Show if you're getting faster or slower."));
 				l.add(feature("L1", "Slayer Level", "Show your Slayer level progress."));
 				// L7: XP-Rechner – Bosse je Tier bis zu jedem Level
 				int lvl = BlazeUtils.records().slayerLevel;
@@ -937,33 +833,16 @@ public class SettingsScreen extends Screen {
 					l.add(text("XP calculator: appears once the level line shows up in chat after a kill."));
 				}
 				l.add(feature("I8", "Flash Taskbar", "Flash the taskbar when your boss spawns."));
-				l.add(feature("C21", "Daily Recap", "Show yesterday's stats when you join."));
 				l.add(feature("E3", "New Quest Reminder", "Remind you to start a new quest."));
 				l.add(feature("E17", "Maddox Reminder", "Remind you to claim your Slayer XP."));
 				l.add(feature("C15", "PB Celebration", "Show a title on a new PB."));
-				l.add(feature("L6", "Milestones", "Celebrate boss milestones."));
 				l.add(feature("F7", "Chat Buttons", "Add buttons to BlazeUtils chat messages."));
-				l.add(feature("M6", "Mistake Coach", "Send tips after a kill."));
-				l.add(feature("L4", "Achievements", "Unlock achievements while you play."));
 				l.add(feature("D16", "Drop Screenshot", "Take a screenshot on rare drops."));
 				l.add(feature("D13", "Rarity Colors", "Color drops by drop chance."));
 				l.add(feature("D8", "Drop History", "List all your rare drops."));
-				l.add(feature("L12", "Year in Review", "Show your year in review."));
-				l.add(feature("C22", "Setup Tags", "Tag runs to compare setups."));
 				l.add(button("Export runs as CSV (Excel)", "Export your runs per tier as CSV files.", () -> {
 					int files = dev.blazeutils.config.Exporter.exportCsv(true);
 					BlazeUtils.flash(files > 0 ? files + " CSV file(s) saved" : "No runs to export yet", 4_000);
-				}));
-				l.add(button("Create HTML report", "Create a report with charts.",
-						dev.blazeutils.config.Exporter::reportWithButton));
-				l.add(button("Export PB splits for LiveSplit", "Export your splits to LiveSplit.", () -> {
-					int files = dev.blazeutils.config.Exporter.exportLiveSplit();
-					BlazeUtils.flash(files > 0 ? files + " LiveSplit file(s) saved" : "No PB to export yet", 4_000);
-				}));
-				l.add(button("Copy result (to share)", "Copy your last time.", () -> {
-					String t = BlazeUtils.shareText();
-					Minecraft.getInstance().keyboardHandler.setClipboard(t);
-					BlazeUtils.flash("Copied: " + t, 4_000);
 				}));
 				l.add(header("Backup"));
 				l.add(button("Export everything (backup/move)", "Export all data into one file.", () -> {
@@ -1117,7 +996,6 @@ public class SettingsScreen extends Screen {
 						cfg.questNote = questNoteInput.text.strip();
 					}));
 				}
-				l.add(feature("E16", "Gear Snapshot", "Save your gear per run."));
 				// E8: Pet-Erinnerung
 				l.add(feature("E8", "Pet Reminder", "Remind you to summon your pet."));
 				if (cfg.feature("E8")) {
@@ -1130,7 +1008,6 @@ public class SettingsScreen extends Screen {
 					var pets = BlazeUtils.PETS;
 					l.add(text("Active now: " + (!pets.known() ? "unknown yet (re-summon your pet once)" : pets.active().isEmpty() ? "no pet" : pets.active())));
 				}
-				l.add(feature("H10", "Wrong Mobs Hint", "Warn when your mobs don't count."));
 				l.add(header("Spawn Checklist"));
 				l.add(feature("E1", "Checklist", "Show what you're missing for the fight."));
 				l.add(feature("H5", "Miniboss Panel", "Show the current miniboss."));
@@ -1214,23 +1091,6 @@ public class SettingsScreen extends Screen {
 				}));
 				if (!cfg.customProfile.isEmpty()) l.add(button("Load \"Custom\"", "", () -> dev.blazeutils.config.Profiles.apply(cfg, dev.blazeutils.config.Profiles.CUSTOM)));
 				l.add(button("Open setup wizard", "Open the first-start setup again.", () -> BlazeUtilsClient.open(new SetupScreen())));
-				// Q6: Discord-Webhook
-				l.add(header("Discord"));
-				l.add(feature("Q6", "Discord Webhook", "Post PBs and rare drops to Discord."));
-				if (cfg.feature("Q6")) {
-					if (webhookInput.text.isEmpty() && !cfg.discordWebhook.isEmpty() && !webhookTouched) webhookInput.text = cfg.discordWebhook;
-					l.add(input("Webhook URL", "Discord: Channel Settings › Integrations › Webhooks.", webhookInput));
-					boolean ok = dev.blazeutils.core.share.DiscordWebhook.validUrl(webhookInput.text);
-					l.add(button("Save URL", webhookInput.text.isBlank() ? "empty = off" : ok ? "looks valid" : "no Discord webhook URL", () -> {
-						webhookTouched = true;
-						cfg.discordWebhook = ok ? webhookInput.text.strip() : "";
-						BlazeUtils.flash(ok ? "Webhook saved" : "URL removed", 2_500);
-					}));
-					l.add(toggle("On new PB", "", () -> cfg.webhookPb, v -> cfg.webhookPb = v));
-					l.add(toggle("On rare drop", "Drops with 0.25 % chance or rarer.", () -> cfg.webhookDrop, v -> cfg.webhookDrop = v));
-					String st = dev.blazeutils.mc.Webhook.status();
-					l.add(button("Send test message", st.isEmpty() ? "" : "Last try: " + st, () -> dev.blazeutils.mc.Webhook.send("BlazeUtils test ✔", true)));
-				}
 				l.add(header("Focus Mode"));
 				l.add(toggle("Auto focus during boss fight", "Hide extra displays during the boss fight.",
 						() -> cfg.focusAuto, v -> cfg.focusAuto = v));
@@ -1351,9 +1211,6 @@ public class SettingsScreen extends Screen {
 				}
 				// K18: Preis-Watchlist
 				l.add(feature("K18", "Price Watchlist", "Show prices of chosen items."));
-				l.add(feature("K17", "Profit Milestones", "Celebrate profit milestones."));
-				if (cfg.feature("K17")) l.add(cycle("Step", "Profit step to celebrate.", () -> Fmt.shortNumber(cfg.profitStep, cfg.germanNumbers),
-						() -> cfg.profitStep = cfg.profitStep >= 100_000_000 ? 5_000_000 : cfg.profitStep >= 50_000_000 ? 100_000_000 : cfg.profitStep >= 25_000_000 ? 50_000_000 : cfg.profitStep >= 10_000_000 ? 25_000_000 : 10_000_000));
 				l.add(feature("K19", "Sell Reminder", "Remind you to sell your loot."));
 				if (cfg.feature("K19")) l.add(cycle("Threshold", "Remind you from this inventory value.", () -> Fmt.shortNumber(cfg.sellReminderAt, cfg.germanNumbers),
 						() -> cfg.sellReminderAt = cfg.sellReminderAt >= 100_000_000 ? 5_000_000 : cfg.sellReminderAt >= 50_000_000 ? 100_000_000
@@ -1485,16 +1342,6 @@ public class SettingsScreen extends Screen {
 					BlazeUtils.flash(ok ? "Note saved" : "No runs yet", 2_500);
 					if (ok) noteInput.text = "";
 				}));
-				// C22: Setup-Tag
-				if (cfg.feature("C22")) {
-					String cur = BlazeUtils.records().currentTag;
-					l.add(input("Setup tag" + (cur.isEmpty() ? "" : " (current: " + cur + ")"),
-							"e.g. \"Phoenix\" or \"Aurora\" – applies to all following runs, empty = no tag", tagInput));
-					l.add(button("Set tag", "", () -> {
-						String t = BlazeUtils.setTag(tagInput.text);
-						BlazeUtils.flash(t.isEmpty() ? "Setup tag removed" : "Setup tag: " + t, 2_500);
-					}));
-				}
 				l.add(cycle("Tier", "Which runs are shown.", () -> runTierFilter == 0 ? "all" : "T" + runTierFilter,
 						() -> runTierFilter = (runTierFilter + 1) % 5));
 				var hist = BlazeUtils.records().history;
@@ -1511,29 +1358,10 @@ public class SettingsScreen extends Screen {
 					String desc = (e.wrongHits > 0 ? e.wrongHits + " wrong hits" : "no wrong hits")
 							+ (e.lag ? " · LAG" : "") + (e.profit != null ? " · " + Fmt.shortNumber(e.profit, cfg.germanNumbers) : "")
 							+ (e.drops.isEmpty() ? "" : " · " + String.join(", ", e.drops))
-							+ (e.note == null || e.note.isEmpty() ? "" : " · note: " + e.note)
-							+ (e.tag == null || e.tag.isEmpty() ? "" : " · tag: " + e.tag);
+							+ (e.note == null || e.note.isEmpty() ? "" : " · note: " + e.note);
 					final long key = e.dateMillis;
 					l.add(new Item(Kind.BUTTON, "T" + tn + "   " + res + "   ·   " + when, desc, null, null,
 							() -> expandedRun = expandedRun == key ? -1 : key, () -> expandedRun == key ? "▾" : "▸"));
-					if (expandedRun == key && e.gear != null) {
-						String gd = dev.blazeutils.core.prep.GearSnapshot.describe(e.gear);
-						if (!gd.isEmpty()) l.add(text("      " + gd)); // E16
-					}
-					if (expandedRun == key && e.timeline != null && !e.timeline.isEmpty()) {
-						// B35: Zeitleiste des Kampfs
-						l.add(text("      " + dev.blazeutils.core.state.FightTimeline.decode(e.timeline).summary(Fmt::timeShort)));
-					}
-					// C30: DPS-Verlauf
-					if (expandedRun == key && cfg.feature("C30") && e.dps != null && e.dps.length > 1) {
-						List<Double> v = new java.util.ArrayList<>();
-						for (int d : e.dps) v.add((double) d);
-						List<Integer> mk = new java.util.ArrayList<>();
-						if (e.dpsMarks != null) for (int m : e.dpsMarks) mk.add(m);
-						int max = 0;
-						for (int d : e.dps) max = Math.max(max, d);
-						l.add(text("      DPS  " + dev.blazeutils.core.stats.Sparkline.withMarks(v, mk) + "  (max " + Fmt.shortNumber(max, cfg.germanNumbers) + "/s, │ = phase)"));
-					}
 					if (expandedRun == key && tn > 0 && e.segmentEnds != null) {
 						Tier t = Tier.fromNumber(tn).orElseThrow();
 						long[] d = SplitRecords.durations(e.segmentEnds);
@@ -1551,19 +1379,6 @@ public class SettingsScreen extends Screen {
 				// L10: persönliche Top 10
 				if (runTierFilter != 0) {
 					String tn = Tier.fromNumber(runTierFilter).map(Tier::name).orElse("");
-					// C22: Ø Kill-Zeit je Setup-Tag
-					var tagRows = cfg.feature("C22") ? dev.blazeutils.core.stats.TagStats.of(BlazeUtils.records().facts(), tn) : List.<dev.blazeutils.core.stats.TagStats.Row>of();
-					if (tagRows.size() >= 2) {
-						l.add(header("Setups T" + runTierFilter + " (avg kill time)"));
-						for (var r : tagRows) l.add(text(r.tag() + ":  " + Fmt.time(r.meanMs()) + "  (" + Fmt.delta(r.deltaMs()) + " vs avg, " + r.runs() + " runs)"));
-					}
-					// E16: dasselbe automatisch nach Ausrüstung (Brustpanzer · Pet)
-					var gearRows = cfg.feature("E16") ? dev.blazeutils.core.stats.TagStats.of(BlazeUtils.records().facts(true), tn) : List.<dev.blazeutils.core.stats.TagStats.Row>of();
-					if (gearRows.size() >= 2) {
-						l.add(header("Gear T" + runTierFilter + " (avg kill time)"));
-						for (var r : gearRows) l.add(text((r.tag().equals("no tag") ? "unknown" : r.tag()) + ":  " + Fmt.time(r.meanMs())
-								+ "  (" + Fmt.delta(r.deltaMs()) + " vs avg, " + r.runs() + " runs)"));
-					}
 					List<dev.blazeutils.core.stats.TopRuns.Entry> entries = new java.util.ArrayList<>();
 					for (var e : hist) {
 						if (!tn.equals(e.tier) || !"KILLED".equals(e.outcome) || e.segmentEnds == null || e.segmentEnds.length == 0) continue;
@@ -1578,145 +1393,10 @@ public class SettingsScreen extends Screen {
 							l.add(text((r + 1) + ".  " + Fmt.time(t.totalMs()) + "   ·   " + when + (t.lag() ? "   · LAG" : "")));
 						}
 					}
-					// C33: Verteilung der Kill-Zeiten
-					if (cfg.feature("C33")) {
-						long[] ks = new long[entries.size()];
-						for (int k = 0; k < ks.length; k++) ks[k] = entries.get(k).totalMs();
-						var buckets = dev.blazeutils.core.stats.KillHistogram.of(ks);
-						if (!buckets.isEmpty()) {
-							l.add(header("Kill times T" + runTierFilter + " (" + ks.length + " kills)"));
-							for (var b : buckets)
-								l.add(text(Fmt.timeShort(b.fromMs()) + "–" + Fmt.timeShort(b.toMs()) + "   " + (b.bar().isEmpty() ? "·" : b.bar()) + "  " + b.count()));
-							long last = ks[ks.length - 1];
-							int pct = dev.blazeutils.core.stats.KillHistogram.fasterThanPercent(ks, last);
-							l.add(text("Median " + Fmt.time(dev.blazeutils.core.stats.KillHistogram.percentile(ks, 0.5))
-									+ "  ·  90 % under " + Fmt.time(dev.blazeutils.core.stats.KillHistogram.percentile(ks, 0.9))
-									+ (pct >= 0 ? "  ·  last kill " + Fmt.time(last) + " faster than " + pct + " %" : "")));
-							long sd = dev.blazeutils.core.stats.KillHistogram.spreadMs(ks);
-							if (sd >= 0) l.add(text("Consistency: ±" + String.format(java.util.Locale.ROOT, "%.1f s", sd / 1000.0) + "  (" + dev.blazeutils.core.stats.KillHistogram.consistency(ks)
-									+ ")  ·  middle 50 % between " + Fmt.time(dev.blazeutils.core.stats.KillHistogram.percentile(ks, 0.25))
-									+ " and " + Fmt.time(dev.blazeutils.core.stats.KillHistogram.percentile(ks, 0.75))));
-						}
-					}
-					// C34: Fehler-Trend (falsche Treffer der letzten Kills)
-					if (cfg.feature("C34")) {
-						List<Integer> wh = new java.util.ArrayList<>();
-						for (var e : hist) if (tn.equals(e.tier) && "KILLED".equals(e.outcome)) wh.add(e.wrongHits);
-						var et = dev.blazeutils.core.stats.ErrorTrend.of(wh);
-						if (et != null) {
-							l.add(header("Wrong hits T" + runTierFilter + " (last " + et.values().size() + " kills)"));
-							l.add(text(dev.blazeutils.core.stats.Sparkline.of(et.values()) + String.format(Locale.ROOT, "   Avg before %.1f → recent %.1f   ", et.earlier(), et.recent())
-									+ (et.dir() < 0 ? "↓ better" : et.dir() > 0 ? "↑ more mistakes" : "→ same")));
-						}
-					}
 				} else {
 					l.add(text("Tip: pick a tier → top 10 fastest runs."));
 				}
 				l.add(header("Stats on/off"));
-				l.add(feature("C30", "DPS Graph", "Show a DPS graph per run."));
-				l.add(feature("C33", "Kill Time Distribution", "Show your kill time spread."));
-				l.add(feature("C34", "Mistake Trend", "Show your wrong hit trend."));
-				l.add(feature("C35", "Fatigue Hint", "Warn when you're getting slower."));
-			}
-			case 9 -> {
-				l.add(feature("J1", "Auto-count carry bosses", "Count carry bosses automatically."));
-				l.add(feature("J6", "Earnings", "Show your carry earnings."));
-				l.add(feature("J7", "Customer Notes", "Save notes per customer."));
-				l.add(feature("J12", "Price Calculator", "Calculate carry prices."));
-				l.add(feature("J13", "Kill Log", "Log every carry kill."));
-				l.add(header("Add customer"));
-				l.add(input("Name", "The customer's Minecraft name.", carryInput));
-				l.add(cycle("Tier", "", () -> "T" + carryTier, () -> carryTier = carryTier % 4 + 1));
-				l.add(cycle("Boss count", "", () -> Integer.toString(carryCount), () -> {
-					int i = 0;
-					while (i < CARRY_COUNTS.length && CARRY_COUNTS[i] != carryCount) i++;
-					carryCount = CARRY_COUNTS[(i + 1) % CARRY_COUNTS.length];
-				}));
-				l.add(cycle("Price per boss", "", () -> Fmt.shortNumber(carryPrice, cfg.germanNumbers), () -> {
-					int i = 0;
-					while (i < CARRY_PRICES.length && CARRY_PRICES[i] != carryPrice) i++;
-					carryPrice = CARRY_PRICES[(i + 1) % CARRY_PRICES.length];
-				}));
-				l.add(button("Add", carryInput.text.isBlank() ? "Enter a name first" : carryInput.text + " · " + carryCount + "× T" + carryTier, () -> {
-					if (carryInput.text.isBlank()) return;
-					BlazeUtils.CARRY.add(carryInput.text, carryTier, carryCount, carryPrice);
-					BlazeUtils.saveCarry();
-					carryInput.text = "";
-					focused = null;
-				}));
-				var book = BlazeUtils.CARRY;
-				// J6: Einnahmen
-				if (cfg.feature("J6") && (book.totalEarned > 0 || book.totalKills > 0)) {
-					long nowMs = System.currentTimeMillis();
-					long dayStart = java.time.LocalDate.now().atStartOfDay(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli();
-					l.add(header("Carry Earnings"));
-					l.add(text("Today " + Fmt.shortNumber(book.earnedSince(dayStart), cfg.germanNumbers)
-							+ "  ·  7 days " + Fmt.shortNumber(book.earnedSince(nowMs - 7L * 86_400_000L), cfg.germanNumbers)
-							+ "  ·  total " + Fmt.shortNumber(book.totalEarned, cfg.germanNumbers)));
-					long avg = book.averagePerBoss();
-					l.add(text("Carry bosses today " + book.killsSince(dayStart) + "  ·  overall " + book.totalKills
-							+ (avg >= 0 ? "  ·  Ø " + Fmt.shortNumber(avg, cfg.germanNumbers) + " per boss" : "")));
-				}
-				// J12: Preisrechner
-				if (cfg.feature("J12")) {
-					l.add(header("Price Calculator"));
-					l.add(cycle("Tier", "", () -> "T" + quoteTier, () -> quoteTier = quoteTier % 4 + 1));
-					l.add(cycle("Price per boss T" + quoteTier, "Your suggested price – saved",
-							() -> Fmt.shortNumber(book.tierPrices[quoteTier - 1], cfg.germanNumbers), () -> {
-								int i = 0;
-								while (i < CARRY_PRICES.length && CARRY_PRICES[i] != book.tierPrices[quoteTier - 1]) i++;
-								book.tierPrices[quoteTier - 1] = CARRY_PRICES[(i + 1) % CARRY_PRICES.length];
-								BlazeUtils.saveCarry();
-							}));
-					l.add(cycle("Boss count", "", () -> Integer.toString(quoteCount), () -> {
-						int i = 0;
-						while (i < CARRY_COUNTS.length && CARRY_COUNTS[i] != quoteCount) i++;
-						quoteCount = CARRY_COUNTS[(i + 1) % CARRY_COUNTS.length];
-					}));
-					l.add(cycle("Discount", "Give a bulk discount from " + book.discountFrom + " bosses.", () -> book.discountPercent + " % from " + book.discountFrom, () -> {
-						book.discountPercent = book.discountPercent >= 25 ? 0 : book.discountPercent + 5;
-						BlazeUtils.saveCarry();
-					}));
-					long q = book.quote(quoteTier, quoteCount);
-					l.add(text("Total: " + Fmt.shortNumber(q, cfg.germanNumbers) + "  (" + quoteCount + "× T" + quoteTier + ")"));
-					l.add(button("Copy offer", "Copy the text to your clipboard.",
-							() -> Minecraft.getInstance().keyboardHandler.setClipboard(quoteCount + "x T" + quoteTier + " Blaze: "
-									+ Fmt.shortNumber(q, cfg.germanNumbers) + " coins")));
-				}
-				if (cfg.feature("J7")) l.add(input("Customer note", "Note for a customer.", carryNoteInput));
-				for (var c : BlazeUtils.CARRY.customers) {
-					l.add(header(c.name + "  ·  " + c.done + "/" + c.ordered + " T" + c.tier + (c.finished() ? "  ✔" : "")));
-					if (cfg.feature("J7") && c.note != null && !c.note.isEmpty()) l.add(text("Note: " + c.note));
-					if (cfg.feature("J7")) l.add(button("Save note", carryNoteInput.text.isBlank() ? "Empty field = delete note" : "\"" + carryNoteInput.text.strip() + "\"", () -> {
-						c.note = carryNoteInput.text.strip();
-						carryNoteInput.text = "";
-						BlazeUtils.saveCarry();
-					}));
-					if (cfg.feature("J13") && !c.killTimes.isEmpty()) l.add(button("Copy kill log", c.killTimes.size() + " kills with time copied to clipboard",
-							() -> Minecraft.getInstance().keyboardHandler.setClipboard(dev.blazeutils.core.carry.CarryBook.killLog(c, java.time.ZoneId.systemDefault()))));
-					l.add(text("Price " + Fmt.shortNumber(c.pricePerBoss, cfg.germanNumbers) + " per boss  ·  paid "
-							+ Fmt.shortNumber(c.paid, cfg.germanNumbers) + "  ·  " + (c.owed() >= 0 ? "open " : "Balance ")
-							+ Fmt.shortNumber(Math.abs(c.owed()), cfg.germanNumbers)));
-					l.add(button("+1 boss done", "Add a boss by hand.", () -> {
-						BlazeUtils.CARRY.markKill(c.name, System.currentTimeMillis());
-						BlazeUtils.saveCarry();
-					}));
-					l.add(button("−1 boss", "", () -> {
-						BlazeUtils.CARRY.undoKill(c.name);
-						BlazeUtils.saveCarry();
-					}));
-					l.add(button("Mark open amount as paid", "", () -> {
-						if (c.owed() > 0) BlazeUtils.CARRY.pay(c.name, c.owed());
-						BlazeUtils.saveCarry();
-					}));
-					l.add(button("Copy receipt", "Copy the text to your clipboard.",
-							() -> Minecraft.getInstance().keyboardHandler.setClipboard(dev.blazeutils.core.carry.CarryBook.receipt(c))));
-					l.add(danger("Remove customer", "", "carry-" + c.name, () -> {
-						BlazeUtils.CARRY.remove(c.name);
-						BlazeUtils.saveCarry();
-					}));
-				}
-				if (BlazeUtils.CARRY.customers.isEmpty()) l.add(text("No customers yet. The carry display appears once someone is added."));
 			}
 			default -> {
 				l.add(header("What the mod may do"));
@@ -1752,12 +1432,8 @@ public class SettingsScreen extends Screen {
 				if (!patternInput.text.isBlank()) {
 					for (String line : dev.blazeutils.core.parse.PatternTester.test(patternInput.text, chat)) l.add(text("   " + line));
 				}
-				// M1: Attunement-Trainer
-				l.add(header("Training"));
-				l.add(feature("M10", "Beginner Mode", "Explain which dagger to use."));
+				l.add(header("Wiki"));
 				l.add(text("Wiki: /blazeutils wiki <term> posts a link in chat (opens only on click)."));
-				l.add(button("Start Attunement Trainer", "Practice switching daggers. " + TrainerScreen.bestText(),
-						() -> Minecraft.getInstance().gui.setScreen(new TrainerScreen())));
 				// M3: Mechanik-Lexikon
 				l.add(header("Mechanics Guide"));
 				l.add(cycle("Tier", "Only show abilities of this tier", () -> lexiconTier == 0 ? "all" : "T" + lexiconTier,
@@ -1782,10 +1458,6 @@ public class SettingsScreen extends Screen {
 				for (String[] gl : dev.blazeutils.core.coach.Lexicon.GLOSSARY) {
 					l.add(text(gl[0] + ": " + gl[1]));
 				}
-				l.add(button("Reset first-time tips", "Show the first-time tips again.", () -> {
-					BlazeUtils.records().tipsSeen.clear();
-					BlazeUtils.records().save();
-				}));
 				l.add(header("Help"));
 				l.add(text("Open menu: key (Controls → BlazeUtils) or /blazeutils · all commands: /blazeutils help"));
 				l.add(text("Problems? Settings › Diagnostics › \"Save debug dump\" and share the file."));
@@ -2000,7 +1672,6 @@ public class SettingsScreen extends Screen {
 		var all = store.sessions;
 		l.add(header("Sessions"));
 		l.add(feature("D11", "Magic Find Hint", "Warn when your Magic Find is low."));
-		l.add(feature("C8", "Session Summary Card", "Send a summary when a session ends."));
 		var current = BlazeUtils.SESSION.hasRuns() ? BlazeUtils.summarize(BlazeUtils.SESSION) : null;
 		l.add(text(sessionRow("Now", current, cfg.germanNumbers)));
 		l.add(text(sessionRow("Last", all.isEmpty() ? null : all.get(all.size() - 1), cfg.germanNumbers)));
@@ -2071,14 +1742,6 @@ public class SettingsScreen extends Screen {
 					}));
 		}
 		if (goals.active.isEmpty()) l.add(text("No goals yet – build one below and add it."));
-		// L9: Wochen-Aufgaben
-		l.add(feature("L9", "Weekly Challenges", "Get weekly challenges."));
-		if (BlazeUtils.config().feature("L9")) {
-			store.ensureChallenges(java.time.LocalDate.now(), System.currentTimeMillis());
-			for (var c : store.challenges.list) {
-				l.add(text((c.done ? "✔ " : "· ") + c.title(Fmt::time) + "   ·   " + Math.min(c.progress, c.target) + "/" + c.target));
-			}
-		}
 		l.add(cycle("New goal: type", "What you want to reach.", () -> GOAL_TYPE_NAMES[goalType], () -> {
 			goalType = (goalType + 1) % GOAL_TYPES.length;
 			goalTarget = 0;

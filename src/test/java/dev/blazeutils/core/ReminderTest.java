@@ -1,6 +1,5 @@
 package dev.blazeutils.core;
 
-import dev.blazeutils.core.goals.Milestones;
 import dev.blazeutils.core.perf.SignalLog;
 import dev.blazeutils.core.state.Reminders;
 import org.junit.jupiter.api.Test;
@@ -36,13 +35,6 @@ class ReminderTest {
 		assertEquals("Slayer XP not collected from Maddox yet?", r.check(Reminders.MADDOX_AFTER_MS, true, true));
 		r.onMaddox(0);
 		assertNull(r.check(Reminders.MADDOX_AFTER_MS, true, false)); // abgeschaltet
-	}
-
-	@Test
-	void milestones() {
-		assertEquals(100, Milestones.crossed(99, 100));
-		assertEquals(-1, Milestones.crossed(100, 101));
-		assertEquals(1_000, Milestones.crossed(999, 1_000));
 	}
 
 	@Test

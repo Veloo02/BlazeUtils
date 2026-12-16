@@ -21,12 +21,4 @@ public final class Wiki {
 		}
 		return BASE + URLEncoder.encode(b.toString(), StandardCharsets.UTF_8).replace("%27", "'");
 	}
-
-	/** M10: Neuling-Erklärung zum Attunement (welche Dolch-Linie). */
-	public static String attunementHint(dev.blazeutils.core.model.Attunement a) {
-		if (a == dev.blazeutils.core.model.Attunement.IMMUNE) return "IMMUNE = no damage possible right now";
-		return dev.blazeutils.core.model.DaggerLine.forAttunement(a)
-				.map(l -> a.name() + " = " + (l == dev.blazeutils.core.model.DaggerLine.TWILIGHT ? "Twilight" : "Firedust") + " line")
-				.orElse(a.name());
-	}
 }

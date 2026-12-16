@@ -50,54 +50,6 @@ public final class Exporter {
 		return files;
 	}
 
-	/** Q8: PB-Splits je Tier als LiveSplit-Datei. @return Anzahl Dateien */
-	public static int exportLiveSplit() {
-		int files = 0;
-		try {
-			Path dir = ConfigManager.dataDir().resolve("export");
-			Files.createDirectories(dir);
-			for (Tier t : Tier.values()) {
-				var rec = BlazeUtils.records().records.get(t.name());
-				if (rec == null || rec.pbTotal() <= 0) continue;
-				String lss = dev.blazeutils.core.export.LiveSplitExport.lss("Inferno Demonlord T" + t.number, t.segmentNames(), rec.pbEnds, rec.bestSegments);
-				Files.writeString(dir.resolve("blazeutils-T" + t.number + ".lss"), lss, StandardCharsets.UTF_8);
-				files++;
-			}
-		} catch (Exception e) {
-			BlazeUtils.LOG.warn("LiveSplit-Export fehlgeschlagen", e);
-			BlazeUtils.ERRORS.add(System.currentTimeMillis(), "LiveSplit export", e);
-		}
-		return files;
-	}
-
-	/** Q3: HTML-Bericht in export/blazeutils-bericht-&lt;Datum&gt;.html. @return Datei oder null */
-	public static Path exportReport() {
-		try {
-			Path dir = ConfigManager.dataDir().resolve("export");
-			Files.createDirectories(dir);
-			var today = java.time.LocalDate.now();
-			String html = dev.blazeutils.core.export.HtmlReport.build(BlazeUtils.records().facts(), "IV", java.time.ZoneId.systemDefault(), today);
-			Path file = dir.resolve("blazeutils-bericht-" + today + ".html");
-			Files.writeString(file, html, StandardCharsets.UTF_8);
-			return file;
-		} catch (Exception e) {
-			BlazeUtils.LOG.warn("HTML-Bericht fehlgeschlagen", e);
-			BlazeUtils.ERRORS.add(System.currentTimeMillis(), "HTML report", e);
-			return null;
-		}
-	}
-
-	/** Q3: Bericht schreiben und im Chat einen Knopf zum Öffnen zeigen (Öffnen nur per eigenem Klick). */
-	public static void reportWithButton() {
-		Path f = exportReport();
-		if (f == null) {
-			dev.blazeutils.Messages.info("Couldn't create the report (see /blazeutils diag)");
-			return;
-		}
-		dev.blazeutils.Messages.infoWith("Report saved: " + f.getFileName(),
-				dev.blazeutils.Messages.button("[Open]", "Open in browser", new net.minecraft.network.chat.ClickEvent.OpenFile(f)));
-	}
-
 	/** Q1: alles in export/blazeutils-backup-&lt;Zeit&gt;.json. @return Datei oder null */
 	public static Path exportAll(String prefix) {
 		try {
@@ -107,7 +59,6 @@ public final class Exporter {
 			b.created = java.time.LocalDateTime.now().withNano(0).toString();
 			b.config = BlazeUtils.config();
 			b.records = BlazeUtils.records();
-			b.carry = BlazeUtils.CARRY;
 			Path file = dir.resolve(prefix + "-" + b.created.replace(':', '-') + ".json");
 			ConfigManager.save(file, b);
 			return file;
@@ -135,7 +86,7 @@ public final class Exporter {
 			FullBackup b = ConfigManager.read(newest, FullBackup.class);
 			if (b == null || !b.valid()) return "File " + newest.getFileName() + " is incomplete or from a newer version";
 			exportAll("vor-import");
-			BlazeUtils.replaceData(b.config, b.records, b.carry);
+			BlazeUtils.replaceData(b.config, b.records);
 			return "";
 		} catch (Exception e) {
 			BlazeUtils.LOG.warn("Import failed", e);

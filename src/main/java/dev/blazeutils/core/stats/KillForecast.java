@@ -61,12 +61,6 @@ public final class KillForecast {
 		return n == 0 ? fallbackMs : sum / n;
 	}
 
-	/** B33: Trefferquote 0..1, NaN ohne Daten. */
-	public static double accuracy(int correct, int wrong) {
-		int all = correct + wrong;
-		return all == 0 ? Double.NaN : correct / (double) all;
-	}
-
 	public void reset() {
 		shownMs = -1;
 		lastAt = -1;

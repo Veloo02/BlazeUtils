@@ -86,7 +86,11 @@ public final class SoundBoard {
 			new Sound("minecraft:entity.warden.sonic_boom", "Warden boom"));
 
 	public static final float[] PITCHES = {0.5f, 0.6f, 0.7f, 0.8f, 0.9f, 1.0f, 1.2f, 1.4f, 1.6f, 1.8f, 2.0f};
-	public static final float[] VOLUMES = {0.25f, 0.5f, 0.75f, 1.0f};
+	public static final float[] VOLUMES = {0.25f, 0.5f, 0.75f, 1.0f, 1.5f, 2.0f, 3.0f};
+	/** Gesamtlautstärke im Menü (bis 500 %). */
+	public static final float[] MASTER_VOLUMES = {0.25f, 0.5f, 0.75f, 1.0f, 1.5f, 2.0f, 2.5f, 3.0f, 4.0f, 5.0f};
+	/** Höchstens so viele gleichzeitige Kopien eines Tons. */
+	public static final int MAX_STACK = 8;
 
 	/** Einstellung eines Ereignisses in einer Vorlage. */
 	public record Setting(String id, float pitch, float volume) {
@@ -183,6 +187,22 @@ public final class SoundBoard {
 
 	public static float stepVolume(float current, int dir) {
 		return stepIn(VOLUMES, current, dir);
+	}
+
+	public static float stepMasterVolume(float current, int dir) {
+		return stepIn(MASTER_VOLUMES, current, dir);
+	}
+
+	/**
+	 * Minecraft spielt einen Ton höchstens mit Lautstärke 1.0. Lauter geht nur, indem man ihn mehrfach
+	 * gleichzeitig abspielt: liefert die Lautstärke je Kopie (Länge = Anzahl Kopien, max. {@link #MAX_STACK}).
+	 */
+	public static float[] stack(float total) {
+		if (!(total > 0)) return new float[0];
+		int n = Math.min(MAX_STACK, (int) Math.ceil(total - 1e-4));
+		float[] out = new float[n];
+		java.util.Arrays.fill(out, Math.min(1f, total / n));
+		return out;
 	}
 
 	private static float stepIn(float[] steps, float current, int dir) {

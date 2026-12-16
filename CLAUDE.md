@@ -3,7 +3,7 @@
 Ein clientseitiger Fabric-Mod für **Hypixel SkyBlock**, komplett auf den **Blaze Slayer (Inferno Demonlord)** ausgelegt.
 
 ## Stand des Codes (14.12.2026, Nacht) – ZUERST LESEN
-- **Build grün gegen echtes MC 26.2** (Fabric Loader 0.20.1, Fabric API 0.161.2+26.2), **281 JUnit-Tests grün**.
+- **Build grün gegen echtes MC 26.2** (Fabric Loader 0.20.1, Fabric API 0.161.2+26.2), **226 JUnit-Tests grün** (Stand 0.3.0).
 - 26.2-Abweichungen, die schon korrigiert sind: `mc.options.hideGui` → `mc.gui.hud.isHidden()`, `mc.screen` → `mc.gui.screen()`, Fabric `Screens.getButtons` → `Screens.getWidgets`. Weitere Namen bei Bedarf per `javap` im Loom-Cache nachsehen (`~/.gradle/caches/fabric-loom/minecraftMaven/.../minecraft-merged-deobf-26.2.jar`).
 - **Im Spiel noch nicht getestet** – Nutzer testet mit `/blazeutils sim 4` und `/blazeutils test` (Checkliste in UEBERGABE.md Schritt 2).
 - Preis-IDs für Bücher/Runen (`PriceService.ID_OVERRIDES`) weiter ❓.
@@ -32,10 +32,11 @@ Ein clientseitiger Fabric-Mod für **Hypixel SkyBlock**, komplett auf den **Blaz
 - **Neu (0.2.3):** G7 (kompakte Drop-Zeile, Original beim Überfahren), G8 (gleiche Folgezeilen stapeln „(×3)“, entfernt die alte Zeile per Reflection aus `ChatComponent.allMessages`, `mc/ChatDisplay`), G9 (Schlüsselwörter + eigener Name → gelber Balken), alle Standard aus, Logik `core/chat/ChatStacker|DropLine|Highlight`, Test-Befehl `/blazeutils chatprobe <Zeile>`. Session-Panel (Nutzerwunsch 0.2.5) zeigt nur noch Bosse, pro Stunde, Ø Kill, Profit, Profit/h, Smoldering, Ziel – kein Slayer-XP/h, Mob-Coins, RNG, RNG-Wert/h, LVL (Werte stehen im Menü). K10 Mob-Coins: Schritt max. 10k, 5 s Pause nach Verkaufs-/Bank-/Trade-Zeilen. Alte Sim-Runs werden einmalig entfernt (`RecordStore.looksLikeOldSim/removeOldSims`, Sicherung `backups/runs-vor-sim-bereinigung.json`, PBs/All-Time neu).
 - **0.2.7 (Nutzerwunsch):** Alles, was der Spieler sieht, auf Englisch, Feature-Namen/-Beschreibungen neu (SkyHanni-Stil). **Alles zu Fire Pillars entfernt** (B6, B22, B23, B24, B25, C27, M2, Pillar-Teil von I6/I11/B35/M5, Lexikon/Tier-Guide/Tipps, Erkennung im EntityScanner, `NameplateParser.pillar`) – Nutzer will keine Pillar-Features, **nicht wieder einbauen**. Beschreibungen im Menü kurz halten (ein kurzer Satz). Attunement-Panel ohne B2-Dolch-Hinweiszeile, nur „Next: X“. Alte deutsche Vorlagen-Namen in der Config werden beim Laden umbenannt (`ConfigManager.renamed`), alte deutsche Abbruchgründe in runs.json erkennt `RunAnalytics.failReason` weiter.
 - **0.2.9 (Nutzerwunsch):** B7 Fire-Pits-Warnung komplett entfernt (Banner, Hinweis, „Fire Pits active“ im Boss-Panel, Zeitleisten-Marker 'F', Tipp) – **nicht wieder einbauen**. Lexikon/Tier-Guide erwähnen Fire Pits nur als Spielmechanik.
+- **0.3.0 (Nutzerwunsch „Mod schlanker“, jede Gruppe einzeln abgefragt):** komplett entfernt – **nicht wieder einbauen**: Kampf-Analyse (B29 Aura, B33 Trefferquote, C28 Reaktionszeit, B35 Zeitleiste, C30 DPS-Verlauf), Coach & Tipps (B34, M5, M6, M10, C34, C35), Erfolge & Ziele-Spiel (L4, L6, L9, L12, K17), Auswertungen (C33/C36, C19, H7, H3, C22, E16), Session-Karten (C8, C21), Spawn-Extras (H2, H10, H11, H12; H4 „Miniboss möglich“ bleibt in `SpawnSplits`), Carry komplett (J1–J13, Seite, Profil, HUD-Element), Export & Teilen (Q6 Discord, Q3 HTML, Q8 LiveSplit, F4 Share, Chat-Knopf [Share]), M1 Attunement-Trainer. Alte Schalter/HUD-Positionen löscht `ConfigManager` beim Laden. Session-Archiv F10/C32 bleibt (`SessionSummary`). Loot-/Preis-Extras: Nutzer entscheidet später. **Töne:** Gesamtlautstärke bis 500 % (`SoundBoard.MASTER_VOLUMES`), über 100 % wird der Ton gleichzeitig mehrfach gespielt (`SoundBoard.stack`, max. 8), Kategorie MASTER statt UI; Schema 4 hebt alte Configs einmalig auf 200 %.
 - **Bewusst offen:** A9 (Signal-Bus – größerer Umbau, erst mit Nutzer absprechen), D10 (Sack-Meldungen – braucht Dump)
 Alles andere aus FEATURES.md ist offen – Reihenfolge laut Meilensteinen.
 
-**Tests:** `src/test/java/dev/blazeutils/core/**` (JUnit 5, 281 Tests).
+**Tests:** `src/test/java/dev/blazeutils/core/**` (JUnit 5, 226 Tests).
 
 **Ungeprüft im Spiel (❓) – mit `/blazeutils dump` klären:**
 - Carry-Kill-Erkennung (fremder Boss-Tag 0❤ oder Verschwinden bei < 5 % HP)

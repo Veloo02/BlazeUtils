@@ -78,7 +78,6 @@ public final class Messages {
 		// F7: Knöpfe – Details öffnet die Runs-Seite, Teilen kopiert nur in die Zwischenablage
 		if (BlazeUtils.config().feature("F7")) {
 			c.append(commandButton("Details", "Open the Runs page in the menu", "/blazeutils runs"));
-			if (run.outcome() == Run.Outcome.KILLED) c.append(copyButton("Share", "Copy time + bosses/h to clipboard", BlazeUtils.shareText()));
 		}
 		send(c);
 	}

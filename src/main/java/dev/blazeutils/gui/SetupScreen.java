@@ -29,8 +29,7 @@ public class SetupScreen extends Screen {
 			{"B4", "Demons"},
 			{"H1", "Spawn Progress"}, {"C1", "Splits"},
 			{"C3", "Session"}, {"F12", "Status Line"},
-			{"B13", "Compact Boss Line"}, {"H5", "Miniboss"},
-			{"J3", "Carry"}};
+			{"B13", "Compact Boss Line"}, {"H5", "Miniboss"}};
 
 	private record Hit(int x1, int y1, int x2, int y2, Runnable action) {
 	}

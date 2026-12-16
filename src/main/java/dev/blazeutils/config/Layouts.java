@@ -35,7 +35,6 @@ public final class Layouts {
 				set(cfg, "session", new HudPos(Anchor.BOTTOM_RIGHT, -6, -6, 1.25f));
 				set(cfg, "hint", new HudPos(Anchor.TOP_CENTER, 0, 60, 1.0f));
 				set(cfg, "signals", new HudPos(Anchor.BOTTOM_LEFT, 6, -6, 1.0f));
-				set(cfg, "carry", new HudPos(Anchor.CENTER_RIGHT, -6, 0, 1.0f));
 			}
 			case "Minimal" -> {
 				set(cfg, "splits", new HudPos(Anchor.TOP_LEFT, 4, 4, 0.75f));

@@ -16,8 +16,6 @@ public final class ScanState {
 	public Attunement quaziiAttunement;
 	public Attunement typhoeusAttunement;
 	public long lastScan;
-	/** J8: Bosse von Carry-Kunden in der Nähe: Name → {HP, max. HP, Tier (0 = unbekannt)}. */
-	public final java.util.Map<String, long[]> customerBosses = new java.util.LinkedHashMap<>();
 
 	public void clear() {
 		bossFound = false;
@@ -31,6 +29,5 @@ public final class ScanState {
 		typhoeusHp = -1;
 		quaziiAttunement = null;
 		typhoeusAttunement = null;
-		customerBosses.clear();
 	}
 }

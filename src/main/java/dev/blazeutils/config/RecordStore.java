@@ -23,10 +23,6 @@ public final class RecordStore {
 	public int schemaVersion = 1;
 	public Map<String, SplitRecords> records = new LinkedHashMap<>();
 	public List<RunEntry> history = new ArrayList<>();
-	/** L4: freigeschaltete Erfolge. */
-	public java.util.Set<String> achievements = new java.util.LinkedHashSet<>();
-	/** M5: schon gezeigte Erstkontakt-Tipps. */
-	public java.util.Set<String> tipsSeen = new java.util.LinkedHashSet<>();
 	/** L5: Runs in Folge ohne Fail. */
 	public int noFailStreak;
 	public boolean rareDropEver;
@@ -35,19 +31,10 @@ public final class RecordStore {
 	public java.util.Map<String, dev.blazeutils.core.splits.Ghost> ghosts = new java.util.LinkedHashMap<>();
 	/** P8: Signale, die mehrere Kills lang nicht erkannt wurden. */
 	public dev.blazeutils.core.perf.SignalWatch signalWatch = new dev.blazeutils.core.perf.SignalWatch();
-	/** C21: Datum (yyyy-MM-dd) des letzten Tagesrückblicks. */
-	public String lastRecapDay = "";
 	/** L11: Zähler seit Installation. */
 	public dev.blazeutils.core.stats.AllTime allTime = new dev.blazeutils.core.stats.AllTime();
 	/** L3: eigene Ziele. */
 	public dev.blazeutils.core.goals.Goals goals = new dev.blazeutils.core.goals.Goals();
-	/** H12: beste Zeiten (seit Quest-Start) bis 25/50/75 % Spawn-Fortschritt je Tier. */
-	public Map<String, long[]> spawnQuarters = new LinkedHashMap<>();
-	/** L9: Aufgaben dieser Woche. */
-	public dev.blazeutils.core.goals.Challenges challenges = new dev.blazeutils.core.goals.Challenges();
-	/** M1: bester Trainer-Wert (Punkte, kleiner = besser), -1 = keiner. */
-	public long trainerBest = -1;
-	public int trainerRuns;
 	/** F10: abgeschlossene Sessions. */
 	public List<dev.blazeutils.core.stats.SessionSummary> sessions = new ArrayList<>();
 
@@ -58,8 +45,6 @@ public final class RecordStore {
 		public String outcome;
 		public long[] segmentEnds;
 		public int wrongHits;
-		/** B35: Kampf-Zeitleiste, kodiert (siehe {@code FightTimeline#encode}); null bei alten Einträgen. */
-		public List<String> timeline;
 		/** C5: falsche Treffer je Abschnitt (null bei alten Einträgen). */
 		public int[] wrongBySegment;
 		public int reducedHits;
@@ -74,17 +59,6 @@ public final class RecordStore {
 		public String reason = "";
 		/** D2: Profit dieses Runs (null = ohne Preise). */
 		public Double profit;
-		/** C28: Ø Reaktionszeit Attunement-Wechsel → erster richtiger Treffer (−1 = keine). */
-		public long attReactMs = -1;
-		/** C30: DPS je 2-s-Fenster ab Spawn und Phasengrenzen (Fenster-Index); null bei alten/gekürzten Runs. */
-		public int[] dps;
-		public int[] dpsMarks;
-		/** C22: Setup-Tag zum Zeitpunkt des Runs. */
-		public String tag = "";
-		/** H3: Gebiet der Spawnphase. */
-		public String area = "";
-		/** E16: Ausrüstung beim Ende (Hand, Helm, Brust, Hose, Schuhe, Pet), null bei alten Runs. */
-		public List<String> gear;
 	}
 
 	/** K4: lokaler Preisverlauf, K5: Preis-Alarme. */
@@ -94,22 +68,13 @@ public final class RecordStore {
 	/** E14: eigene Checkliste mit Haken. */
 	public dev.blazeutils.core.prep.OwnChecklist ownChecklist = new dev.blazeutils.core.prep.OwnChecklist();
 
-	/** C22: Tag für alle folgenden Runs (leer = keiner). */
-	public String currentTag = "";
-
-	/** Schlanke Sicht für Auswertungen in core/ (D8, C22, H7, L12). */
+	/** Schlanke Sicht für Auswertungen in core/ (D8). */
 	public List<dev.blazeutils.core.stats.RunFacts> facts() {
-		return facts(false);
-	}
-
-	/** @param gearAsTag E16: statt des Setup-Tags die Ausrüstungs-Signatur als Tag verwenden */
-	public List<dev.blazeutils.core.stats.RunFacts> facts(boolean gearAsTag) {
 		List<dev.blazeutils.core.stats.RunFacts> out = new ArrayList<>(history.size());
 		for (RunEntry e : history) {
 			boolean has = e.segmentEnds != null && e.segmentEnds.length > 0;
-			String tag = gearAsTag ? dev.blazeutils.core.prep.GearSnapshot.signature(e.gear) : e.tag;
 			out.add(new dev.blazeutils.core.stats.RunFacts(e.dateMillis, e.tier, "KILLED".equals(e.outcome),
-					has ? e.segmentEnds[0] : -1, has && "KILLED".equals(e.outcome) ? e.segmentEnds[e.segmentEnds.length - 1] : -1, e.drops, tag));
+					has ? e.segmentEnds[0] : -1, has && "KILLED".equals(e.outcome) ? e.segmentEnds[e.segmentEnds.length - 1] : -1, e.drops, ""));
 		}
 		return out;
 	}
@@ -140,14 +105,11 @@ public final class RecordStore {
 		e.segmentEnds = run.segmentEnds();
 		e.wrongHits = run.wrongHits();
 		e.wrongBySegment = run.wrongHitsBySegment();
-		e.timeline = run.timeline().events().isEmpty() ? null : run.timeline().encode();
 		e.reducedHits = run.reducedHits();
 		e.lag = run.lag();
 		e.partial = run.partial;
 		e.reason = run.endReason() == null ? "" : run.endReason();
 		e.deaths = run.deaths();
-		e.tag = currentTag == null ? "" : currentTag;
-		e.area = run.area == null ? "" : run.area;
 		if (run.outcome() == Run.Outcome.FAILED && run.deaths() > 0) e.reason = "Death";
 		for (Run.Drop d : run.drops()) e.drops.add(d.amount() + "x " + d.item());
 		history.add(e);
@@ -171,7 +133,7 @@ public final class RecordStore {
 	public static boolean looksLikeOldSim(RunEntry e) {
 		if (e == null || !"IV".equals(e.tier) || !"KILLED".equals(e.outcome)) return false;
 		if (e.drops == null || e.drops.size() != 1 || !"1x Bundle of Magma Arrows".equals(e.drops.get(0))) return false;
-		if (e.area != null && !e.area.isEmpty() || e.wrongHits != 0 || e.deaths != 0) return false;
+		if (e.wrongHits != 0 || e.deaths != 0) return false;
 		long[] s = e.segmentEnds;
 		if (s == null || s.length != SIM_SHAPE.length || s[s.length - 1] <= 0) return false;
 		double total = s[s.length - 1];
@@ -235,24 +197,6 @@ public final class RecordStore {
 		}
 	}
 
-	/** L9: neue Woche → Aufgaben aus den bisherigen Werten bauen. */
-	public void ensureChallenges(java.time.LocalDate today, long nowMillis) {
-		if (challenges == null) challenges = new dev.blazeutils.core.goals.Challenges();
-		long sum = 0;
-		int n = 0, lastWeek = 0;
-		double wrongSum = 0;
-		long weekAgo = nowMillis - 7L * 24 * 3_600_000, twoWeeks = nowMillis - 14L * 24 * 3_600_000;
-		for (RunEntry e : history) {
-			boolean killed = "KILLED".equals(e.outcome);
-			if (killed && e.dateMillis >= twoWeeks && e.dateMillis < weekAgo) lastWeek++;
-			if (!killed || !"IV".equals(e.tier) || e.segmentEnds == null || e.segmentEnds.length == 0) continue;
-			sum += e.segmentEnds[e.segmentEnds.length - 1];
-			wrongSum += e.wrongHits;
-			n++;
-		}
-		if (challenges.ensureWeek(today, n >= 10 ? sum / n : -1, n >= 10 ? wrongSum / n : Double.NaN, lastWeek)) save();
-	}
-
 	/** F8: Notiz an den letzten Run hängen. @return false ohne Runs */
 	public boolean noteLast(String note) {
 		if (history.isEmpty()) return false;
@@ -266,10 +210,7 @@ public final class RecordStore {
 		int trimmed = 0;
 		for (int i = 0; i < history.size() - keep; i++) {
 			RunEntry e = history.get(i);
-			if (e.timeline == null && e.wrongBySegment == null && e.dps == null) continue;
-			e.dps = null;
-			e.dpsMarks = null;
-			e.timeline = null;
+			if (e.wrongBySegment == null) continue;
 			e.wrongBySegment = null;
 			trimmed++;
 		}
@@ -305,7 +246,6 @@ public final class RecordStore {
 		if (s == null) return new RecordStore();
 		if (s.goals == null) s.goals = new dev.blazeutils.core.goals.Goals();
 		if (s.sessions == null) s.sessions = new ArrayList<>();
-		if (s.challenges == null) s.challenges = new dev.blazeutils.core.goals.Challenges();
 		if (s.allTime == null) s.allTime = new dev.blazeutils.core.stats.AllTime();
 		s.seedAllTime();
 		return s;

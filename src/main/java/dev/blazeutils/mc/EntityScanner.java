@@ -44,8 +44,7 @@ public final class EntityScanner {
 
 	public void tick(Minecraft mc) {
 		if (mc.level == null || mc.player == null) return;
-		boolean carry = BlazeUtils.config().feature("J1") && !BlazeUtils.CARRY.customers.isEmpty();
-		if (BlazeUtils.TRACKER.current() == null && !carry) {
+		if (BlazeUtils.TRACKER.current() == null) {
 			BlazeUtils.SCAN.clear();
 			lastOwnerPos = null;
 			return;
@@ -139,9 +138,6 @@ public final class EntityScanner {
 			}
 		}
 
-		// 4b) J2: Bosse von Carry-Kunden – Kill zählt, wenn der Boss-Tag auf 0❤ fällt oder bei < 5 % HP verschwindet (❓ im Spiel prüfen)
-		if (BlazeUtils.config().feature("J1") && !BlazeUtils.CARRY.customers.isEmpty()) scanCustomers(tags, me);
-
 		// 5) An den Zustandsautomaten melden
 		long now = BlazeUtils.now();
 		// R1: nur Änderungen in den Signal-Monitor
@@ -166,54 +162,9 @@ public final class EntityScanner {
 		return null;
 	}
 
-	private final java.util.Map<String, Long> customerHp = new java.util.HashMap<>();
-	private final java.util.Map<String, Long> customerMax = new java.util.HashMap<>();
-
-	private void scanCustomers(List<Tag> tags, String me) {
-		java.util.Set<String> seen = new java.util.HashSet<>();
-		for (Tag t : tags) {
-			var owner = NameplateParser.owner(t.text);
-			if (owner.isEmpty() || owner.get().equals(me) || !BlazeUtils.CARRY.isCustomer(owner.get())) continue;
-			String name = owner.get();
-			Vec3 c = t.entity.position();
-			for (Tag b : tags) {
-				Vec3 p = b.entity.position();
-				double dx = p.x - c.x, dz = p.z - c.z;
-				if (Math.sqrt(dx * dx + dz * dz) > 2.0 || Math.abs(p.y - c.y) > 4) continue;
-				var boss = NameplateParser.boss(b.text);
-				if (boss.isEmpty()) continue;
-				seen.add(name);
-				long hp = boss.get().hp();
-				customerMax.merge(name, hp, Math::max);
-				// J8: für das Carry-Panel
-				BlazeUtils.SCAN.customerBosses.put(name, new long[]{hp, customerMax.get(name), boss.get().tier().map(x -> (long) x.number).orElse(0L)});
-				if (hp <= 0 && customerHp.getOrDefault(name, 1L) > 0) countCustomerKill(name);
-				customerHp.put(name, hp);
-			}
-		}
-		// Boss verschwunden: bei wenig Rest-HP als Kill werten
-		for (String name : new java.util.ArrayList<>(customerHp.keySet())) {
-			if (seen.contains(name)) continue;
-			long last = customerHp.remove(name);
-			long max = customerMax.getOrDefault(name, -1L);
-			customerMax.remove(name);
-			if (last > 0 && max > 0 && last <= max * 0.05) countCustomerKill(name);
-		}
-	}
-
-	private static void countCustomerKill(String name) {
-		BlazeUtils.CARRY.markKill(name, System.currentTimeMillis()).ifPresent(c -> {
-			BlazeUtils.flash("Carry: " + c.name + " " + c.done + "/" + c.ordered, 4_000);
-			if (c.finished()) BlazeUtils.alert(c.name.toUpperCase(java.util.Locale.ROOT) + " DONE", 0xFF4ADE80, 2_000);
-			BlazeUtils.saveCarry();
-		});
-	}
-
 	public void reset() {
 		lastOwnerPos = null;
 		BUDGET.reset();
-		customerHp.clear();
-		customerMax.clear();
 		BlazeUtils.SCAN.clear();
 	}
 }

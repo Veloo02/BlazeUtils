@@ -117,30 +117,10 @@ public final class BlazeCommand {
 										Messages.info(ok ? "Note saved on the last run" : "No runs yet");
 										return Command.SINGLE_SUCCESS;
 									})))
-					.then(ClientCommands.literal("tag")
-							.executes(ctx -> {
-								String t = BlazeUtils.records().currentTag;
-								Messages.info(t.isEmpty() ? "No setup tag set. Example: /blazeutils tag Phoenix" : "Setup tag: " + t + " (remove: /blazeutils tag off)");
-								return Command.SINGLE_SUCCESS;
-							})
-							.then(ClientCommands.argument("text", com.mojang.brigadier.arguments.StringArgumentType.greedyString())
-									.executes(ctx -> {
-										String t = BlazeUtils.setTag(com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "text"));
-										Messages.info(t.isEmpty() ? "Setup tag removed" : "Setup tag \"" + t + "\" applies from the next run");
-										return Command.SINGLE_SUCCESS;
-									})))
 					.then(ClientCommands.literal("wiki")
 							.executes(ctx -> wiki(""))
 							.then(ClientCommands.argument("begriff", com.mojang.brigadier.arguments.StringArgumentType.greedyString())
 									.executes(ctx -> wiki(com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "begriff")))))
-					.then(ClientCommands.literal("report").executes(ctx -> {
-						dev.blazeutils.config.Exporter.reportWithButton(); // Q3
-						return Command.SINGLE_SUCCESS;
-					}))
-					.then(ClientCommands.literal("trainer").executes(ctx -> {
-						BlazeUtilsClient.open(new dev.blazeutils.gui.TrainerScreen()); // M1
-						return Command.SINGLE_SUCCESS;
-					}))
 					.then(ClientCommands.literal("runs").executes(ctx -> {
 						BlazeUtilsClient.open(new SettingsScreen(dev.blazeutils.gui.SettingsScreen.PAGE_STATS, 3)); // Runs-Seite (F7 [Details])
 						return Command.SINGLE_SUCCESS;
@@ -153,13 +133,6 @@ public final class BlazeCommand {
 						// R4: Diagnose-Bericht ohne persönliche Daten
 						Minecraft.getInstance().keyboardHandler.setClipboard(BlazeUtils.diagnoseText());
 						Messages.info("Diagnostics report copied to clipboard (without player name). Just paste it with Ctrl+V.");
-						return Command.SINGLE_SUCCESS;
-					}))
-					.then(ClientCommands.literal("share").executes(ctx -> {
-						// F4: nur Zwischenablage – der Mod schreibt nie selbst in den Chat
-						String text = BlazeUtils.shareText();
-						Minecraft.getInstance().keyboardHandler.setClipboard(text);
-						Messages.info("Copied to clipboard: " + text);
 						return Command.SINGLE_SUCCESS;
 					}))
 					.then(ClientCommands.literal("regex")
@@ -220,14 +193,10 @@ public final class BlazeCommand {
 				{"/blazeutils setup", "Open the setup wizard again"},
 				{"/blazeutils test", "all displays for 10 s with sample data"},
 				{"/blazeutils sim [1-4]", "simulate a full fight (no Hypixel needed)"},
-				{"/blazeutils share", "copy last time + session to clipboard"},
 				{"/blazeutils chance <bosses> <item>", "chance of at least 1 drop in that many T4 bosses"},
 				{"/blazeutils price <item>", "price of a Blaze drop: instant, offer, Lowest BIN, 24 h trend"},
 				{"/blazeutils note <text>", "attach a note to the last run"},
-				{"/blazeutils trainer", "Attunement trainer (practice game, offline)"},
-				{"/blazeutils report", "HTML report with charts (local file)"},
 				{"/blazeutils wiki <term>", "link to the Hypixel wiki (opens only when clicked)"},
-				{"/blazeutils tag <name>", "setup tag for the next runs (remove: /blazeutils tag off)"},
 				{"/blazeutils runs", "open the menu on the Runs page"},
 				{"/blazeutils undo", "undo the last reset (session/PB) – within 30 s"},
 				{"/blazeutils diag", "copy diagnostics report (versions, features, errors) to clipboard"},

@@ -166,7 +166,6 @@ public class BlazeUtilsClient implements ClientModInitializer {
 					leave("left SkyBlock");
 				}
 				if (onSkyBlock) {
-					BlazeUtils.dailyRecap();
 					// Einmal pro Spielstart bestätigen, dass die Mod SkyBlock erkannt hat (hilft bei „HUD zeigt nichts“)
 					if (!skyBlockGreeted) {
 						skyBlockGreeted = true;
@@ -209,12 +208,8 @@ public class BlazeUtilsClient implements ClientModInitializer {
 					}
 					if (info.isBlazeQuest() && info.state() == SidebarParser.QuestState.SPAWNING) {
 						BlazeUtils.SPAWN_ETA.add(now, info.xpCurrent(), info.xpMax());
-						BlazeUtils.MOBS.observe(info.xpCurrent()); // H2
-						BlazeUtils.WRONG_MOBS.onProgress(info.xpCurrent()); // H10
-						if (BlazeUtils.TRACKER.current() != null && info.area().isPresent() && SidebarParser.isBlazeArea(info.area().get())) BlazeUtils.TRACKER.current().area = info.area().get(); // H3
 						BlazeUtils.spawnXpMax = info.xpMax();
-						var cur = BlazeUtils.TRACKER.current();
-						if (cur != null) BlazeUtils.SPAWN_SPLITS.onProgress(now - cur.questStart, info.progress()); // H12/H4
+						if (BlazeUtils.TRACKER.current() != null) BlazeUtils.SPAWN_SPLITS.onProgress(info.progress()); // H4
 					}
 				}
 			} catch (Exception e) {

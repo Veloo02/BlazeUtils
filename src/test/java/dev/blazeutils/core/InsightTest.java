@@ -1,6 +1,5 @@
 package dev.blazeutils.core;
 
-import dev.blazeutils.core.export.LiveSplitExport;
 import dev.blazeutils.core.state.MinibossTracker;
 import dev.blazeutils.core.stats.AllTime;
 import dev.blazeutils.core.stats.Heatmap;
@@ -37,15 +36,6 @@ class InsightTest {
 	void tooFewRunsNoInsight() {
 		Heatmap h = Heatmap.of(List.of(new Heatmap.Entry(at(0, 20), 150_000)), ZoneId.of("UTC"));
 		assertNull(h.insight());
-	}
-
-	@Test
-	void liveSplitFile() {
-		String s = LiveSplitExport.lss("Inferno Demonlord T4", List.of("Spawn", "Phase 1"), new long[]{60_000, 161_300}, new long[]{55_000, 98_000});
-		assertTrue(s.contains("<CategoryName>Inferno Demonlord T4</CategoryName>"));
-		assertTrue(s.contains("<RealTime>00:02:41.3000000</RealTime>"));
-		assertTrue(s.contains("<BestSegmentTime><RealTime>00:00:55.0000000</RealTime>"));
-		assertEquals(2, s.split("<Segment>", -1).length - 1);
 	}
 
 	@Test

@@ -2,7 +2,6 @@ package dev.blazeutils.core;
 
 import dev.blazeutils.core.loot.Shards;
 import dev.blazeutils.core.perf.PerfMeter;
-import dev.blazeutils.core.state.MobCounter;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -10,21 +9,6 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 
 class CounterTest {
-	@Test
-	void mobCounterCountsIncreases() {
-		MobCounter m = new MobCounter();
-		assertEquals(-1, m.killsLeft(2400));
-		m.observe(100);
-		m.observe(100);
-		m.observe(150);
-		m.observe(200);
-		assertEquals(2, m.kills());
-		assertEquals(50, m.xpPerKill(), 1e-9);
-		assertEquals(44, m.killsLeft(2400));
-		m.reset();
-		assertEquals(0, m.kills());
-	}
-
 	@Test
 	void shardsSumAmounts() {
 		var c = Shards.count(List.of("2x Inferno Demonlord Shard", "1x Paragon Shard", "Inferno Demonlord Shard", "5x Enchanted Blaze Powder"));

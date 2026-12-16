@@ -10,7 +10,7 @@ import java.util.Map;
  * Bei Änderungen am Aufbau {@link #schemaVersion} erhöhen und in {@link ConfigManager#migrate} nachziehen (A11).
  */
 public final class BlazeConfig {
-	public static final int CURRENT_SCHEMA = 3;
+	public static final int CURRENT_SCHEMA = 4;
 
 	public int schemaVersion = CURRENT_SCHEMA;
 
@@ -64,7 +64,8 @@ public final class BlazeConfig {
 	public boolean ignoreLagRunsForPb = true;
 	/** I2/I4: lokale Töne. */
 	public boolean soundsEnabled = true;
-	public float soundVolume = 0.8f;
+	/** Gesamtlautstärke 0.25–5.0 (über 1.0 werden Töne gestapelt, siehe {@code mc.Sounds}). */
+	public float soundVolume = 2.0f;
 	public Map<String, String> soundIds = new LinkedHashMap<>(Map.of(
 			"warn", "minecraft:block.note_block.bass",
 			"info", "minecraft:block.note_block.pling",
@@ -80,8 +81,6 @@ public final class BlazeConfig {
 	public String wishPet = "";
 	/** E10: Merkzettel beim Quest-Start, z. B. „Blaze-Set = Wardrobe 3“ (leer = aus). */
 	public String questNote = "";
-	/** K17: Profit-Meilenstein alle … Coins pro Session. */
-	public long profitStep = 10_000_000;
 	/** K19: ab diesem Inventarwert (Blaze-Loot) an das Verkaufen erinnern. */
 	public long sellReminderAt = 20_000_000;
 	/** B3: Boss-HP als 0 = Zahl, 1 = Prozent, 2 = beides. */
@@ -90,10 +89,6 @@ public final class BlazeConfig {
 	public boolean greetOnSkyBlock = true;
 	/** B9: Ton + Hinweis, wenn das Poison nur noch 3 s hält (Standard aus). */
 	public boolean poisonWarn;
-	/** Q6: eigene Discord-Webhook-Adresse (leer = aus) und wofür gepostet wird. */
-	public String discordWebhook = "";
-	public boolean webhookPb = true;
-	public boolean webhookDrop = true;
 	/** Zuletzt gezeigte Neuigkeiten ({@code SettingsScreen.CHANGES_ID}). */
 	public int seenChanges = 0;
 	/** Name der gewählten Farb-Vorlage („Eigene“ nach Änderungen). */
@@ -138,8 +133,6 @@ public final class BlazeConfig {
 		c.features.put("E2", true);   // Gummy-Timer
 		c.features.put("E15", true);  // Smoldering-Warnung
 		c.features.put("H13", true);  // Boss gleich da
-		c.features.put("M6", true);   // Fehler-Coach
-		c.features.put("L4", true);   // Erfolge
 		c.features.put("D2", true);   // Profit (lädt Preise aus dem Netz)
 		c.hud.put("splits", new HudPos(Anchor.TOP_LEFT, 5, 5, 1.0f));
 		c.hud.put("boss", new HudPos(Anchor.TOP_CENTER, 0, 26, 1.0f));
@@ -150,7 +143,6 @@ public final class BlazeConfig {
 		c.features.put("B4", true);   // Dämonen-Panel
 		c.features.put("C13", true);  // Ghost-Vergleich
 		c.features.put("D3", true);   // Rare-Drop-Feier
-		c.features.put("C19", true);  // Trendpfeil bei Bosse/h
 		c.features.put("C20", true);  // AFK-Pause der Session-Uhr
 		c.features.put("L3", true);   // eigene Ziele
 		c.features.put("F11", true);  // Knopf im Pausenmenü
@@ -162,58 +154,35 @@ public final class BlazeConfig {
 		c.features.put("B17", false); // Fadenkreuz-Markierung (Standard aus, Geschmackssache)
 		c.features.put("B14", true);  // Live-DPS im Boss-Panel
 		c.features.put("B15", true);  // Kill-Prognose
-		c.features.put("B33", true);  // Trefferquote
 		c.features.put("B16", false); // Attunement-Ring
 		c.features.put("B18", false); // Treffer-Feedback
 		c.features.put("B21", true);  // Dämonen-Fortschritt + Prognose
 		c.features.put("B32", true);  // Boss nicht sichtbar
-		c.features.put("B34", false); // Phasen-Tipps
-		c.features.put("M5", true);   // Erstkontakt-Tipps
 		c.features.put("I11", false); // Countdown-Ticken
-		c.features.put("H7", true);   // Spawn-Tempo-Trend
 		c.features.put("D8", true);   // Drop-Chronik
-		c.features.put("C22", true);  // Setup-Tags
-		c.features.put("L12", true);  // Jahresrückblick
-		c.features.put("J6", true);   // Carry-Einnahmen
-		c.features.put("J7", true);   // Kunden-Notizen
-		c.features.put("J12", true);  // Preisrechner
-		c.features.put("J13", true);  // Kill-Protokoll
 		c.features.put("E14", true);  // eigene Checkliste
-		c.features.put("H2", true);   // Mob-Zähler
 		c.features.put("H14", false); // Spawn-Kompaktbalken
 		c.features.put("D15", true);  // Shard-Tracker
 		c.features.put("R8", false);  // Performance-Overlay
 		c.features.put("C14", true);  // Zielzeit
-		c.features.put("C28", true);  // Attunement-Reaktionszeit
 		c.features.put("O5", false);  // Ton je Attunement
 		c.features.put("I6", false);  // Bildschirmrand-Puls
-		c.features.put("H11", true);  // Kill-Combo
 		c.features.put("E13", true);  // Coins-Check
-		c.features.put("C30", true);  // DPS-Verlauf
 		c.features.put("K13", true);  // Profit-Verlauf
-		c.features.put("B29", true);  // Aura-Schaden
 		c.features.put("B9", true);   // Poison-Timer am Boss
 		c.features.put("E10", true);  // Wardrobe-Notiz (nur mit Text)
-		c.features.put("E16", true);  // Ausrüstungs-Snapshot
-		c.features.put("H3", true);   // Gebiets-Vergleich
 		c.features.put("K15", true);  // Verkaufsplan
 		c.features.put("K18", true);  // Preis-Watchlist (Panel standardmäßig aus)
-		c.features.put("K17", true);  // Profit-Meilensteine
 		c.features.put("B40", true);  // Hotbar-Markierung passender Dolch
 		c.features.put("K16", true);  // RNG-Wert pro Stunde
 		c.features.put("B39", true);  // PB-Tempo (Panel standardmäßig aus)
 		c.features.put("B38", true);  // Zeitlimit-Warnung
 		c.features.put("E7", true);   // Dolch-Stufen
-		c.features.put("C33", true);  // Kill-Zeit-Verteilung
 		c.features.put("B41", true);  // Dämonen-Countdown
 		c.features.put("K19", true);  // Verkaufs-Erinnerung
-		c.features.put("C34", true);  // Fehler-Trend
-		c.features.put("C35", true);  // Müdigkeits-Hinweis
 		c.features.put("E6", true);   // Ausrüstungs-Regeln (nur mit „Name | Lore“-Einträgen)
 		c.features.put("F3", true);   // Mayor-Badge (nur mit eingestelltem XP-Bonus)
-		c.features.put("Q6", false);  // Discord-Webhook (Standard aus)
 		c.features.put("E8", true);   // Pet-Erinnerung (nur mit eingetragenem Wunsch-Pet)
-		c.features.put("H10", true);  // Falsche-Mobs-Hinweis
 		c.features.put("D16", false); // Drop-Screenshot (Standard aus laut FEATURES)
 		c.features.put("D13", true);  // Seltenheitsfarben
 		c.features.put("D4", true);   // RNG-Meter in der Session
@@ -221,16 +190,11 @@ public final class BlazeConfig {
 		c.features.put("E4", true);   // Falsches-Gebiet-Hinweis
 		c.features.put("E11", true);  // freie Plätze
 		c.features.put("E12", false); // Poison-Check
-		c.features.put("M10", true);  // Neuling-Modus (aus nach 25 Kills)
 		c.features.put("K4", true);   // Preisverlauf
 		c.features.put("K5", true);   // Preis-Alarm
 		c.features.put("K9", true);   // Verbrauchskosten
 		c.features.put("I8", true);   // Taskleiste blinkt bei Boss-Spawn, wenn das Fenster nicht aktiv ist
 		c.features.put("K1", true);   // Preis/Chance im Tooltip von Blaze-Drops
-		c.features.put("J1", true);   // Carry-Erkennung (nur aktiv, wenn Kunden eingetragen sind)
-		c.features.put("J3", true);   // Carry-Panel
-		c.hud.put("carry", new HudPos(Anchor.CENTER_LEFT, 5, 0, 1.0f));
-		c.features.put("C21", true);  // Tagesrückblick
 		c.hud.put("hint", new HudPos(Anchor.TOP_RIGHT, -6, 30, 1.0f));
 		c.hud.put("alert", new HudPos(Anchor.CENTER, 0, -70, 3.0f));
 		c.features.put("H1", true);   // Spawn-Anzeige
@@ -240,23 +204,18 @@ public final class BlazeConfig {
 		c.hud.put("signals", new HudPos(Anchor.TOP_RIGHT, -6, 60, 1.0f));
 		c.features.put("H5", true);   // Miniboss-Panel in der Spawnphase
 		c.hud.put("miniboss", new HudPos(Anchor.TOP_CENTER, 0, 78, 1.0f));
-		c.features.put("B35", true);  // Kampf-Zeitleiste unter dem Boss-Panel
 		c.features.put("C17", true);  // getrennte Bestzeiten Kill/Spawn im Splits-Panel
 		c.features.put("D11", true);
 		c.features.put("K21", true); // Profit-Anteile je Drop
 		c.features.put("E3", false);  // „Neue Quest?“ 20 s nach dem Kill
 		c.features.put("E17", true);  // Maddox-Erinnerung nach 5 min
-		c.features.put("L6", true);
 		c.features.put("C15", true);
-		c.features.put("L9", true);   // Wochen-Aufgaben  // PB-Feier
-		c.features.put("H12", true);  // Spawn-Zwischenzeiten 25/50/75 %
 		c.features.put("H4", true);   // „Miniboss möglich“
 		c.features.put("F12", false); // Statuszeile
 		c.hud.put("status", new HudPos(Anchor.BOTTOM_LEFT, 6, -6, 1.0f));
 		c.hud.put("perf", new HudPos(Anchor.BOTTOM_LEFT, 6, -20, 0.75f));   // Meilenstein-Feiern
 		c.features.put("O6", false);  // Untertitel für Töne
 		c.hud.put("subtitle", new HudPos(Anchor.BOTTOM_CENTER, 0, -62, 1.0f));  // Hinweis bei ungewöhnlich wenig Magic Find
-		c.features.put("C8", true);   // Session-Abschlusskarte im Chat
 		c.features.put("F7", true);   // Knöpfe in eigenen Chatzeilen
 		c.features.put("B13", false); // Boss-Kompaktzeile (Alternative zum Boss-Panel)
 		c.hud.put("bossline", new HudPos(Anchor.TOP_CENTER, 0, 4, 1.0f));
@@ -309,7 +268,6 @@ public final class BlazeConfig {
 		HUD_ELEMENTS.put("attunement", new String[]{"B1", "Attunement"});
 		HUD_ELEMENTS.put("demons", new String[]{"B4", "Demons"});
 		HUD_ELEMENTS.put("session", new String[]{"C3", "Session"});
-		HUD_ELEMENTS.put("carry", new String[]{"J3", "Carry"});
 		HUD_ELEMENTS.put("hint", new String[]{"I1b", "Hints"});
 		HUD_ELEMENTS.put("alert", new String[]{"I1", "Big Warnings"});
 		HUD_ELEMENTS.put("status", new String[]{"F12", "Status Line"});

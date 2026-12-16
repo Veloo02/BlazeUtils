@@ -1,8 +1,6 @@
 package dev.blazeutils.core;
 
 import dev.blazeutils.core.coach.Wiki;
-import dev.blazeutils.core.model.Attunement;
-import dev.blazeutils.core.model.Aura;
 import dev.blazeutils.core.prep.InventoryCheck;
 import dev.blazeutils.core.state.Debounce;
 import org.junit.jupiter.api.Test;
@@ -13,15 +11,6 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 
 class PrepTwoTest {
-	@Test
-	void auraByTierAndHp() {
-		assertEquals(385, Aura.dps(4, 1.0));
-		assertEquals(575, Aura.dps(4, 0.5));
-		assertEquals(955, Aura.dps(4, 0.2));
-		assertEquals(45, Aura.dps(1, 0.9));
-		assertEquals(-1, Aura.dps(5, 0.5));
-	}
-
 	@Test
 	void debounceFiresOnce() {
 		Debounce d = new Debounce(1_000);
@@ -45,11 +34,9 @@ class PrepTwoTest {
 	}
 
 	@Test
-	void wikiLinksAndHints() {
+	void wikiLinks() {
 		assertEquals("https://wiki.hypixel.net/Inferno_Demonlord", Wiki.url("inferno demonlord"));
 		assertEquals("https://wiki.hypixel.net/Inferno_Demonlord", Wiki.url(" "));
 		assertEquals("https://wiki.hypixel.net/High_Class_Archfiend_Dice", Wiki.url("High Class  Archfiend Dice"));
-		assertEquals("SPIRIT = Twilight line", Wiki.attunementHint(Attunement.SPIRIT));
-		assertEquals("AURIC = Firedust line", Wiki.attunementHint(Attunement.AURIC));
 	}
 }

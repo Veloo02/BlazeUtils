@@ -31,10 +31,9 @@ public final class ActionBarReader {
 			lastSeen = c;
 			String cleaned = dev.blazeutils.core.text.Text.clean(c.getString());
 			lastText = cleaned;
-			if (SidebarReader.onSkyBlock(mc)) BlazeUtils.onActionBar(cleaned);
 		} catch (ReflectiveOperationException | RuntimeException e) {
 			broken = true; // einmal loggen, dann aus
-			BlazeUtils.LOG.warn("Actionbar nicht lesbar – H10 bleibt stumm", e);
+			BlazeUtils.LOG.warn("Actionbar nicht lesbar", e);
 		}
 	}
 

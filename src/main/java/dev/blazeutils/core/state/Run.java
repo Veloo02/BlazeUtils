@@ -19,8 +19,6 @@ public final class Run {
 	public final long questStart;
 	/** Run begann nicht mit „SLAYER QUEST STARTED!“ (z. B. Mod mitten in der Quest geladen) → keine PB. */
 	public final boolean partial;
-	/** H3: Gebiet der Spawnphase (Sidebar ⏣ …), leer = unbekannt. */
-	public String area = "";
 	/** R3: Run stammt aus der Simulation – zählt nicht für Statistik. */
 	public boolean simulated;
 	Tier tier;
@@ -44,8 +42,6 @@ public final class Run {
 	Outcome outcome = Outcome.RUNNING;
 	String endReason = "";
 	final List<Drop> drops = new ArrayList<>();
-	/** B35: Ereignisse des Bosskampfs. */
-	final FightTimeline timeline = new FightTimeline();
 
 	Run(long questStart, boolean partial) {
 		this.questStart = questStart;
@@ -124,15 +120,6 @@ public final class Run {
 		this.lag = true;
 	}
 
-	/** B35: Zeitleiste des Bosskampfs (Zeiten relativ zum Spawn). */
-	public FightTimeline timeline() {
-		return timeline;
-	}
-
-	/** B35: Ereignis zum Zeitpunkt {@code now} (monotone Uhr) eintragen; vor dem Spawn wird nichts eingetragen. */
-	public void markEvent(FightTimeline.Type type, long now) {
-		if (spawnAt >= 0) timeline.add(type, now - spawnAt);
-	}
 
 	public List<Drop> drops() {
 		return List.copyOf(drops);

@@ -14,7 +14,6 @@ class HistoryTest {
 		e.tier = "IV";
 		e.outcome = outcome;
 		e.segmentEnds = new long[]{30_000, 150_000};
-		e.timeline = List.of("S1000");
 		e.wrongBySegment = new int[]{1, 0};
 		e.drops.add("2x Enchanted Blaze Powder");
 		e.dateMillis = 100;
@@ -26,9 +25,9 @@ class HistoryTest {
 		List<RecordStore.RunEntry> h = new ArrayList<>();
 		for (int i = 0; i < 5; i++) h.add(entry("KILLED"));
 		assertEquals(3, RecordStore.trimDetails(h, 2));
-		assertNull(h.get(0).timeline);
-		assertNull(h.get(2).timeline);
-		assertNotNull(h.get(3).timeline);
+		assertNull(h.get(0).wrongBySegment);
+		assertNull(h.get(2).wrongBySegment);
+		assertNotNull(h.get(3).wrongBySegment);
 		assertArrayEquals(new long[]{30_000, 150_000}, h.get(0).segmentEnds);
 		assertEquals(0, RecordStore.trimDetails(h, 2));
 	}

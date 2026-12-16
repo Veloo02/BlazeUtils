@@ -63,6 +63,18 @@ class SoundBoardTest {
 		assertEquals(1.2f, SoundBoard.stepPitch(1.0f, 1));
 		assertEquals(0.5f, SoundBoard.stepPitch(2.0f, 1), "läuft rundherum");
 		assertEquals(1.0f, SoundBoard.stepVolume(0.75f, 1));
-		assertEquals(1.0f, SoundBoard.stepVolume(0.25f, -1));
+		assertEquals(3.0f, SoundBoard.stepVolume(0.25f, -1));
+		assertEquals(5.0f, SoundBoard.stepMasterVolume(4.0f, 1));
+		assertEquals(0.25f, SoundBoard.stepMasterVolume(5.0f, 1), "läuft rundherum");
+	}
+
+	@Test
+	void loudSoundsAreStacked() {
+		assertEquals(0, SoundBoard.stack(0).length);
+		assertArrayEquals(new float[]{0.8f}, SoundBoard.stack(0.8f));
+		assertArrayEquals(new float[]{1f, 1f}, SoundBoard.stack(2.0f));
+		assertArrayEquals(new float[]{0.875f, 0.875f, 0.875f, 0.875f}, SoundBoard.stack(3.5f));
+		assertEquals(SoundBoard.MAX_STACK, SoundBoard.stack(15f).length);
+		for (float v : SoundBoard.stack(15f)) assertEquals(1f, v);
 	}
 }

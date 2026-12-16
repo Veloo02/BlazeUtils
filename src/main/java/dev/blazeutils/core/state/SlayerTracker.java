@@ -138,7 +138,6 @@ public final class SlayerTracker {
 			case WRONG_ATTUNEMENT -> {
 				if (current != null && state == State.BOSS) {
 					current.wrongHits++;
-					current.markEvent(FightTimeline.Type.WRONG_HIT, now);
 					int seg = current.currentSegment();
 					if (seg >= 0 && seg < current.wrongHitsBySegment.length) current.wrongHitsBySegment[seg]++;
 				}
@@ -152,7 +151,6 @@ public final class SlayerTracker {
 			case DEATH -> {
 				if (current != null) {
 					current.deaths++;
-					current.markEvent(FightTimeline.Type.DEATH, now);
 				}
 			}
 			case AUTO_SLAYER_COST -> {
@@ -245,7 +243,6 @@ public final class SlayerTracker {
 				// vorherige Dämonenphase muss vorbei sein, sonst jetzt abschließen
 				if (i > 0 && current.demonsEndAt[i - 1] < 0) endDemons(i - 1, now);
 				current.thresholdAt[i] = now;
-				current.markEvent(FightTimeline.Type.DEMONS_START, now);
 				fireSegment(i == 0 ? 1 : 3);
 				final int phaseIndex = i;
 				final Run run = current;
@@ -306,7 +303,6 @@ public final class SlayerTracker {
 
 	private void endDemons(int i, long now) {
 		current.demonsEndAt[i] = now;
-		current.markEvent(FightTimeline.Type.DEMONS_END, now);
 		fireSegment(i == 0 ? 2 : 4);
 		listeners.forEach(l -> l.onDemonPhase(current, i, false));
 	}

@@ -10,7 +10,7 @@ import java.util.Map;
  * Zusätzlich ein eigenes Profil, das man speichern und wieder laden kann.
  */
 public final class Profiles {
-	public static final List<String> BUILT_IN = List.of("Standard", "Minimal", "Everything", "Carry", "Streamer");
+	public static final List<String> BUILT_IN = List.of("Standard", "Minimal", "Everything", "Streamer");
 	public static final String CUSTOM = "Custom";
 	/** Werden von Profilen nie verändert (Wunsch des Nutzers bzw. Geschmackssache). */
 	static final List<String> KEEP = List.of("B17");
@@ -18,7 +18,7 @@ public final class Profiles {
 	/** Empfohlene Panels für „Standard“: Attunement, Boss, Dämonen, Splits, Spawn, Session. */
 	public static final List<String> RECOMMENDED = List.of("B1", "B3", "B4", "C1", "H1", "C3");
 	/** „Alles“ lässt diese aus: Kompakt-Doppel von Boss-/Spawn-Panel (würden sich überlappen) und Discord (Q6, sendet nach außen). */
-	static final List<String> ALL_EXCEPT = List.of("B13", "H14", "Q6");
+	static final List<String> ALL_EXCEPT = List.of("B13", "H14");
 	static final List<String> MINIMAL_ON = List.of("B1", "B2", "B3", "I1", "G0", "B31", "E15", "E2");
 
 	private Profiles() {
@@ -32,11 +32,6 @@ public final class Profiles {
 			case "Standard" -> RECOMMENDED.forEach(id -> next.put(id, true));
 			case "Minimal" -> next.replaceAll((id, v) -> MINIMAL_ON.contains(id));
 			case "Everything" -> next.replaceAll((id, v) -> !ALL_EXCEPT.contains(id));
-			case "Carry" -> {
-				RECOMMENDED.forEach(id -> next.put(id, true));
-				next.put("J1", true);
-				next.put("J3", true);
-			}
 			case "Streamer" -> RECOMMENDED.forEach(id -> next.put(id, true)); // wie Standard, nur größer (siehe unten)
 			case CUSTOM -> {
 				if (cfg.customProfile == null || cfg.customProfile.isEmpty()) return false;

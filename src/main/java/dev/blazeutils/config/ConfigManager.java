@@ -60,15 +60,19 @@ public final class ConfigManager {
 		if (cfg.soundVolumes == null) cfg.soundVolumes = new java.util.LinkedHashMap<>();
 		if (cfg.soundPreset == null) cfg.soundPreset = "Standard";
 		// 0.2.7: Fire-Pillar-Features entfernt (Nutzerwunsch)
-		if (cfg.hud != null) cfg.hud.remove("pillar");
-		if (cfg.features != null) for (String id : new String[]{"B6", "B7", "B22", "B24", "B25", "C27", "M2"}) cfg.features.remove(id);
+		if (cfg.hud != null) {
+			cfg.hud.remove("pillar");
+			cfg.hud.remove("carry");
+		}
+		if (cfg.features != null) for (String id : new String[]{"B6", "B7", "B22", "B24", "B25", "C27", "M2",
+				"B29", "B33", "C28", "B35", "C30", "B34", "M5", "M6", "M10", "C34", "C35", "L4", "L6", "L9", "L12", "K17", "C33", "C19",
+				"H7", "H3", "C22", "E16", "C8", "C21", "H2", "H10", "H11", "H12", "J1", "J3", "J6", "J7", "J12", "J13", "Q6"}) cfg.features.remove(id);
 		// 0.2.7: Menü auf Englisch – alte deutsche Vorlagen-Namen umbenennen
 		cfg.hudColorPreset = renamed(cfg.hudColorPreset);
 		cfg.soundPreset = renamed(cfg.soundPreset);
 		cfg.profile = renamed(cfg.profile);
 		cfg.layout = renamed(cfg.layout);
 		if (cfg.wishPet == null) cfg.wishPet = "";
-		if (cfg.discordWebhook == null) cfg.discordWebhook = "";
 		if (cfg.questNote == null) cfg.questNote = "";
 		if (cfg.watchItems == null) cfg.watchItems = BlazeConfig.defaults().watchItems;
 		if (cfg.checklistItems == null) cfg.checklistItems = new java.util.ArrayList<>();
@@ -91,6 +95,10 @@ public final class ConfigManager {
 			// 3: alte Standardpositionen, die mit der gewachsenen Session-Anzeige überlappten – nur wenn nie verschoben
 			moveIfDefault(cfg, "invworth", BlazeConfig.Anchor.CENTER_RIGHT, -6, 40);
 			moveIfDefault(cfg, "perf", BlazeConfig.Anchor.TOP_LEFT, 6, 60);
+		}
+		if (cfg.schemaVersion < 4 && cfg.soundVolume <= 1.0f) {
+			// 4: Töne waren zu leise (Nutzerwunsch 0.3.0) – einmalig auf 200 %
+			cfg.soundVolume = 2.0f;
 		}
 		cfg.schemaVersion = BlazeConfig.CURRENT_SCHEMA;
 	}

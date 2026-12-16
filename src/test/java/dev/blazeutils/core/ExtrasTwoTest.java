@@ -6,14 +6,13 @@ import dev.blazeutils.config.FullBackup;
 import dev.blazeutils.config.RecordStore;
 import dev.blazeutils.core.rules.ModCompat;
 import dev.blazeutils.core.text.Fmt;
-import dev.blazeutils.core.text.ShareText;
 import org.junit.jupiter.api.Test;
 
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/** P7 Mod-Hinweise, F4 Teilen, Q1 Komplett-Export. */
+/** P7 Mod-Hinweise, Q1 Komplett-Export. */
 class ExtrasTwoTest {
 
 	@Test
@@ -25,18 +24,6 @@ class ExtrasTwoTest {
 		assertEquals("skyhanni;blazeslayerhelper;", ModCompat.key(mods));
 		assertTrue(ModCompat.hint(mods.get(1)).startsWith("BlazeOverlay is also installed"));
 		assertTrue(ModCompat.installed(id -> false).isEmpty());
-	}
-
-	@Test
-	void shareTextLikeTheSpec() {
-		String s = ShareText.build(4, 185_800, true, 18.2, 4_200_000, false);
-		assertEquals("Inferno T4: " + Fmt.time(185_800) + " (PB) · 18 bosses/h · " + Fmt.shortNumber(4_200_000, false) + "/h", s);
-	}
-
-	@Test
-	void shareTextLeavesOutUnknownParts() {
-		assertEquals("Inferno", ShareText.build(0, -1, false, 0, Double.NaN, false));
-		assertEquals("Inferno T2 · 30 bosses/h", ShareText.build(2, -1, false, 30, Double.NaN, true));
 	}
 
 	@Test
