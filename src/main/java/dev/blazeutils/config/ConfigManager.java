@@ -66,7 +66,7 @@ public final class ConfigManager {
 		}
 		if (cfg.features != null) for (String id : new String[]{"B6", "B7", "B22", "B24", "B25", "C27", "M2",
 				"B29", "B33", "C28", "B35", "C30", "B34", "M5", "M6", "M10", "C34", "C35", "L4", "L6", "L9", "L12", "K17", "C33", "C19",
-				"H7", "H3", "C22", "E16", "C8", "C21", "H2", "H10", "H11", "H12", "J1", "J3", "J6", "J7", "J12", "J13", "Q6"}) cfg.features.remove(id);
+				"H7", "H3", "C22", "E16", "C8", "C21", "H2", "H10", "H11", "H12", "J1", "J3", "J6", "J7", "J12", "J13", "Q6", "K10"}) cfg.features.remove(id);
 		// 0.2.7: Menü auf Englisch – alte deutsche Vorlagen-Namen umbenennen
 		cfg.hudColorPreset = renamed(cfg.hudColorPreset);
 		cfg.soundPreset = renamed(cfg.soundPreset);

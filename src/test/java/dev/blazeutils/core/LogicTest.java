@@ -97,7 +97,10 @@ class LogicTest {
 		assertFalse(hide(f, s, "PRAY TO RNGESUS DROP! (High Class Archfiend Dice) (+250% ✯ Magic Find)", true, 0));
 		assertTrue(hide(f, s, "RARE DROP! (Bundle of Magma Arrows) (+80% ✯ Magic Find)", true, 0));
 		assertFalse(hide(f, s, "RARE DROP! (Brand New Item) (+80% ✯ Magic Find)", true, 0));      // unbekannt → zeigen
-		assertFalse(hide(f, s, "RARE DROP! (Bundle of Magma Arrows) (+80% ✯ Magic Find)", false, 0)); // kein Blaze-Kontext
+		// bekannte Blaze-Drops auch ohne erkannten Blaze-Kontext filtern, unbekannte dann zeigen
+		assertTrue(hide(f, s, "RARE DROP! (Bundle of Magma Arrows) (+80% ✯ Magic Find)", false, 0));
+		assertTrue(hide(f, s, "VERY RARE DROP! (Kelvin Inverter) (+180 Magic Find)", false, 0)); // Zeile vom Nutzer
+		assertFalse(hide(f, s, "RARE DROP! (Brand New Item) (+80% ✯ Magic Find)", false, 0));
 		s.showDrop.put("Bundle of Magma Arrows", true);
 		assertFalse(hide(f, s, "RARE DROP! (Bundle of Magma Arrows) (+80% ✯ Magic Find)", true, 0));
 		ChatFilter.applyThreshold(s, 1.0);

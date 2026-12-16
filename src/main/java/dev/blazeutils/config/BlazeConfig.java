@@ -221,7 +221,6 @@ public final class BlazeConfig {
 		c.hud.put("bossline", new HudPos(Anchor.TOP_CENTER, 0, 4, 1.0f));
 		c.features.put("K3", true);   // Beste Verkaufsart im Tooltip
 		c.features.put("K6", true);   // Questkosten mit Mayor-Rabatt (Schalter im Menü)
-		c.features.put("K10", true);  // Mob-Coins in der Session-Anzeige
 		c.hud.put("invworth", new HudPos(Anchor.CENTER_RIGHT, -6, -40, 1.0f));
 		c.hud.put("target", new HudPos(Anchor.CENTER, 100, 0, 1.0f));
 		c.hud.put("pace", new HudPos(Anchor.TOP_CENTER, 0, 92, 1.0f));

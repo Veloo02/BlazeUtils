@@ -548,8 +548,6 @@ public final class BlazeUtils {
 		dev.blazeutils.hud.Theme.apply(config.palette, config.highContrast, config.hudColors);
 	}
 
-	/** K10: Coins von normalen Mobs in der Spawnphase. */
-	public static final dev.blazeutils.core.loot.MobCoins MOB_COINS = new dev.blazeutils.core.loot.MobCoins();
 
 	/** K6: echte Abbuchung, sonst Tier-Preis (mit Aatrox „Slashed Pricing“ halbiert). */
 	public static long questCost(Run run) {
@@ -705,7 +703,6 @@ public final class BlazeUtils {
 		int mfCount = sessionMfCount;
 		var archived = archiveSession(copy, true);
 		SESSION.reset();
-		MOB_COINS.resetSession();
 		if (records.ownChecklist != null) records.ownChecklist.onSessionStart(); // E14
 		offerUndo("Session", () -> {
 			SESSION.copyFrom(copy);

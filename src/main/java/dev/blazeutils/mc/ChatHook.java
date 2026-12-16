@@ -93,7 +93,6 @@ public final class ChatHook {
 			if (!SidebarReader.onSkyBlock(Minecraft.getInstance())) return true;
 			long now = BlazeUtils.now();
 			ChatEvent event = ChatParser.parse(raw);
-			BlazeUtils.MOB_COINS.onChat(dev.blazeutils.core.text.Text.clean(raw), now); // K10
 			if (event.type() != ChatParser.Type.OTHER && event.type() != ChatParser.Type.SEPARATOR) {
 				BlazeUtils.SIGNALS.add(now, "Chat", event.type() + (event.name().isEmpty() ? "" : " " + event.name()));
 			}

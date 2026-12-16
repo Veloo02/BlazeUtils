@@ -110,7 +110,9 @@ public final class ChatFilter {
 
 	private static Decision dropRule(ChatEvent e, ChatFilterSettings s, boolean blazeContext) {
 		if (!s.isHidden(Keys.DROPS)) return Decision.SHOW;
-		if (s.dropsOnlyInBlazeContext && !blazeContext) return Decision.SHOW;
+		// Bekannte Blaze-Drops (Kelvin Inverter …) immer nach Drop-Liste filtern – auch wenn die Quest-Erkennung
+		// gerade nichts weiß (Nutzer-Meldung 0.3.1). Nur unbekannte Items brauchen den Blaze-Kontext.
+		if (s.dropsOnlyInBlazeContext && !blazeContext && DropTable.find(e.name()).isEmpty()) return Decision.SHOW;
 		return visible(e.name(), s) ? Decision.SHOW : new Decision(true, "Drop: " + e.name());
 	}
 

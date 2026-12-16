@@ -292,9 +292,11 @@ public class SettingsScreen extends Screen {
 
 	/** Farbfeld rechts neben einer Zeile (Farb-Einstellungen). */
 	/** Neuigkeiten mit Fundort (Einstellungen › Regeln & Hilfe). Bei neuen Punkten {@link #CHANGES_ID} erhöhen. */
-	public static final int CHANGES_ID = 8;
+	public static final int CHANGES_ID = 9;
 	public static final List<String> CHANGES = List.of(
 			"Leaner mod: removed fight analysis, coach & tips, achievements/challenges, extra stats, session cards, spawn extras, carry, export & share, trainer",
+			"Mob coins removed",
+			"Drop filter: known Blaze drops are hidden even if the quest wasn't detected",
 			"Sounds louder: volume up to 500 % (Fight › Warnings, right-click goes back)",
 			"Fire Pits warning removed",
 			"Everything is in English now: menu, HUD, chat messages, help",
@@ -1129,8 +1131,6 @@ public class SettingsScreen extends Screen {
 			case 7 -> {
 				l.add(feature("K1", "Price in Tooltip", "Show price and drop chance in tooltips."));
 				l.add(feature("K3", "Best Sell Method", "Show the best way to sell in tooltips."));
-				l.add(feature("K10", "Mob Coins", "Track coins from mobs."));
-				if (cfg.feature("K10")) l.add(text("Mob coins this session: " + Fmt.shortNumber(BlazeUtils.MOB_COINS.session(), cfg.germanNumbers)));
 				l.add(toggle("Aatrox: Slashed Pricing", "Halve the quest cost.",
 						() -> cfg.slashedPricing, v -> cfg.slashedPricing = v));
 				l.add(feature("K2", "Inventory Value", "Show the value of your Blaze loot."));

@@ -907,8 +907,6 @@ public final class HudRenderer {
 		HudPos p = pos(cfg, "session");
 		float s = p.scale;
 		boolean lvl = false; // Nutzerwunsch: LVL nicht im Session-Panel
-		long mobCoins = previewAll && BlazeUtils.MOB_COINS.session() == 0 ? 84_200 : BlazeUtils.MOB_COINS.session();
-		boolean coins = false; // Nutzerwunsch: Mob-Coins nicht im Session-Panel
 		var rng = BlazeUtils.RNG;
 		boolean rngRow = false; // Nutzerwunsch: RNG-Meter nicht im Session-Panel
 		double rngPerHour = cfg.feature("K16") && !rng.item().isEmpty()
@@ -916,7 +914,7 @@ public final class HudRenderer {
 		if (previewAll && cfg.feature("K16") && rngPerHour < 0) rngPerHour = 410_000;
 		boolean rngValue = false; // Nutzerwunsch: RNG-Wert/h nicht im Session-Panel
 		boolean profitRows = cfg.feature("D2") && (BlazeUtils.PRICES.known() > 0 || previewAll);
-		int lh = 10, w = 120, h = lh * (5 + (profitRows ? 1 : 0) + (cfg.sessionGoal > 0 || previewAll ? 2 : 0) + (lvl ? 1 : 0) + (coins ? 1 : 0) + (rngRow ? 1 : 0) + (rngValue ? 1 : 0)) + 6;
+		int lh = 10, w = 120, h = lh * (5 + (profitRows ? 1 : 0) + (cfg.sessionGoal > 0 || previewAll ? 2 : 0) + (lvl ? 1 : 0) + (rngRow ? 1 : 0) + (rngValue ? 1 : 0)) + 6;
 		int[] at = place(p, Math.round(w * s), Math.round(h * s));
 		BOUNDS.put("session", new int[]{at[0], at[1], at[0] + Math.round(w * s), at[1] + Math.round(h * s)});
 		background(g, cfg, at[0], at[1], Math.round(w * s), Math.round(h * s));
@@ -944,7 +942,6 @@ public final class HudRenderer {
 			row(g, font, "Profit", Fmt.shortNumber(profit, cfg.germanNumbers), w, y += lh);
 			row(g, font, "Profit/h", Double.isNaN(perHour) ? "–" : Fmt.shortNumber(perHour, cfg.germanNumbers), w, y += lh);
 		}
-		if (coins) row(g, font, "Mob-Coins", Fmt.shortNumber(mobCoins, cfg.germanNumbers), w, y += lh); // K10
 		// D4: RNG-Meter „RNG Duplex I   62 % ~38“
 		if (rngRow) {
 			boolean demo = previewAll && rng.item().isEmpty();

@@ -105,7 +105,6 @@ public final class FeatureRules {
 		green("D14", "only checks your own inventory");
 		green("K1", "adds price and chance to the tooltip – visual only");
 		green("K6", "only calculates your own profit stats differently");
-		green("K10", "only reads the purse from the sidebar");
 		green("K2", "only adds up your own inventory with public Bazaar prices");
 		green("K3", "tooltip hint on how best to sell – you sell yourself");
 		// Vorbereitung
