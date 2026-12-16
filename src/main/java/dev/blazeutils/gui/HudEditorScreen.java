@@ -42,7 +42,7 @@ public class HudEditorScreen extends Screen {
 	private int grabX, grabY;
 
 	public HudEditorScreen(Screen parent) {
-		super(Component.literal("HUD bearbeiten"));
+		super(Component.literal("Edit HUD"));
 		this.parent = parent;
 	}
 
@@ -73,7 +73,7 @@ public class HudEditorScreen extends Screen {
 			int col = hot ? Theme.ACCENT : on ? 0x66FFFFFF : 0x33FFFFFF;
 			outline(g, b, col);
 			if (!on) g.fill(b[0], b[1], b[2], b[3], 0x66000000); // ausgeschaltet → abgedunkelt
-			if (hot) Ui.text(g, font, (meta != null ? meta[1] : name) + (on ? "" : " (aus)"), b[0], b[1] - 11, 1, Theme.ACCENT, true);
+			if (hot) Ui.text(g, font, (meta != null ? meta[1] : name) + (on ? "" : " (off)"), b[0], b[1] - 11, 1, Theme.ACCENT, true);
 		}
 
 		// Liste: alle Elemente mit Schaltern, rechts daneben die Eigenschaften – vertikal mittig (frei von Splits/Session)
@@ -83,7 +83,7 @@ public class HudEditorScreen extends Screen {
 		int x1 = listLeft ? 12 : width - LIST_W - 10, x2 = x1 + LIST_W;
 		int y = 46;
 		Ui.pixelRect(g, x1 - 4, y - 4, x2 + 4, y + boxH, 0xE60A0A0B);
-		Ui.text(g, font, "ELEMENTE", x1, y, 1, Theme.TEXT_3, false);
+		Ui.text(g, font, "ELEMENTS", x1, y, 1, Theme.TEXT_3, false);
 		y += 14;
 		for (Map.Entry<String, String[]> e : BlazeConfig.HUD_ELEMENTS.entrySet()) {
 			String name = e.getKey();
@@ -103,31 +103,31 @@ public class HudEditorScreen extends Screen {
 		HudPos p = cfg.pos(selected);
 		String[] meta = BlazeConfig.HUD_ELEMENTS.get(selected);
 		Ui.pixelRect(g, x1 - 4, y - 4, x2 + 4, y + 14 + 6 * ROW + 6, 0xE60A0A0B);
-		Ui.text(g, font, ((meta != null ? meta[1] : selected) + " anpassen").toUpperCase(java.util.Locale.ROOT), x1, y, 1, Theme.TEXT_3, false);
+		Ui.text(g, font, ((meta != null ? meta[1] : selected) + " customize").toUpperCase(java.util.Locale.ROOT), x1, y, 1, Theme.TEXT_3, false);
 		y += 14;
-		y = property(g, font, x1, x2, y, "Größe", String.format(java.util.Locale.GERMANY, "%.2f×", p.scale),
+		y = property(g, font, x1, x2, y, "Size", String.format(java.util.Locale.GERMANY, "%.2f×", p.scale),
 				() -> update(p, q -> q.scale = q.scale >= 3f ? 0.5f : q.scale + 0.25f));
 		String colName = p.color == 0 ? "Theme" : dev.blazeutils.core.color.ColorMath.hex(p.color);
 		if (p.color != 0) g.fill(x2 - font.width(colName + "  ›") - 12, y, x2 - font.width(colName + "  ›") - 3, y + 8, p.color | 0xFF000000);
 		final String sel = selected;
-		y = property(g, font, x1, x2, y, "Farbe", colName, () -> dev.blazeutils.BlazeUtilsClient.open(new ColorPickerScreen(this,
-				"Farbe: " + (meta != null ? meta[1] : sel), p.color == 0 ? Theme.ACCENT : p.color, Theme.ACCENT,
+		y = property(g, font, x1, x2, y, "Color", colName, () -> dev.blazeutils.BlazeUtilsClient.open(new ColorPickerScreen(this,
+				"Color: " + (meta != null ? meta[1] : sel), p.color == 0 ? Theme.ACCENT : p.color, Theme.ACCENT,
 				c -> update(cfg.pos(sel), q -> q.color = c)).withDefault(() -> update(cfg.pos(sel), q -> q.color = 0))
 				.withContrastAgainst(0xFF000000 | Theme.PANEL_RGB)));
-		y = property(g, font, x1, x2, y, "Schatten", p.shadow ? "an" : "aus", () -> update(p, q -> q.shadow = !q.shadow));
-		String bg = p.bgAlpha < 0 ? "global" : p.bgAlpha == 0 ? "aus" : Math.round(p.bgAlpha / 2.55) + " %";
-		y = property(g, font, x1, x2, y, "Hintergrund", bg,
+		y = property(g, font, x1, x2, y, "Shadow", p.shadow ? "on" : "off", () -> update(p, q -> q.shadow = !q.shadow));
+		String bg = p.bgAlpha < 0 ? "global" : p.bgAlpha == 0 ? "off" : Math.round(p.bgAlpha / 2.55) + " %";
+		y = property(g, font, x1, x2, y, "Background", bg,
 				() -> update(p, q -> q.bgAlpha = q.bgAlpha < 0 ? 0 : q.bgAlpha >= 200 ? -1 : q.bgAlpha + 50));
-		y = property(g, font, x1, x2, y, "Anker", p.anchor.name().toLowerCase(java.util.Locale.ROOT).replace('_', ' '),
+		y = property(g, font, x1, x2, y, "Anchor", p.anchor.name().toLowerCase(java.util.Locale.ROOT).replace('_', ' '),
 				() -> update(p, q -> {
 					var values = BlazeConfig.Anchor.values();
 					q.anchor = values[(q.anchor.ordinal() + 1) % values.length];
 					q.dx = 0;
 					q.dy = 0;
 				}));
-		property(g, font, x1, x2, y, "Zurücksetzen", "›", () -> cfg.hud.put(selected, BlazeConfig.defaults().pos(selected).copy()));
+		property(g, font, x1, x2, y, "Reset", "›", () -> cfg.hud.put(selected, BlazeConfig.defaults().pos(selected).copy()));
 
-		Ui.textCentered(g, font, "Ziehen · Mausrad = Größe · Rechtsklick = Standard · Pfeile = 1 px · Tab = Liste · ESC",
+		Ui.textCentered(g, font, "Drag · scroll = size · right-click = default · arrows = 1 px · Tab = list · ESC",
 				width / 2f, height - 46, 1, Theme.TEXT_2);
 	}
 

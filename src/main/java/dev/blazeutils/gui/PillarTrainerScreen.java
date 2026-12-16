@@ -26,7 +26,7 @@ public class PillarTrainerScreen extends Screen {
 	private int flashColor;
 
 	public PillarTrainerScreen() {
-		super(Component.literal("Säulen-Trainer"));
+		super(Component.literal("Pillar Trainer"));
 		restart();
 	}
 
@@ -52,22 +52,22 @@ public class PillarTrainerScreen extends Screen {
 		long now = BlazeUtils.now();
 		trainer.tick(now);
 		int cx = width / 2;
-		Ui.textCentered(g, font, "Säulen-Trainer", cx, 12, 1.5f, Theme.TEXT);
-		Ui.textCentered(g, font, "Klicke 8× auf die Säule, bevor sie nach 7 s explodiert · Esc zurück", cx, 30, 1, Theme.TEXT_3);
+		Ui.textCentered(g, font, "Pillar Trainer", cx, 12, 1.5f, Theme.TEXT);
+		Ui.textCentered(g, font, "Click the pillar 8× before it explodes after 7 s · Esc back", cx, 30, 1, Theme.TEXT_3);
 
 		if (trainer.finished()) {
 			finish();
-			Ui.textCentered(g, font, "Fertig!", cx, height / 2f - 40, 3, Theme.GOLD);
+			Ui.textCentered(g, font, "Done!", cx, height / 2f - 40, 3, Theme.GOLD);
 			Ui.textCentered(g, font, "Ø " + (trainer.averageMs() < 0 ? "–" : String.format(java.util.Locale.GERMANY, "%.2f s", trainer.averageMs() / 1000.0))
-					+ " · explodiert " + trainer.failed() + " · Fehlklicks " + trainer.misses() + " · Punkte " + trainer.score()
-					+ (newBest ? "  · neuer Rekord!" : ""), cx, height / 2f, 1, Theme.TEXT);
+					+ " · exploded " + trainer.failed() + " · misclicks " + trainer.misses() + " · points " + trainer.score()
+					+ (newBest ? "  · new record!" : ""), cx, height / 2f, 1, Theme.TEXT);
 			long best = BlazeUtils.records().pillarTrainerBest;
-			if (best > 0) Ui.textCentered(g, font, "Rekord: " + best + " Punkte (kleiner ist besser)", cx, height / 2f + 14, 1, Theme.TEXT_3);
-			Ui.textCentered(g, font, "Enter = nochmal", cx, height / 2f + 34, 1, Theme.TEXT_2);
+			if (best > 0) Ui.textCentered(g, font, "Record: " + best + " points (lower is better)", cx, height / 2f + 14, 1, Theme.TEXT_3);
+			Ui.textCentered(g, font, "Enter = again", cx, height / 2f + 34, 1, Theme.TEXT_2);
 			return;
 		}
 		if (!trainer.active()) {
-			Ui.textCentered(g, font, "Runde " + (trainer.round() + 1) + " – gleich geht's los …", cx, height / 2f, 1.5f, Theme.TEXT_2);
+			Ui.textCentered(g, font, "Round " + (trainer.round() + 1) + " – starting soon …", cx, height / 2f, 1.5f, Theme.TEXT_2);
 		} else {
 			double[] t = trainer.target(now);
 			int h = areaH();
@@ -79,10 +79,10 @@ public class PillarTrainerScreen extends Screen {
 			long left = trainer.remainingMs(now);
 			int tc = left <= 2_000 ? Theme.BAD : left <= 4_000 ? Theme.WARN : Theme.TEXT;
 			Ui.textCentered(g, font, (left + 999) / 1000 + "s", tx, ty - r - 22, 1.5f, tc);
-			Ui.textCentered(g, font, trainer.hitsLeft() + " Treffer", tx, ty - r - 10, 1, Theme.TEXT_2);
+			Ui.textCentered(g, font, trainer.hitsLeft() + " hits", tx, ty - r - 10, 1, Theme.TEXT_2);
 		}
-		Ui.textCentered(g, font, "Runde " + Math.min(trainer.round() + 1, PillarTrainer.ROUNDS) + "/" + PillarTrainer.ROUNDS
-				+ " · explodiert " + trainer.failed() + " · Fehlklicks " + trainer.misses(), cx, height - 20, 1, Theme.TEXT_3);
+		Ui.textCentered(g, font, "Round " + Math.min(trainer.round() + 1, PillarTrainer.ROUNDS) + "/" + PillarTrainer.ROUNDS
+				+ " · exploded " + trainer.failed() + " · misclicks " + trainer.misses(), cx, height - 20, 1, Theme.TEXT_3);
 	}
 
 	private void finish() {
@@ -132,6 +132,6 @@ public class PillarTrainerScreen extends Screen {
 
 	public static String bestText() {
 		long b = BlazeUtils.records().pillarTrainerBest;
-		return b > 0 ? "Rekord " + b + " Punkte · " + BlazeUtils.records().pillarTrainerRuns + " Durchgänge" : "noch kein Durchgang";
+		return b > 0 ? "Record " + b + " points · " + BlazeUtils.records().pillarTrainerRuns + " rounds" : "no round yet";
 	}
 }

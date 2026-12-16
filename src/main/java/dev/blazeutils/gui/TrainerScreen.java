@@ -28,13 +28,13 @@ public class TrainerScreen extends Screen {
 	private boolean newBest;
 
 	public TrainerScreen() {
-		super(Component.literal("Attunement-Trainer"));
+		super(Component.literal("Attunement Trainer"));
 		restart();
 	}
 
 	private void restart() {
 		trainer = new AttunementTrainer(System.nanoTime(), BlazeUtils.now());
-		feedback = "Warte auf den ersten Wechsel …";
+		feedback = "Waiting for the first switch …";
 		feedbackColor = Theme.TEXT_2;
 		saved = false;
 		newBest = false;
@@ -52,17 +52,17 @@ public class TrainerScreen extends Screen {
 		long now = BlazeUtils.now();
 		trainer.tick(now);
 		int cx = width / 2;
-		Ui.textCentered(g, font, "Attunement-Trainer", cx, 12, 1.5f, Theme.TEXT);
-		Ui.textCentered(g, font, "1/2 Dolch wählen · R/Rechtsklick umschalten · Leertaste/Linksklick zuschlagen · Esc zurück", cx, 30, 1, Theme.TEXT_3);
+		Ui.textCentered(g, font, "Attunement Trainer", cx, 12, 1.5f, Theme.TEXT);
+		Ui.textCentered(g, font, "1/2 pick dagger · R/right-click toggle · Space/left-click hit · Esc back", cx, 30, 1, Theme.TEXT_3);
 
 		if (trainer.finished()) {
 			finish();
-			Ui.textCentered(g, font, "Fertig!", cx, height / 2f - 40, 3, Theme.GOLD);
-			Ui.textCentered(g, font, "Ø Reaktion " + trainer.averageMs() + " ms · Fehler " + trainer.errors() + " · Punkte " + trainer.score()
-					+ (newBest ? "  · neuer Rekord!" : ""), cx, height / 2f, 1, Theme.TEXT);
+			Ui.textCentered(g, font, "Done!", cx, height / 2f - 40, 3, Theme.GOLD);
+			Ui.textCentered(g, font, "Avg reaction " + trainer.averageMs() + " ms · errors " + trainer.errors() + " · points " + trainer.score()
+					+ (newBest ? "  · new record!" : ""), cx, height / 2f, 1, Theme.TEXT);
 			long best = BlazeUtils.records().trainerBest;
-			if (best > 0) Ui.textCentered(g, font, "Rekord: " + best + " Punkte (kleiner ist besser)", cx, height / 2f + 14, 1, Theme.TEXT_3);
-			Ui.textCentered(g, font, "Enter = nochmal", cx, height / 2f + 34, 1, Theme.TEXT_2);
+			if (best > 0) Ui.textCentered(g, font, "Record: " + best + " points (lower is better)", cx, height / 2f + 14, 1, Theme.TEXT_3);
+			Ui.textCentered(g, font, "Enter = again", cx, height / 2f + 34, 1, Theme.TEXT_2);
 			return;
 		}
 
@@ -85,8 +85,8 @@ public class TrainerScreen extends Screen {
 			Attunement d = trainer.dagger(slot);
 			Ui.textCentered(g, font, d.name(), x + 40, y + 20, 1, d.color);
 		}
-		Ui.textCentered(g, font, "Runde " + Math.min(trainer.round() + 1, AttunementTrainer.ROUNDS) + "/" + AttunementTrainer.ROUNDS
-				+ " · Fehler " + trainer.errors() + (trainer.averageMs() >= 0 ? " · Ø " + trainer.averageMs() + " ms" : ""), cx, height - 20, 1, Theme.TEXT_3);
+		Ui.textCentered(g, font, "Round " + Math.min(trainer.round() + 1, AttunementTrainer.ROUNDS) + "/" + AttunementTrainer.ROUNDS
+				+ " · errors " + trainer.errors() + (trainer.averageMs() >= 0 ? " · Ø " + trainer.averageMs() + " ms" : ""), cx, height - 20, 1, Theme.TEXT_3);
 	}
 
 	private void finish() {
@@ -106,15 +106,15 @@ public class TrainerScreen extends Screen {
 		var r = trainer.hit(BlazeUtils.now());
 		switch (r) {
 			case CORRECT -> {
-				feedback = "Richtig!";
+				feedback = "Correct!";
 				feedbackColor = Theme.GOOD;
 			}
 			case WRONG -> {
-				feedback = "Falsches Attunement – kein Schaden";
+				feedback = "Wrong attunement – no damage";
 				feedbackColor = Theme.BAD;
 			}
 			case TOO_EARLY -> {
-				feedback = "Noch kein Wechsel";
+				feedback = "No switch yet";
 				feedbackColor = Theme.WARN;
 			}
 			default -> {
@@ -165,6 +165,6 @@ public class TrainerScreen extends Screen {
 	/** Für die Statuszeile im Menü. */
 	public static String bestText() {
 		long b = BlazeUtils.records().trainerBest;
-		return b > 0 ? "Rekord " + b + " Punkte · " + BlazeUtils.records().trainerRuns + " Durchgänge" : "noch kein Durchgang";
+		return b > 0 ? "Record " + b + " points · " + BlazeUtils.records().trainerRuns + " rounds" : "no round yet";
 	}
 }

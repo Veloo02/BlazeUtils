@@ -308,25 +308,25 @@ public final class BlazeConfig {
 
 	static {
 		HUD_ELEMENTS.put("splits", new String[]{"C1", "Splits"});
-		HUD_ELEMENTS.put("boss", new String[]{"B3", "Boss-HP & Phase"});
-		HUD_ELEMENTS.put("spawn", new String[]{"H1", "Spawn-Fortschritt"});
+		HUD_ELEMENTS.put("boss", new String[]{"B3", "Boss HP & Phase"});
+		HUD_ELEMENTS.put("spawn", new String[]{"H1", "Spawn Progress"});
 		HUD_ELEMENTS.put("miniboss", new String[]{"H5", "Miniboss"});
-		HUD_ELEMENTS.put("bossline", new String[]{"B13", "Boss-Kompaktzeile"});
+		HUD_ELEMENTS.put("bossline", new String[]{"B13", "Compact Boss Line"});
 		HUD_ELEMENTS.put("attunement", new String[]{"B1", "Attunement"});
-		HUD_ELEMENTS.put("demons", new String[]{"B4", "Dämonen"});
+		HUD_ELEMENTS.put("demons", new String[]{"B4", "Demons"});
 		HUD_ELEMENTS.put("pillar", new String[]{"B6", "Fire Pillar"});
 		HUD_ELEMENTS.put("session", new String[]{"C3", "Session"});
 		HUD_ELEMENTS.put("carry", new String[]{"J3", "Carry"});
-		HUD_ELEMENTS.put("hint", new String[]{"I1b", "Hinweise"});
-		HUD_ELEMENTS.put("alert", new String[]{"I1", "Große Warnungen"});
-		HUD_ELEMENTS.put("status", new String[]{"F12", "Statuszeile"});
-		HUD_ELEMENTS.put("perf", new String[]{"R8", "Performance-Overlay"});
-		HUD_ELEMENTS.put("invworth", new String[]{"K2", "Inventarwert"});
-		HUD_ELEMENTS.put("target", new String[]{"B19", "Ziel-Anzeige"});
-		HUD_ELEMENTS.put("pace", new String[]{"B39", "PB-Tempo"});
-		HUD_ELEMENTS.put("watch", new String[]{"K18", "Preis-Watchlist"});
-		HUD_ELEMENTS.put("subtitle", new String[]{"O6", "Untertitel für Töne"});
-		HUD_ELEMENTS.put("signals", new String[]{"R1", "Signal-Monitor"});
+		HUD_ELEMENTS.put("hint", new String[]{"I1b", "Hints"});
+		HUD_ELEMENTS.put("alert", new String[]{"I1", "Big Warnings"});
+		HUD_ELEMENTS.put("status", new String[]{"F12", "Status Line"});
+		HUD_ELEMENTS.put("perf", new String[]{"R8", "Performance Overlay"});
+		HUD_ELEMENTS.put("invworth", new String[]{"K2", "Inventory Value"});
+		HUD_ELEMENTS.put("target", new String[]{"B19", "Target Info"});
+		HUD_ELEMENTS.put("pace", new String[]{"B39", "PB Pace"});
+		HUD_ELEMENTS.put("watch", new String[]{"K18", "Price Watchlist"});
+		HUD_ELEMENTS.put("subtitle", new String[]{"O6", "Sound Subtitles"});
+		HUD_ELEMENTS.put("signals", new String[]{"R1", "Signal Monitor"});
 	}
 
 	public HudPos pos(String panel) {

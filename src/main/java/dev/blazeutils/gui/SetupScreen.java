@@ -25,11 +25,11 @@ public class SetupScreen extends Screen {
 	private static final int W = 260, H = 170;
 	/** Auswählbare Panels: Feature-ID, Name. */
 	private static final String[][] CHOICES = {
-			{"B1", "Attunement"}, {"B3", "Boss-HP & Phase"},
-			{"B4", "Dämonen"}, {"B6", "Fire Pillar"},
-			{"H1", "Spawn-Fortschritt"}, {"C1", "Splits"},
-			{"C3", "Session"}, {"F12", "Statuszeile"},
-			{"B13", "Boss-Kompaktzeile"}, {"H5", "Miniboss"},
+			{"B1", "Attunement"}, {"B3", "Boss HP & Phase"},
+			{"B4", "Demons"}, {"B6", "Fire Pillar"},
+			{"H1", "Spawn Progress"}, {"C1", "Splits"},
+			{"C3", "Session"}, {"F12", "Status Line"},
+			{"B13", "Compact Boss Line"}, {"H5", "Miniboss"},
 			{"J3", "Carry"}};
 
 	private record Hit(int x1, int y1, int x2, int y2, Runnable action) {
@@ -39,7 +39,7 @@ public class SetupScreen extends Screen {
 	private int page;
 
 	public SetupScreen() {
-		super(Component.literal("BlazeUtils einrichten"));
+		super(Component.literal("Set up BlazeUtils"));
 	}
 
 	@Override
@@ -69,23 +69,23 @@ public class SetupScreen extends Screen {
 
 		switch (page) {
 			case 0 -> {
-				Ui.text(g, font, "Willkommen!", x1 + 10, y, 1, Theme.TEXT, false);
+				Ui.text(g, font, "Welcome!", x1 + 10, y, 1, Theme.TEXT, false);
 				y += 16;
 				for (String line : new String[]{
-						"BlazeUtils hilft beim Blaze Slayer: Attunement,",
-						"Phasen, Splits, Drops, Profit und Statistik.",
+						"BlazeUtils helps with the Blaze Slayer: attunement,",
+						"phases, splits, drops, profit and stats.",
 						"",
-						"Wichtig: Der Mod zeigt nur an, was das Spiel",
-						"ohnehin zeigt. Er klickt nie, wechselt keine Items",
-						"und sendet nichts an den Server.",
-						"SkyBlock-Hilfsmods laufen auf eigenes Risiko."}) {
+						"Important: the mod only shows what the game",
+						"already shows. It never clicks, never swaps items",
+						"and sends nothing to the server.",
+						"SkyBlock helper mods are at your own risk."}) {
 					Ui.text(g, font, line, x1 + 10, y, 1, Theme.TEXT_2, false);
 					y += 11;
 				}
 			}
 			case 1 -> {
-				Ui.text(g, font, "Welche Anzeigen willst du sehen?", x1 + 10, y, 1, Theme.TEXT, false);
-				Ui.text(g, font, "Vorschau oben · später: Menü › Einstellungen › HUD", x1 + 10, y + 11, 1, Theme.TEXT_3, false);
+				Ui.text(g, font, "Which displays do you want?", x1 + 10, y, 1, Theme.TEXT, false);
+				Ui.text(g, font, "Preview at the top · later: menu › Settings › HUD", x1 + 10, y + 11, 1, Theme.TEXT_3, false);
 				y += 26;
 				int colW = (x2 - x1 - 20) / 2;
 				for (int i = 0; i < CHOICES.length; i++) {
@@ -99,30 +99,30 @@ public class SetupScreen extends Screen {
 					hits.add(new Hit(cx, cy, cx + colW, cy + 15, () -> cfg.features.put(id, !cfg.feature(id))));
 				}
 				int by = y2 - 24;
-				button(g, font, mx, my, x1 + 82, by, x1 + 152, by + 16, "Empfohlen", false, () -> {
+				button(g, font, mx, my, x1 + 82, by, x1 + 152, by + 16, "Recommended", false, () -> {
 					BlazeConfig.panelsOff(cfg);
 					for (String id : Profiles.RECOMMENDED) cfg.features.put(id, true);
 				});
-				button(g, font, mx, my, x1 + 156, by, x1 + 206, by + 16, "Keine", false, () -> BlazeConfig.panelsOff(cfg));
+				button(g, font, mx, my, x1 + 156, by, x1 + 206, by + 16, "None", false, () -> BlazeConfig.panelsOff(cfg));
 			}
 			default -> {
-				Ui.text(g, font, "Chat und Zahlen", x1 + 10, y, 1, Theme.TEXT, false);
+				Ui.text(g, font, "Chat & Numbers", x1 + 10, y, 1, Theme.TEXT, false);
 				y += 16;
-				y = toggleRow(g, font, mx, my, x1, x2, y, "Chat-Filter", "Slayer-Meldungen weg, nur seltene Drops",
+				y = toggleRow(g, font, mx, my, x1, x2, y, "Chat Filter", "No slayer messages, only rare drops",
 						cfg.chat.enabled, () -> cfg.chat.enabled = !cfg.chat.enabled);
-				y = toggleRow(g, font, mx, my, x1, x2, y, "Deutsches Zahlenformat", "„1,2 Mio.“ statt „1.2M“",
+				y = toggleRow(g, font, mx, my, x1, x2, y, "German Number Format", "\"1,2 Mio.\" instead of \"1.2M\"",
 						cfg.germanNumbers, () -> cfg.germanNumbers = !cfg.germanNumbers);
-				Ui.text(g, font, "Sprache: Deutsch. Alles lässt sich später ändern:", x1 + 10, y + 4, 1, Theme.TEXT_3, false);
-				Ui.text(g, font, "Taste I, /blazeutils oder Knopf im Esc-Menü.", x1 + 10, y + 15, 1, Theme.TEXT_3, false);
+				Ui.text(g, font, "Everything can be changed later:", x1 + 10, y + 4, 1, Theme.TEXT_3, false);
+				Ui.text(g, font, "Key I, /blazeutils or the button in the Esc menu.", x1 + 10, y + 15, 1, Theme.TEXT_3, false);
 			}
 		}
 
 		// Knöpfe unten
 		int by = y2 - 24;
-		if (page > 0) button(g, font, mx, my, x1 + 8, by, x1 + 78, by + 16, "Zurück", false, () -> page--);
-		else button(g, font, mx, my, x1 + 8, by, x1 + 88, by + 16, "Überspringen", false, this::finish);
-		if (page < 2) button(g, font, mx, my, x2 - 78, by, x2 - 8, by + 16, "Weiter", true, () -> page++);
-		else button(g, font, mx, my, x2 - 78, by, x2 - 8, by + 16, "Fertig", true, this::finish);
+		if (page > 0) button(g, font, mx, my, x1 + 8, by, x1 + 78, by + 16, "Back", false, () -> page--);
+		else button(g, font, mx, my, x1 + 8, by, x1 + 88, by + 16, "Skip", false, this::finish);
+		if (page < 2) button(g, font, mx, my, x2 - 78, by, x2 - 8, by + 16, "Next", true, () -> page++);
+		else button(g, font, mx, my, x2 - 78, by, x2 - 8, by + 16, "Done", true, this::finish);
 	}
 
 	private int toggleRow(GuiGraphicsExtractor g, Font font, int mx, int my, int x1, int x2, int y, String label, String desc,

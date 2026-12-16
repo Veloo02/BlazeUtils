@@ -65,7 +65,7 @@ public class ColorPickerScreen extends Screen {
 	}
 
 	public ColorPickerScreen(Screen parent, String title, int current, int fallback, IntConsumer apply) {
-		super(Component.literal("Farbe wählen"));
+		super(Component.literal("Pick color"));
 		this.parent = parent;
 		this.title = title;
 		this.original = current | 0xFF000000;
@@ -130,9 +130,9 @@ public class ColorPickerScreen extends Screen {
 
 		// Vorschau alt/neu
 		int px = hx + HUE_W + 8, pw = bx + w - 8 - px;
-		Ui.text(g, font, "neu", px, fy, 1, Theme.TEXT_3, false);
+		Ui.text(g, font, "new", px, fy, 1, Theme.TEXT_3, false);
 		g.fill(px, fy + 10, px + pw, fy + 30, color());
-		Ui.text(g, font, "vorher", px, fy + 34, 1, Theme.TEXT_3, false);
+		Ui.text(g, font, "before", px, fy + 34, 1, Theme.TEXT_3, false);
 		g.fill(px, fy + 44, px + pw, fy + 56, original);
 		hits.add(new Hit(px, fy + 44, px + pw, fy + 56, () -> {
 			set(original, true);
@@ -148,7 +148,7 @@ public class ColorPickerScreen extends Screen {
 		// O8: Lesbarkeit auf dem Panel (WCAG: ab 4,5 : 1 gut lesbar)
 		if (contrastBg != null) {
 			double cr = ColorMath.contrast(color(), contrastBg);
-			String ct = String.format(java.util.Locale.GERMANY, "Kontrast %.1f:1", cr) + (cr < 4.5 ? " – schwer lesbar" : "");
+			String ct = String.format(java.util.Locale.GERMANY, "Contrast %.1f:1", cr) + (cr < 4.5 ? " – hard to read" : "");
 			Ui.text(g, font, fit(font, ct, pw), px, fy + 89, 1, cr >= 4.5 ? Theme.GOOD : Theme.WARN, false);
 		}
 
@@ -171,7 +171,7 @@ public class ColorPickerScreen extends Screen {
 				apply.accept(color());
 			}));
 		}
-		if (RECENT.isEmpty()) Ui.text(g, font, "zuletzt benutzt erscheinen hier", bx + 8, sy + 13, 1, Theme.TEXT_OFF, false);
+		if (RECENT.isEmpty()) Ui.text(g, font, "recently used appear here", bx + 8, sy + 13, 1, Theme.TEXT_OFF, false);
 
 		// Knöpfe
 		int y2 = by + hgt - 22;
@@ -184,11 +184,11 @@ public class ColorPickerScreen extends Screen {
 			set(fallback, true);
 			apply.accept(color());
 		});
-		button(g, font, mx, my, bx + w - 136, y2, bx + w - 74, y2 + 15, "Abbrechen", false, () -> {
+		button(g, font, mx, my, bx + w - 136, y2, bx + w - 74, y2 + 15, "Cancel", false, () -> {
 			apply.accept(original);
 			close();
 		});
-		button(g, font, mx, my, bx + w - 70, y2, bx + w - 8, y2 + 15, "Fertig", true, () -> {
+		button(g, font, mx, my, bx + w - 70, y2, bx + w - 8, y2 + 15, "Done", true, () -> {
 			RECENT.remove(Integer.valueOf(color()));
 			RECENT.add(0, color());
 			if (RECENT.size() > SWATCHES.length) RECENT.remove(RECENT.size() - 1);

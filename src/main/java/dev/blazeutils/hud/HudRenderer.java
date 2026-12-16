@@ -868,25 +868,12 @@ public final class HudRenderer {
 			int done = Attunement.HITS_PER_ATTUNEMENT - hits;
 			Ui.dots(g, cx, at[1] + Math.round(9 * s) + 2, Attunement.HITS_PER_ATTUNEMENT, done, a.color);
 			Attunement next = a.next();
-			String dagger = DaggerLine.forAttunement(next).map(l -> l == DaggerLine.TWILIGHT ? "Twilight" : "Firedust").orElse("");
 			int col = hits <= 2 ? next.color : Theme.TEXT_3;
-			Ui.textCentered(g, font, "dann " + next.name() + (hits <= 2 ? "  (" + dagger + ")" : ""), cx, at[1] + Math.round(9 * s) + 5, 1, col);
+			Ui.textCentered(g, font, "Next: " + next.name(), cx, at[1] + Math.round(9 * s) + 5, 1, col);
 		} else if (a == Attunement.IMMUNE) {
 			Ui.textCentered(g, font, "kein Schaden möglich", cx, at[1] + Math.round(9 * s) + 4, 1, Theme.TEXT_3);
 		}
-		// B2: passt der Dolch in der Hand?
-		DaggerLine.Check check = cfg.feature("B2") ? HeldItem.daggerCheck(a) : DaggerLine.Check.NO_DAGGER;
-		String hint = switch (check) {
-			case CORRECT -> "Dolch passt";
-			case SWITCH_ATTUNEMENT -> "Rechtsklick: auf " + a.name() + " stellen";
-			case OTHER_DAGGER -> "anderer Dolch: " + DaggerLine.forAttunement(a).map(l -> l == DaggerLine.TWILIGHT ? "Twilight-Linie" : "Firedust-Linie").orElse("")
-					+ slotHint(cfg, a);
-			default -> "";
-		};
-		if (!hint.isEmpty()) {
-			int col = check == DaggerLine.Check.CORRECT ? Theme.GOOD : Theme.BAD;
-			Ui.textCentered(g, font, hint, cx, at[1] + Math.round(9 * s) + 15, 1, col);
-		}
+		// B2-Hinweiszeile entfernt (Nutzerwunsch): Panel zeigt nur Attunement + nächstes; der passende Dolch steht über den Hotbar-Rahmen (B40)
 	}
 
 	/**
