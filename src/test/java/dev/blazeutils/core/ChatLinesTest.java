@@ -37,6 +37,8 @@ class ChatLinesTest {
 				"You earned 1,204 Event EXP from playing SkyBlock!",
 				"CAUGHT! You cocooned a Smoldering Blaze!",
 				"You equipped Loadout 6!",
+				"Your previous SOS Flare was removed!",
+				"RARE DROP! Netherrack-Looking Sunshade (+175 Magic Find)",
 				"RARE DROP! Enchanted Book (Fire Aspect 3) (+175 Magic Find)",
 				"RNG METER! Reselected the High Class Archfiend Dice for Blaze Slayer! CLICK HERE to select a new drop!",
 				"RARE DROP! Millennia-Old Blaze Ashes (+175 Magic Find)",

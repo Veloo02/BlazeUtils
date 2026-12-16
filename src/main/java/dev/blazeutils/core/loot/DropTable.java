@@ -59,12 +59,12 @@ public final class DropTable {
 			new BlazeDrop("Blaze Ashes", 0, 0, true),
 			// „RARE DROP! Inferno Fragment (3.5% Chance)“ (Nutzer 16.12.) – zählt zum Profit, Chatzeile standardmäßig sichtbar
 			new BlazeDrop("Inferno Fragment", 3.5, 1, false),
-			// „RARE DROP! Millennia-Old Blaze Ashes (+175 Magic Find)“ (Nutzer 16.12.) – Spawnphase, Chatzeile standardmäßig sichtbar
+			// „RARE DROP! Millennia-Old Blaze Ashes (+175 Magic Find)“ (Nutzer 16.12.) – Spawnphase, Chatzeile aus (0.3.19)
 			new BlazeDrop("Millennia-Old Blaze Ashes", 0, 0, true),
-			// „VERY RARE DROP! (2x  Fine Opal Gemstone)“ (Nutzer 16.12.) – Chatzeile standardmäßig aus, zählt zum Profit
-			new BlazeDrop("Fine Opal Gemstone", 0, 0, false),
-			// „RARE DROP! Enchanted Book (Fire Aspect 3) (+175 Magic Find)“ (Nutzer 16.12.) – Chance unbekannt, Chatzeile sichtbar
-			new BlazeDrop("Enchanted Book (Fire Aspect III)", 0, 0, false));
+			// „RARE DROP! Enchanted Book (Fire Aspect 3) (+175 Magic Find)“ (Nutzer 16.12.) – Chance unbekannt, Chatzeile aus (0.3.22)
+			new BlazeDrop("Enchanted Book (Fire Aspect III)", 0, 0, false),
+			// „RARE DROP! Netherrack-Looking Sunshade (+175 Magic Find)“ (Nutzer 16.12.) – Spawnphase, Chatzeile aus, zählt zum Profit
+			new BlazeDrop("Netherrack-Looking Sunshade", 0, 0, true));
 
 	private DropTable() {
 	}

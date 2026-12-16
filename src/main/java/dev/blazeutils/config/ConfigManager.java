@@ -120,6 +120,11 @@ public final class ConfigManager {
 		if (cfg.schemaVersion < 8 && cfg.chat != null && cfg.chat.showDrop != null) {
 			cfg.chat.showDrop.put("Enchanted Book (Fire Aspect III)", false); // 8: Nutzerwunsch 0.3.22
 		}
+		if (cfg.schemaVersion < 9 && cfg.chat != null) {
+			// 9: Nutzerwunsch 0.3.23 – Flare-Zeile und Sunshade-Drop ausblenden
+			if (cfg.chat.hide != null) cfg.chat.hide.put(ChatFilterSettings.Keys.FLARE, true);
+			if (cfg.chat.showDrop != null) cfg.chat.showDrop.put("Netherrack-Looking Sunshade", false);
+		}
 		// 0.3.5: Inventarwert (K2) und Profit-Tracker (K22) entfernt – Session-Panel zeigt Profit, auch im Inventar
 		if (cfg.hud != null) {
 			cfg.hud.remove("invworth");

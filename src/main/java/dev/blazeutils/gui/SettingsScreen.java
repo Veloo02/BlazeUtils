@@ -292,8 +292,10 @@ public class SettingsScreen extends Screen {
 
 	/** Farbfeld rechts neben einer Zeile (Farb-Einstellungen). */
 	/** Neuigkeiten mit Fundort (Einstellungen › Regeln & Hilfe). Bei neuen Punkten {@link #CHANGES_ID} erhöhen. */
-	public static final int CHANGES_ID = 27;
+	public static final int CHANGES_ID = 28;
 	public static final List<String> CHANGES = List.of(
+			"Sack messages are hidden only from your chat – other mods (SkyHanni …) still read them",
+			"Hidden: \"Your previous SOS Flare was removed!\" and the Netherrack-Looking Sunshade drop line",
 			"Hidden: Fire Aspect 3 book drop line (still counted in profit)",
 			"Hidden: \"RNG METER! Reselected the …\" message",
 			"Kill summary line can be turned off (Chat › Messages › Debug), tracking keeps running",
@@ -929,6 +931,7 @@ public class SettingsScreen extends Screen {
 				l.add(group(chat, Keys.MOB_COCOON, "Mob Cocoons", "\"CAUGHT! You cocooned a Smoldering Blaze!\" – boss cocoon stays"));
 				l.add(group(chat, Keys.LOADOUT, "Loadout Messages", "\"You equipped Loadout 6!\" – everywhere"));
 				l.add(group(chat, Keys.RNG_RESELECT, "RNG Meter Reselected", "\"RNG METER! Reselected the … for Blaze Slayer!\""));
+				l.add(group(chat, Keys.FLARE, "Flare Removed", "\"Your previous SOS Flare was removed!\""));
 				l.add(group(chat, Keys.AUTO_SLAYER_COST, "Auto-Slayer Cost", "\"Took … coins from your bank …\""));
 				l.add(group(chat, Keys.MINIBOSS_SPAWN, "Miniboss spawned", "\"MINIBOSS! The … spawned!\""));
 				l.add(header("Options"));

@@ -108,6 +108,11 @@ public class BlazeUtilsClient implements ClientModInitializer {
 	}
 
 	private static void onTick(Minecraft mc) {
+		try {
+			dev.blazeutils.mc.ChatHook.tick();
+		} catch (Exception e) {
+			BlazeUtils.LOG.warn("ChatHook.tick", e);
+		}
 		if (pendingScreen != null) {
 			Screen s = pendingScreen;
 			pendingScreen = null;

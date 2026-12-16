@@ -54,6 +54,7 @@ public final class ChatFilterSettings {
 		s.hide.put(Keys.MOB_COCOON, true);
 		s.hide.put(Keys.LOADOUT, true);
 		s.hide.put(Keys.RNG_RESELECT, true);
+		s.hide.put(Keys.FLARE, true);
 		return s;
 	}
 
@@ -101,6 +102,7 @@ public final class ChatFilterSettings {
 		public static final String MOB_COCOON = "mobCocoon";
 		public static final String LOADOUT = "loadout";
 		public static final String RNG_RESELECT = "rngReselect";
+		public static final String FLARE = "flare";
 
 		private Keys() {
 		}

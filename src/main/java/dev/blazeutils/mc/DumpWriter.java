@@ -71,7 +71,7 @@ public final class DumpWriter {
 				var items = r.drops().stream().map(d -> new dev.blazeutils.core.loot.ProfitCalc.Item(d.item(), d.amount())).toList();
 				double mf = BlazeUtils.runMagicFind(r);
 				var res = dev.blazeutils.core.loot.ProfitCalc.run(r.tier(), items, prices::price, cfg.sellTaxPercent,
-						BlazeUtils.questCost(r), mf, cfg.includeDerelict);
+						BlazeUtils.questCost(r), mf, cfg.includeDerelict && r.outcome() == dev.blazeutils.core.state.Run.Outcome.KILLED);
 				b.append(String.format(java.util.Locale.ROOT, "   = drops %,.0f + derelict %,.0f - cost %,.0f = %,.0f (unpriced %d, mf %.0f)%n",
 						res.dropValue(), res.derelictValue(), res.cost(), res.profit(), res.unpriced(), mf));
 			}

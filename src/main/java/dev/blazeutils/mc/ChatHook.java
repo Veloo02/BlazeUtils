@@ -85,6 +85,19 @@ public final class ChatHook {
 		if (!restyle(c, event, text, now)) ChatDisplay.show(c);
 	}
 
+	/** Offene „weiche“ Ausblendungen (Sack-Zeilen): Zähler = Versuche in Ticks. */
+	private static final java.util.ArrayDeque<long[]> SOFT_REMOVE = new java.util.ArrayDeque<>();
+
+	/** Jeden Client-Tick: weich ausgeblendete Zeilen aus der Anzeige entfernen (max. 10 Ticks Versuch). */
+	public static void tick() {
+		int n = SOFT_REMOVE.size();
+		for (int i = 0; i < n; i++) {
+			long[] p = SOFT_REMOVE.poll();
+			if (ChatDisplay.removeLatestMatching(s -> s.startsWith("[Sacks] "))) continue;
+			if (++p[0] < 10) SOFT_REMOVE.add(p);
+		}
+	}
+
 	private static boolean onGameMessage(Component message, boolean overlay) {
 		if (overlay) return true; // Actionbar (S44) liest ActionBarReader, nie filtern
 		try {
@@ -114,6 +127,12 @@ public final class ChatHook {
 					BlazeUtils.TRACKER.blazeContext(now), now);
 			if (d.hide()) {
 				STACKER.interrupt();
+				if (event.type() == ChatParser.Type.SACKS) {
+					// Nutzerwunsch 0.3.23: Sack-Zeile nur für den Spieler ausblenden – andere Mods (SkyHanni-Sack-Tracker …)
+					// sollen sie weiter lesen. Deshalb durchlassen und nach dem Einfügen aus der Chat-Anzeige entfernen.
+					SOFT_REMOVE.add(new long[] {0});
+					return true;
+				}
 				return false;
 			}
 			return !restyle(message, event, raw, now);
