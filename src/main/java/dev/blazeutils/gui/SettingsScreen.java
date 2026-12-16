@@ -292,8 +292,10 @@ public class SettingsScreen extends Screen {
 
 	/** Farbfeld rechts neben einer Zeile (Farb-Einstellungen). */
 	/** Neuigkeiten mit Fundort (Einstellungen › Regeln & Hilfe). Bei neuen Punkten {@link #CHANGES_ID} erhöhen. */
-	public static final int CHANGES_ID = 28;
+	public static final int CHANGES_ID = 29;
 	public static final List<String> CHANGES = List.of(
+			"Failed quests count in profit: minus quest cost, plus drops before the death",
+			"Fixed prices: Wisp potion 10k, runes 1 coin, Inferno Demonlord Shard 50k",
 			"Sack messages are hidden only from your chat – other mods (SkyHanni …) still read them",
 			"Hidden: \"Your previous SOS Flare was removed!\" and the Netherrack-Looking Sunshade drop line",
 			"Hidden: Fire Aspect 3 book drop line (still counted in profit)",

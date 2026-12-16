@@ -48,4 +48,26 @@ class SessionProfitTest {
 		s.restore(copy);
 		assertEquals(1, s.size());
 	}
+
+	@org.junit.jupiter.api.Test
+	void failedQuestCostsQuestAndKeepsDropsButNoDerelict() {
+		SessionProfit s = new SessionProfit();
+		java.util.function.Function<String, java.util.OptionalDouble> price = n -> switch (n) {
+			case "Inferno Fragment" -> java.util.OptionalDouble.of(1_000_000);
+			case "Derelict Ashe" -> java.util.OptionalDouble.of(2_000);
+			default -> java.util.OptionalDouble.empty();
+		};
+		s.add(new SessionProfit.Kill(Tier.IV, List.of(), 150_000, 180, false, true));
+		org.junit.jupiter.api.Assertions.assertEquals(-150_000, s.total(price, 0, true), 0.01);
+		s.add(new SessionProfit.Kill(Tier.IV, List.of(new ProfitCalc.Item("Inferno Fragment", 1)), 150_000, 180, false, true));
+		org.junit.jupiter.api.Assertions.assertEquals(-150_000 + 850_000, s.total(price, 0, true), 0.01);
+	}
+
+	@org.junit.jupiter.api.Test
+	void fixedPrices() {
+		org.junit.jupiter.api.Assertions.assertEquals(10_000, FixedPrices.of("Wisp's Ice-Flavored Water I Splash Potion").getAsDouble());
+		org.junit.jupiter.api.Assertions.assertEquals(50_000, FixedPrices.of("Inferno Demonlord Shard").getAsDouble());
+		org.junit.jupiter.api.Assertions.assertEquals(1, FixedPrices.of("◆ Lavatears Rune I").getAsDouble());
+		org.junit.jupiter.api.Assertions.assertTrue(FixedPrices.of("Kelvin Inverter").isEmpty());
+	}
 }

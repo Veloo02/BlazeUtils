@@ -12,8 +12,15 @@ import java.util.function.Function;
  * (Bazaar Sell Offer bzw. Lowest BIN). Merkt sich dafür die Drops jedes Kills.
  */
 public final class SessionProfit {
-	/** Ein Kill: Drops, Tier, Questkosten (-1 = Standard), Ø Magic Find (-1 = unbekannt), seltener Drop dabei. */
-	public record Kill(Tier tier, List<ProfitCalc.Item> drops, long questCost, double magicFind, boolean rare) {
+	/**
+	 * Ein Kill: Drops, Tier, Questkosten (-1 = Standard), Ø Magic Find (-1 = unbekannt), seltener Drop dabei.
+	 * {@code failed} = Quest gescheitert (Tod/Zeit): Questkosten + Drops vor dem Tod zählen, keine Derelict-Schätzung
+	 * (Nutzerwunsch 0.3.24 – Boss nicht besiegt, also keine Boss-Drops).
+	 */
+	public record Kill(Tier tier, List<ProfitCalc.Item> drops, long questCost, double magicFind, boolean rare, boolean failed) {
+		public Kill(Tier tier, List<ProfitCalc.Item> drops, long questCost, double magicFind, boolean rare) {
+			this(tier, drops, questCost, magicFind, rare, false);
+		}
 	}
 
 	private final List<Kill> kills = new ArrayList<>();
@@ -46,7 +53,7 @@ public final class SessionProfit {
 
 	/** Profit eines Kills mit den übergebenen Preisen. */
 	public static double profit(Kill k, Function<String, OptionalDouble> price, double taxPercent, boolean derelict) {
-		return ProfitCalc.run(k.tier(), k.drops(), price, taxPercent, k.questCost(), k.magicFind(), derelict).profit();
+		return ProfitCalc.run(k.tier(), k.drops(), price, taxPercent, k.questCost(), k.magicFind(), derelict && !k.failed()).profit();
 	}
 
 	/** Kumulierter Profit nach jedem Kill (letzter Wert = Session-Profit). */

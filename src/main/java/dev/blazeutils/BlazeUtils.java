@@ -418,7 +418,7 @@ public final class BlazeUtils {
 		Run cur = TRACKER.current();
 		if (cur != null && !cur.simulated) p += liveDropValue(cur);
 		for (Pending pd : PENDING) {
-			if (!pd.run().simulated && pd.run().outcome() == Run.Outcome.KILLED) p += liveDropValue(pd.run());
+			if (!pd.run().simulated && (pd.run().outcome() == Run.Outcome.KILLED || pd.run().outcome() == Run.Outcome.FAILED)) p += liveDropValue(pd.run());
 		}
 		return p;
 	}
@@ -451,22 +451,25 @@ public final class BlazeUtils {
 		double mf = runMagicFind(run);
 		boolean rare = run.drops().stream().anyMatch(d -> dev.blazeutils.core.loot.DropTable.find(d.item())
 				.map(x -> x.chancePercentT4() > 0 && x.chancePercentT4() <= 1.0).orElse(false));
-		return new dev.blazeutils.core.loot.SessionProfit.Kill(run.tier(), items, questCost(run), mf, rare);
+		boolean failed = run.outcome() == Run.Outcome.FAILED;
+		return new dev.blazeutils.core.loot.SessionProfit.Kill(run.tier(), items, questCost(run), mf, rare && !failed, failed);
 	}
 
 	/** Run auswerten und speichern (verzögert nach dem Kill, damit Drops/Level-Zeile mit drin sind). */
 	private static void finishRun(Run run) {
 		double profit = Double.NaN;
 		// Kill immer merken; ohne Preise wird er neu bewertet, sobald Preise da sind (repriceSession)
-		if (config.feature("D2") && run.outcome() == Run.Outcome.KILLED && !SESSION.stopped()) {
+		// 0.3.24: gescheiterte Quests zählen auch – Questkosten + Drops vor dem Tod, ohne Derelict (kein Boss-Kill)
+		boolean failedRun = run.outcome() == Run.Outcome.FAILED;
+		if (config.feature("D2") && (run.outcome() == Run.Outcome.KILLED || failedRun) && !SESSION.stopped()) {
 			var items = run.drops().stream().map(d -> new dev.blazeutils.core.loot.ProfitCalc.Item(d.item(), d.amount())).toList();
 			double mf = runMagicFind(run);
 			var r = dev.blazeutils.core.loot.ProfitCalc.run(run.tier(), items, PRICES::price, config.sellTaxPercent,
-					questCost(run), mf, config.includeDerelict);
+					questCost(run), mf, config.includeDerelict && !failedRun);
 			profit = r.profit();
-			boolean rareKill = run.drops().stream().anyMatch(d -> dev.blazeutils.core.loot.DropTable.find(d.item())
+			boolean rareKill = !failedRun && run.drops().stream().anyMatch(d -> dev.blazeutils.core.loot.DropTable.find(d.item())
 					.map(x -> x.chancePercentT4() > 0 && x.chancePercentT4() <= 1.0).orElse(false));
-			SESSION_PROFIT.add(new dev.blazeutils.core.loot.SessionProfit.Kill(run.tier(), items, questCost(run), mf, rareKill));
+			SESSION_PROFIT.add(new dev.blazeutils.core.loot.SessionProfit.Kill(run.tier(), items, questCost(run), mf, rareKill, failedRun));
 			lastProfitRun = run;
 			lastProfitIndex = SESSION_PROFIT.size() - 1;
 			sessionProfit += profit;

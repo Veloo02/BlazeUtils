@@ -154,6 +154,8 @@ public final class PriceService {
 
 	/** Preis pro Stück für einen Anzeigenamen (z. B. „Kelvin Inverter“). */
 	public OptionalDouble price(String displayName) {
+		OptionalDouble fixed = dev.blazeutils.core.loot.FixedPrices.of(Text.clean(displayName));
+		if (fixed.isPresent()) return fixed;
 		Double p = byName.get(normalize(displayName));
 		if (p == null) p = byName.get(normalize(dev.blazeutils.core.loot.ItemIds.canonical(displayName)));
 		// Bücher/Runen: ID aus dem Namen ableiten („Enchanted Book (Fire Aspect III)“ → ENCHANTMENT_FIRE_ASPECT_3)
