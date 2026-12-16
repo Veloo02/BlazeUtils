@@ -292,8 +292,9 @@ public class SettingsScreen extends Screen {
 
 	/** Farbfeld rechts neben einer Zeile (Farb-Einstellungen). */
 	/** Neuigkeiten mit Fundort (Einstellungen › Regeln & Hilfe). Bei neuen Punkten {@link #CHANGES_ID} erhöhen. */
-	public static final int CHANGES_ID = 25;
+	public static final int CHANGES_ID = 26;
 	public static final List<String> CHANGES = List.of(
+			"Hidden: \"RNG METER! Reselected the …\" message",
 			"Kill summary line can be turned off (Chat › Messages › Debug), tracking keeps running",
 			"Hidden: \"You equipped Loadout N!\" and the Millennia-Old Blaze Ashes drop line",
 			"Kill line without wrong hits; Fine Opal Gemstone hidden + priced; holiday reminders hidden right after joining",
@@ -926,6 +927,7 @@ public class SettingsScreen extends Screen {
 				l.add(group(chat, Keys.EVENT_EXP, "Event EXP", "\"You earned 489 Event EXP from playing SkyBlock!\""));
 				l.add(group(chat, Keys.MOB_COCOON, "Mob Cocoons", "\"CAUGHT! You cocooned a Smoldering Blaze!\" – boss cocoon stays"));
 				l.add(group(chat, Keys.LOADOUT, "Loadout Messages", "\"You equipped Loadout 6!\" – everywhere"));
+				l.add(group(chat, Keys.RNG_RESELECT, "RNG Meter Reselected", "\"RNG METER! Reselected the … for Blaze Slayer!\""));
 				l.add(group(chat, Keys.AUTO_SLAYER_COST, "Auto-Slayer Cost", "\"Took … coins from your bank …\""));
 				l.add(group(chat, Keys.MINIBOSS_SPAWN, "Miniboss spawned", "\"MINIBOSS! The … spawned!\""));
 				l.add(header("Options"));

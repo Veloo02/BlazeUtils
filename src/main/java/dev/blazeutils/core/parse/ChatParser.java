@@ -19,6 +19,7 @@ public final class ChatParser {
 	private static final Pattern LEVEL = Pattern.compile("^(\\w+) Slayer LVL (\\d+) - (?:Next LVL in ([0-9,]+) XP!|LVL MAXED OUT!)$");
 	private static final Pattern LEVEL_UP = Pattern.compile("^LVL UP! ➜ (\\w+) Slayer LVL (\\d+)");
 	private static final Pattern RNG = Pattern.compile("^RNG Meter - ([0-9,]+) Stored XP");
+	private static final Pattern RNG_RESELECT = Pattern.compile("^RNG METER! Reselected the (.+?) for (.+?)!");
 	private static final Pattern RNG_SET = Pattern.compile("^You set your Inferno Demonlord RNG Meter to drop (.+?)!$");
 	private static final Pattern AUTO_COST = Pattern.compile("^Took (.+) coins from your bank for auto-slayer\\.\\.\\.$");
 	private static final Pattern MINIBOSS_NEW = Pattern.compile("^MINIBOSS! (?:The|A|An) (.+) spawned!");
@@ -39,7 +40,7 @@ public final class ChatParser {
 	public enum Type {
 		QUEST_STARTED, QUEST_GOAL, QUEST_COMPLETE, BOSS_SLAIN, BOSS_SPAWNED, QUEST_FAILED, QUEST_CANCELLED, COCOONED,
 		MINIBOSS_SPAWNED, MINIBOSS_CREDIT, WRONG_ATTUNEMENT, HELLION_REDUCED, SLAYER_LEVEL, LEVEL_UP, RNG_METER, RNG_SET,
-		MADDOX_TALK, MADDOX_RING, AUTO_SLAYER_COST, DROP, GUMMY_EATEN, KILL_COMBO, COMBO_EXPIRED, SACKS, DEATH, SLAYER_HEAL, AUTOPET, HOLIDAY_REMINDER, RADIO, IMMUNE_MAGIC, EVENT_EXP, MOB_COCOONED, LOADOUT, SEPARATOR, OTHER
+		MADDOX_TALK, MADDOX_RING, AUTO_SLAYER_COST, DROP, GUMMY_EATEN, KILL_COMBO, COMBO_EXPIRED, SACKS, DEATH, SLAYER_HEAL, AUTOPET, HOLIDAY_REMINDER, RADIO, IMMUNE_MAGIC, EVENT_EXP, MOB_COCOONED, LOADOUT, RNG_RESELECT, SEPARATOR, OTHER
 	}
 
 	/**
@@ -110,6 +111,10 @@ public final class ChatParser {
 		}
 		if ((m = LEVEL_UP.matcher(t)).find()) {
 			return ChatEvent.of(Type.LEVEL_UP, t, m.group(1), Long.parseLong(m.group(2)));
+		}
+		// „RNG METER! Reselected the High Class Archfiend Dice for Blaze Slayer! CLICK HERE to select a new drop!“
+		if ((m = RNG_RESELECT.matcher(t)).find()) {
+			return ChatEvent.of(Type.RNG_RESELECT, t, m.group(1).strip(), -1);
 		}
 		if ((m = RNG_SET.matcher(t)).find()) {
 			return ChatEvent.of(Type.RNG_SET, t, m.group(1).strip(), -1);

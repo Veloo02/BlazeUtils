@@ -114,6 +114,9 @@ public final class ConfigManager {
 			if (cfg.chat.hide != null) cfg.chat.hide.put(ChatFilterSettings.Keys.LOADOUT, true);
 			if (cfg.chat.showDrop != null) cfg.chat.showDrop.put("Millennia-Old Blaze Ashes", false);
 		}
+		if (cfg.schemaVersion < 7 && cfg.chat != null && cfg.chat.hide != null) {
+			cfg.chat.hide.put(ChatFilterSettings.Keys.RNG_RESELECT, true); // 7: Nutzerwunsch 0.3.21
+		}
 		// 0.3.5: Inventarwert (K2) und Profit-Tracker (K22) entfernt – Session-Panel zeigt Profit, auch im Inventar
 		if (cfg.hud != null) {
 			cfg.hud.remove("invworth");

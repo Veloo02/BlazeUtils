@@ -53,6 +53,7 @@ public final class ChatFilterSettings {
 		s.hide.put(Keys.EVENT_EXP, true);
 		s.hide.put(Keys.MOB_COCOON, true);
 		s.hide.put(Keys.LOADOUT, true);
+		s.hide.put(Keys.RNG_RESELECT, true);
 		return s;
 	}
 
@@ -99,6 +100,7 @@ public final class ChatFilterSettings {
 		public static final String EVENT_EXP = "eventExp";
 		public static final String MOB_COCOON = "mobCocoon";
 		public static final String LOADOUT = "loadout";
+		public static final String RNG_RESELECT = "rngReselect";
 
 		private Keys() {
 		}

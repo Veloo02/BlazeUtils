@@ -572,7 +572,7 @@ public final class BlazeUtils {
 			RNG.onStored(e.number());
 			records.rngStored = RNG.stored();
 		}
-		if (e.type() == ChatParser.Type.RNG_SET) {
+		if (e.type() == ChatParser.Type.RNG_SET || (e.type() == ChatParser.Type.RNG_RESELECT && e.text().contains(" for Blaze Slayer"))) {
 			RNG.onSelected(e.name());
 			records.rngItem = RNG.item();
 		}
