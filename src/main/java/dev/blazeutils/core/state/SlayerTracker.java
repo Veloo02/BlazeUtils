@@ -104,8 +104,11 @@ public final class SlayerTracker {
 			}
 			case QUEST_GOAL -> {
 				if (current != null) {
-					if (e.name().toLowerCase().contains("blaze")) current.blazeConfirmed = true;
-					else discard();
+					if (e.name().toLowerCase().contains("blaze")) {
+						current.blazeConfirmed = true;
+						// „» Slay 28,000 Combat XP worth of Blazes.“ → Tier aus der XP-Menge (Sidebar fehlt bei Events oft)
+						if (current.tier == null) tierFromGoal(e.text()).ifPresent(this::setTier);
+					} else discard();
 				}
 			}
 			case BOSS_SPAWNED -> {
@@ -118,6 +121,12 @@ public final class SlayerTracker {
 						current.tier = tier;
 						if (current.maxHp < tier.bossHp) current.maxHp = tier.bossHp;
 					});
+				}
+				// Tier aus „The Inferno Demonlord IV spawned!“, falls Sidebar/Quest-Zeile es nicht geliefert haben
+				if (current != null && e.text().contains("Inferno Demonlord")) current.blazeConfirmed = true;
+				if (current != null && current.tier == null && e.text().contains("Inferno Demonlord")) {
+					String t = e.text().replaceFirst("^.*Inferno Demonlord\\s+", "").replaceFirst("\\s*spawned!.*$", "");
+					Tier.parse(t).ifPresent(this::setTier);
 				}
 				if (current != null && current.spawnAt < 0) spawn(now);
 			}
@@ -307,6 +316,28 @@ public final class SlayerTracker {
 	}
 
 	// ------------------------------------------------------------------ intern
+
+	private void setTier(Tier tier) {
+		if (current == null || current.tier != null) return;
+		current.tier = tier;
+		if (current.maxHp < tier.bossHp) current.maxHp = tier.bossHp;
+	}
+
+	private static final java.util.regex.Pattern GOAL_XP = java.util.regex.Pattern.compile("Slay\\s+([0-9][0-9,.]*)\\s+Combat XP");
+
+	/** Tier aus der Quest-Zeile „Slay 28,000 Combat XP worth of Blazes.“ (eindeutige XP-Mengen je Tier). */
+	static java.util.Optional<Tier> tierFromGoal(String text) {
+		java.util.regex.Matcher m = GOAL_XP.matcher(text == null ? "" : dev.blazeutils.core.text.Text.clean(text));
+		if (!m.find()) return java.util.Optional.empty();
+		int xp;
+		try {
+			xp = Integer.parseInt(m.group(1).replace(",", "").replace(".", ""));
+		} catch (NumberFormatException ex) {
+			return java.util.Optional.empty();
+		}
+		for (Tier t : Tier.values()) if (t.spawnCombatXp == xp) return java.util.Optional.of(t);
+		return java.util.Optional.empty();
+	}
 
 	private void start(long now, boolean partial) {
 		current = new Run(now, partial);

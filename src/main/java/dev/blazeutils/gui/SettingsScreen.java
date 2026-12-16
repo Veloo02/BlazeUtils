@@ -292,8 +292,9 @@ public class SettingsScreen extends Screen {
 
 	/** Farbfeld rechts neben einer Zeile (Farb-Einstellungen). */
 	/** Neuigkeiten mit Fundort (Einstellungen › Regeln & Hilfe). Bei neuen Punkten {@link #CHANGES_ID} erhöhen. */
-	public static final int CHANGES_ID = 17;
+	public static final int CHANGES_ID = 18;
 	public static final List<String> CHANGES = List.of(
+			"Profit fixes: tier detected from chat (kill summary + quest cost), backup sources for lowest BIN prices",
 			"Millennia-Old Blaze Ashes added to the drop list and profit",
 			"Inferno Fragments count towards profit (chat line can be hidden in the drop filter)",
 			"Hide profit: session panel shows Hidden but keeps tracking (button in inventory)",

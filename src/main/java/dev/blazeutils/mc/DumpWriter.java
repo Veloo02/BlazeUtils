@@ -56,6 +56,8 @@ public final class DumpWriter {
 				.append("  last update: ").append(prices.lastUpdateMillis() <= 0 ? "never" : (System.currentTimeMillis() - prices.lastUpdateMillis()) / 1000 + " s ago")
 				.append("  last try: ").append(prices.lastAttemptMillis() <= 0 ? "never" : (System.currentTimeMillis() - prices.lastAttemptMillis()) / 1000 + " s ago")
 				.append("  error: '").append(prices.lastError()).append("'\n");
+		b.append("BIN source: ").append(prices.binSourceUsed().isEmpty() ? "none" : prices.binSourceUsed())
+				.append("  BIN age: ").append(prices.lastBinsMillis() <= 0 ? "never" : (System.currentTimeMillis() - prices.lastBinsMillis()) / 1000 + " s").append('\n');
 		b.append("Session: kills=").append(BlazeUtils.SESSION.kills()).append(" fails=").append(BlazeUtils.SESSION.fails())
 				.append(" stopped=").append(BlazeUtils.SESSION.stopped()).append(" profit=").append(Math.round(BlazeUtils.sessionProfit))
 				.append(" profitKills=").append(BlazeUtils.SESSION_PROFIT.size()).append('\n');
@@ -79,7 +81,7 @@ public final class DumpWriter {
 						.append(pr.isPresent() ? Math.round(pr.getAsDouble()) : "NO PRICE").append('\n');
 			}
 		}
-		for (String probe : new String[]{"Derelict Ashe", "Kelvin Inverter", "Scorched Power Crystal", "Blaze Ashes"}) {
+		for (String probe : new String[]{"Derelict Ashe", "Kelvin Inverter", "Scorched Power Crystal", "Blaze Ashes", "Archfiend Dice", "High Class Archfiend Dice", "Mana Disintegrator"}) {
 			var pr = prices.price(probe);
 			b.append("price '").append(probe).append("' = ").append(pr.isPresent() ? Math.round(pr.getAsDouble()) : "NO PRICE").append('\n');
 		}

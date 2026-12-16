@@ -12,6 +12,7 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.Duration;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.OptionalDouble;
 import java.util.concurrent.CompletableFuture;
@@ -24,7 +25,7 @@ import java.util.concurrent.TimeUnit;
  * <ul>
  *   <li>Bazaar: {@code https://api.hypixel.net/v2/skyblock/bazaar} (öffentlich, ohne Key) → Sell-Offer-Preis (niedrigstes Verkaufsangebot)</li>
  *   <li>Item-Namen → IDs: {@code https://api.hypixel.net/v2/resources/skyblock/items}</li>
- *   <li>Lowest BIN: {@code https://moulberry.codes/lowestbin.json} (für Auktionshaus-Items)</li>
+ *   <li>Lowest BIN: moulberry.codes, sonst hysky.de oder lb.tricked.pro ({@link #LOWEST_BIN_SOURCES})</li>
  * </ul>
  * Vorbild: BlazeOverlay {@code PriceService} (MIT). Normale Webabrufe – keine Minecraft-Server-Kommunikation.
  * P9: Verbindungs-Timeout 5 s, letzter Stand liegt in {@code config/blazeutils/prices.json} (Offline-Start),
@@ -33,7 +34,53 @@ import java.util.concurrent.TimeUnit;
 public final class PriceService {
 	private static final String BAZAAR = "https://api.hypixel.net/v2/skyblock/bazaar";
 	private static final String ITEMS = "https://api.hypixel.net/v2/resources/skyblock/items";
-	private static final String LOWEST_BIN = "https://moulberry.codes/lowestbin.json";
+	/**
+	 * Lowest-BIN-Quellen in dieser Reihenfolge; die zuletzt funktionierende wird zuerst gefragt.
+	 * Nutzer-Dump 16.12.: moulberry.codes bei ihm nicht erreichbar → Auktionshaus-Items ohne/mit alten Preisen.
+	 * Alle liefern {@code {"ITEM_ID": Preis, …}}.
+	 */
+	static final List<String> LOWEST_BIN_SOURCES = List.of(
+			"https://moulberry.codes/lowestbin.json",
+			"https://hysky.de/api/auctions/lowestbins",
+			"https://lb.tricked.pro/lowestbins");
+	private volatile int binSource = 0;
+	private volatile String binSourceUsed = "";
+	/** Letzte erfolgreiche Lowest-BIN-Liste – bleibt bei einem Fehler erhalten, statt die AH-Preise zu verlieren. */
+	private volatile Map<String, Double> lastBins = Map.of();
+	private volatile long lastBinsAt = -1;
+
+	public String binSourceUsed() {
+		return binSourceUsed;
+	}
+
+	public long lastBinsMillis() {
+		return lastBinsAt;
+	}
+
+	/** Lowest BIN laden: Quellen der Reihe nach, bis eine eine brauchbare Liste liefert. */
+	private Map<String, Double> fetchBins(StringBuilder errors) {
+		for (int k = 0; k < LOWEST_BIN_SOURCES.size(); k++) {
+			int idx = (binSource + k) % LOWEST_BIN_SOURCES.size();
+			String url = LOWEST_BIN_SOURCES.get(idx);
+			try {
+				JsonObject o = JsonParser.parseString(get(url).get(15, TimeUnit.SECONDS)).getAsJsonObject();
+				Map<String, Double> m = new HashMap<>();
+				for (Map.Entry<String, JsonElement> e : o.entrySet()) {
+					if (e.getValue().isJsonPrimitive() && e.getValue().getAsJsonPrimitive().isNumber()) m.put(e.getKey(), e.getValue().getAsDouble());
+				}
+				if (m.size() < 100) throw new IllegalStateException("only " + m.size() + " entries");
+				binSource = idx;
+				binSourceUsed = URI.create(url).getHost();
+				return m;
+			} catch (Exception e) {
+				Throwable c = e.getCause() != null ? e.getCause() : e;
+				if (!errors.isEmpty()) errors.append("; ");
+				errors.append(URI.create(url).getHost()).append(": ").append(c.getClass().getSimpleName())
+						.append(c.getMessage() == null ? "" : " " + c.getMessage());
+			}
+		}
+		return null;
+	}
 
 	/**
 	 * Anzeigenamen, die sich nicht über die Items-API auflösen lassen (Bücher, Runen). ❓ IDs per Test prüfen
@@ -153,19 +200,20 @@ public final class PriceService {
 		lastAttempt = System.currentTimeMillis();
 		try {
 			boolean needItems = idNames.isEmpty() || System.currentTimeMillis() - itemsLoadedAt > ITEMS_EVERY_MS;
-			CompletableFuture<String> bz = get(BAZAAR), bin = get(LOWEST_BIN), items = needItems ? get(ITEMS) : null;
+			CompletableFuture<String> bz = get(BAZAAR), items = needItems ? get(ITEMS) : null;
 			Map<String, Double> idPrice = new HashMap<>();
 			Map<String, double[]> idQuote = new HashMap<>(); // [sofort, Angebot, Woche, BIN, NPC]
-			boolean binFailed = false;
-			try {
-				JsonObject bins = JsonParser.parseString(bin.get(15, TimeUnit.SECONDS)).getAsJsonObject();
-				for (Map.Entry<String, JsonElement> e : bins.entrySet()) {
-					double v = e.getValue().getAsDouble();
-					idPrice.put(e.getKey(), v); // Auktionshaus: Lowest BIN
-					idQuote.put(e.getKey(), new double[]{Double.NaN, Double.NaN, Double.NaN, v, Double.NaN});
-				}
-			} catch (Exception e) {
-				binFailed = true;
+			StringBuilder binErrors = new StringBuilder();
+			Map<String, Double> fresh = fetchBins(binErrors);
+			boolean binFailed = fresh == null;
+			if (fresh != null) {
+				lastBins = fresh;
+				lastBinsAt = System.currentTimeMillis();
+			}
+			for (Map.Entry<String, Double> e : lastBins.entrySet()) {
+				double v = e.getValue();
+				idPrice.put(e.getKey(), v); // Auktionshaus: Lowest BIN (bei Fehler der letzte bekannte Stand)
+				idQuote.put(e.getKey(), new double[]{Double.NaN, Double.NaN, Double.NaN, v, Double.NaN});
 			}
 			JsonObject products = JsonParser.parseString(bz.get(15, TimeUnit.SECONDS)).getAsJsonObject().getAsJsonObject("products");
 			for (Map.Entry<String, JsonElement> e : products.entrySet()) {
@@ -228,7 +276,7 @@ public final class PriceService {
 				c.quotes = nameQuotes;
 				dev.blazeutils.config.ConfigManager.save(cacheFile(), c);
 			}
-			lastError = binFailed ? "Lowest BIN unreachable" : "";
+			lastError = binFailed ? "Lowest BIN unreachable (" + binErrors + ")" + (lastBins.isEmpty() ? "" : " – using older BIN prices") : "";
 			// K4/K5 + D2-Neuberechnung im Haupt-Thread (RecordStore wird dort gespeichert)
 			net.minecraft.client.Minecraft.getInstance().execute(BlazeUtils::onPricesUpdated);
 		} catch (Exception e) {
@@ -248,7 +296,10 @@ public final class PriceService {
 	private CompletableFuture<String> get(String url) {
 		HttpRequest req = HttpRequest.newBuilder(URI.create(url)).timeout(Duration.ofSeconds(10))
 				.header("User-Agent", "BlazeUtils (Minecraft mod)").GET().build();
-		return http.sendAsync(req, HttpResponse.BodyHandlers.ofString()).thenApply(HttpResponse::body);
+		return http.sendAsync(req, HttpResponse.BodyHandlers.ofString()).thenApply(r -> {
+			if (r.statusCode() != 200) throw new IllegalStateException("HTTP " + r.statusCode());
+			return r.body();
+		});
 	}
 
 	static String normalize(String name) {

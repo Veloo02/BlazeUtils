@@ -346,4 +346,22 @@ class TrackerTest {
 		}
 		assertEquals(3, r.finished.stream().filter(x -> x.outcome() == Run.Outcome.KILLED).count(), r.finished.toString());
 	}
+
+	@Test
+	void tierFromChatWithoutSidebar() {
+		// Nutzer-Dump 0.3.10: Sidebar ohne Slayer-Abschnitt (Event) → Tier fehlte → keine Zusammenfassung, kein Questpreis
+		SlayerTracker t = new SlayerTracker();
+		Recorder r = new Recorder();
+		t.addListener(r);
+		chat(t, "  SLAYER QUEST STARTED!", 0);
+		chat(t, "   \u00a75\u00a7l\u00bb \u00a77Slay \u00a7c28,000 Combat XP \u00a77worth of Blazes\u00a77.", 1);
+		assertEquals(dev.blazeutils.core.model.Tier.IV, t.current().tier());
+		chat(t, "  SLAYER QUEST COMPLETE!", 60_000);
+		chat(t, "  SLAYER QUEST STARTED!", 60_001); // ohne Ziel-Zeile → Tier aus der Boss-Zeile
+		chat(t, "SLAYER BOSS! The Inferno Demonlord IV spawned!", 90_000);
+		assertEquals(dev.blazeutils.core.model.Tier.IV, t.current().tier());
+		chat(t, "  SLAYER QUEST COMPLETE!", 120_000);
+		assertEquals(2, r.finished.size());
+		assertTrue(r.finished.stream().allMatch(x -> x.tier() == dev.blazeutils.core.model.Tier.IV));
+	}
 }
