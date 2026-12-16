@@ -90,7 +90,19 @@ public final class ChatHook {
 		try {
 			String raw = message.getString();
 			DumpWriter.rememberChat(raw);
-			if (!SidebarReader.onSkyBlock(Minecraft.getInstance())) return true;
+			if (!SidebarReader.onSkyBlock(Minecraft.getInstance())) {
+				// Beim Serverwechsel kommen „You haven't claimed your Holidays Rewards yet!“ & Co., bevor die Sidebar
+				// SkyBlock zeigt (Nutzer 0.3.17) – diese exakten Hypixel-Zeilen trotzdem nach Filter ausblenden.
+				ChatEvent early = ChatParser.parse(raw);
+				switch (early.type()) {
+					case HOLIDAY_REMINDER, RADIO, EVENT_EXP, AUTOPET -> {
+						return !BlazeUtils.CHAT_FILTER.decide(early, BlazeUtils.config().chat, false, BlazeUtils.now()).hide();
+					}
+					default -> {
+						return true;
+					}
+				}
+			}
 			long now = BlazeUtils.now();
 			ChatEvent event = ChatParser.parse(raw);
 			if (event.type() != ChatParser.Type.OTHER && event.type() != ChatParser.Type.SEPARATOR) {

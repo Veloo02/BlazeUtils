@@ -292,8 +292,9 @@ public class SettingsScreen extends Screen {
 
 	/** Farbfeld rechts neben einer Zeile (Farb-Einstellungen). */
 	/** Neuigkeiten mit Fundort (Einstellungen › Regeln & Hilfe). Bei neuen Punkten {@link #CHANGES_ID} erhöhen. */
-	public static final int CHANGES_ID = 22;
+	public static final int CHANGES_ID = 23;
 	public static final List<String> CHANGES = List.of(
+			"Kill line without wrong hits; Fine Opal Gemstone hidden + priced; holiday reminders hidden right after joining",
 			"Hidden by default: boss/miniboss spawn lines, holiday reminders, radio, immune-to-magic, Event EXP, mob cocoons (Chat › Hide other)",
 			"Drops count towards profit right away; drops worth 100k+ show their price in chat",
 			"Cocooned bosses are counted again (auto-slayer without quest line)",

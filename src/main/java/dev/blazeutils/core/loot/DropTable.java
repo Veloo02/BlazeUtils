@@ -61,6 +61,8 @@ public final class DropTable {
 			new BlazeDrop("Inferno Fragment", 3.5, 1, false),
 			// „RARE DROP! Millennia-Old Blaze Ashes (+175 Magic Find)“ (Nutzer 16.12.) – Spawnphase, Chatzeile standardmäßig sichtbar
 			new BlazeDrop("Millennia-Old Blaze Ashes", 0, 0, true),
+			// „VERY RARE DROP! (2x  Fine Opal Gemstone)“ (Nutzer 16.12.) – Chatzeile standardmäßig aus, zählt zum Profit
+			new BlazeDrop("Fine Opal Gemstone", 0, 0, false),
 			// „RARE DROP! Enchanted Book (Fire Aspect 3) (+175 Magic Find)“ (Nutzer 16.12.) – Chance unbekannt, Chatzeile sichtbar
 			new BlazeDrop("Enchanted Book (Fire Aspect III)", 0, 0, false));
 

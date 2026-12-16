@@ -39,6 +39,12 @@ class ChatLinesTest {
 				"CAUGHT! You cocooned an Mutated Blaze!"}) {
 			assertTrue(f.decide(ChatParser.parse(line), s, true, 0).hide(), line);
 		}
+		// Gemstone mit Symbol-Zeichen aus dem Ressourcenpaket
+		var gem = ChatParser.parse("VERY RARE DROP! (2x \uE027 Fine Opal Gemstone) (+179 Magic Find)");
+		assertEquals("Fine Opal Gemstone", gem.name());
+		assertEquals(2, gem.number());
+		assertTrue(f.decide(gem, s, true, 0).hide());
+		assertEquals("FINE_OPAL_GEM", dev.blazeutils.core.loot.ItemIds.guessId("Fine Opal Gemstone").orElse(""));
 		// Boss-Cocoon bleibt sichtbar
 		assertEquals(ChatParser.Type.COCOONED, ChatParser.parse("YOU COCOONED YOUR SLAYER BOSS").type());
 		assertFalse(f.decide(ChatParser.parse("YOU COCOONED YOUR SLAYER BOSS"), s, true, 0).hide());

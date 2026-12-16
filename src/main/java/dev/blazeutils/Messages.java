@@ -57,12 +57,7 @@ public final class Messages {
 				if (pb) c.append(Component.literal("  new PB!").withColor(0xFACC15));
 				if (!Double.isNaN(profit)) c.append(Component.literal("  · " + (profit >= 0 ? "+" : "") + Fmt.shortNumber(profit, BlazeUtils.config().germanNumbers))
 						.withColor(profit >= 0 ? 0x4ADE80 : 0xF87171));
-				// C5: Dolch-Disziplin mit Vergleich zum eigenen Schnitt
-				if (run.wrongHits() > 0 || !Double.isNaN(avgWrong)) {
-					String avg = Double.isNaN(avgWrong) ? "" : String.format(java.util.Locale.ROOT, " (Ø %.1f)", avgWrong);
-					int color = Double.isNaN(avgWrong) || run.wrongHits() <= avgWrong ? 0xA8A29E : 0xF87171;
-					c.append(Component.literal("  · wrong hits: " + run.wrongHits() + avg).withColor(color));
-				}
+				// 0.3.18: „wrong hits“ aus der Kill-Zeile entfernt (Nutzerwunsch, nervt)
 				if (!run.drops().isEmpty()) {
 					StringBuilder d = new StringBuilder("  · ");
 					for (Run.Drop drop : run.drops()) d.append(drop.amount() > 1 ? drop.amount() + "x " : "").append(drop.item()).append(", ");

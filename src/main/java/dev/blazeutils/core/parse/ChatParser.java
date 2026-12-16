@@ -188,7 +188,8 @@ public final class ChatParser {
 	 */
 	public static String cleanItem(String name) {
 		if (name == null) return "";
-		String s = name.strip();
+		// Symbol-Zeichen aus Ressourcenpaketen (Private Use Area, z. B. U+E027 vor „Fine Opal Gemstone“) entfernen
+		String s = name.replaceAll("[\\uE000-\\uF8FF]", "").strip();
 		// „RARE DROP! Inferno Fragment (3.5% Chance)“ – Chance-Endung statt Magic Find
 		s = s.replaceAll("\\(\\s*[0-9][0-9,.]*\\s*%\\s*Chance\\)\\s*$", "").strip();
 		s = s.replaceAll("\\)?\\s*\\(\\+\\s*[0-9][0-9,.]*%?\\s*[^\\sA-Za-z0-9()]{0,2}\\s*Magic Find\\)?\\s*$", "").strip();
@@ -210,7 +211,7 @@ public final class ChatParser {
 		Matcher am = AMOUNT_PREFIX.matcher(item);
 		if (am.matches()) {
 			amount = Long.parseLong(am.group(1));
-			item = am.group(2).strip();
+			item = cleanItem(am.group(2));
 		}
 		return new ChatEvent(Type.DROP, text, item, amount, rarity, mf, Optional.empty());
 	}

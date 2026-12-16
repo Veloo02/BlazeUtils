@@ -13,6 +13,7 @@ import java.util.regex.Pattern;
  */
 public final class ItemIds {
 	private static final Pattern BOOK = Pattern.compile("^Enchanted Book \\((.+?)\\s+([0-9]+|[IVXLC]+)\\)$");
+	private static final Pattern GEM = Pattern.compile("^(Rough|Flawed|Fine|Flawless|Perfect) ([A-Za-z]+) Gemstone$");
 	private static final Pattern RUNE = Pattern.compile("^(?:◆\\s*)?(.+? Rune)\\s+([0-9]+|[IVX]+)$");
 	private static final String[] ROMAN = {"", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"};
 	/** Ultimate-Verzauberungen: ID-Name weicht teils vom Anzeigenamen ab. */
@@ -64,6 +65,8 @@ public final class ItemIds {
 			String id = ULTIMATE.getOrDefault(ench, ench.replace("'", "").replace("-", "_").replace(' ', '_').toUpperCase(Locale.ROOT));
 			return Optional.of("ENCHANTMENT_" + id + "_" + lvl);
 		}
+		Matcher g = GEM.matcher(n);
+		if (g.matches()) return Optional.of(g.group(1).toUpperCase(Locale.ROOT) + "_" + g.group(2).toUpperCase(Locale.ROOT) + "_GEM");
 		Matcher r = RUNE.matcher(n);
 		if (r.matches()) {
 			int lvl = level(r.group(2));
