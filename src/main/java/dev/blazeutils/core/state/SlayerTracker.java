@@ -101,13 +101,19 @@ public final class SlayerTracker {
 			case QUEST_STARTED -> {
 				if (current != null) finish(Run.Outcome.ABORTED, "new quest started", now);
 				start(now, false);
+				// Auto-Slayer: neue Quest direkt nach einem Blaze-Kill ist wieder Blaze, gleiches Tier.
+				// Nutzer-Dump 16.12.: nach „YOU COCOONED YOUR SLAYER BOSS“ fehlten Ziel- und Spawn-Zeile → Run unbestätigt, nichts gezählt.
+				if (lastFinished != null && lastFinished.blazeConfirmed && now - lastFinished.endAt <= 5_000) {
+					current.blazeConfirmed = true;
+					if (lastFinished.tier != null) setTier(lastFinished.tier, false);
+				}
 			}
 			case QUEST_GOAL -> {
 				if (current != null) {
 					if (e.name().toLowerCase().contains("blaze")) {
 						current.blazeConfirmed = true;
 						// „» Slay 28,000 Combat XP worth of Blazes.“ → Tier aus der XP-Menge (Sidebar fehlt bei Events oft)
-						if (current.tier == null) tierFromGoal(e.text()).ifPresent(this::setTier);
+						tierFromGoal(e.text()).ifPresent(t -> setTier(t, true));
 					} else discard();
 				}
 			}
@@ -124,9 +130,9 @@ public final class SlayerTracker {
 				}
 				// Tier aus „The Inferno Demonlord IV spawned!“, falls Sidebar/Quest-Zeile es nicht geliefert haben
 				if (current != null && e.text().contains("Inferno Demonlord")) current.blazeConfirmed = true;
-				if (current != null && current.tier == null && e.text().contains("Inferno Demonlord")) {
+				if (current != null && e.text().contains("Inferno Demonlord")) {
 					String t = e.text().replaceFirst("^.*Inferno Demonlord\\s+", "").replaceFirst("\\s*spawned!.*$", "");
-					Tier.parse(t).ifPresent(this::setTier);
+					Tier.parse(t).ifPresent(tier -> setTier(tier, true));
 				}
 				if (current != null && current.spawnAt < 0) spawn(now);
 			}
@@ -149,6 +155,11 @@ public final class SlayerTracker {
 				if (current != null) finish(Run.Outcome.CANCELLED, "quest cancelled", now);
 			}
 			case WRONG_ATTUNEMENT -> {
+				// Attunement-/Hellion-Zeilen gibt es nur beim Inferno Demonlord → Boss ist da, Quest ist Blaze
+				if (current != null) {
+					current.blazeConfirmed = true;
+					if (current.spawnAt < 0) spawn(now);
+				}
 				if (current != null && state == State.BOSS) {
 					current.wrongHits++;
 					int seg = current.currentSegment();
@@ -156,6 +167,10 @@ public final class SlayerTracker {
 				}
 			}
 			case HELLION_REDUCED -> {
+				if (current != null) {
+					current.blazeConfirmed = true;
+					if (current.spawnAt < 0) spawn(now);
+				}
 				if (current != null && state == State.BOSS) current.reducedHits++;
 			}
 			case MINIBOSS_SPAWNED -> {
@@ -317,8 +332,9 @@ public final class SlayerTracker {
 
 	// ------------------------------------------------------------------ intern
 
-	private void setTier(Tier tier) {
-		if (current == null || current.tier != null) return;
+	/** @param sure aus Quest-/Boss-Zeile (überschreibt ein geerbtes Tier), sonst nur setzen, wenn noch keins da ist */
+	private void setTier(Tier tier, boolean sure) {
+		if (current == null || (!sure && current.tier != null)) return;
 		current.tier = tier;
 		if (current.maxHp < tier.bossHp) current.maxHp = tier.bossHp;
 	}

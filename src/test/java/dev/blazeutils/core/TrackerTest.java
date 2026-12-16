@@ -364,4 +364,31 @@ class TrackerTest {
 		assertEquals(2, r.finished.size());
 		assertTrue(r.finished.stream().allMatch(x -> x.tier() == dev.blazeutils.core.model.Tier.IV));
 	}
+
+	@Test
+	void cocoonedBossAutoSlayerWithoutGoalLine() {
+		// Nutzer-Dump 20:52: nach „YOU COCOONED YOUR SLAYER BOSS“ kommt „SLAYER QUEST STARTED!“ ohne Ziel- und ohne Spawn-Zeile,
+		// der nächste Boss ist sofort da → Run war unbestätigt, Kill wurde nicht gezählt
+		SlayerTracker t = new SlayerTracker();
+		Recorder r = new Recorder();
+		t.addListener(r);
+		chat(t, "  SLAYER QUEST STARTED!", 0);
+		chat(t, "   \u00bb Slay 28,000 Combat XP worth of Blazes.", 1);
+		chat(t, "SLAYER BOSS! The Inferno Demonlord IV spawned!", 20_000);
+		chat(t, "  YOU COCOONED YOUR SLAYER BOSS", 50_000);
+		chat(t, "  SLAYER QUEST COMPLETE!", 57_000);
+		chat(t, "  SLAYER QUEST STARTED!", 57_010);
+		chat(t, "Your hit was reduced by Hellion Shield!", 57_300);
+		chat(t, "Strike using the ASHEN attunement on your dagger!", 57_301);
+		chat(t, "  YOU COCOONED YOUR SLAYER BOSS", 85_000);
+		chat(t, "VERY RARE DROP! (16x Enchanted Blaze Powder) (+179 Magic Find)", 86_000);
+		chat(t, "  SLAYER QUEST COMPLETE!", 91_000);
+		chat(t, "  SLAYER QUEST STARTED!", 91_010);
+		assertEquals(2, r.finished.size());
+		Run second = r.finished.get(1);
+		assertEquals(Run.Outcome.KILLED, second.outcome());
+		assertEquals(dev.blazeutils.core.model.Tier.IV, second.tier());
+		assertEquals(1, second.drops().size());
+		assertEquals(dev.blazeutils.core.model.Tier.IV, t.current().tier());
+	}
 }

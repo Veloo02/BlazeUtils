@@ -69,7 +69,7 @@ public final class DumpWriter {
 			if (cfg != null) {
 				// Aufschlüsselung wie im Session-Panel: Drops (nach Gebühr) + Derelict-Schätzung − Questkosten
 				var items = r.drops().stream().map(d -> new dev.blazeutils.core.loot.ProfitCalc.Item(d.item(), d.amount())).toList();
-				double mf = r.drops().stream().mapToDouble(dev.blazeutils.core.state.Run.Drop::magicFind).filter(x -> x > 0).average().orElse(-1);
+				double mf = BlazeUtils.runMagicFind(r);
 				var res = dev.blazeutils.core.loot.ProfitCalc.run(r.tier(), items, prices::price, cfg.sellTaxPercent,
 						BlazeUtils.questCost(r), mf, cfg.includeDerelict);
 				b.append(String.format(java.util.Locale.ROOT, "   = drops %,.0f + derelict %,.0f - cost %,.0f = %,.0f (unpriced %d, mf %.0f)%n",
@@ -77,11 +77,14 @@ public final class DumpWriter {
 			}
 			for (var d : r.drops()) {
 				var pr = prices.price(d.item());
+				var q = prices.quote(d.item());
 				b.append("   ").append(d.amount()).append("x '").append(d.item()).append("' -> ")
-						.append(pr.isPresent() ? Math.round(pr.getAsDouble()) : "NO PRICE").append('\n');
+						.append(pr.isPresent() ? Math.round(pr.getAsDouble()) : "NO PRICE")
+						.append(q == null ? "" : String.format(java.util.Locale.ROOT, "  [instant %.0f, offer %.0f, bin %.0f, npc %.0f]",
+								q.instantSell(), q.sellOffer(), q.lowestBin(), q.npc())).append('\n');
 			}
 		}
-		for (String probe : new String[]{"Derelict Ashe", "Kelvin Inverter", "Scorched Power Crystal", "Blaze Ashes", "Archfiend Dice", "High Class Archfiend Dice", "Mana Disintegrator"}) {
+		for (String probe : new String[]{"Derelict Ashe", "Kelvin Inverter", "Scorched Power Crystal", "Blaze Ashes", "Archfiend Dice", "High Class Archfiend Dice", "Mana Disintegrator", "Inferno Fragment"}) {
 			var pr = prices.price(probe);
 			b.append("price '").append(probe).append("' = ").append(pr.isPresent() ? Math.round(pr.getAsDouble()) : "NO PRICE").append('\n');
 		}

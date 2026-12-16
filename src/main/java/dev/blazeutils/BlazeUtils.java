@@ -407,9 +407,19 @@ public final class BlazeUtils {
 	private static Run lastProfitRun;
 	private static int lastProfitIndex = -1;
 
+	/** Zuletzt gesehenes Magic Find – für Kills ohne Drop-Zeile (Dump 16.12.: Boss ohne Drops → Derelict ohne MF, +3.5k). */
+	private static double lastMagicFind = -1;
+
+	/** Ø Magic Find der Drop-Zeilen dieses Runs, sonst das zuletzt gesehene. */
+	public static double runMagicFind(Run run) {
+		double mf = run.drops().stream().mapToDouble(Run.Drop::magicFind).filter(x -> x > 0).average().orElse(-1);
+		if (mf > 0) lastMagicFind = mf;
+		return mf > 0 ? mf : lastMagicFind;
+	}
+
 	private static dev.blazeutils.core.loot.SessionProfit.Kill profitKill(Run run) {
 		var items = run.drops().stream().map(d -> new dev.blazeutils.core.loot.ProfitCalc.Item(d.item(), d.amount())).toList();
-		double mf = run.drops().stream().mapToDouble(Run.Drop::magicFind).filter(x -> x > 0).average().orElse(-1);
+		double mf = runMagicFind(run);
 		boolean rare = run.drops().stream().anyMatch(d -> dev.blazeutils.core.loot.DropTable.find(d.item())
 				.map(x -> x.chancePercentT4() > 0 && x.chancePercentT4() <= 1.0).orElse(false));
 		return new dev.blazeutils.core.loot.SessionProfit.Kill(run.tier(), items, questCost(run), mf, rare);
@@ -421,7 +431,7 @@ public final class BlazeUtils {
 		// Kill immer merken; ohne Preise wird er neu bewertet, sobald Preise da sind (repriceSession)
 		if (config.feature("D2") && run.outcome() == Run.Outcome.KILLED && !SESSION.stopped()) {
 			var items = run.drops().stream().map(d -> new dev.blazeutils.core.loot.ProfitCalc.Item(d.item(), d.amount())).toList();
-			double mf = run.drops().stream().mapToDouble(Run.Drop::magicFind).filter(x -> x > 0).average().orElse(-1);
+			double mf = runMagicFind(run);
 			var r = dev.blazeutils.core.loot.ProfitCalc.run(run.tier(), items, PRICES::price, config.sellTaxPercent,
 					questCost(run), mf, config.includeDerelict);
 			profit = r.profit();
