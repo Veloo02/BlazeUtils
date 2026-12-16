@@ -292,8 +292,9 @@ public class SettingsScreen extends Screen {
 
 	/** Farbfeld rechts neben einer Zeile (Farb-Einstellungen). */
 	/** Neuigkeiten mit Fundort (Einstellungen › Regeln & Hilfe). Bei neuen Punkten {@link #CHANGES_ID} erhöhen. */
-	public static final int CHANGES_ID = 21;
+	public static final int CHANGES_ID = 22;
 	public static final List<String> CHANGES = List.of(
+			"Hidden by default: boss/miniboss spawn lines, holiday reminders, radio, immune-to-magic, Event EXP, mob cocoons (Chat › Hide other)",
 			"Drops count towards profit right away; drops worth 100k+ show their price in chat",
 			"Cocooned bosses are counted again (auto-slayer without quest line)",
 			"Books priced correctly (Duplex, Fire Aspect 3 …), Fire Aspect book in the drop list",
@@ -916,6 +917,11 @@ public class SettingsScreen extends Screen {
 				l.add(group(chat, Keys.SACKS, "Sack Messages", "\"[Sacks] +12 items.\" – everywhere, not only Blaze"));
 				l.add(group(chat, Keys.SLAYER_HEAL, "Slayer Heal", "\"Your Slayer Kill gave you 160 HP healing for 10 seconds!\""));
 				l.add(group(chat, Keys.AUTOPET, "Autopet Messages", "\"Autopet equipped your [Lvl 100] … VIEW RULE\" – everywhere"));
+				l.add(group(chat, Keys.HOLIDAY_REMINDER, "Holiday Reminders", "\"You haven't claimed your Holidays Rewards yet!\" – everywhere"));
+				l.add(group(chat, Keys.RADIO, "Radio Messages", "\"Your radio is weak. …\" – everywhere"));
+				l.add(group(chat, Keys.IMMUNE_MAGIC, "Immune To Magic", "\"This creature is immune to this kind of magic!\""));
+				l.add(group(chat, Keys.EVENT_EXP, "Event EXP", "\"You earned 489 Event EXP from playing SkyBlock!\""));
+				l.add(group(chat, Keys.MOB_COCOON, "Mob Cocoons", "\"CAUGHT! You cocooned a Smoldering Blaze!\" – boss cocoon stays"));
 				l.add(group(chat, Keys.AUTO_SLAYER_COST, "Auto-Slayer Cost", "\"Took … coins from your bank …\""));
 				l.add(group(chat, Keys.MINIBOSS_SPAWN, "Miniboss spawned", "\"MINIBOSS! The … spawned!\""));
 				l.add(header("Options"));

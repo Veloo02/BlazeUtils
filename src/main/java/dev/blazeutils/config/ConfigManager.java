@@ -1,5 +1,7 @@
 package dev.blazeutils.config;
 
+import dev.blazeutils.core.chat.ChatFilterSettings;
+
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import dev.blazeutils.BlazeUtils;
@@ -98,6 +100,14 @@ public final class ConfigManager {
 		if (cfg.schemaVersion < 4 && cfg.soundVolume <= 1.0f) {
 			// 4: Töne waren zu leise (Nutzerwunsch 0.3.0) – einmalig auf 200 %
 			cfg.soundVolume = 2.0f;
+		}
+		if (cfg.schemaVersion < 5 && cfg.chat != null && cfg.chat.hide != null) {
+			// 5: Nutzerwunsch 0.3.17 – Boss-/Miniboss-Spawn und Event-Spam ausblenden
+			for (String k : new String[] {ChatFilterSettings.Keys.BOSS_SPAWNED, ChatFilterSettings.Keys.MINIBOSS_SPAWN,
+					ChatFilterSettings.Keys.HOLIDAY_REMINDER, ChatFilterSettings.Keys.RADIO,
+					ChatFilterSettings.Keys.IMMUNE_MAGIC, ChatFilterSettings.Keys.EVENT_EXP, ChatFilterSettings.Keys.MOB_COCOON}) {
+				cfg.chat.hide.put(k, true);
+			}
 		}
 		// 0.3.5: Inventarwert (K2) und Profit-Tracker (K22) entfernt – Session-Panel zeigt Profit, auch im Inventar
 		if (cfg.hud != null) {

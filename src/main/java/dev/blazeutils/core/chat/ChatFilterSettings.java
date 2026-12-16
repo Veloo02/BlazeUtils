@@ -40,13 +40,18 @@ public final class ChatFilterSettings {
 		s.hide.put(Keys.MINIBOSS_CREDIT, true);
 		s.hide.put(Keys.MADDOX_RING, true);
 		s.hide.put(Keys.AUTO_SLAYER_COST, false);
-		s.hide.put(Keys.MINIBOSS_SPAWN, false);
-		s.hide.put(Keys.BOSS_SPAWNED, false);
+		s.hide.put(Keys.MINIBOSS_SPAWN, true);
+		s.hide.put(Keys.BOSS_SPAWNED, true);
 		s.hide.put(Keys.KILL_COMBO, false);
 		s.hide.put(Keys.SACKS, false);
 		s.hide.put(Keys.DROPS, true);
 		s.hide.put(Keys.SLAYER_HEAL, true);
 		s.hide.put(Keys.AUTOPET, true);
+		s.hide.put(Keys.HOLIDAY_REMINDER, true);
+		s.hide.put(Keys.RADIO, true);
+		s.hide.put(Keys.IMMUNE_MAGIC, true);
+		s.hide.put(Keys.EVENT_EXP, true);
+		s.hide.put(Keys.MOB_COCOON, true);
 		return s;
 	}
 
@@ -87,6 +92,11 @@ public final class ChatFilterSettings {
 		public static final String SLAYER_HEAL = "slayerHeal";
 		/** „Autopet equipped your [Lvl 100] … VIEW RULE“ – überall. */
 		public static final String AUTOPET = "autopet";
+		public static final String HOLIDAY_REMINDER = "holidayReminder";
+		public static final String RADIO = "radio";
+		public static final String IMMUNE_MAGIC = "immuneMagic";
+		public static final String EVENT_EXP = "eventExp";
+		public static final String MOB_COCOON = "mobCocoon";
 
 		private Keys() {
 		}

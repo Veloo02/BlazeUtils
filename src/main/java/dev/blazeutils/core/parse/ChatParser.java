@@ -22,6 +22,8 @@ public final class ChatParser {
 	private static final Pattern RNG_SET = Pattern.compile("^You set your Inferno Demonlord RNG Meter to drop (.+?)!$");
 	private static final Pattern AUTO_COST = Pattern.compile("^Took (.+) coins from your bank for auto-slayer\\.\\.\\.$");
 	private static final Pattern MINIBOSS_NEW = Pattern.compile("^MINIBOSS! (?:The|A|An) (.+) spawned!");
+	private static final Pattern MOB_COCOONED = Pattern.compile("^(?:CAUGHT! )?You cocooned an? .+!$");
+	private static final Pattern EVENT_EXP = Pattern.compile("^You earned [0-9][0-9,.]* Event EXP from playing SkyBlock!$");
 	private static final Pattern BOSS_SPAWNED = Pattern.compile("^SLAYER BOSS! The .* spawned!");
 	private static final Pattern DROP = Pattern.compile(
 			"^(PRAY TO RNGESUS|INSANE|CRAZY RARE|VERY RARE|UNCOMMON|SLAYER RARE|RARE) DROP!\\s*(.+)$");
@@ -36,7 +38,7 @@ public final class ChatParser {
 	public enum Type {
 		QUEST_STARTED, QUEST_GOAL, QUEST_COMPLETE, BOSS_SLAIN, BOSS_SPAWNED, QUEST_FAILED, QUEST_CANCELLED, COCOONED,
 		MINIBOSS_SPAWNED, MINIBOSS_CREDIT, WRONG_ATTUNEMENT, HELLION_REDUCED, SLAYER_LEVEL, LEVEL_UP, RNG_METER, RNG_SET,
-		MADDOX_TALK, MADDOX_RING, AUTO_SLAYER_COST, DROP, GUMMY_EATEN, KILL_COMBO, COMBO_EXPIRED, SACKS, DEATH, SLAYER_HEAL, AUTOPET, SEPARATOR, OTHER
+		MADDOX_TALK, MADDOX_RING, AUTO_SLAYER_COST, DROP, GUMMY_EATEN, KILL_COMBO, COMBO_EXPIRED, SACKS, DEATH, SLAYER_HEAL, AUTOPET, HOLIDAY_REMINDER, RADIO, IMMUNE_MAGIC, EVENT_EXP, MOB_COCOONED, SEPARATOR, OTHER
 	}
 
 	/**
@@ -149,6 +151,23 @@ public final class ChatParser {
 		// „Autopet equipped your [Lvl 100] Subzero Wisp! VIEW RULE“
 		if (t.startsWith("Autopet equipped your ")) {
 			return ChatEvent.of(Type.AUTOPET, t);
+		}
+		// Event-Spam (Nutzerwunsch 0.3.17)
+		if (t.equals("You haven't claimed your Holidays Rewards yet!") || t.equals("Talk to the Gingerbread Man in the Hub!")) {
+			return ChatEvent.of(Type.HOLIDAY_REMINDER, t);
+		}
+		if (t.startsWith("Your radio ")) {
+			return ChatEvent.of(Type.RADIO, t);
+		}
+		if (t.equals("This creature is immune to this kind of magic!")) {
+			return ChatEvent.of(Type.IMMUNE_MAGIC, t);
+		}
+		// „CAUGHT! You cocooned a Smoldering Blaze!“ – egal welcher Mob; die Boss-Zeile (Großbuchstaben) bleibt COCOONED
+		if (MOB_COCOONED.matcher(t).matches()) {
+			return ChatEvent.of(Type.MOB_COCOONED, t);
+		}
+		if (EVENT_EXP.matcher(t).matches()) {
+			return ChatEvent.of(Type.EVENT_EXP, t);
 		}
 		if (t.startsWith("[Sacks] ")) {
 			return ChatEvent.of(Type.SACKS, t);

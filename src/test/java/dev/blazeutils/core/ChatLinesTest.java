@@ -24,9 +24,24 @@ class ChatLinesTest {
 		for (String line : new String[]{
 				"Your Slayer Kill gave you 160 HP healing for 10 seconds!",
 				"VERY RARE DROP! (Inferno Demonlord Shard) (+140 Magic Find)",
-				"Autopet equipped your [Lvl 100] Subzero Wisp! VIEW RULE"}) {
+				"Autopet equipped your [Lvl 100] Subzero Wisp! VIEW RULE",
+				"You haven't claimed your Holidays Rewards yet!",
+				"Talk to the Gingerbread Man in the Hub!",
+				"Your radio is weak. Find another enjoyer to boost it.",
+				"Your radio signal is strong!",
+				"This creature is immune to this kind of magic!",
+				"SLAYER BOSS! The Inferno Demonlord IV spawned!",
+				"MINIBOSS! A Kindleheart Demon spawned!",
+				"MINIBOSS! A Burningsoul Demon spawned!",
+				"You earned 489 Event EXP from playing SkyBlock!",
+				"You earned 1,204 Event EXP from playing SkyBlock!",
+				"CAUGHT! You cocooned a Smoldering Blaze!",
+				"CAUGHT! You cocooned an Mutated Blaze!"}) {
 			assertTrue(f.decide(ChatParser.parse(line), s, true, 0).hide(), line);
 		}
+		// Boss-Cocoon bleibt sichtbar
+		assertEquals(ChatParser.Type.COCOONED, ChatParser.parse("YOU COCOONED YOUR SLAYER BOSS").type());
+		assertFalse(f.decide(ChatParser.parse("YOU COCOONED YOUR SLAYER BOSS"), s, true, 0).hide());
 		// Spielerchat mit dem Text in der Mitte bleibt sichtbar
 		assertFalse(f.decide(ChatParser.parse("[MVP+] Steve: Autopet equipped your pet lol"), s, true, 0).hide());
 	}

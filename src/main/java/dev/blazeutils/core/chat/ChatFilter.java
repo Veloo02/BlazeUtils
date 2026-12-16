@@ -97,6 +97,11 @@ public final class ChatFilter {
 			case SACKS -> rule(s, Keys.SACKS, true);
 			case SLAYER_HEAL -> rule(s, Keys.SLAYER_HEAL, true);
 			case AUTOPET -> rule(s, Keys.AUTOPET, true);
+			case HOLIDAY_REMINDER -> rule(s, Keys.HOLIDAY_REMINDER, true);
+			case RADIO -> rule(s, Keys.RADIO, true);
+			case IMMUNE_MAGIC -> rule(s, Keys.IMMUNE_MAGIC, true);
+			case EVENT_EXP -> rule(s, Keys.EVENT_EXP, true);
+			case MOB_COCOONED -> rule(s, Keys.MOB_COCOON, true);
 			case DROP -> dropRule(e, s, blazeContext);
 			case SEPARATOR -> s.hideAdjacentSeparators && now - lastHiddenAt <= SEPARATOR_WINDOW_MS
 					? new Decision(true, "Separator line") : Decision.SHOW;
