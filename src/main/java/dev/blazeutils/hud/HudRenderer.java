@@ -592,7 +592,8 @@ public final class HudRenderer {
 				if (rec != null) delta = rec.liveDelta(run.currentSegment(), ms);
 			}
 			long active = se.activeMs(now);
-			double pph = !cfg.hideProfit && active > 60_000 && BlazeUtils.sessionProfit != 0 ? BlazeUtils.sessionProfit * 3_600_000.0 / active : Double.NaN;
+			double live = BlazeUtils.displayedProfit();
+			double pph = !cfg.hideProfit && active > 60_000 && live != 0 ? live * 3_600_000.0 / active : Double.NaN;
 			text = dev.blazeutils.core.text.CompactLine.status(tier, ms, delta, se.killsPerHour(), pph, cfg.germanNumbers);
 		}
 		HudPos p = pos(cfg, "status");
@@ -910,9 +911,10 @@ public final class HudRenderer {
 		row(g, font, "per hour", String.format(java.util.Locale.ROOT, "%.1f", se.killsPerHour()), w, y += lh);
 		if (profitRows) {
 			// D2: Profit + Profit/h, alle 15 s mit aktuellen Preisen (Sell Offer / Lowest BIN) neu bewertet
-			double profit = previewAll && BlazeUtils.sessionProfit == 0 ? 6_400_000 : BlazeUtils.sessionProfit;
-			double perHour = previewAll && BlazeUtils.sessionProfit == 0 ? 12_800_000
-					: dev.blazeutils.core.loot.SessionProfit.perHour(BlazeUtils.sessionProfit, se.activeMs());
+			double live = BlazeUtils.displayedProfit(); // inkl. Drops des laufenden Bosses
+			double profit = previewAll && live == 0 ? 6_400_000 : live;
+			double perHour = previewAll && live == 0 ? 12_800_000
+					: dev.blazeutils.core.loot.SessionProfit.perHour(live, se.activeMs());
 			// Hide: Profit läuft weiter, wird nur nicht gezeigt (Überraschung am Session-Ende)
 			row(g, font, "Profit", cfg.hideProfit ? "Hidden" : Fmt.shortNumber(profit, cfg.germanNumbers), w, y += lh);
 			row(g, font, "Profit/h", cfg.hideProfit ? "Hidden" : Double.isNaN(perHour) ? "–" : Fmt.shortNumber(perHour, cfg.germanNumbers), w, y += lh);

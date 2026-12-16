@@ -26,6 +26,8 @@ public final class BlazeConfig {
 	public boolean sessionInInventory = true;
 	/** C3/D2: Profit im Session-Panel verdecken („Hidden“), wird weiter gezählt. */
 	public boolean hideProfit = false;
+	/** D2: wertvoller Drop → kurze Zeile „◆ Inferno Fragment +1.6M“ (zählt sofort zum Profit). */
+	public boolean dropValueLine = true;
 	/** E1: weitere Items, die in der Hotbar sein sollen (Teil des Namens reicht, z. B. „Wither Cloak“). */
 	public java.util.List<String> checklistItems = new java.util.ArrayList<>();
 	/** K18: Bazaar-Watchlist (Anzeigenamen aus der DropTable). */

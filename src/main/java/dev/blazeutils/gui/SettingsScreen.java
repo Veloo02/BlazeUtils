@@ -292,8 +292,9 @@ public class SettingsScreen extends Screen {
 
 	/** Farbfeld rechts neben einer Zeile (Farb-Einstellungen). */
 	/** Neuigkeiten mit Fundort (Einstellungen › Regeln & Hilfe). Bei neuen Punkten {@link #CHANGES_ID} erhöhen. */
-	public static final int CHANGES_ID = 20;
+	public static final int CHANGES_ID = 21;
 	public static final List<String> CHANGES = List.of(
+			"Drops count towards profit right away; drops worth 100k+ show their price in chat",
 			"Cocooned bosses are counted again (auto-slayer without quest line)",
 			"Books priced correctly (Duplex, Fire Aspect 3 …), Fire Aspect book in the drop list",
 			"Profit fixes: tier detected from chat (kill summary + quest cost), backup sources for lowest BIN prices",
@@ -822,6 +823,7 @@ public class SettingsScreen extends Screen {
 				l.add(feature("C3", "Session Panel", "Show your session stats."));
 				l.add(toggle("Session panel in inventory", "Show it with a reset button in your inventory.", () -> cfg.sessionInInventory, v -> cfg.sessionInInventory = v));
 				l.add(toggle("Hide profit", "Show Hidden instead of profit, still tracked.", () -> cfg.hideProfit, v -> cfg.hideProfit = v));
+				l.add(toggle("Drop value in chat", "Show the price of drops worth 100k+.", () -> cfg.dropValueLine, v -> cfg.dropValueLine = v));
 				l.add(cycle("Session Goal", "Boss goal for the session.", () -> cfg.sessionGoal == 0 ? "off" : cfg.sessionGoal + " bosses", () -> {
 					int[] goals = {0, 10, 25, 50, 75, 100, 150, 200};
 					int i = 0;
@@ -1206,9 +1208,9 @@ public class SettingsScreen extends Screen {
 						() -> cfg.sellTaxPercent = cfg.sellTaxPercent < 1 ? 1.25 : cfg.sellTaxPercent < 1.5 ? 2.0 : 0));
 				l.add(toggle("Estimate Derelict Ashe", "Add Derelict Ashe to the profit.", () -> cfg.includeDerelict, v -> cfg.includeDerelict = v));
 				{
-					double pph = dev.blazeutils.core.loot.SessionProfit.perHour(BlazeUtils.sessionProfit, BlazeUtils.SESSION.activeMs());
+					double pph = dev.blazeutils.core.loot.SessionProfit.perHour(BlazeUtils.displayedProfit(), BlazeUtils.SESSION.activeMs());
 					long age = BlazeUtils.PRICES.lastUpdateMillis() < 0 ? -1 : (System.currentTimeMillis() - BlazeUtils.PRICES.lastUpdateMillis()) / 1000;
-					l.add(text("Session profit: " + Fmt.shortNumber(BlazeUtils.sessionProfit, cfg.germanNumbers)
+					l.add(text("Session profit: " + Fmt.shortNumber(BlazeUtils.displayedProfit(), cfg.germanNumbers)
 							+ (Double.isNaN(pph) ? "" : " · " + Fmt.shortNumber(pph, cfg.germanNumbers) + "/h")
 							+ (age < 0 ? " · no prices yet" : " · prices " + (age < 120 ? age + " s" : age / 60 + " min"))));
 					long tried = BlazeUtils.PRICES.lastAttemptMillis() < 0 ? -1 : (System.currentTimeMillis() - BlazeUtils.PRICES.lastAttemptMillis()) / 1000;

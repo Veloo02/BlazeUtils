@@ -407,6 +407,35 @@ public final class BlazeUtils {
 	private static Run lastProfitRun;
 	private static int lastProfitIndex = -1;
 
+	/**
+	 * Profit für die Anzeige: ausgewertete Kills + Wert der Drops, die schon gefallen, aber noch nicht ausgewertet sind
+	 * (laufender Run und Runs in der 2,5-s-Warteschlange). Nutzerwunsch: Inferno Fragment sofort sehen, nicht erst nach dem Boss.
+	 * Questkosten und Derelict-Schätzung kommen weiter erst mit dem Kill dazu.
+	 */
+	public static double displayedProfit() {
+		double p = sessionProfit;
+		if (config == null || !config.feature("D2") || SESSION.stopped()) return p;
+		Run cur = TRACKER.current();
+		if (cur != null && !cur.simulated) p += liveDropValue(cur);
+		for (Pending pd : PENDING) {
+			if (!pd.run().simulated && pd.run().outcome() == Run.Outcome.KILLED) p += liveDropValue(pd.run());
+		}
+		return p;
+	}
+
+	private static double liveDropValue(Run run) {
+		if (run.drops().isEmpty()) return 0;
+		double factor = 1 - Math.max(0, config.sellTaxPercent) / 100.0, v = 0;
+		for (Run.Drop d : run.drops()) {
+			var pr = PRICES.price(d.item());
+			if (pr.isPresent()) v += pr.getAsDouble() * Math.max(1, d.amount()) * factor;
+		}
+		return v;
+	}
+
+	/** Ab diesem Wert bekommt ein Drop eine eigene Chatzeile mit Preis. */
+	static final double DROP_VALUE_MIN = 100_000;
+
 	/** Zuletzt gesehenes Magic Find – für Kills ohne Drop-Zeile (Dump 16.12.: Boss ohne Drops → Derelict ohne MF, +3.5k). */
 	private static double lastMagicFind = -1;
 
@@ -517,6 +546,16 @@ public final class BlazeUtils {
 
 	/** Zusätzliche Auswertung einzelner Chat-Ereignisse außerhalb des Trackers. */
 	public static void onChatEvent(ChatParser.ChatEvent e, long now) {
+		// D2: Wert eines wertvollen Drops sofort zeigen – damit klar ist, warum der Profit springt
+		if (e.type() == ChatParser.Type.DROP && config.feature("D2") && config.dropValueLine && !config.hideProfit
+				&& !SESSION.stopped() && (TRACKER.current() != null || TRACKER.blazeContext(now))) {
+			var pr = PRICES.price(e.name());
+			if (pr.isPresent()) {
+				double v = pr.getAsDouble() * Math.max(1, e.number()) * (1 - Math.max(0, config.sellTaxPercent) / 100.0);
+				if (v >= DROP_VALUE_MIN) Messages.info((e.number() > 1 ? e.number() + "x " : "") + e.name() + " +"
+						+ dev.blazeutils.core.text.Fmt.shortNumber(v, config.germanNumbers) + " (added to session profit)");
+			}
+		}
 		if (e.type() == ChatParser.Type.GUMMY_EATEN) GUMMY.add(now, GUMMY_MS);
 		// L1: Slayer-Level aus „Blaze Slayer LVL 7 - Next LVL in … XP!“
 		if (e.type() == ChatParser.Type.SLAYER_LEVEL && e.name().startsWith("Blaze:")) {
