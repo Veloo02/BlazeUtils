@@ -36,6 +36,19 @@ class DropNameTest {
 	}
 
 	@Test
+	void millenniaOldBlazeAshesAnyMagicFind() {
+		var s = new dev.blazeutils.core.chat.ChatFilterSettings();
+		for (String mf : new String[]{"+175", "+190", "+1,234.5", "+88★"}) {
+			var e = ChatParser.parse("RARE DROP! Millennia-Old Blaze Ashes (" + mf + " Magic Find)");
+			assertEquals(ChatParser.Type.DROP, e.type());
+			assertEquals("Millennia-Old Blaze Ashes", e.name(), mf);
+			assertEquals("Millennia-Old Blaze Ashes", dev.blazeutils.core.loot.DropTable.find(e.name()).orElseThrow().name());
+			assertTrue(dev.blazeutils.core.chat.ChatFilter.visible(e.name(), s));
+		}
+		assertFalse(dev.blazeutils.core.chat.ChatFilter.visible("Blaze Ashes", s), "normale Blaze Ashes bleiben aus");
+	}
+
+	@Test
 	void blazeAshesHiddenByDefault() {
 		var s = new dev.blazeutils.core.chat.ChatFilterSettings();
 		assertFalse(dev.blazeutils.core.chat.ChatFilter.visible("Blaze Ashes", s));
