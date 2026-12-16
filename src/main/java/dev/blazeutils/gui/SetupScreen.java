@@ -110,7 +110,7 @@ public class SetupScreen extends Screen {
 				y += 16;
 				y = toggleRow(g, font, mx, my, x1, x2, y, "Chat Filter", "No slayer messages, only rare drops",
 						cfg.chat.enabled, () -> cfg.chat.enabled = !cfg.chat.enabled);
-				y = toggleRow(g, font, mx, my, x1, x2, y, "German Number Format", "\"1,2 Mio.\" instead of \"1.2M\"",
+				y = toggleRow(g, font, mx, my, x1, x2, y, "German Number Format", "Show numbers in German format, e.g. \"1,2 Mio.\" instead of \"1.2M\".",
 						cfg.germanNumbers, () -> cfg.germanNumbers = !cfg.germanNumbers);
 				Ui.text(g, font, "Everything can be changed later:", x1 + 10, y + 4, 1, Theme.TEXT_3, false);
 				Ui.text(g, font, "Key I, /blazeutils or the button in the Esc menu.", x1 + 10, y + 15, 1, Theme.TEXT_3, false);

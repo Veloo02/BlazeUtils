@@ -228,10 +228,10 @@ public class SettingsScreen extends Screen {
 						List<Item> ui = legacy(OLD_UI);
 						List<Item> f = legacy(OLD_FIGHT);
 						l.add(header("Quick Toggles"));
-						l.add(toggle("Show HUD", "All BlazeUtils displays on/off", () -> cfg.hudEnabled, v -> cfg.hudEnabled = v));
-						l.add(toggle("Chat Filter", "Hide slayer messages and common drops", () -> chat.enabled, v -> chat.enabled = v));
+						l.add(toggle("Show HUD", "Show all BlazeUtils displays.", () -> cfg.hudEnabled, v -> cfg.hudEnabled = v));
+						l.add(toggle("Chat Filter", "Hide Slayer messages and common drops from chat.", () -> chat.enabled, v -> chat.enabled = v));
 						l.addAll(pick(f, "Sounds"));
-						l.add(button("Customize sounds …", "Sound, pitch and volume per event, fun presets", () -> {
+						l.add(button("Customize sounds …", "Change sound, pitch and volume for each event.", () -> {
 							tab = 1;
 							scroll = 0;
 						}));
@@ -247,14 +247,14 @@ public class SettingsScreen extends Screen {
 					case 2 -> {
 						List<Item> ui = legacy(OLD_UI);
 						l.add(header("HUD"));
-						l.add(button("Edit HUD", "Move elements (drag), size (scroll), color, on/off", () -> BlazeUtilsClient.open(new HudEditorScreen(this))));
+						l.add(button("Edit HUD", "Move, resize, recolor and toggle the HUD elements.", () -> BlazeUtilsClient.open(new HudEditorScreen(this))));
 						l.addAll(pick(ui, "Layout preset", "Panel background"));
-						l.add(button("All HUD elements off", "Then turn on whatever you want", () -> {
+						l.add(button("All HUD elements off", "Turn off all HUD elements, then turn on the ones you want.", () -> {
 							for (var e : BlazeConfig.HUD_ELEMENTS.values()) cfg.features.put(e[0], false);
 						}));
 						l.add(header("Colors"));
 						var themeNames = new ArrayList<>(Theme.PRESETS.keySet());
-						Item themeItem = cycle("Color preset", "Color presets – right-click = back",
+						Item themeItem = cycle("Color preset", "Pick a color preset. Right-click to go back.",
 								() -> cfg.hudColorPreset, () -> stepTheme(cfg, themeNames, 1));
 						ALT.put(themeItem, () -> stepTheme(cfg, themeNames, -1));
 						l.add(themeItem);
@@ -269,7 +269,7 @@ public class SettingsScreen extends Screen {
 							SWATCH.put(ci, Theme.current(ck));
 							l.add(ci);
 						}
-						l.add(button("Reset all colors", "Back to orange/dark", () -> {
+						l.add(button("Reset all colors", "Reset all colors to default.", () -> {
 							cfg.hudColors.clear();
 							cfg.hudColorPreset = "Standard";
 							BlazeUtils.applyTheme();
@@ -375,11 +375,11 @@ public class SettingsScreen extends Screen {
 		l.addAll(pick(fight, "Sounds", "Volume"));
 		var presets = new ArrayList<>(dev.blazeutils.core.sound.SoundBoard.PRESETS.keySet());
 		Runnable presetNext = () -> stepPreset(cfg, presets, 1);
-		Item preset = cycle("Preset", "Presets – right-click = back",
+		Item preset = cycle("Preset", "Pick a preset. Right-click to go back.",
 				() -> cfg.soundPreset, presetNext);
 		ALT.put(preset, () -> stepPreset(cfg, presets, -1));
 		l.add(preset);
-		l.add(button("Play all sounds of the preset", "Warning, hint, rare drop, tick, attunement in a row", () -> {
+		l.add(button("Play all sounds of the preset", "Play all sounds of this preset in a row.", () -> {
 			var ev = dev.blazeutils.core.sound.SoundBoard.Event.values();
 			for (int i = 0; i < ev.length; i++) {
 				String k = ev[i].key;
@@ -391,14 +391,14 @@ public class SettingsScreen extends Screen {
 		var ev = events[Math.floorMod(soundEvent, events.length)];
 		String k = ev.key;
 		l.add(header("Customize individually"));
-		Item evItem = cycle("Event", "Which sound you're editing – right-click = back", () -> ev.label, () -> soundEvent = (soundEvent + 1) % events.length);
+		Item evItem = cycle("Event", "The event whose sound you are editing. Right-click to go back.", () -> ev.label, () -> soundEvent = (soundEvent + 1) % events.length);
 		ALT.put(evItem, () -> soundEvent = Math.floorMod(soundEvent - 1, events.length));
 		l.add(evItem);
-		Item sound = cycle("Sound", "Click = next, right-click = previous – plays a preview",
+		Item sound = cycle("Sound", "Click for the next sound, right-click for the previous one.",
 				() -> dev.blazeutils.core.sound.SoundBoard.nameOf(dev.blazeutils.mc.Sounds.id(cfg, k)), () -> stepSound(cfg, k, 1));
 		ALT.put(sound, () -> stepSound(cfg, k, -1));
 		l.add(sound);
-		Item pitch = cycle("Pitch", "0.5 = low · 2.0 = high", () -> String.format(java.util.Locale.ROOT, "%.1f", cfg.soundPitch.getOrDefault(k, 1.0f)), () -> {
+		Item pitch = cycle("Pitch", "0.5 is low, 2.0 is high.", () -> String.format(java.util.Locale.ROOT, "%.1f", cfg.soundPitch.getOrDefault(k, 1.0f)), () -> {
 			cfg.soundPitch.put(k, dev.blazeutils.core.sound.SoundBoard.stepPitch(cfg.soundPitch.getOrDefault(k, 1.0f), 1));
 			changed(cfg, k);
 		});
@@ -407,7 +407,7 @@ public class SettingsScreen extends Screen {
 			changed(cfg, k);
 		});
 		l.add(pitch);
-		Item vol = cycle("Volume of this sound", "On top of the master volume", () -> Math.round(cfg.soundVolumes.getOrDefault(k, 1.0f) * 100) + " %", () -> {
+		Item vol = cycle("Volume of this sound", "Volume of this sound on top of the master volume.", () -> Math.round(cfg.soundVolumes.getOrDefault(k, 1.0f) * 100) + " %", () -> {
 			cfg.soundVolumes.put(k, dev.blazeutils.core.sound.SoundBoard.stepVolume(cfg.soundVolumes.getOrDefault(k, 1.0f), 1));
 			changed(cfg, k);
 		});
@@ -419,7 +419,7 @@ public class SettingsScreen extends Screen {
 		l.add(button("▶ Play", ev.label, () -> dev.blazeutils.mc.Sounds.preview(k)));
 		l.add(header("Custom sound"));
 		l.add(text("Any Minecraft sound works, e.g. entity.cat.ambient or block.note_block.banjo (list: Minecraft wiki \"Sounds.json\")."));
-		l.add(input("Sound ID", "Ctrl+V to paste", soundIdInput));
+		l.add(input("Sound ID", "Paste with Ctrl+V.", soundIdInput));
 		String typed = dev.blazeutils.core.sound.SoundBoard.normalize(soundIdInput.text);
 		boolean valid = !typed.isEmpty() && dev.blazeutils.core.sound.SoundBoard.validId(typed);
 		l.add(button("Use for \"" + ev.label + "\"", soundIdInput.text.isBlank() ? "Enter an ID first" : valid ? typed : "Invalid ID (only a–z, 0–9, _ . / :)", () -> {
@@ -492,11 +492,11 @@ public class SettingsScreen extends Screen {
 			if (!c.isEmpty()) l.add(text("   " + c));
 		}
 		l.add(header("For bug reports"));
-		l.add(button("Save debug dump", "Sidebar, nametags, chat → config/blazeutils/dumps/ (best during a Blaze quest)", () -> {
+		l.add(button("Save debug dump", "Save sidebar, nametags and chat to a file. Best used during a Blaze quest.", () -> {
 			var file = DumpWriter.write(Minecraft.getInstance());
 			BlazeUtils.flash(file != null ? "Dump saved" : "Dump failed", 3_000);
 		}));
-		l.add(button("Copy diagnostics", "Versions, active features, other mods, recent errors → clipboard (no player name)", () -> {
+		l.add(button("Copy diagnostics", "Copy versions, active features, other mods and recent errors to the clipboard. Contains no player name.", () -> {
 			Minecraft.getInstance().keyboardHandler.setClipboard(BlazeUtils.diagnoseText());
 			BlazeUtils.flash("Diagnostics copied", 3_000);
 		}));
@@ -616,8 +616,8 @@ public class SettingsScreen extends Screen {
 				}
 				if (!cfg.hudEnabled) l.add(text("⚠ HUD is turned off."));
 				l.add(header("Quick Toggles"));
-				l.add(toggle("Chat Filter", "Hide slayer messages and common drops", () -> chat.enabled, v -> chat.enabled = v));
-				l.add(toggle("Sounds", "Sound on warnings and rare drops", () -> cfg.soundsEnabled, v -> cfg.soundsEnabled = v));
+				l.add(toggle("Chat Filter", "Hide Slayer messages and common drops from chat.", () -> chat.enabled, v -> chat.enabled = v));
+				l.add(toggle("Sounds", "Play sounds on warnings and rare drops.", () -> cfg.soundsEnabled, v -> cfg.soundsEnabled = v));
 				l.add(toggle("Show HUD", "All displays on/off", () -> cfg.hudEnabled, v -> cfg.hudEnabled = v));
 				l.add(header("Current Session"));
 				l.add(text("Bosses " + BlazeUtils.SESSION.kills() + "  ·  per hour " + String.format(Locale.ROOT, "%.1f", BlazeUtils.SESSION.killsPerHour())
@@ -770,7 +770,7 @@ public class SettingsScreen extends Screen {
 				}
 				l.add(header("Quick Actions"));
 				l.add(button("Edit HUD", "Move panels (drag) and scale (scroll)", () -> BlazeUtilsClient.open(new HudEditorScreen(this))));
-				l.add(button("Simulate fight (T4)", "Plays a full fight – to try it without Hypixel", () -> {
+				l.add(button("Simulate fight (T4)", "Play a full fight to try all displays without Hypixel.", () -> {
 					Simulation.start(Tier.IV, 3);
 					onClose();
 				}));
@@ -785,15 +785,15 @@ public class SettingsScreen extends Screen {
 			}
 			case 1 -> {
 				l.add(header("Fight Displays"));
-				l.add(feature("B1", "Attunement Display", "Current attunement under the crosshair, next one below"));
-				l.add(feature("B3", "Boss HP & Phase", "Phase, HP and when the demons come"));
-				l.add(feature("F12", "Status Line", "One line: \"T4 · 2:01.9 +1.2 · 17.8/h · 7.7M/h\" – place anywhere"));
-				l.add(feature("H12", "Spawn Splits", "At 25/50/75 % spawn progress: gap to your best spawn phase"));
-				l.add(feature("H2", "Mob Counter", "Kills in the spawn phase (every sidebar XP increase) and estimated kills until the boss"));
-				l.add(feature("H14", "Compact Spawn Bar", "Thin bar above the hotbar instead of a panel"));
-				l.add(feature("H11", "Kill Combo", "Current kill combo from chat in the spawn panel"));
-				l.add(feature("H7", "Spawn Speed Trend", "Mini bars: combat XP per minute of the last 5 spawn phases, arrow = faster/slower"));
-				l.add(feature("H3", "Area Comparison", "Avg spawn time per area (Smoldering Tomb, Stronghold, Wasteland …) from your runs, from 3 runs per area"));
+				l.add(feature("B1", "Attunement Display", "Show the current Hellion Shield attunement of your boss under the crosshair, and the next one below."));
+				l.add(feature("B3", "Boss HP & Phase", "Show the current phase and HP of the Blaze Slayer boss, and when the demons come."));
+				l.add(feature("F12", "Status Line", "Show tier, last time, bosses per hour and profit per hour in a single line."));
+				l.add(feature("H12", "Spawn Splits", "Show the gap to your best spawn phase at 25, 50 and 75 %."));
+				l.add(feature("H2", "Mob Counter", "Show your kills in the spawn phase and the estimated kills until the boss spawns."));
+				l.add(feature("H14", "Compact Spawn Bar", "Show the spawn progress as a thin bar above the hotbar."));
+				l.add(feature("H11", "Kill Combo", "Show your current kill combo in the spawn panel."));
+				l.add(feature("H7", "Spawn Speed Trend", "Show your spawn speed of the last 5 spawn phases."));
+				l.add(feature("H3", "Area Comparison", "Compare your average spawn time per area."));
 				if (cfg.feature("H3")) {
 					java.util.List<java.util.Map.Entry<String, Long>> sp = new java.util.ArrayList<>();
 					for (var e : BlazeUtils.records().history) {
@@ -806,70 +806,70 @@ public class SettingsScreen extends Screen {
 					String sum = dev.blazeutils.core.stats.AreaCompare.summary(rows);
 					if (!sum.isEmpty()) l.add(text("→ " + sum));
 				}
-				l.add(feature("H4", "Miniboss Possible", "T3+: hint once 19 % progress was gained since the last miniboss (wiki rule)"));
-				l.add(feature("B13", "Compact Boss Line", "Everything in one line: \"T4 · P2/3 · 61.2M · AURIC 5 · ⌛2:41\" – e.g. instead of the boss panel"));
-				l.add(feature("B4", "Demon Panel", "Quazii and Typhoeus with HP and attunement or IMMUNE"));
-				l.add(feature("B40", "Hotbar Dagger Highlight", "Frame in attunement color around the hotbar slot with the right dagger (only if not already held)"));
-				l.add(feature("B2", "Dagger Hint", "Shows whether the dagger in your hand is right"));
-				l.add(feature("B6", "Fire Pillar Countdown", "Pillar seconds and hits (off by default)"));
-				l.add(feature("B22", "Pillar Hit Bar", "8 bars under the pillar countdown, one less per hit"));
+				l.add(feature("H4", "Miniboss Possible", "Show when a miniboss can spawn (tier 3 and above)."));
+				l.add(feature("B13", "Compact Boss Line", "Show tier, phase, HP, attunement and time left in a single line. Can replace the boss panel."));
+				l.add(feature("B4", "Demon Panel", "Show HP and attunement of Quazii and Typhoeus, or IMMUNE while they can't be hit."));
+				l.add(feature("B40", "Hotbar Dagger Highlight", "Highlight the hotbar slot with the right dagger in the attunement color."));
+				l.add(feature("B2", "Dagger Hint", "Show whether the dagger in your hand matches the boss attunement."));
+				l.add(feature("B6", "Fire Pillar Countdown", "Show a timer and the hits left when the Fire Pillar is about to explode."));
+				l.add(feature("B22", "Pillar Hit Bar", "Show the 8 Fire Pillar hits as bars under the pillar timer."));
 				l.add(header("Warnings"));
 				l.add(toggle("Sounds", "Short local sounds on warnings and rare drops", () -> cfg.soundsEnabled, v -> cfg.soundsEnabled = v));
 				l.add(cycle("Volume", "", () -> Math.round(cfg.soundVolume * 100) + " %",
 						() -> cfg.soundVolume = cfg.soundVolume >= 1f ? 0.2f : Math.min(1f, cfg.soundVolume + 0.2f)));
-				l.add(button("Test sounds", "Warning, hint, rare drop", () -> {
+				l.add(button("Test sounds", "Play the warning, hint and rare drop sounds.", () -> {
 					dev.blazeutils.mc.Sounds.play("warn");
 					BlazeUtils.alert("TEST", 0xFFFACC15, 1_500);
 				}));
-				l.add(feature("D3", "Rare Drop Alert", "Big alert + sound on drops with ≤ 0.25 % chance, incl. \"after X bosses\""));
-				l.add(feature("B7", "Fire Pits Warning", "T3/T4: early warning at 36 %, big alert at 33 %"));
-				l.add(feature("B31", "Phase Change Banner", "\"DEMONS\" / \"PHASE 2\" briefly in the center"));
-				l.add(feature("H13", "Boss Spawning Soon", "Hint at 90 % spawn progress"));
-				l.add(feature("B17", "Crosshair Marker", "Four small lines around the crosshair: attunement color if the dagger is right, red if not"));
-				l.add(feature("B30", "Low Health", "Big warning when your HP drops below the limit during the boss fight"));
-				l.add(feature("I6", "Screen Edge Pulse", "Red edge pulses at pillar ≤ 2 s or low health (off with \"Reduce Animations\")"));
+				l.add(feature("D3", "Rare Drop Alert", "Show a big title with a sound on rare drops (0.25 % or rarer)."));
+				l.add(feature("B7", "Fire Pits Warning", "Warn when the Fire Pits phase is about to start for tier 3 and 4 (early at 36 %, big alert at 33 %)."));
+				l.add(feature("B31", "Phase Change Banner", "Show a short title when the boss phase changes."));
+				l.add(feature("H13", "Boss Spawning Soon", "Warn when the boss is about to spawn (90 % progress)."));
+				l.add(feature("B17", "Crosshair Marker", "Mark the crosshair in the attunement color when your dagger is right, and red when it's wrong."));
+				l.add(feature("B30", "Low Health", "Show a big warning when your health drops below the limit during the boss fight."));
+				l.add(feature("I6", "Screen Edge Pulse", "Pulse the screen edge red when the pillar is about to explode or your health is low."));
 				l.add(cycle("Low health limit", "", () -> cfg.lowHpPercent + " %", () -> cfg.lowHpPercent = cfg.lowHpPercent >= 50 ? 20 : cfg.lowHpPercent + 5));
-				l.add(feature("D14", "Inventory Full", "Warning during the quest when your inventory is full (drops would be lost)"));
+				l.add(feature("D14", "Inventory Full", "Warn when your inventory is full during a quest."));
 				l.add(header("Boss panel: bottom line"));
-				l.add(feature("B14", "Live DPS", "Damage per second, rolling 3 s (pauses during demon phases)"));
-				l.add(feature("B15", "Kill ETA", "\"Kill ~0:44\": remaining HP ÷ DPS + avg duration of upcoming demon phases, smoothed"));
-				l.add(feature("B35", "Fight Timeline", "Thin bar under the boss panel: pillars, demons, phases, fire pits, deaths, wrong hits"));
-				l.add(feature("B33", "Hit Accuracy", "Share of correct hits (♨ counter) vs wrong hits"));
-				l.add(feature("B39", "PB Pace", "HUD element: DPS you need to still beat your PB – green when you're fast enough"));
-				l.add(feature("B38", "Time Limit Warning", "When the kill ETA exceeds the time limit for 3 s: warning + required DPS"));
-				l.add(feature("B19", "Target Info", "Name, level, HP and attunement of the mob under your crosshair (only visible mobs in range)"));
-				l.add(feature("B9", "Poison Timer", "\"ᛤ 14s\" in the boss panel: how long your Twilight Arrow Poison lasts (from when the symbol appears, about 20 s)"));
-				if (cfg.feature("B9")) l.add(toggle("Poison Reminder", "Sound + short hint when poison has 3 s left", () -> cfg.poisonWarn, v -> cfg.poisonWarn = v));
-				l.add(cycle("Show boss HP as", "In the boss panel: number (61.2M), percent (68 %) or both",
+				l.add(feature("B14", "Live DPS", "Show your damage per second over the last 3 seconds. Pauses during demon phases."));
+				l.add(feature("B15", "Kill ETA", "Show the estimated time until the boss dies, based on your DPS and the remaining demon phases."));
+				l.add(feature("B35", "Fight Timeline", "Show a timeline of pillars, demons, phases, Fire Pits, deaths and wrong hits under the boss panel."));
+				l.add(feature("B33", "Hit Accuracy", "Show the share of correct dagger hits compared to wrong hits."));
+				l.add(feature("B39", "PB Pace", "Show the DPS you need to still beat your personal best."));
+				l.add(feature("B38", "Time Limit Warning", "Warn when the boss would not die before the time limit, and show the DPS you need."));
+				l.add(feature("B19", "Target Info", "Show name, level, HP and attunement of the mob you are looking at."));
+				l.add(feature("B9", "Poison Timer", "Show how long your Twilight Arrow Poison lasts on the boss (\"ᛤ 14s\" in the boss panel)."));
+				if (cfg.feature("B9")) l.add(toggle("Poison Reminder", "Play a sound when your poison has 3 seconds left.", () -> cfg.poisonWarn, v -> cfg.poisonWarn = v));
+				l.add(cycle("Show boss HP as", "Show the boss HP as number, percent or both.",
 						() -> switch (cfg.bossHpMode) { case 1 -> "Percent"; case 2 -> "both"; default -> "Number"; },
 						() -> cfg.bossHpMode = (cfg.bossHpMode + 1) % 3));
-				l.add(feature("B29", "Aura Damage", "\"Aura 575/s\" in the boss panel: true damage of the Immolate aura in this phase (wiki values)"));
-				l.add(feature("B41", "Demon Countdown", "Boss panel: \"Demons at 100M (4s)\" – seconds until the next demon phase at your current DPS"));
+				l.add(feature("B29", "Aura Damage", "Show the true damage of the Immolate aura in the current phase in the boss panel."));
+				l.add(feature("B41", "Demon Countdown", "Show in the boss panel how many seconds are left until the next demon phase."));
 				l.add(header("Fight Helpers"));
-				l.add(feature("B16", "Attunement Ring", "Four boxes under the attunement: current big, next outlined"));
-				l.add(feature("B18", "Hit Feedback", "\"−1\" green on correct hit, \"✖\" red on wrong attunement (0.3 s)"));
-				l.add(feature("B21", "Demon Progress", "Bars for both demons and \"Boss back ~0:12\" from your damage rate"));
-				l.add(feature("B25", "Pillar Rescue Warning", "Pillar can't be broken at your pace → warning (Wither Cloak / Mithril Coat)"));
-				l.add(feature("B32", "Boss Not Visible", "Hint when the boss nametag is missing for 5 s mid-fight"));
-				l.add(feature("B34", "Phase Tips", "Short tip on phase change, once per fight"));
-				l.add(feature("M5", "First-Time Tips", "One chat tip the first time you see a pillar, demons, miniboss … – only once ever"));
-				l.add(feature("I11", "Countdown Ticks", "Quiet ticking in the last 3 s of pillar and time limit, rising pitch"));
-				l.add(feature("O5", "Sound per Attunement", "Each attunement has its own sound on switch (low Ashen … high Crystal) – fight without looking at the HUD"));
+				l.add(feature("B16", "Attunement Ring", "Show all four attunements as a ring under the attunement display, with the next one outlined."));
+				l.add(feature("B18", "Hit Feedback", "Show a short green \"−1\" on correct hits and a red \"✖\" on wrong attunement hits."));
+				l.add(feature("B21", "Demon Progress", "Show HP bars for both demons and when the boss comes back."));
+				l.add(feature("B25", "Pillar Rescue Warning", "Warn when you can't break the Fire Pillar in time at your pace, so you can use Wither Cloak or Mithril Coat."));
+				l.add(feature("B32", "Boss Not Visible", "Warn when your boss can't be seen for 5 seconds during the fight."));
+				l.add(feature("B34", "Phase Tips", "Show a short tip when the phase changes, once per fight."));
+				l.add(feature("M5", "First-Time Tips", "Show a tip in chat the first time you see a pillar, demons or a miniboss."));
+				l.add(feature("I11", "Countdown Ticks", "Play a ticking sound in the last 3 seconds of the pillar and time limit."));
+				l.add(feature("O5", "Sound per Attunement", "Play a different sound for each attunement when it changes."));
 			}
 			case 2 -> {
 				l.add(header("Splits"));
-				l.add(feature("C1", "Inferno Splits", "Live times per phase vs your PB"));
-				l.add(cycle("Compare with", "PB · Sum of Best (best segments) · avg of last 10 kills – also switchable by key",
+				l.add(feature("C1", "Inferno Splits", "Show live split times per phase compared to your personal best."));
+				l.add(cycle("Compare with", "Compare your splits with your PB, Sum of Best or the average of your last 10 kills.",
 						() -> switch (cfg.splitCompare) {
 							case PB -> "Personal Best";
 							case SUM_OF_BEST -> "Sum of Best";
 							case AVERAGE_10 -> "Avg last 10";
 						}, () -> cfg.splitCompare = cfg.splitCompare.next()));
-				l.add(cycle("Layout", "Detail = all segments · Kompakt = current segment · Mini = one line",
+				l.add(cycle("Layout", "Choose how many splits are shown.",
 						() -> new String[]{"Detail", "Kompakt", "Mini"}[Math.floorMod(cfg.splitsLayout, 3)], () -> cfg.splitsLayout = (cfg.splitsLayout + 1) % 3));
-				l.add(feature("C17", "Separate PBs", "Below the splits: best kill time (spawn → kill) and best spawn time"));
+				l.add(feature("C17", "Separate PBs", "Show your best kill time and best spawn time separately below the splits."));
 				// C14: Zielzeit je Tier
-				l.add(feature("C14", "Target Time", "Target time per tier – alert when reached and a suggestion for the next goal"));
+				l.add(feature("C14", "Target Time", "Set a target kill time per tier and get an alert when you beat it."));
 				if (cfg.feature("C14")) {
 					for (Tier t : Tier.values()) {
 						long pbT = BlazeUtils.records().forTier(t).pbTotal();
@@ -893,8 +893,8 @@ public class SettingsScreen extends Screen {
 					}
 				}
 				// C27/C28: Reaktionszeiten
-				l.add(feature("C27", "Pillar Reaction Time", "Time from pillar spawn to your first hit"));
-				l.add(feature("C28", "Attunement Reaction Time", "Time from attunement switch to the first correct hit"));
+				l.add(feature("C27", "Pillar Reaction Time", "Track the time from the Fire Pillar spawning to your first hit."));
+				l.add(feature("C28", "Attunement Reaction Time", "Track the time from an attunement change to your first correct hit."));
 				{
 					long pSum = 0, aSum = 0;
 					int pN = 0, aN = 0;
@@ -914,20 +914,20 @@ public class SettingsScreen extends Screen {
 							+ (cfg.feature("C28") && aN > 0 ? "Switch → correct hit avg " + Fmt.seconds(aSum / aN) : "");
 					if (!react.isBlank()) l.add(text("Last 20 runs: " + react.strip()));
 				}
-				l.add(feature("C13", "Ghost Comparison", "In the boss panel: how much HP you're ahead of your PB"));
-				l.add(feature("C16", "Lag Detection", "Marks runs where the server lags noticeably (estimated TPS < 17)"));
-				l.add(toggle("Don't count lag runs as PB", "Runs with noticeable server lag don't count for PBs",
+				l.add(feature("C13", "Ghost Comparison", "Show in the boss panel how far ahead or behind your personal best you are."));
+				l.add(feature("C16", "Lag Detection", "Mark runs with noticeable server lag (estimated TPS below 17)."));
+				l.add(toggle("Don't count lag runs as PB", "Don't count runs with noticeable server lag as personal bests.",
 						() -> cfg.ignoreLagRunsForPb, v -> cfg.ignoreLagRunsForPb = v));
 				l.add(header("Session"));
-				l.add(feature("C3", "Session Panel", "Bosses, bosses per hour, profit, profit per hour"));
-				l.add(cycle("Session Goal", "Bosses per session – progress + time left in the session panel", () -> cfg.sessionGoal == 0 ? "off" : cfg.sessionGoal + " bosses", () -> {
+				l.add(feature("C3", "Session Panel", "Show bosses killed, bosses per hour, profit and profit per hour of the current session."));
+				l.add(cycle("Session Goal", "Set a boss goal for the session and show the progress.", () -> cfg.sessionGoal == 0 ? "off" : cfg.sessionGoal + " bosses", () -> {
 					int[] goals = {0, 10, 25, 50, 75, 100, 150, 200};
 					int i = 0;
 					while (i < goals.length && goals[i] != cfg.sessionGoal) i++;
 					cfg.sessionGoal = goals[(i + 1) % goals.length];
 				}));
-				l.add(feature("C19", "Bosses/h Trend", "↑/↓ when the last 30 min were clearly faster/slower (from 40 min session)"));
-				l.add(feature("L1", "Slayer Level", "\"LVL 8 · 12× T4 left\" – from the chat line after the kill, estimated in between"));
+				l.add(feature("C19", "Bosses/h Trend", "Show an arrow when your last 30 minutes were clearly faster or slower."));
+				l.add(feature("L1", "Slayer Level", "Show your Blaze Slayer level and the bosses left until the next level."));
 				// L7: XP-Rechner – Bosse je Tier bis zu jedem Level
 				int lvl = BlazeUtils.records().slayerLevel;
 				if (lvl >= 0 && lvl < dev.blazeutils.core.goals.SlayerLevel.MAX_LEVEL) {
@@ -946,37 +946,37 @@ public class SettingsScreen extends Screen {
 				} else if (lvl < 0) {
 					l.add(text("XP calculator: appears once the level line shows up in chat after a kill."));
 				}
-				l.add(feature("I8", "Flash Taskbar", "Boss spawns while you're in another window → Minecraft flashes in the taskbar"));
-				l.add(feature("C21", "Daily Recap", "On first login of the day: bosses, best time and profit from yesterday"));
-				l.add(feature("E3", "New Quest Reminder", "Subtle hint 20 s after a kill without a new quest (starts nothing)"));
-				l.add(feature("E17", "Maddox Reminder", "\"Talk to Maddox\" seen and no new quest for 5 min → hint"));
-				l.add(feature("C15", "PB Celebration", "New PB → big golden alert with sound"));
-				l.add(feature("L6", "Milestones", "Celebrates your 100th, 250th, 500th, 1000th … Blaze boss"));
-				l.add(feature("F7", "Chat Buttons", "[Details], [Share] and [Undo] after the mod's messages"));
-				l.add(feature("M6", "Mistake Coach", "Up to two concrete tips in chat after the kill"));
-				l.add(feature("L4", "Achievements", "Small milestones (overview shows all)"));
-				l.add(feature("D16", "Drop Screenshot", "Auto screenshot on rare drops (≤ 0.25 %) into the screenshots folder – needs Rare Drop Alert"));
-				l.add(feature("D13", "Rarity Colors", "Color drop lists by chance: green ≥ 2 %, blue ≥ 1 %, purple ≥ 0.25 %, gold ≥ 0.1 %, pink below"));
-				l.add(feature("D8", "Drop History", "Overview: all rare drops with date and \"bosses since last\""));
-				l.add(feature("L12", "Year in Review", "Overview: bosses, best T4, favorite time and rarest drop of the year"));
-				l.add(feature("C22", "Setup Tags", "Label runs with your own tag (Runs page or /blazeutils tag) and compare setups"));
-				l.add(button("Export runs as CSV (Excel)", "One file per tier in config/blazeutils/export/", () -> {
+				l.add(feature("I8", "Flash Taskbar", "Flash Minecraft in the taskbar when your boss spawns while you're tabbed out."));
+				l.add(feature("C21", "Daily Recap", "Send a summary of yesterday in chat when you first join on a new day."));
+				l.add(feature("E3", "New Quest Reminder", "Remind you to start a new quest 20 seconds after a kill."));
+				l.add(feature("E17", "Maddox Reminder", "Remind you to talk to Maddox when you haven't claimed your Slayer XP for 5 minutes."));
+				l.add(feature("C15", "PB Celebration", "Show a big title with a sound when you get a new personal best."));
+				l.add(feature("L6", "Milestones", "Celebrate your 100th, 250th, 500th, 1000th … Blaze boss."));
+				l.add(feature("F7", "Chat Buttons", "Add [Details], [Share] and [Undo] buttons to BlazeUtils chat messages."));
+				l.add(feature("M6", "Mistake Coach", "Send up to two tips in chat after the kill."));
+				l.add(feature("L4", "Achievements", "Unlock small achievements while you play."));
+				l.add(feature("D16", "Drop Screenshot", "Take a screenshot when you get a rare drop. Needs Rare Drop Alert."));
+				l.add(feature("D13", "Rarity Colors", "Color drops in lists by their drop chance."));
+				l.add(feature("D8", "Drop History", "Show all your rare drops with date and bosses since the previous one."));
+				l.add(feature("L12", "Year in Review", "Show your bosses, best T4, favorite time and rarest drop of the year."));
+				l.add(feature("C22", "Setup Tags", "Label your runs with a tag to compare different setups."));
+				l.add(button("Export runs as CSV (Excel)", "Export your runs per tier as CSV files.", () -> {
 					int files = dev.blazeutils.config.Exporter.exportCsv(true);
 					BlazeUtils.flash(files > 0 ? files + " CSV file(s) saved" : "No runs to export yet", 4_000);
 				}));
-				l.add(button("Create HTML report", "Charts (kill times, bosses per day, time of day, rare drops) as a file in export/ – [Open] button in chat",
+				l.add(button("Create HTML report", "Create an HTML report with charts of your kill times, bosses per day and rare drops.",
 						dev.blazeutils.config.Exporter::reportWithButton));
-				l.add(button("Export PB splits for LiveSplit", "One .lss file per tier with PB and best segments in config/blazeutils/export/", () -> {
+				l.add(button("Export PB splits for LiveSplit", "Export your PB splits per tier as LiveSplit files.", () -> {
 					int files = dev.blazeutils.config.Exporter.exportLiveSplit();
 					BlazeUtils.flash(files > 0 ? files + " LiveSplit file(s) saved" : "No PB to export yet", 4_000);
 				}));
-				l.add(button("Copy result (to share)", "Last time + bosses/h to clipboard – you send it yourself", () -> {
+				l.add(button("Copy result (to share)", "Copy your last time and bosses per hour to the clipboard.", () -> {
 					String t = BlazeUtils.shareText();
 					Minecraft.getInstance().keyboardHandler.setClipboard(t);
 					BlazeUtils.flash("Copied: " + t, 4_000);
 				}));
 				l.add(header("Backup"));
-				l.add(button("Export everything (backup/move)", "Settings, runs, PBs, carry → one file in config/blazeutils/export/", () -> {
+				l.add(button("Export everything (backup/move)", "Export settings, runs, PBs and carry data into one file.", () -> {
 					var f = dev.blazeutils.config.Exporter.exportAll("blazeutils-backup");
 					BlazeUtils.flash(f != null ? "Stored: " + f.getFileName() : "Export failed", 5_000);
 				}));
@@ -984,8 +984,8 @@ public class SettingsScreen extends Screen {
 					String err = dev.blazeutils.config.Exporter.importLatest();
 					BlazeUtils.flash(err.isEmpty() ? "Backup restored" : err, 5_000);
 				}));
-				l.add(feature("F3", "Mayor Badge", "Small \"XP ×1.25\" at the top of the session panel when a Slayer XP bonus is set below"));
-				l.add(cycle("Slayer XP bonus (Mayor)", "For XP per hour: ×1 / ×1.25 (Slayer XP Buff) / ×1.5 (Work Smarter)",
+				l.add(feature("F3", "Mayor Badge", "Show the Slayer XP bonus of the current mayor in the session panel."));
+				l.add(cycle("Slayer XP bonus (Mayor)", "The current mayor's Slayer XP bonus, used for XP per hour.",
 						() -> "×" + String.format(Locale.ROOT, "%.2f", cfg.slayerXpMultiplier),
 						() -> cfg.slayerXpMultiplier = cfg.slayerXpMultiplier < 1.2 ? 1.25 : cfg.slayerXpMultiplier < 1.4 ? 1.5 : 1.0));
 				l.add(choiceAfk(cfg));
@@ -1004,9 +1004,9 @@ public class SettingsScreen extends Screen {
 			case 3 -> {
 				l.add(toggle("Chat Filter", "Master switch: off = all messages are shown normally",
 						() -> chat.enabled, v -> chat.enabled = v));
-				l.add(button("Hide all", "Hide all groups and all drops", () -> chat.setAll(true)));
-				l.add(button("Show all", "Hide nothing", () -> chat.setAll(false)));
-				l.add(button("Standard", "Slayer messages off, only rare drops visible", () -> cfg.chat = ChatFilterSettings.defaults()));
+				l.add(button("Hide all", "Hide all Slayer messages and all drops.", () -> chat.setAll(true)));
+				l.add(button("Show all", "Show all messages.", () -> chat.setAll(false)));
+				l.add(button("Standard", "Hide Slayer messages, only show rare drops.", () -> cfg.chat = ChatFilterSettings.defaults()));
 				// G10: Vorschau reagiert sofort auf die Schalter
 				l.add(header("Preview"));
 				for (var pv : dev.blazeutils.core.parse.PatternTester.preview(chat)) {
@@ -1033,17 +1033,17 @@ public class SettingsScreen extends Screen {
 				l.add(group(chat, Keys.AUTO_SLAYER_COST, "Auto-Slayer Cost", "\"Took … coins from your bank …\""));
 				l.add(group(chat, Keys.MINIBOSS_SPAWN, "Miniboss spawned", "\"MINIBOSS! The … spawned!\""));
 				l.add(header("Options"));
-				l.add(toggle("Only during Blaze quests", "Don't touch messages from other slayers", () -> chat.onlyDuringBlazeQuest, v -> chat.onlyDuringBlazeQuest = v));
-				l.add(toggle("Also hide blank lines", "Separator lines right after hidden messages", () -> chat.hideAdjacentSeparators, v -> chat.hideAdjacentSeparators = v));
+				l.add(toggle("Only during Blaze quests", "Only change messages while you have a Blaze quest.", () -> chat.onlyDuringBlazeQuest, v -> chat.onlyDuringBlazeQuest = v));
+				l.add(toggle("Also hide blank lines", "Also hide the separator lines around hidden messages.", () -> chat.hideAdjacentSeparators, v -> chat.hideAdjacentSeparators = v));
 				l.add(text("Hidden today: " + BlazeUtils.CHAT_FILTER.hiddenCount() + " messages"));
 				// G7/G8/G9: Anzeige umgestalten (nur lokal)
 				l.add(header("Chat Display"));
-				l.add(feature("G8", "Stack Repeated Lines", "When the same message repeats, it shows once with (×2), (×3) …"));
-				l.add(feature("G7", "Compact Drop Lines", "\"VERY RARE DROP! …\" becomes \"VERY RARE · Item · Value · +MF\" – original on hover"));
-				l.add(feature("G9", "Highlight Keywords", "Lines with your words get a yellow bar ▌ in front"));
+				l.add(feature("G8", "Stack Repeated Lines", "Stack repeated chat messages into one line with a counter."));
+				l.add(feature("G7", "Compact Drop Lines", "Compact Blaze Slayer drop messages. Hover to see the original message."));
+				l.add(feature("G9", "Highlight Keywords", "Highlight chat messages that contain your keywords."));
 				if (cfg.feature("G9")) {
-					l.add(toggle("Highlight my name", "Your player name counts as a keyword", () -> cfg.highlightOwnName, v -> cfg.highlightOwnName = v));
-					l.add(input("New word", "Whole words, case-insensitive", highlightInput));
+					l.add(toggle("Highlight my name", "Also highlight messages that contain your name.", () -> cfg.highlightOwnName, v -> cfg.highlightOwnName = v));
+					l.add(input("New word", "Whole words, not case-sensitive.", highlightInput));
 					l.add(button("Add word", highlightInput.text.isBlank() ? "" : "\"" + highlightInput.text.strip() + "\"", () -> {
 						if (highlightInput.text.isBlank()) return;
 						cfg.highlightWords.add(highlightInput.text.strip());
@@ -1055,7 +1055,7 @@ public class SettingsScreen extends Screen {
 				// G12: eigene Regeln (nur ausblenden)
 				l.add(header("Custom Rules"));
 				l.add(text("Regex, partial match is enough – e.g. ^\\[Bazaar\\]  hides Bazaar messages. Test under Settings › Diagnostics › Pattern Tester."));
-				l.add(input("New rule", "Matching chat lines are hidden (log: /blazeutils chatlog)", customRuleInput));
+				l.add(input("New rule", "Hide chat messages matching this pattern.", customRuleInput));
 				boolean valid = ChatFilter.compile(customRuleInput.text) != null;
 				l.add(button("Add rule", customRuleInput.text.isBlank() ? "" : valid ? "\"" + customRuleInput.text.strip() + "\"" : "invalid regex", () -> {
 					if (!valid) return;
@@ -1067,15 +1067,15 @@ public class SettingsScreen extends Screen {
 					l.add(button("✘ " + r, ChatFilter.compile(r) == null ? "invalid – ignored · click removes" : "Click removes the rule", () -> chat.customHide.remove(r)));
 			}
 			case 4 -> {
-				l.add(toggle("Drop Filter", "Off = all drop messages are shown",
+				l.add(toggle("Drop Filter", "Hide drop messages for the items you choose.",
 						() -> chat.isHidden(Keys.DROPS), v -> chat.hide.put(Keys.DROPS, v)));
-				l.add(button("Only show RNG drops (≤ 0.25 %)", "Default: e.g. High Class Archfiend Dice", () -> ChatFilter.applyThreshold(chat, 0.25)));
+				l.add(button("Only show RNG drops (≤ 0.25 %)", "Only show drops with 0.25 % chance or rarer.", () -> ChatFilter.applyThreshold(chat, 0.25)));
 				l.add(button("Show everything 1 % and rarer", "", () -> ChatFilter.applyThreshold(chat, 1.0)));
 				l.add(button("Show all drops", "", () -> DropTable.DROPS.forEach(d -> chat.showDrop.put(d.name(), true))));
 				l.add(button("Hide all drops", "", () -> DropTable.DROPS.forEach(d -> chat.showDrop.put(d.name(), false))));
 				// D5: Drop-Chance-Rechner (T4-Chancen aus dem Wiki, ohne Magic Find)
 				l.add(header("Chance for at least 1 drop (T4)"));
-				l.add(cycle("Boss count", "How many upcoming T4 bosses to calculate", () -> Integer.toString(CHANCE_BOSSES[chanceIdx]),
+				l.add(cycle("Boss count", "How many T4 bosses to calculate the chance for.", () -> Integer.toString(CHANCE_BOSSES[chanceIdx]),
 						() -> chanceIdx = (chanceIdx + 1) % CHANCE_BOSSES.length));
 				for (var d : DropTable.DROPS) {
 					if (d.chancePercentT4() > 1.0) continue;
@@ -1089,18 +1089,18 @@ public class SettingsScreen extends Screen {
 					String chance = d.spawnPhase() ? "Spawn Phase" : String.format(Locale.ROOT, "%s %%", trim(d.chancePercentT4()));
 					l.add(toggle(d.name(), chance, () -> ChatFilter.visible(d.name(), chat), v -> chat.showDrop.put(d.name(), v)));
 				}
-				l.add(toggle("Show unknown drops", "New drops that aren't in the list yet", () -> chat.showUnknownDrops, v -> chat.showUnknownDrops = v));
-				l.add(toggle("Only filter during Blaze quests", "Never hide drops from other content", () -> chat.dropsOnlyInBlazeContext, v -> chat.dropsOnlyInBlazeContext = v));
+				l.add(toggle("Show unknown drops", "Show drops that aren't in the list yet.", () -> chat.showUnknownDrops, v -> chat.showUnknownDrops = v));
+				l.add(toggle("Only filter during Blaze quests", "Only hide drops while you have a Blaze quest.", () -> chat.dropsOnlyInBlazeContext, v -> chat.dropsOnlyInBlazeContext = v));
 			}
 			case 5 -> {
 				l.add(header("Smoldering"));
-				l.add(feature("E2", "Gummy Timer", "Time left on Smoldering (Re-heated Gummy Polar Bear) in the session panel"));
-				l.add(feature("E15", "No Smoldering Warning", "Hint when entering Smoldering Tomb / Stronghold without the effect"));
-				l.add(feature("E13", "Coins Check", "At quest start: hint when your purse covers fewer than 3 quests"));
-				l.add(feature("E4", "Wrong Area", "Quest running but you're not in a Blaze area for 10 s → hint"));
-				l.add(feature("E11", "Free Inventory Slots", "Spawn checklist warns about too few free slots"));
+				l.add(feature("E2", "Gummy Timer", "Show the time left on your Re-heated Gummy Polar Bear."));
+				l.add(feature("E15", "No Smoldering Warning", "Warn when you enter a Blaze area without a Re-heated Gummy Polar Bear active."));
+				l.add(feature("E13", "Coins Check", "Warn at quest start when your purse covers fewer than 3 quests."));
+				l.add(feature("E4", "Wrong Area", "Warn when you have a Blaze quest but are not in a Blaze area."));
+				l.add(feature("E11", "Free Inventory Slots", "Warn in the checklist when you have too few free inventory slots."));
 				l.add(cycle("Minimum free", "", () -> Integer.toString(cfg.minFreeSlots), () -> cfg.minFreeSlots = cfg.minFreeSlots >= 10 ? 1 : cfg.minFreeSlots + 1));
-				l.add(feature("E12", "Twilight Arrow Poison", "Checklist warns when you carry less poison than set"));
+				l.add(feature("E12", "Twilight Arrow Poison", "Warn in the checklist when you have too little Twilight Arrow Poison."));
 				l.add(cycle("Minimum poison", "", () -> Integer.toString(cfg.minPoison), () -> cfg.minPoison = cfg.minPoison >= 256 ? 0 : cfg.minPoison + 32));
 				if (BlazeUtils.lastPurse >= 0) {
 					StringBuilder cb = new StringBuilder("Purse covers: ");
@@ -1108,31 +1108,31 @@ public class SettingsScreen extends Screen {
 							.append(dev.blazeutils.core.prep.CoinsCheck.questsLeft(BlazeUtils.lastPurse, BlazeUtils.questCost(t))).append("×  ");
 					l.add(text(cb.toString().strip()));
 				}
-				l.add(button("Start Gummy timer (60 min)", "In case the mod missed you eating it", () -> BlazeUtils.GUMMY.add(BlazeUtils.now(), BlazeUtils.GUMMY_MS)));
+				l.add(button("Start Gummy timer (60 min)", "Start the timer by hand in case the mod missed it.", () -> BlazeUtils.GUMMY.add(BlazeUtils.now(), BlazeUtils.GUMMY_MS)));
 				l.add(button("Stop Gummy timer", "", BlazeUtils.GUMMY::clear));
 				// E7: Dolch-Stufen
-				l.add(feature("E7", "Dagger Tiers", "Which daggers you have (last seen in inventory) and which tier comes next"));
+				l.add(feature("E7", "Dagger Tiers", "Show which daggers you have and which tier comes next."));
 				if (cfg.feature("E7")) {
 					var dt = BlazeUtils.records().daggerTiers;
 					for (var line : dev.blazeutils.core.model.DaggerLine.values()) {
 						l.add(text(dev.blazeutils.core.prep.DaggerTiers.describe(line, dt == null ? 0 : dt.getOrDefault(line.name(), 0))));
 					}
 				}
-				l.add(feature("E10", "Note at Quest Start", "Your own note, e.g. \"Blaze set = Wardrobe 3\" – nothing is equipped automatically"));
+				l.add(feature("E10", "Note at Quest Start", "Show your own note when a Blaze quest starts."));
 				if (cfg.feature("E10")) {
 					if (questNoteInput.text.isEmpty() && !cfg.questNote.isEmpty() && !questNoteTouched) questNoteInput.text = cfg.questNote;
-					l.add(input("Quest Note", "Shows briefly at every Blaze quest start – empty = off", questNoteInput));
+					l.add(input("Quest Note", "Shown when a Blaze quest starts. Leave empty to turn off.", questNoteInput));
 					l.add(button("Save note", questNoteInput.text.isBlank() ? "off" : "\"" + questNoteInput.text.strip() + "\"", () -> {
 						questNoteTouched = true;
 						cfg.questNote = questNoteInput.text.strip();
 					}));
 				}
-				l.add(feature("E16", "Gear Snapshot", "Remember weapon, armor and pet per run → Runs page: compare by gear"));
+				l.add(feature("E16", "Gear Snapshot", "Save your weapon, armor and pet per run to compare gear on the Runs page."));
 				// E8: Pet-Erinnerung
-				l.add(feature("E8", "Pet Reminder", "Hint at quest start if your preferred pet isn't active (from \"You summoned your …\" / Autopet in chat)"));
+				l.add(feature("E8", "Pet Reminder", "Remind you at quest start when your preferred pet is not active."));
 				if (cfg.feature("E8")) {
 					if (petInput.text.isEmpty() && !cfg.wishPet.isEmpty() && !petInputTouched) petInput.text = cfg.wishPet;
-					l.add(input("Preferred pet", "Part of the name is enough, e.g. \"Phoenix\" – empty = no check", petInput));
+					l.add(input("Preferred pet", "The pet you want active, e.g. \"Phoenix\". Leave empty to turn off.", petInput));
 					l.add(button("Save preferred pet", petInput.text.isBlank() ? "Check off" : "\"" + petInput.text.strip() + "\"", () -> {
 						petInputTouched = true;
 						cfg.wishPet = petInput.text.strip();
@@ -1140,13 +1140,13 @@ public class SettingsScreen extends Screen {
 					var pets = BlazeUtils.PETS;
 					l.add(text("Active now: " + (!pets.known() ? "unknown yet (re-summon your pet once)" : pets.active().isEmpty() ? "no pet" : pets.active())));
 				}
-				l.add(feature("H10", "Wrong Mobs Hint", "Combat XP comes in but the quest doesn't move → hint \"These mobs don't count\""));
+				l.add(feature("H10", "Wrong Mobs Hint", "Warn when you kill mobs that don't count for your Blaze quest."));
 				l.add(header("Spawn Checklist"));
-				l.add(feature("E1", "Checklist", "Shows in red in the spawn panel what's missing: both dagger lines in hotbar, Smoldering, your items"));
-				l.add(feature("H5", "Miniboss Panel", "Name, HP and time since spawn of the current miniboss"));
-				l.add(feature("E5", "Miniboss Alert", "Short alert on miniboss spawn + counter in the spawn panel"));
-				l.add(feature("E6", "Gear Rules", "Entry \"Name | Lore\", e.g. \"Pyrochaos | Smoldering V\": an item with this name (inventory or armor) must have that lore line"));
-				l.add(input("Custom item", "Part of the name is enough, e.g. \"Wither Cloak\" (must be in hotbar) – or \"Name | Lore\" as gear rule", checklistInput));
+				l.add(feature("E1", "Checklist", "Show what you're missing for the fight in the spawn panel."));
+				l.add(feature("H5", "Miniboss Panel", "Show name, HP and time since spawn of the current miniboss."));
+				l.add(feature("E5", "Miniboss Alert", "Show a title when a Slayer miniboss spawns and count them."));
+				l.add(feature("E6", "Gear Rules", "Check that an item has a certain line in its lore, e.g. \"Pyrochaos | Smoldering V\"."));
+				l.add(input("Custom item", "Add an item that must be in your hotbar, e.g. \"Wither Cloak\". Part of the name is enough. Use \"Name | Lore\" for a gear rule.", checklistInput));
 				l.add(button("Add to checklist", checklistInput.text.isBlank() ? "" : "\"" + checklistInput.text.strip() + "\"", () -> {
 					if (checklistInput.text.isBlank()) return;
 					cfg.checklistItems.add(checklistInput.text.strip());
@@ -1161,13 +1161,13 @@ public class SettingsScreen extends Screen {
 					var own = BlazeUtils.records().ownChecklist;
 					own.ensureDay(java.time.LocalDate.now().toString());
 					l.add(header("Custom Checklist" + (own.items.isEmpty() ? "" : "  (" + own.open() + " open)")));
-					l.add(feature("E14", "Custom Checklist", "Items to tick off, e.g. \"Gummys bought\", \"Booster Cookie active\""));
+					l.add(feature("E14", "Custom Checklist", "Your own checklist to tick off before you start."));
 					if (cfg.feature("E14")) {
-						l.add(cycle("Reset", "When checkmarks reset", () -> own.daily ? "daily" : "per session", () -> {
+						l.add(cycle("Reset", "When the checkmarks reset.", () -> own.daily ? "daily" : "per session", () -> {
 							own.daily = !own.daily;
 							BlazeUtils.records().save();
 						}));
-						l.add(input("New item", "e.g. \"Booster Cookie active\"", ownCheckInput));
+						l.add(input("New item", "For example \"Booster Cookie active\".", ownCheckInput));
 						l.add(button("Add", "", () -> {
 							if (own.add(ownCheckInput.text)) BlazeUtils.records().save();
 							ownCheckInput.text = "";
@@ -1180,7 +1180,7 @@ public class SettingsScreen extends Screen {
 							}));
 						}
 						if (!own.items.isEmpty()) {
-							l.add(cycle("Remove item", "Removes the first item of the list – click again for more",
+							l.add(cycle("Remove item", "Remove the first item of the list.",
 									() -> own.items.isEmpty() ? "–" : own.items.get(0), () -> {
 										if (!own.items.isEmpty()) own.remove(own.items.get(0));
 										BlazeUtils.records().save();
@@ -1190,21 +1190,21 @@ public class SettingsScreen extends Screen {
 				}
 			}
 			case 6 -> {
-				l.add(toggle("Show HUD", "All BlazeUtils displays on/off", () -> cfg.hudEnabled, v -> cfg.hudEnabled = v));
-				l.add(cycle("Good/bad colors", "For color blindness: splits, deltas, warnings", () -> Theme.PALETTES[Math.floorMod(cfg.palette, 3)], () -> {
+				l.add(toggle("Show HUD", "Show all BlazeUtils displays.", () -> cfg.hudEnabled, v -> cfg.hudEnabled = v));
+				l.add(cycle("Good/bad colors", "Change the good/bad colors for color blindness.", () -> Theme.PALETTES[Math.floorMod(cfg.palette, 3)], () -> {
 					cfg.palette = (cfg.palette + 1) % 3;
 					BlazeUtils.applyTheme();
 				}));
-				l.add(feature("O6", "Sound Subtitles", "Short text line when a mod sound plays (e.g. without headphones)"));
-				l.add(toggle("Large Text", "All displays one size larger (×1.25), your own sizes are kept",
+				l.add(feature("O6", "Sound Subtitles", "Show a short text when a BlazeUtils sound plays."));
+				l.add(toggle("Large Text", "Make all displays one size larger.",
 						() -> cfg.largeText, v -> cfg.largeText = v));
-				l.add(toggle("Reduce Animations", "No fading, nothing flashes", () -> cfg.reduceMotion, v -> cfg.reduceMotion = v));
-				l.add(toggle("High Contrast", "Opaque panels with border, brighter secondary text", () -> cfg.highContrast, v -> {
+				l.add(toggle("Reduce Animations", "Turn off fading and flashing.", () -> cfg.reduceMotion, v -> cfg.reduceMotion = v));
+				l.add(toggle("High Contrast", "Make panels opaque with a border and brighter text.", () -> cfg.highContrast, v -> {
 					cfg.highContrast = v;
 					BlazeUtils.applyTheme();
 				}));
 				// N8: Layout-Vorlagen (nur Positionen/Größen)
-				l.add(cycle("Layout preset", "Layout presets (centered, streamer, minimal …) – colors/toggles stay",
+				l.add(cycle("Layout preset", "Move all HUD elements to a preset layout. Colors and toggles stay.",
 						() -> cfg.layout, () -> {
 							var all = dev.blazeutils.config.Layouts.ALL;
 							int i = Math.max(0, all.indexOf(cfg.layout));
@@ -1212,7 +1212,7 @@ public class SettingsScreen extends Screen {
 							BlazeUtils.flash("Layout \"" + cfg.layout + "\" – fine-tune in the HUD editor", 2_500);
 						}));
 				l.add(header("Profile"));
-				l.add(cycle("Load profile", "Standard · Minimal (attunement/phase only) · Alles (everything) · Carry · Streamer (big splits). Fire Pillar stays as is",
+				l.add(cycle("Load profile", "Load a feature preset. Fire Pillar settings are kept.",
 						() -> cfg.profile, () -> {
 							var all = dev.blazeutils.config.Profiles.BUILT_IN;
 							int i = all.indexOf(cfg.profile);
@@ -1223,13 +1223,13 @@ public class SettingsScreen extends Screen {
 					BlazeUtils.flash("Custom profile saved", 2_000);
 				}));
 				if (!cfg.customProfile.isEmpty()) l.add(button("Load \"Custom\"", "", () -> dev.blazeutils.config.Profiles.apply(cfg, dev.blazeutils.config.Profiles.CUSTOM)));
-				l.add(button("Open setup wizard", "The three first-start steps again", () -> BlazeUtilsClient.open(new SetupScreen())));
+				l.add(button("Open setup wizard", "Open the first-start setup again.", () -> BlazeUtilsClient.open(new SetupScreen())));
 				// Q6: Discord-Webhook
 				l.add(header("Discord"));
-				l.add(feature("Q6", "Discord Webhook", "Message to your own Discord channel on new PB or rare drop (goes to Discord, not Hypixel)"));
+				l.add(feature("Q6", "Discord Webhook", "Send a message to your own Discord channel on a new personal best or rare drop."));
 				if (cfg.feature("Q6")) {
 					if (webhookInput.text.isEmpty() && !cfg.discordWebhook.isEmpty() && !webhookTouched) webhookInput.text = cfg.discordWebhook;
-					l.add(input("Webhook URL", "Discord: channel settings › Integrations › Webhooks › copy URL", webhookInput));
+					l.add(input("Webhook URL", "Discord: Channel Settings › Integrations › Webhooks › Copy Webhook URL.", webhookInput));
 					boolean ok = dev.blazeutils.core.share.DiscordWebhook.validUrl(webhookInput.text);
 					l.add(button("Save URL", webhookInput.text.isBlank() ? "empty = off" : ok ? "looks valid" : "no Discord webhook URL", () -> {
 						webhookTouched = true;
@@ -1237,17 +1237,17 @@ public class SettingsScreen extends Screen {
 						BlazeUtils.flash(ok ? "Webhook saved" : "URL removed", 2_500);
 					}));
 					l.add(toggle("On new PB", "", () -> cfg.webhookPb, v -> cfg.webhookPb = v));
-					l.add(toggle("On rare drop", "Drops ≤ 0.25 % like the Rare Drop Alert", () -> cfg.webhookDrop, v -> cfg.webhookDrop = v));
+					l.add(toggle("On rare drop", "Drops with 0.25 % chance or rarer.", () -> cfg.webhookDrop, v -> cfg.webhookDrop = v));
 					String st = dev.blazeutils.mc.Webhook.status();
 					l.add(button("Send test message", st.isEmpty() ? "" : "Last try: " + st, () -> dev.blazeutils.mc.Webhook.send("BlazeUtils test ✔", true)));
 				}
 				l.add(header("Focus Mode"));
-				l.add(toggle("Auto focus during boss fight", "During the fight only attunement, pillar, boss panel and warnings – keybind under Controls",
+				l.add(toggle("Auto focus during boss fight", "Only show attunement, pillar, boss panel and warnings during the boss fight.",
 						() -> cfg.focusAuto, v -> cfg.focusAuto = v));
 				l.add(header("General"));
-				l.add(feature("F11", "Pause Menu Button", "\"BlazeUtils\" top left in the Esc menu opens this menu"));
+				l.add(feature("F11", "Pause Menu Button", "Add a BlazeUtils button to the pause menu."));
 				l.add(header("Test"));
-				l.add(button("Test warning", "Shows \"FIRE PITS!\" with sound – close the menu to see it", () -> {
+				l.add(button("Test warning", "Show a test warning. Close the menu to see it.", () -> {
 					onClose();
 					BlazeUtils.alert("FIRE PITS!", 0xFFF87171, 2_000);
 				}));
@@ -1256,20 +1256,20 @@ public class SettingsScreen extends Screen {
 					BlazeUtils.alert("HIGH CLASS ARCHFIEND DICE!", 0xFFFACC15, 3_500);
 					BlazeUtils.flash("after 1,337 bosses", 5_000);
 				}));
-				l.add(button("Show all displays for 10 s (demo)", "Every HUD element with sample data – no boss needed, also /blazeutils test", () -> {
+				l.add(button("Show all displays for 10 s (demo)", "Show every HUD element with sample data for 10 seconds.", () -> {
 					onClose();
 					dev.blazeutils.hud.HudRenderer.demo(10_000);
 				}));
-				l.add(button("Simulate fight (T4, 4× speed)", "Plays a whole boss – to try all displays", () -> {
+				l.add(button("Simulate fight (T4, 4× speed)", "Play a full fight at 4× speed to try all displays.", () -> {
 					onClose();
 					dev.blazeutils.mc.Simulation.start(Tier.IV, 4);
 				}));
 				l.add(button("Edit HUD", "Move and scale panels", () -> BlazeUtilsClient.open(new HudEditorScreen(this))));
-				l.add(cycle("Panel background", "Minimal style: off. Otherwise dark background with opacity",
+				l.add(cycle("Panel background", "Show a dark background behind the panels.",
 						() -> cfg.panelBackgroundAlpha == 0 ? "off" : Math.round(cfg.panelBackgroundAlpha / 2.55) + " %",
 						() -> cfg.panelBackgroundAlpha = cfg.panelBackgroundAlpha >= 200 ? 0 : cfg.panelBackgroundAlpha + 50));
-				l.add(toggle("German Number Format", "\"1,2 Mio.\" instead of \"1.2M\"", () -> cfg.germanNumbers, v -> cfg.germanNumbers = v));
-				l.add(toggle("Welcome Message on SkyBlock", "Once per game start \"BlazeUtils active: SkyBlock detected\" in chat", () -> cfg.greetOnSkyBlock, v -> cfg.greetOnSkyBlock = v));
+				l.add(toggle("German Number Format", "Show numbers in German format, e.g. \"1,2 Mio.\" instead of \"1.2M\".", () -> cfg.germanNumbers, v -> cfg.germanNumbers = v));
+				l.add(toggle("Welcome Message on SkyBlock", "Send a short message in chat when you join SkyBlock.", () -> cfg.greetOnSkyBlock, v -> cfg.greetOnSkyBlock = v));
 				l.add(header("HUD Elements"));
 				for (var e : BlazeConfig.HUD_ELEMENTS.entrySet()) {
 					String id = e.getValue()[0];
@@ -1277,20 +1277,20 @@ public class SettingsScreen extends Screen {
 				}
 			}
 			case 7 -> {
-				l.add(feature("K1", "Price in Tooltip", "Blaze drops: value per item/stack, T4 chance, bosses since last drop"));
-				l.add(feature("K3", "Best Sell Method", "Tooltip: instant sell, sell offer (+X %), NPC or auction house – just a hint"));
-				l.add(feature("K10", "Mob Coins", "Purse gain in the spawn phase (coins from normal mobs) – value shown here"));
+				l.add(feature("K1", "Price in Tooltip", "Show price, drop chance and bosses since the last drop in Blaze drop tooltips."));
+				l.add(feature("K3", "Best Sell Method", "Show the best way to sell an item in its tooltip."));
+				l.add(feature("K10", "Mob Coins", "Track the coins you get from mobs during the spawn phase."));
 				if (cfg.feature("K10")) l.add(text("Mob coins this session: " + Fmt.shortNumber(BlazeUtils.MOB_COINS.session(), cfg.germanNumbers)));
-				l.add(toggle("Aatrox: Slashed Pricing", "Mayor perk active → quest cost halved (only if the real charge isn't detected in chat)",
+				l.add(toggle("Aatrox: Slashed Pricing", "Halve the quest cost while the Aatrox perk is active.",
 						() -> cfg.slashedPricing, v -> cfg.slashedPricing = v));
-				l.add(feature("K2", "Inventory Value", "HUD element: value of the Blaze loot in your inventory, most valuable first"));
+				l.add(feature("K2", "Inventory Value", "Show the value of the Blaze loot in your inventory."));
 				if (cfg.feature("K2") && BlazeUtils.INV_WORTH.total() > 0) {
 					var w = BlazeUtils.INV_WORTH;
 					l.add(text("In inventory now: " + Fmt.shortNumber(w.total(), cfg.germanNumbers)
 							+ (w.unknown() > 0 ? "  (" + w.unknown() + " items without price)" : "")));
 				}
 				// K15: Verkaufsplan – je Item die beste Verkaufsart
-				l.add(feature("K15", "Sell Plan", "List of the Blaze loot in your inventory: best sell method per item (instant, offer, AH, NPC) and value – you sell it yourself"));
+				l.add(feature("K15", "Sell Plan", "Show the best way to sell each Blaze item in your inventory."));
 				if (cfg.feature("K15")) {
 					var plan = dev.blazeutils.core.loot.SellAdvice.plan(BlazeUtils.INV_STACKS, n -> dev.blazeutils.core.loot.DropTable.find(n).isPresent(),
 							BlazeUtils.PRICES::quote, cfg.sellTaxPercent);
@@ -1304,18 +1304,18 @@ public class SettingsScreen extends Screen {
 					if (plan.size() > 1) l.add(text("Combined: " + Fmt.shortNumber(sum, cfg.germanNumbers) + " (after tax)"));
 				}
 				// D4/D12: RNG-Meter
-				l.add(feature("D4", "RNG Meter", "Selected item, progress and approx. bosses to guarantee (from the chat line after each kill)"));
+				l.add(feature("D4", "RNG Meter", "Show your RNG Meter item, progress and the bosses left until it's guaranteed."));
 				if (cfg.feature("D4")) {
 					var rng = BlazeUtils.RNG;
 					var keys = new java.util.ArrayList<>(dev.blazeutils.core.loot.RngMeter.TARGETS.keySet());
-					l.add(cycle("Selected item", "Detected automatically from \"You set your … RNG Meter to drop …\" – only needed if that was missed",
+					l.add(cycle("Selected item", "The item your RNG Meter is set to. Usually detected automatically.",
 							() -> rng.item().isEmpty() ? "unknown" : rng.item().replace("Enchanted Book (", "").replace(")", ""),
 							() -> {
 								int i = keys.indexOf(rng.item());
 								rng.onSelected(keys.get((i + 1) % keys.size()));
 								BlazeUtils.records().rngItem = rng.item();
 							}));
-					l.add(feature("K16", "RNG Value per Hour", "Price of the selected item ÷ target XP × your RNG XP per hour – what the meter earns on the side (value shown here)"));
+					l.add(feature("K16", "RNG Value per Hour", "Show how many coins per hour your RNG Meter earns on the side."));
 					if (cfg.feature("K16") && !rng.item().isEmpty()) {
 						double v = rng.valuePerHour(BlazeUtils.PRICES.price(rng.item()).orElse(Double.NaN), BlazeUtils.SESSION.killsPerHour(), 0);
 						if (v > 0) l.add(text("RNG value this session: " + Fmt.shortNumber(v, cfg.germanNumbers) + "/h"));
@@ -1342,12 +1342,12 @@ public class SettingsScreen extends Screen {
 						}
 					}
 				}
-				l.add(feature("D2", "Profit Tracker", "Drop value − quest cost; Bazaar sell offer or Lowest BIN, whole session repriced on every refresh"));
-				l.add(cycle("Price refresh interval", "Bazaar + Auction House (Lowest BIN), only on SkyBlock – otherwise every 5 min", () -> cfg.priceRefreshSeconds + " s",
+				l.add(feature("D2", "Profit Tracker", "Track the profit of your Blaze Slayer drops using Bazaar sell offer and Lowest BIN prices."));
+				l.add(cycle("Price refresh interval", "How often Bazaar and Lowest BIN prices are refreshed while on SkyBlock.", () -> cfg.priceRefreshSeconds + " s",
 						() -> cfg.priceRefreshSeconds = cfg.priceRefreshSeconds <= 15 ? 30 : cfg.priceRefreshSeconds <= 30 ? 60 : cfg.priceRefreshSeconds <= 60 ? 300 : 15));
-				l.add(cycle("Sell Tax", "Subtracted from the sell value", () -> String.format(Locale.ROOT, "%.2f %%", cfg.sellTaxPercent),
+				l.add(cycle("Sell Tax", "Subtracted from the sell value.", () -> String.format(Locale.ROOT, "%.2f %%", cfg.sellTaxPercent),
 						() -> cfg.sellTaxPercent = cfg.sellTaxPercent < 1 ? 1.25 : cfg.sellTaxPercent < 1.5 ? 2.0 : 0));
-				l.add(toggle("Estimate Derelict Ashe", "Never shows in chat – avg amount per tier × Magic Find", () -> cfg.includeDerelict, v -> cfg.includeDerelict = v));
+				l.add(toggle("Estimate Derelict Ashe", "Add an estimate for Derelict Ashe to the profit, since it never shows in chat.", () -> cfg.includeDerelict, v -> cfg.includeDerelict = v));
 				{
 					double pph = dev.blazeutils.core.loot.SessionProfit.perHour(BlazeUtils.sessionProfit, BlazeUtils.SESSION.activeMs());
 					long age = BlazeUtils.PRICES.lastUpdateMillis() < 0 ? -1 : (System.currentTimeMillis() - BlazeUtils.PRICES.lastUpdateMillis()) / 1000;
@@ -1360,19 +1360,19 @@ public class SettingsScreen extends Screen {
 							+ (tried < 0 ? "" : " · last try " + tried + " s") + (err.isEmpty() ? " · ok" : " · " + err)));
 				}
 				// K18: Preis-Watchlist
-				l.add(feature("K18", "Price Watchlist", "HUD element: chosen items with current price and 24 h trend (enable in HUD editor)"));
-				l.add(feature("K17", "Profit Milestones", "Short celebration + sound when session profit hits the next step"));
-				if (cfg.feature("K17")) l.add(cycle("Step", "Celebrate every X coins", () -> Fmt.shortNumber(cfg.profitStep, cfg.germanNumbers),
+				l.add(feature("K18", "Price Watchlist", "Show the current price and 24 h trend of chosen items."));
+				l.add(feature("K17", "Profit Milestones", "Show a short title with a sound when your session profit reaches the next step."));
+				if (cfg.feature("K17")) l.add(cycle("Step", "Celebrate every time your profit reaches this step.", () -> Fmt.shortNumber(cfg.profitStep, cfg.germanNumbers),
 						() -> cfg.profitStep = cfg.profitStep >= 100_000_000 ? 5_000_000 : cfg.profitStep >= 50_000_000 ? 100_000_000 : cfg.profitStep >= 25_000_000 ? 50_000_000 : cfg.profitStep >= 10_000_000 ? 25_000_000 : 10_000_000));
-				l.add(feature("K19", "Sell Reminder", "One chat line when your Blaze loot is worth more than the threshold – again only after selling"));
-				if (cfg.feature("K19")) l.add(cycle("Threshold", "Remind from this inventory value", () -> Fmt.shortNumber(cfg.sellReminderAt, cfg.germanNumbers),
+				l.add(feature("K19", "Sell Reminder", "Remind you to sell when your Blaze loot is worth more than the threshold."));
+				if (cfg.feature("K19")) l.add(cycle("Threshold", "Remind you from this inventory value.", () -> Fmt.shortNumber(cfg.sellReminderAt, cfg.germanNumbers),
 						() -> cfg.sellReminderAt = cfg.sellReminderAt >= 100_000_000 ? 5_000_000 : cfg.sellReminderAt >= 50_000_000 ? 100_000_000
 								: cfg.sellReminderAt >= 20_000_000 ? 50_000_000 : cfg.sellReminderAt >= 10_000_000 ? 20_000_000 : 10_000_000));
 				// K9: Verbrauchskosten pro Stunde
-				l.add(feature("K9", "Consumable Costs", "Subtract Gummy (1 per hour, current price) and your own hourly costs from profit/h"));
+				l.add(feature("K9", "Consumable Costs", "Subtract Gummy and other hourly costs from your profit per hour."));
 				if (cfg.feature("K9")) {
-					l.add(toggle("Include Gummy", "Re-heated Gummy Polar Bear: 1 per hour", () -> cfg.consumptionIncludeGummy, v -> cfg.consumptionIncludeGummy = v));
-					l.add(cycle("Other costs per hour", "Potions, arrows, poison … rough estimate", () -> Fmt.shortNumber(cfg.consumptionPerHour, cfg.germanNumbers), () -> {
+					l.add(toggle("Include Gummy", "Subtract one Re-heated Gummy Polar Bear per hour.", () -> cfg.consumptionIncludeGummy, v -> cfg.consumptionIncludeGummy = v));
+					l.add(cycle("Other costs per hour", "Other costs per hour, e.g. potions, arrows and poison.", () -> Fmt.shortNumber(cfg.consumptionPerHour, cfg.germanNumbers), () -> {
 						long[] steps = {0, 100_000, 250_000, 500_000, 1_000_000, 2_000_000};
 						int i = 0;
 						while (i < steps.length && steps[i] != cfg.consumptionPerHour) i++;
@@ -1387,8 +1387,8 @@ public class SettingsScreen extends Screen {
 							+ (Double.isNaN(net) ? "" : "  ·  Profit/h " + Fmt.shortNumber(pph, cfg.germanNumbers) + " → after costs " + Fmt.shortNumber(net, cfg.germanNumbers))));
 				}
 				// K4/K5: Preisverlauf und Preis-Alarme
-				l.add(feature("K4", "Price History", "Keep Blaze drop prices for 14 days locally → trend ▲▼ in tooltip"));
-				l.add(feature("K5", "Price Alert", "Chat message with sound when a drop goes above/below your limit"));
+				l.add(feature("K4", "Price History", "Save Blaze drop prices for 14 days and show the trend in the tooltip."));
+				l.add(feature("K5", "Price Alert", "Send a chat message with a sound when a drop price goes above or below your limit."));
 				if (cfg.feature("K5")) {
 					var drops = DropTable.DROPS;
 					l.add(cycle("Item", "", () -> drops.get(Math.floorMod(alertItem, drops.size())).name(), () -> alertItem = (alertItem + 1) % drops.size()));
@@ -1453,14 +1453,14 @@ public class SettingsScreen extends Screen {
 				if (!rows.isEmpty()) l.add(text("Total: " + Fmt.shortNumber(dev.blazeutils.core.loot.SessionLoot.total(rows), cfg.germanNumbers)
 						+ "  (prices as in Profit Tracker, before tax)"));
 				// K13: Profit-Verlauf
-				l.add(feature("K13", "Profit Graph", "Cumulative session profit as a bar line, │ = rare drop"));
+				l.add(feature("K13", "Profit Graph", "Show your session profit as a graph."));
 				if (cfg.feature("K13") && BlazeUtils.PROFIT_CURVE.size() >= 2) {
 					var curve = BlazeUtils.PROFIT_CURVE;
 					l.add(text("Profit  " + dev.blazeutils.core.stats.Sparkline.withMarks(curve, BlazeUtils.PROFIT_RARE) + "  → "
 							+ Fmt.shortNumber(curve.get(curve.size() - 1), cfg.germanNumbers)));
 				}
 				// D15: Shards (Session und gesamt laut Historie)
-				l.add(feature("D15", "Shard Tracker", "Count Inferno Demonlord Shards and Paragon Shards with value"));
+				l.add(feature("D15", "Shard Tracker", "Count your Inferno Demonlord Shards and Paragon Shards and show their value."));
 				if (cfg.feature("D15")) {
 					List<String> sessionDrops = new java.util.ArrayList<>();
 					for (var r : BlazeUtils.SESSION.runs()) for (var d : r.drops()) sessionDrops.add(d.amount() + "x " + d.item());
@@ -1475,7 +1475,7 @@ public class SettingsScreen extends Screen {
 					}
 				}
 				// K21: Profit-Anteile je Drop (ganze Historie)
-				l.add(feature("K21", "Profit Share per Drop", "Share of your total drop value per drop across all runs (current prices)"));
+				l.add(feature("K21", "Profit Share per Drop", "Show how much each drop adds to your total profit."));
 				if (cfg.feature("K21")) {
 					List<String> hist = new java.util.ArrayList<>();
 					for (var e : BlazeUtils.records().history) hist.addAll(e.drops);
@@ -1489,7 +1489,7 @@ public class SettingsScreen extends Screen {
 			}
 			case 8 -> {
 				// F8: Notiz zum letzten Run
-				l.add(input("Note for last run", "e.g. \"new pet\" or \"lag spike\" – saved in the history", noteInput));
+				l.add(input("Note for last run", "Add a note to your last run, e.g. \"new pet\".", noteInput));
 				l.add(button("Save note", "", () -> {
 					boolean ok = BlazeUtils.records().noteLast(noteInput.text);
 					BlazeUtils.flash(ok ? "Note saved" : "No runs yet", 2_500);
@@ -1505,7 +1505,7 @@ public class SettingsScreen extends Screen {
 						BlazeUtils.flash(t.isEmpty() ? "Setup tag removed" : "Setup tag: " + t, 2_500);
 					}));
 				}
-				l.add(cycle("Tier", "Which runs are shown", () -> runTierFilter == 0 ? "all" : "T" + runTierFilter,
+				l.add(cycle("Tier", "Which runs are shown.", () -> runTierFilter == 0 ? "all" : "T" + runTierFilter,
 						() -> runTierFilter = (runTierFilter + 1) % 5));
 				var hist = BlazeUtils.records().history;
 				java.time.format.DateTimeFormatter df = java.time.format.DateTimeFormatter.ofPattern("dd.MM. HH:mm");
@@ -1623,19 +1623,19 @@ public class SettingsScreen extends Screen {
 					l.add(text("Tip: pick a tier → top 10 fastest runs."));
 				}
 				l.add(header("Stats on/off"));
-				l.add(feature("C30", "DPS Graph", "Runs page → expand a run: DPS over the fight as bars, │ = phase border"));
-				l.add(feature("C33", "Kill Time Distribution", "Runs page → pick tier: bars per time bucket, median, 90th percentile and how good your last kill was"));
-				l.add(feature("C34", "Mistake Trend", "Runs page → pick tier: wrong hits of the last 20 kills as a trend – are you improving?"));
-				l.add(feature("C35", "Fatigue Hint", "Chat line when your last 5 kills are ≥ 15 % slower than earlier in the session (from 10 kills, once until you speed up)"));
+				l.add(feature("C30", "DPS Graph", "Show a DPS graph for each run on the Runs page."));
+				l.add(feature("C33", "Kill Time Distribution", "Show how your kill times are spread on the Runs page."));
+				l.add(feature("C34", "Mistake Trend", "Show the trend of your wrong hits over the last 20 kills on the Runs page."));
+				l.add(feature("C35", "Fatigue Hint", "Send a hint in chat when your last 5 kills are clearly slower than earlier in the session."));
 			}
 			case 9 -> {
-				l.add(feature("J1", "Auto-count carry bosses", "Boss \"<customer>'s SLAYER BOSS\" dies → +1 for that customer"));
-				l.add(feature("J6", "Earnings", "Today / 7 days / total and avg per carry boss"));
-				l.add(feature("J7", "Customer Notes", "Free text per customer, also in the carry panel"));
-				l.add(feature("J12", "Price Calculator", "Suggested prices per tier with bulk discount"));
-				l.add(feature("J13", "Kill Log", "Every kill with time, copyable as proof"));
+				l.add(feature("J1", "Auto-count carry bosses", "Count carry bosses automatically when a customer's boss dies."));
+				l.add(feature("J6", "Earnings", "Show your carry earnings for today, the last 7 days and in total."));
+				l.add(feature("J7", "Customer Notes", "Save a note per customer, also shown in the carry panel."));
+				l.add(feature("J12", "Price Calculator", "Calculate carry prices per tier with a bulk discount."));
+				l.add(feature("J13", "Kill Log", "Log every carry kill with its time, copyable as proof."));
 				l.add(header("Add customer"));
-				l.add(input("Name", "Customer's Minecraft name", carryInput));
+				l.add(input("Name", "The customer's Minecraft name.", carryInput));
 				l.add(cycle("Tier", "", () -> "T" + carryTier, () -> carryTier = carryTier % 4 + 1));
 				l.add(cycle("Boss count", "", () -> Integer.toString(carryCount), () -> {
 					int i = 0;
@@ -1683,17 +1683,17 @@ public class SettingsScreen extends Screen {
 						while (i < CARRY_COUNTS.length && CARRY_COUNTS[i] != quoteCount) i++;
 						quoteCount = CARRY_COUNTS[(i + 1) % CARRY_COUNTS.length];
 					}));
-					l.add(cycle("Discount", "Bulk discount from " + book.discountFrom + " bosses", () -> book.discountPercent + " % from " + book.discountFrom, () -> {
+					l.add(cycle("Discount", "Give a bulk discount from " + book.discountFrom + " bosses.", () -> book.discountPercent + " % from " + book.discountFrom, () -> {
 						book.discountPercent = book.discountPercent >= 25 ? 0 : book.discountPercent + 5;
 						BlazeUtils.saveCarry();
 					}));
 					long q = book.quote(quoteTier, quoteCount);
 					l.add(text("Total: " + Fmt.shortNumber(q, cfg.germanNumbers) + "  (" + quoteCount + "× T" + quoteTier + ")"));
-					l.add(button("Copy offer", "Text to clipboard – you send it yourself",
+					l.add(button("Copy offer", "Copy the text to your clipboard.",
 							() -> Minecraft.getInstance().keyboardHandler.setClipboard(quoteCount + "x T" + quoteTier + " Blaze: "
 									+ Fmt.shortNumber(q, cfg.germanNumbers) + " coins")));
 				}
-				if (cfg.feature("J7")) l.add(input("Customer note", "Type text first, then \"Save note\" on the customer", carryNoteInput));
+				if (cfg.feature("J7")) l.add(input("Customer note", "Type the note here, then click \"Save note\" on the customer.", carryNoteInput));
 				for (var c : BlazeUtils.CARRY.customers) {
 					l.add(header(c.name + "  ·  " + c.done + "/" + c.ordered + " T" + c.tier + (c.finished() ? "  ✔" : "")));
 					if (cfg.feature("J7") && c.note != null && !c.note.isEmpty()) l.add(text("Note: " + c.note));
@@ -1707,7 +1707,7 @@ public class SettingsScreen extends Screen {
 					l.add(text("Price " + Fmt.shortNumber(c.pricePerBoss, cfg.germanNumbers) + " per boss  ·  paid "
 							+ Fmt.shortNumber(c.paid, cfg.germanNumbers) + "  ·  " + (c.owed() >= 0 ? "open " : "Balance ")
 							+ Fmt.shortNumber(Math.abs(c.owed()), cfg.germanNumbers)));
-					l.add(button("+1 boss done", "In case auto-counting missed something", () -> {
+					l.add(button("+1 boss done", "Add a boss by hand in case auto-counting missed one.", () -> {
 						BlazeUtils.CARRY.markKill(c.name, System.currentTimeMillis());
 						BlazeUtils.saveCarry();
 					}));
@@ -1719,7 +1719,7 @@ public class SettingsScreen extends Screen {
 						if (c.owed() > 0) BlazeUtils.CARRY.pay(c.name, c.owed());
 						BlazeUtils.saveCarry();
 					}));
-					l.add(button("Copy receipt", "Text to clipboard – you send it yourself",
+					l.add(button("Copy receipt", "Copy the text to your clipboard.",
 							() -> Minecraft.getInstance().keyboardHandler.setClipboard(dev.blazeutils.core.carry.CarryBook.receipt(c))));
 					l.add(danger("Remove customer", "", "carry-" + c.name, () -> {
 						BlazeUtils.CARRY.remove(c.name);
@@ -1744,8 +1744,8 @@ public class SettingsScreen extends Screen {
 					for (var m : BlazeUtils.otherMods) l.add(text(dev.blazeutils.core.rules.ModCompat.hint(m)));
 				}
 				l.add(header("Troubleshooting"));
-				l.add(feature("R1", "Signal Monitor", "Small list top right: the last 15 detected signals (chat, sidebar, nametags)"));
-				l.add(feature("R8", "Performance Overlay", "µs per frame for HUD elements, scan time and interval, nametag count"));
+				l.add(feature("R1", "Signal Monitor", "Show the last 15 signals the mod detected. For debugging."));
+				l.add(feature("R8", "Performance Overlay", "Show how much time BlazeUtils needs per frame. For debugging."));
 				// I5: Warnungs-Verlauf
 				var alerts = BlazeUtils.ALERTS.entries();
 				if (!alerts.isEmpty()) {
@@ -1758,17 +1758,17 @@ public class SettingsScreen extends Screen {
 					}
 				}
 				l.add(header("Pattern Tester"));
-				l.add(input("Test line", "Paste chat or nametag text (Ctrl+V) – shows what is detected and filtered", patternInput));
+				l.add(input("Test line", "Paste a chat or nametag line to see what the mod detects.", patternInput));
 				if (!patternInput.text.isBlank()) {
 					for (String line : dev.blazeutils.core.parse.PatternTester.test(patternInput.text, chat)) l.add(text("   " + line));
 				}
 				// M1: Attunement-Trainer
 				l.add(header("Training"));
-				l.add(feature("M10", "Beginner Mode", "Explanation above the attunement (\"SPIRIT = Twilight line\"), turns itself off after 25 kills"));
+				l.add(feature("M10", "Beginner Mode", "Explain which dagger to use above the attunement. Turns off after 25 kills."));
 				l.add(text("Wiki: /blazeutils wiki <term> posts a link in chat (opens only on click)."));
-				l.add(button("Start pillar trainer", "Offline practice: 8 hits in 7 s on a moving target – " + PillarTrainerScreen.bestText(),
+				l.add(button("Start pillar trainer", "Practice hitting the Fire Pillar 8 times in 7 seconds. " + PillarTrainerScreen.bestText(),
 						() -> Minecraft.getInstance().gui.setScreen(new PillarTrainerScreen())));
-				l.add(button("Start Attunement Trainer", "Offline practice: pick dagger, switch, hit – " + TrainerScreen.bestText(),
+				l.add(button("Start Attunement Trainer", "Practice switching daggers to the right attunement. " + TrainerScreen.bestText(),
 						() -> Minecraft.getInstance().gui.setScreen(new TrainerScreen())));
 				// M3: Mechanik-Lexikon
 				l.add(header("Mechanics Guide"));
@@ -1794,7 +1794,7 @@ public class SettingsScreen extends Screen {
 				for (String[] gl : dev.blazeutils.core.coach.Lexicon.GLOSSARY) {
 					l.add(text(gl[0] + ": " + gl[1]));
 				}
-				l.add(button("Reset first-time tips", "Shows the one-time tips again next time", () -> {
+				l.add(button("Reset first-time tips", "Show the first-time tips again.", () -> {
 					BlazeUtils.records().tipsSeen.clear();
 					BlazeUtils.records().save();
 				}));
@@ -2011,8 +2011,8 @@ public class SettingsScreen extends Screen {
 		if (store.sessions == null) store.sessions = new java.util.ArrayList<>();
 		var all = store.sessions;
 		l.add(header("Sessions"));
-		l.add(feature("D11", "Magic Find Hint", "Once per session when your Magic Find is below 80 % of your usual (forgot pet?)"));
-		l.add(feature("C8", "Session Summary Card", "Summary in chat when a session ends (reset or 30 min break)"));
+		l.add(feature("D11", "Magic Find Hint", "Warn when your Magic Find is much lower than usual."));
+		l.add(feature("C8", "Session Summary Card", "Send a session summary in chat when the session ends."));
 		var current = BlazeUtils.SESSION.hasRuns() ? BlazeUtils.summarize(BlazeUtils.SESSION) : null;
 		l.add(text(sessionRow("Now", current, cfg.germanNumbers)));
 		l.add(text(sessionRow("Last", all.isEmpty() ? null : all.get(all.size() - 1), cfg.germanNumbers)));
@@ -2072,7 +2072,7 @@ public class SettingsScreen extends Screen {
 		if (store.goals == null) store.goals = new dev.blazeutils.core.goals.Goals();
 		var goals = store.goals;
 		l.add(header("Goals"));
-		l.add(feature("L3", "Goals", "Your own goals with progress, message when reached"));
+		l.add(feature("L3", "Goals", "Set your own goals and track their progress."));
 		var facts = BlazeUtils.goalFacts();
 		for (var g : new java.util.ArrayList<>(goals.active)) {
 			var pr = dev.blazeutils.core.goals.Goals.progress(g, facts);
@@ -2084,14 +2084,14 @@ public class SettingsScreen extends Screen {
 		}
 		if (goals.active.isEmpty()) l.add(text("No goals yet – build one below and add it."));
 		// L9: Wochen-Aufgaben
-		l.add(feature("L9", "Weekly Challenges", "Up to 3 weekly challenges from your own stats"));
+		l.add(feature("L9", "Weekly Challenges", "Get up to 3 weekly challenges based on your own stats."));
 		if (BlazeUtils.config().feature("L9")) {
 			store.ensureChallenges(java.time.LocalDate.now(), System.currentTimeMillis());
 			for (var c : store.challenges.list) {
 				l.add(text((c.done ? "✔ " : "· ") + c.title(Fmt::time) + "   ·   " + Math.min(c.progress, c.target) + "/" + c.target));
 			}
 		}
-		l.add(cycle("New goal: type", "What you want to reach", () -> GOAL_TYPE_NAMES[goalType], () -> {
+		l.add(cycle("New goal: type", "What you want to reach.", () -> GOAL_TYPE_NAMES[goalType], () -> {
 			goalType = (goalType + 1) % GOAL_TYPES.length;
 			goalTarget = 0;
 		}));
@@ -2100,7 +2100,7 @@ public class SettingsScreen extends Screen {
 			l.add(cycle("New goal: tier", "", () -> "T" + Tier.values()[goalTier].number, () -> goalTier = (goalTier + 1) % Tier.values().length));
 		}
 		if (type == dev.blazeutils.core.goals.Goals.Type.DROP) {
-			l.add(cycle("New goal: item", "Only rare drops (≤ 1 %)", () -> draftGoal().item, () -> goalItem++));
+			l.add(cycle("New goal: item", "Only rare drops (1 % or rarer).", () -> draftGoal().item, () -> goalItem++));
 		} else {
 			l.add(cycle("New goal: value", "", () -> draftGoal().title(), () -> goalTarget++));
 		}
@@ -2123,7 +2123,7 @@ public class SettingsScreen extends Screen {
 	/** C20: AFK-Schwelle der Session-Uhr. */
 	private Item choiceAfk(BlazeConfig cfg) {
 		int[] steps = {1, 2, 5, 10};
-		return cycle("AFK pause after", "No movement/looking around for this long → session clock pauses, \"PAUSE\" in the session panel",
+		return cycle("AFK pause after", "Pause the session clock when you don't move for this long.",
 				() -> cfg.feature("C20") ? cfg.afkMinutes + " min" : "off",
 				() -> {
 					if (!cfg.feature("C20")) {
