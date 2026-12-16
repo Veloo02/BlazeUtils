@@ -61,7 +61,7 @@ class TrackerTest {
 
 		chat(t, "  SLAYER QUEST STARTED!", 0);
 		chat(t, "   » Slay 28,000 Combat XP worth of Blazes.", 10);
-		t.onSidebar(sidebar("IV", "(10/28,000) Combat XP"), 20);
+		t.onSidebar(sidebar("IV", "(0/28,000) Combat XP"), 20);
 		assertEquals(SlayerTracker.State.SPAWNING, t.state());
 		t.onSidebar(sidebar("IV", "Slay the boss!"), 40_000);
 		assertEquals(SlayerTracker.State.BOSS, t.state());
@@ -250,5 +250,52 @@ class TrackerTest {
 		t.onBossHp(4_000_000L, 25_800); // letzter Blick auf den Boss, fast tot
 		chat(t, "   RNG Meter - 41,250 Stored XP", 27_900);
 		assertEquals(25_800, r.finished.get(0).killAt() - r.finished.get(0).spawnAt());
+	}
+
+	@Test
+	void timerStartsWithFirstBlazeKill() {
+		SlayerTracker t = new SlayerTracker();
+		chat(t, "  SLAYER QUEST STARTED!", 0);
+		t.onSidebar(sidebar("IV", "(0/28,000) Combat XP"), 1_000);
+		assertFalse(t.current().timerStarted());
+		assertEquals(0, t.current().elapsed(30_000));            // Uhr steht, solange keine Blaze tot ist
+		t.onSidebar(sidebar("IV", "(0/28,000) Combat XP"), 40_000);
+		t.onSidebar(sidebar("IV", "(120/28,000) Combat XP"), 45_000); // erste Blaze getötet
+		assertTrue(t.current().timerStarted());
+		assertEquals(5_000, t.current().elapsed(50_000));
+		t.onSidebar(sidebar("IV", "Slay the boss!"), 105_000);
+		assertEquals(60_000, t.current().spawnMs());
+	}
+
+	@Test
+	void laggingSidebarAfterKillStartsNoGhostRun() {
+		SlayerTracker t = new SlayerTracker();
+		Recorder r = new Recorder();
+		t.addListener(r);
+		chat(t, "  SLAYER QUEST STARTED!", 0);
+		t.onSidebar(sidebar("IV", "(0/28,000) Combat XP"), 10);
+		t.onSidebar(sidebar("IV", "(200/28,000) Combat XP"), 5_000);
+		t.onSidebar(sidebar("IV", "Slay the boss!"), 40_000);
+		chat(t, "  SLAYER QUEST COMPLETE!", 90_000);
+		assertEquals(1, r.finished.size());
+		// Sidebar zeigt noch kurz den alten Kampf
+		t.onSidebar(sidebar("IV", "Slay the boss!"), 90_500);
+		t.onSidebar(sidebar("IV", "Boss slain!"), 91_000);
+		assertNull(t.current());
+		assertEquals(1, r.finished.size());
+		// Auto-Slayer: neue Quest, nur über die Sidebar erkannt
+		t.onSidebar(sidebar("IV", "(0/28,000) Combat XP"), 93_000);
+		assertNotNull(t.current());
+		assertFalse(t.current().timerStarted());
+		t.onSidebar(sidebar("IV", "(150/28,000) Combat XP"), 98_000);
+		assertEquals(98_000, t.current().questStart);
+	}
+
+	@Test
+	void spawnProgressWithoutBrackets() {
+		var info = sidebar("IV", "1,234/28k Combat XP");
+		assertEquals(dev.blazeutils.core.parse.SidebarParser.QuestState.SPAWNING, info.state());
+		assertEquals(1_234, info.xpCurrent());
+		assertEquals(28_000, info.xpMax());
 	}
 }

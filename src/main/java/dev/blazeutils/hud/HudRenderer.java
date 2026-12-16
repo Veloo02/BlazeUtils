@@ -183,7 +183,7 @@ public final class HudRenderer {
 		SplitRecords rec = BlazeUtils.records().forTier(tier);
 		long[] target = compareTarget(cfg, tier, rec, names.size());
 		int current = run != null ? run.currentSegment() : -1;
-		long elapsed = run != null ? (run.outcome() == Run.Outcome.RUNNING ? now - run.questStart : run.totalMs()) : 0;
+		long elapsed = run != null ? (run.outcome() == Run.Outcome.RUNNING ? run.elapsed(now) : run.totalMs()) : 0;
 		String cmpLabel = cfg.splitCompare.label;
 
 		HudPos p = pos(cfg, "splits");
@@ -362,7 +362,7 @@ public final class HudRenderer {
 
 	private static void spawn(GuiGraphicsExtractor g, Font font, BlazeConfig cfg) {
 		boolean spawning = BlazeUtils.TRACKER.current() != null && BlazeUtils.TRACKER.state() == SlayerTracker.State.SPAWNING;
-		double progress = spawning ? BlazeUtils.SPAWN_ETA.progress() : (previewAll ? 0.62 : -1);
+		double progress = spawning ? Math.max(0, BlazeUtils.SPAWN_ETA.progress()) : (previewAll ? 0.62 : -1); // Quest erkannt → sofort zeigen, auch ohne Fortschritt
 		if (progress < 0) return;
 		if (cfg.feature("H14") && !(Minecraft.getInstance().gui.screen() instanceof dev.blazeutils.gui.HudEditorScreen)) {
 			BOUNDS.remove("spawn");
@@ -623,7 +623,7 @@ public final class HudRenderer {
 		} else {
 			long now = BlazeUtils.now();
 			int tier = run != null && run.tier() != null ? run.tier().number : 0;
-			long ms = run != null ? now - run.questStart : -1;
+			long ms = run != null ? run.elapsed(now) : -1;
 			Long delta = null;
 			if (run != null && run.tier() != null && run.eligibleForRecords()) {
 				var rec = BlazeUtils.records().records.get(run.tier().name());

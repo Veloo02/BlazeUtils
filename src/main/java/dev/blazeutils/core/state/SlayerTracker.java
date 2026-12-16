@@ -62,6 +62,8 @@ public final class SlayerTracker {
 	private Run current;
 	private Run lastFinished;
 	private long noQuestSince = -1;
+	/** Nach einem Run-Ende darf die (verzögerte) Sidebar so lange keinen neuen Run im Bosskampf starten. */
+	static final long SIDEBAR_RESTART_BLOCK_MS = 30_000;
 	/** Wann der eigene Boss zuletzt mit HP gesehen wurde (für die Kill-Zeit, wenn nur die verspätete RNG-Zeile kommt). */
 	private long lastHpAt = -1;
 	/** So lange darf der letzte HP-Wert alt sein, um als Kill-Zeitpunkt zu gelten. */
@@ -177,7 +179,7 @@ public final class SlayerTracker {
 	// ------------------------------------------------------------------ Sidebar
 
 	public void onSidebar(SidebarInfo info, long now) {
-		if (current != null && now - current.questStart > MAX_RUN_MS) {
+		if (current != null && now - current.acceptedAt > MAX_RUN_MS) {
 			finish(Run.Outcome.ABORTED, "too long without an end", now);
 		}
 		boolean questVisible = info.bossName().isPresent();
@@ -202,7 +204,11 @@ public final class SlayerTracker {
 		}
 		if (current == null) {
 			if (info.state() == QuestState.SLAIN) return; // alter Zustand, nichts zu tun
+			// Sidebar hinkt nach dem Kill nach („Slay the boss!“ steht noch kurz da) → sonst Geister-Run, Bosse 1 zu viel
+			if (info.state() != QuestState.SPAWNING && lastFinished != null && now - lastFinished.endAt < SIDEBAR_RESTART_BLOCK_MS) return;
 			start(now, true);
+			// Mitten in der Quest erkannt (Fortschritt schon da): Uhr sofort starten
+			if (info.state() != QuestState.SPAWNING || info.xpCurrent() > 0) startTimer(now);
 		}
 		current.blazeConfirmed = true;
 		if (current.tier == null) info.tier().ifPresent(t -> {
@@ -215,6 +221,13 @@ public final class SlayerTracker {
 			}
 			case SLAIN -> kill(now);
 			case SPAWNING -> {
+				// Uhr startet mit dem ersten Fortschritt (erste Blaze getötet)
+				if (info.xpCurrent() >= 0) {
+					if (current.firstXp < 0) {
+						current.firstXp = info.xpCurrent();
+						if (info.xpCurrent() > 0) startTimer(now); // erste Blaze schon tot
+					} else if (info.xpCurrent() > current.firstXp) startTimer(now);
+				}
 				// Sidebar zeigt wieder Spawnphase, obwohl wir „Boss“ dachten → Boss war schon tot (Auto-Slayer)
 				if (state == State.BOSS && current.killAt < 0 && current.spawnAt >= 0 && now - current.spawnAt > 1_000) {
 					kill(now);
@@ -294,7 +307,16 @@ public final class SlayerTracker {
 		listeners.forEach(l -> l.onQuestStarted(current));
 	}
 
+	/** Uhr ab jetzt laufen lassen (erste Blaze getötet). */
+	private void startTimer(long now) {
+		if (current == null || current.timerStarted) return;
+		current.timerStarted = true;
+		current.questStart = now;
+	}
+
 	private void spawn(long now) {
+		// Fortschritt nie gesehen (Sidebar fehlte) → Uhr läuft ab Quest-Annahme
+		current.timerStarted = true;
 		current.spawnAt = now;
 		state = State.BOSS;
 		fireSegment(0);
@@ -313,6 +335,7 @@ public final class SlayerTracker {
 			// Boss nie gesehen (sofort getötet) – Spawnzeit bleibt unbekannt
 			state = State.BOSS;
 		}
+		current.timerStarted = true;
 		current.killAt = now;
 		finish(Run.Outcome.KILLED, "", now);
 	}

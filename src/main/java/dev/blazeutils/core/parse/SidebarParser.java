@@ -19,7 +19,7 @@ public final class SidebarParser {
 			"Inferno Demonlord", "Revenant Horror", "Atoned Horror", "Tarantula Broodfather", "Conjoined Brood",
 			"Sven Packmaster", "Voidgloom Seraph", "Riftstalker Bloodfiend", "Bloodfiend");
 	private static final Pattern BOSS_LINE = Pattern.compile("^(.+?)\\s+(V|IV|III|II|I)$");
-	private static final Pattern PROGRESS = Pattern.compile("\\(([0-9][0-9.,]*[kKmM]?)/([0-9][0-9.,]*[kKmM]?)\\)\\s*Combat XP");
+	private static final Pattern PROGRESS = Pattern.compile("\\(?\\s*([0-9][0-9.,]*[kKmM]?)\\s*/\\s*([0-9][0-9.,]*[kKmM]?)\\s*\\)?\\s*(?:Combat\\s*)?XP");
 	private static final Pattern KILLS = Pattern.compile("\\(?([0-9][0-9.,]*)/([0-9][0-9.,]*)\\)?\\s*Kills");
 	private static final Pattern PURSE = Pattern.compile("^(?:Purse|Piggy):\\s*([0-9][0-9,.]*)");
 	private static final Pattern SERVER = Pattern.compile("^\\d{2}/\\d{2}/\\d{2}\\s+(\\S+)");

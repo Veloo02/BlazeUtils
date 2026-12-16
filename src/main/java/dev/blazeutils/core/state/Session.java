@@ -117,13 +117,13 @@ public final class Session implements SlayerTracker.Listener {
 
 	@Override
 	public void onQuestStarted(Run run) {
-		if (autoSplitMs > 0 && start >= 0 && hasRuns() && run.questStart - lastActivity > autoSplitMs) {
+		if (autoSplitMs > 0 && start >= 0 && hasRuns() && run.acceptedAt - lastActivity > autoSplitMs) {
 			if (onEnded != null) onEnded.accept(snapshot());
 			reset();
 		}
-		activity(run.questStart);
-		if (lastKillAt >= 0 && run.questStart >= lastKillAt) {
-			long idle = run.questStart - lastKillAt;
+		activity(run.acceptedAt);
+		if (lastKillAt >= 0 && run.acceptedAt >= lastKillAt) {
+			long idle = run.acceptedAt - lastKillAt;
 			if (idle <= pauseAfterMs) {
 				idleSumMs += idle;
 				idleSamples++;

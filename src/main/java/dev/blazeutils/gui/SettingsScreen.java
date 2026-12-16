@@ -292,8 +292,10 @@ public class SettingsScreen extends Screen {
 
 	/** Farbfeld rechts neben einer Zeile (Farb-Einstellungen). */
 	/** Neuigkeiten mit Fundort (Einstellungen › Regeln & Hilfe). Bei neuen Punkten {@link #CHANGES_ID} erhöhen. */
-	public static final int CHANGES_ID = 9;
+	public static final int CHANGES_ID = 10;
 	public static final List<String> CHANGES = List.of(
+			"Quest timer starts with your first Blaze kill; spawn panel shows as soon as the quest is detected",
+			"No more double-counted boss right after a kill",
 			"Leaner mod: removed fight analysis, coach & tips, achievements/challenges, extra stats, session cards, spawn extras, carry, export & share, trainer",
 			"Mob coins removed",
 			"Drop filter: known Blaze drops are hidden even if the quest wasn't detected",

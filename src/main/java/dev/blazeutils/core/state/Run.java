@@ -16,7 +16,14 @@ public final class Run {
 	public record Drop(String item, long amount, String rarity, double magicFind, boolean spawnPhase, long at) {
 	}
 
-	public final long questStart;
+	/** Start der Uhr: erster Fortschritt der Quest (erste Blaze getötet), bis dahin Annahme der Quest. */
+	public long questStart;
+	/** Wann die Quest angenommen/erkannt wurde. */
+	public final long acceptedAt;
+	/** Uhr läuft erst ab dem ersten Quest-Fortschritt (Nutzerwunsch 0.3.2). */
+	boolean timerStarted;
+	/** Erster gesehener Quest-Fortschritt (XP aus der Sidebar), -1 = noch keiner. */
+	long firstXp = -1;
 	/** Run begann nicht mit „SLAYER QUEST STARTED!“ (z. B. Mod mitten in der Quest geladen) → keine PB. */
 	public final boolean partial;
 	/** R3: Run stammt aus der Simulation – zählt nicht für Statistik. */
@@ -45,7 +52,17 @@ public final class Run {
 
 	Run(long questStart, boolean partial) {
 		this.questStart = questStart;
+		this.acceptedAt = questStart;
 		this.partial = partial;
+	}
+
+	public boolean timerStarted() {
+		return timerStarted;
+	}
+
+	/** Laufzeit der Uhr; 0, solange noch keine Blaze für die Quest getötet wurde. */
+	public long elapsed(long now) {
+		return timerStarted ? Math.max(0, now - questStart) : 0;
 	}
 
 	public Tier tier() {

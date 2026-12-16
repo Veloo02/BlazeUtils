@@ -918,7 +918,7 @@ public final class BlazeUtils {
 		// B39: nötige DPS, um die PB noch zu schlagen
 		long pbTotal = run.tier() != null ? records.forTier(run.tier()).pbTotal() : -1;
 		if (pbTotal > 0) {
-			double need = dev.blazeutils.core.stats.TimeLimitGuard.requiredDps(SCAN.bossHp, pbTotal - (now - run.questStart), pending);
+			double need = dev.blazeutils.core.stats.TimeLimitGuard.requiredDps(SCAN.bossHp, pbTotal - run.elapsed(now), pending);
 			pbPaceDps = need < 0 ? 0 : need;
 		} else {
 			pbPaceDps = -1;
