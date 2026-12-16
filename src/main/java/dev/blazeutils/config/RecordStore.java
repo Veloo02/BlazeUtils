@@ -254,6 +254,7 @@ public final class RecordStore {
 			s.allTime.dropAmounts = new java.util.LinkedHashMap<>();
 			s.allTime.dropItems.forEach((k, v) -> s.allTime.dropAmounts.put(k, (long) v));
 		}
+		s.allTime.cleanDropNames();
 		return s;
 	}
 

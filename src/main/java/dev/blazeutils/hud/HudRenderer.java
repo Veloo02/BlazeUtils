@@ -16,6 +16,7 @@ import dev.blazeutils.mc.Simulation;
 import dev.blazeutils.mc.SidebarReader;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 
@@ -517,50 +518,152 @@ public final class HudRenderer {
 
 	// ------------------------------------------------------------------ R8 Performance-Overlay
 
-	/** K22: Loot der Session und insgesamt, je mit Gesamtwert und den wertvollsten Items. */
+	/** K22: Profit-Tracker auf dem HUD (im Inventar zeichnet {@link #lootTracker} mit Knöpfen). */
 	private static void loot(GuiGraphicsExtractor g, Font font, BlazeConfig cfg) {
-		boolean de = cfg.germanNumbers;
-		var session = dev.blazeutils.core.loot.SessionLoot.table(BlazeUtils.SESSION.runs(), BlazeUtils.PRICES::price,
-				dev.blazeutils.core.loot.SessionLoot.Sort.VALUE);
-		var total = dev.blazeutils.core.loot.SessionLoot.fromAmounts(BlazeUtils.records().allTime.dropAmounts, BlazeUtils.PRICES::price);
-		List<String[]> rows = new java.util.ArrayList<>();   // {links, rechts, "h" = Kopfzeile}
-		if (previewAll && session.isEmpty() && total.isEmpty()) {
-			rows.add(new String[]{"Session loot", Fmt.shortNumber(2_400_000, de), "h"});
-			rows.add(new String[]{"Scorched Power Crystal", Fmt.shortNumber(1_200_000, de), ""});
-			rows.add(new String[]{"Total loot", Fmt.shortNumber(48_300_000, de), "h"});
-			rows.add(new String[]{"High Class Archfiend Dice", Fmt.shortNumber(21_000_000, de), ""});
-		} else {
-			if (session.isEmpty() && total.isEmpty()) {
-				BOUNDS.remove("loot");
-				return;
-			}
-			addLoot(rows, "Session loot", session, de);
-			addLoot(rows, "Total loot", total, de);
+		Screen sc = Minecraft.getInstance().gui.screen();
+		if (sc instanceof net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<?>) return; // dort zeichnet der Inventar-Hook
+		if (cfg.lootInventoryOnly && !previewAll) {
+			BOUNDS.remove("loot");
+			return;
 		}
+		var data = BlazeUtils.lootData(cfg.lootMode == 1);
+		if (!previewAll && data.view().kills() == 0 && data.view().lines().isEmpty()) {
+			BOUNDS.remove("loot");
+			return;
+		}
+		lootTracker(g, font, cfg, data, false);
+	}
+
+	/** Knopf-Bereiche des Trackers im Inventar: {x1, y1, x2, y2, Aktion 0=Session 1=Total 2=Reset}. */
+	public static final List<int[]> LOOT_BUTTONS = new java.util.ArrayList<>();
+
+	private static final int C_TITLE = 0xFFFFAA00, C_AMOUNT = 0xFFAAAAAA, C_VALUE = 0xFFFFAA00, C_LABEL = 0xFFFFFF55,
+			C_COST = 0xFFFF5555, C_GOOD = 0xFF55FF55;
+
+	/** Zeichnet den Tracker an seiner HUD-Position; mit {@code buttons} darunter [Session] [Total] [Reset]. */
+	public static void lootTracker(GuiGraphicsExtractor g, Font font, BlazeConfig cfg, BlazeUtils.LootData data, boolean buttons) {
+		boolean de = cfg.germanNumbers, total = cfg.lootMode == 1;
+		var v = data.view();
+		List<Object[]> rows = new java.util.ArrayList<>(); // {Text links, Farbe, Text Mitte, Farbe, Text rechts, Farbe}
+		rows.add(new Object[]{"Inferno Demonlord" + data.tierLabel() + " Profit Tracker" + (total ? " (Total)" : ""), C_TITLE, "", 0, "", 0});
+		var lines = v.lines();
+		if (lines.isEmpty() && previewAll) {
+			lines = List.of(new dev.blazeutils.core.loot.ProfitTracker.Line("High Class Archfiend Dice", 1, 21_000_000),
+					new dev.blazeutils.core.loot.ProfitTracker.Line("Kelvin Inverter", 2, 274_000),
+					new dev.blazeutils.core.loot.ProfitTracker.Line("Blaze Ashes", 44, 88_000));
+		}
+		int shown = 0;
+		for (var l : lines) {
+			if (shown++ >= 12) break;
+			rows.add(new Object[]{" " + fmtAmount(l.amount(), de) + "x", C_AMOUNT, l.item(), dev.blazeutils.core.loot.DropRarity.forItem(l.item()),
+					l.value() > 0 ? Fmt.shortNumber(l.value(), de) : "?", C_VALUE});
+		}
+		if (lines.isEmpty()) rows.add(new Object[]{" No drops yet", C_AMOUNT, "", 0, "", 0});
+		rows.add(new Object[]{" Slayer Spawn Costs: ", C_AMOUNT, "", 0, (v.spawnCost() > 0 ? "-" : "") + Fmt.shortNumber(v.spawnCost(), de), C_COST});
+		rows.add(new Object[]{"Bosses killed: " + v.kills(), C_LABEL, "", 0, "", 0});
+		double profit = v.profit();
+		rows.add(new Object[]{(total ? "Total" : "Session") + " Profit: ", C_LABEL, "", 0, coins(profit, de), profit < 0 ? C_COST : C_VALUE});
+		double ph = v.perHour(data.uptimeMs());
+		rows.add(new Object[]{"Profit Per Hour: ", C_LABEL, "", 0, Double.isNaN(ph) ? "–" : coins(ph, de), ph < 0 ? C_COST : C_VALUE});
+		rows.add(new Object[]{(total ? "Total" : "Session") + " Uptime: ", C_LABEL, "", 0, uptime(data.uptimeMs()), C_GOOD});
+		if (BlazeUtils.PRICES.known() == 0) {
+			String err = BlazeUtils.PRICES.lastError();
+			rows.add(new Object[]{"Prices: " + (err == null || err.isEmpty() ? "loading…" : err), C_COST, "", 0, "", 0});
+		} else if (v.unpriced() > 0) {
+			rows.add(new Object[]{v.unpriced() + " item(s) without price", C_AMOUNT, "", 0, "", 0});
+		}
+
+		// Spaltenbreiten: Item-Zeilen haben Menge | Name | Wert, die übrigen Label + Wert direkt dahinter
+		int amountW = 0, nameW = 0, valueW = 0, plainW = 0;
+		for (Object[] r : rows) {
+			if (!((String) r[2]).isEmpty()) {
+				amountW = Math.max(amountW, font.width((String) r[0]));
+				nameW = Math.max(nameW, font.width((String) r[2]));
+				valueW = Math.max(valueW, font.width((String) r[4]));
+			} else plainW = Math.max(plainW, font.width((String) r[0]) + font.width((String) r[4]));
+		}
+		int itemW = amountW + 4 + nameW + 8 + valueW;
+		int w = Math.max(itemW, plainW);
+		if (buttons) w = Math.max(w, font.width("Session") + font.width("Total") + font.width("Reset Session") + 32);
+		int lh = 10;
+		int h = rows.size() * lh + (buttons ? 14 : 0);
 		HudPos p = pos(cfg, "loot");
-		int wdt = 0;
-		for (String[] r : rows) wdt = Math.max(wdt, font.width(r[0] + "  " + r[1]));
-		int h = rows.size() * 10;
-		int sw = Math.round(wdt * p.scale), sh = Math.round(h * p.scale);
-		int[] at = place(p, sw, sh);
+		float s = p.scale;
+		int[] at;
+		int sw, sh;
+		if (buttons) {
+			// Im Inventar: links neben das Inventar (176 px breit, mittig), notfalls kleiner, damit nichts verdeckt wird
+			var win = Minecraft.getInstance().getWindow();
+			int free = (win.getGuiScaledWidth() - 176) / 2 - 12;
+			if (w * s > free && free > 40) s = (float) free / w;
+			sw = Math.round(w * s);
+			sh = Math.round(h * s);
+			at = new int[]{Math.max(4, (win.getGuiScaledWidth() - 176) / 2 - 8 - sw), Math.max(4, (win.getGuiScaledHeight() - sh) / 2)};
+		} else {
+			sw = Math.round(w * s);
+			sh = Math.round(h * s);
+			at = place(p, sw, sh);
+		}
 		BOUNDS.put("loot", new int[]{at[0], at[1], at[0] + sw, at[1] + sh});
-		background(g, cfg, at[0], at[1], sw, sh);
+		if (buttons) {
+			int a = p.bgAlpha <= 0 ? 0x90 : p.bgAlpha;
+			g.fill(at[0] - 4, at[1] - 3, at[0] + sw + 4, at[1] + sh + 3, (a << 24));
+		} else background(g, cfg, at[0], at[1], sw, sh);
+		g.pose().pushMatrix();
+		g.pose().translate(at[0], at[1]);
+		g.pose().scale(s, s);
 		for (int i = 0; i < rows.size(); i++) {
-			float y = at[1] + i * 10 * p.scale;
-			boolean head = "h".equals(rows.get(i)[2]);
-			Ui.text(g, font, rows.get(i)[0], at[0], y, p.scale, head ? Theme.TEXT_2 : Theme.TEXT_3, Ui.shadow);
-			Ui.textRight(g, font, rows.get(i)[1], at[0] + sw, y, p.scale, head ? (p.color != 0 ? p.color : Theme.GOLD) : main);
+			Object[] r = rows.get(i);
+			int y = i * lh;
+			String left = (String) r[0], mid = (String) r[2], right = (String) r[4];
+			if (!mid.isEmpty()) {
+				Ui.textRight(g, font, left, amountW, y, 1, (int) r[1]);
+				Ui.text(g, font, mid, amountW + 4, y, 1, (int) r[3], true);
+				Ui.text(g, font, right, amountW + 4 + nameW + 8, y, 1, (int) r[5], true);
+			} else {
+				Ui.text(g, font, left, 0, y, 1, (int) r[1], true);
+				if (!right.isEmpty()) Ui.text(g, font, right, font.width(left), y, 1, (int) r[5], true);
+			}
+		}
+		g.pose().popMatrix();
+		LOOT_BUTTONS.clear();
+		if (buttons) {
+			// Knöpfe in Tracker-Koordinaten zeichnen (mitskaliert), Trefferflächen in Bildschirm-Koordinaten merken
+			float by = rows.size() * lh + 2;
+			float bx = 0;
+			String[] labels = {"Session", "Total", "Reset Session"};
+			g.pose().pushMatrix();
+			g.pose().translate(at[0], at[1]);
+			g.pose().scale(s, s);
+			for (int i = 0; i < 3; i++) {
+				int bw = font.width(labels[i]) + 8;
+				boolean active = (i == 0 && !total) || (i == 1 && total);
+				int x0 = Math.round(bx), y0 = Math.round(by);
+				g.fill(x0, y0, x0 + bw, y0 + 12, active ? 0xFF3A3A3A : 0xFF1E1E1E);
+				g.fill(x0, y0 + 11, x0 + bw, y0 + 12, active ? C_TITLE : 0xFF555555);
+				Ui.text(g, font, labels[i], x0 + 4, y0 + 2, 1, i == 2 ? C_COST : active ? C_TITLE : C_AMOUNT, true);
+				LOOT_BUTTONS.add(new int[]{Math.round(at[0] + x0 * s), Math.round(at[1] + y0 * s), Math.round(at[0] + (x0 + bw) * s),
+						Math.round(at[1] + (y0 + 12) * s), i});
+				bx += bw + 4;
+			}
+			g.pose().popMatrix();
 		}
 	}
 
-	/** Kopfzeile mit Gesamtwert + die drei wertvollsten Items (mit Menge). */
-	private static void addLoot(List<String[]> rows, String title, List<dev.blazeutils.core.loot.SessionLoot.Row> table, boolean de) {
-		rows.add(new String[]{title, Fmt.shortNumber(dev.blazeutils.core.loot.SessionLoot.total(table), de), "h"});
-		if (table.isEmpty()) rows.add(new String[]{"No drops yet", "", ""});
-		for (int i = 0; i < table.size() && i < 3; i++) {
-			var r = table.get(i);
-			rows.add(new String[]{(r.amount() > 1 ? r.amount() + "× " : "") + r.item(), r.value() > 0 ? Fmt.shortNumber(r.value(), de) : "", ""});
-		}
+	private static String fmtAmount(long n, boolean de) {
+		String s = String.format(java.util.Locale.ROOT, "%,d", n);
+		return de ? s.replace(',', '.') : s;
+	}
+
+	private static String coins(double v, boolean de) {
+		String s = String.format(java.util.Locale.ROOT, "%,d", Math.round(v));
+		return (de ? s.replace(',', '.') : s) + " coins";
+	}
+
+	private static String uptime(long ms) {
+		long sec = Math.max(0, ms) / 1000;
+		long h = sec / 3600, m = sec % 3600 / 60, sc = sec % 60;
+		return h > 0 ? h + "h " + m + "m " + sc + "s" : m + "m " + sc + "s";
 	}
 
 	private static void perf(GuiGraphicsExtractor g, Font font, BlazeConfig cfg) {

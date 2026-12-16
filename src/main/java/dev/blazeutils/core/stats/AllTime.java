@@ -68,12 +68,35 @@ public final class AllTime {
 	/** K22: Stückzahl je Item über alle Runs (für die Gesamt-Loot-Anzeige). */
 	public Map<String, Long> dropAmounts = new LinkedHashMap<>();
 
+	/** 0.3.4: alte Einträge mit Magic-Find-Endung im Namen zusammenführen. */
+	public void cleanDropNames() {
+		if (dropItems != null) {
+			Map<String, Integer> m = new LinkedHashMap<>();
+			dropItems.forEach((k, v) -> m.merge(dev.blazeutils.core.parse.ChatParser.cleanItem(k), v, Integer::sum));
+			dropItems = m;
+		}
+		if (dropAmounts != null) {
+			Map<String, Long> m = new LinkedHashMap<>();
+			dropAmounts.forEach((k, v) -> m.merge(dev.blazeutils.core.parse.ChatParser.cleanItem(k), v, Long::sum));
+			dropAmounts = m;
+		}
+	}
+
+	/** Kills über alle Stufen. */
+	public int killsTotal() {
+		int n = 0;
+		if (kills != null) for (int v : kills.values()) n += v;
+		return n;
+	}
+
 	public void recordDrop(String item) {
 		recordDrop(item, 1);
 	}
 
 	public void recordDrop(String item, long amount) {
 		if (item == null || item.isBlank()) return;
+		item = dev.blazeutils.core.parse.ChatParser.cleanItem(item);
+		if (item.isEmpty()) return;
 		if (dropItems == null) dropItems = new LinkedHashMap<>();
 		if (dropAmounts == null) dropAmounts = new LinkedHashMap<>();
 		dropItems.merge(item.strip(), 1, Integer::sum);

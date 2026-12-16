@@ -51,7 +51,9 @@ public final class DropTable {
 			new BlazeDrop("Blaze Rod Distillate", 0, 0, true),
 			new BlazeDrop("Magma Cream Distillate", 0, 0, true),
 			new BlazeDrop("Nether Wart Distillate", 0, 0, true),
-			new BlazeDrop("Derelict Ashe", 100, 0, false));
+			new BlazeDrop("Derelict Ashe", 100, 0, false),
+			// Normale Blazes in der Spawnphase (Smoldering Tomb) – Nutzer-Screenshot 0.3.3, Chance unbekannt
+			new BlazeDrop("Blaze Ashes", 0, 0, true));
 
 	private DropTable() {
 	}

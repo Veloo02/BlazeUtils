@@ -25,7 +25,7 @@ public final class ChatParser {
 	private static final Pattern BOSS_SPAWNED = Pattern.compile("^SLAYER BOSS! The .* spawned!");
 	private static final Pattern DROP = Pattern.compile(
 			"^(PRAY TO RNGESUS|INSANE|CRAZY RARE|VERY RARE|UNCOMMON|SLAYER RARE|RARE) DROP!\\s*(.+)$");
-	private static final Pattern MAGIC_FIND = Pattern.compile("\\(\\+\\s*([0-9][0-9,]*(?:\\.[0-9]+)?)%?\\s*✯?\\s*Magic Find\\)\\s*$");
+	private static final Pattern MAGIC_FIND = Pattern.compile("\\(\\+\\s*([0-9][0-9,]*(?:\\.[0-9]+)?)%?\\s*[^\\sA-Za-z0-9()]{0,2}\\s*Magic Find\\)\\s*$");
 	private static final Pattern AMOUNT_PREFIX = Pattern.compile("^(\\d+)x\\s+(.+)$");
 	private static final Pattern COMBO = Pattern.compile("^\\+(\\d+) Kill Combo");
 	private static final Pattern COMBO_END = Pattern.compile("^Your Kill Combo has expired! You reached a (\\d+) Kill Combo!");
@@ -163,6 +163,20 @@ public final class ChatParser {
 	}
 
 	/** „(5x Gabagool Distillate) (+123% ✯ Magic Find)“ → Item, Menge, MF. */
+	/**
+	 * Itemname säubern: Magic-Find-Endung (jedes Stern-Symbol), äußere Klammern, Mengen-Präfix bleibt.
+	 * Repariert auch alte gespeicherte Namen wie „Blaze Ashes (+191★ Magic Find)“ oder „◆ Lavatears Rune I) (+180★ Magic Find“.
+	 */
+	public static String cleanItem(String name) {
+		if (name == null) return "";
+		String s = name.strip();
+		s = s.replaceAll("\\)?\\s*\\(\\+\\s*[0-9][0-9,.]*%?\\s*[^\\sA-Za-z0-9()]{0,2}\\s*Magic Find\\)?\\s*$", "").strip();
+		if (s.startsWith("(")) s = s.substring(1).strip();
+		while (s.endsWith(")") && s.chars().filter(c -> c == ')').count() > s.chars().filter(c -> c == '(').count())
+			s = s.substring(0, s.length() - 1).strip();
+		return s;
+	}
+
 	static ChatEvent parseDrop(String text, String rarity, String rest) {
 		double mf = -1;
 		Matcher mfm = MAGIC_FIND.matcher(rest);
@@ -170,8 +184,7 @@ public final class ChatParser {
 			mf = Double.parseDouble(mfm.group(1).replace(",", ""));
 			rest = rest.substring(0, mfm.start()).strip();
 		}
-		String item = rest.strip();
-		if (item.startsWith("(") && item.endsWith(")")) item = item.substring(1, item.length() - 1).strip();
+		String item = cleanItem(rest);
 		long amount = 1;
 		Matcher am = AMOUNT_PREFIX.matcher(item);
 		if (am.matches()) {

@@ -22,6 +22,10 @@ public final class BlazeConfig {
 	public dev.blazeutils.core.splits.SplitCompare.Mode splitCompare = dev.blazeutils.core.splits.SplitCompare.Mode.PB;
 	/** C10: 0 = Detail, 1 = Kompakt, 2 = Mini. */
 	public int splitsLayout = 0;
+	/** K22: Profit-Tracker zeigt 0 = Session, 1 = gesamt. */
+	public int lootMode = 0;
+	/** K22: Profit-Tracker nur im Inventar zeigen. */
+	public boolean lootInventoryOnly = false;
 	/** E1: weitere Items, die in der Hotbar sein sollen (Teil des Namens reicht, z. B. „Wither Cloak“). */
 	public java.util.List<String> checklistItems = new java.util.ArrayList<>();
 	/** K18: Bazaar-Watchlist (Anzeigenamen aus der DropTable). */
@@ -271,7 +275,7 @@ public final class BlazeConfig {
 		HUD_ELEMENTS.put("alert", new String[]{"I1", "Big Warnings"});
 		HUD_ELEMENTS.put("status", new String[]{"F12", "Status Line"});
 		HUD_ELEMENTS.put("perf", new String[]{"R8", "Performance Overlay"});
-		HUD_ELEMENTS.put("loot", new String[]{"K22", "Loot Tracker"});
+		HUD_ELEMENTS.put("loot", new String[]{"K22", "Profit Tracker"});
 		HUD_ELEMENTS.put("target", new String[]{"B19", "Target Info"});
 		HUD_ELEMENTS.put("pace", new String[]{"B39", "PB Pace"});
 		HUD_ELEMENTS.put("watch", new String[]{"K18", "Price Watchlist"});
