@@ -979,7 +979,7 @@ public final class HudRenderer {
 		Ui.text(g, font, hpText, 52, y, 1, Theme.TEXT_2, Ui.shadow);
 		if (att != null && !dead) {
 			boolean immune = att == Attunement.IMMUNE;
-			Ui.textRight(g, font, immune ? "IMMUN" : att.name(), w, y, 1, att.color);
+			Ui.textRight(g, font, immune ? "IMMUNE" : att.name(), w, y, 1, att.color);
 		}
 	}
 
