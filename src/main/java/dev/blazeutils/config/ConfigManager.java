@@ -109,6 +109,11 @@ public final class ConfigManager {
 				cfg.chat.hide.put(k, true);
 			}
 		}
+		if (cfg.schemaVersion < 6 && cfg.chat != null) {
+			// 6: Nutzerwunsch 0.3.19 – Loadout-Zeile und Millennia-Old Blaze Ashes ausblenden
+			if (cfg.chat.hide != null) cfg.chat.hide.put(ChatFilterSettings.Keys.LOADOUT, true);
+			if (cfg.chat.showDrop != null) cfg.chat.showDrop.put("Millennia-Old Blaze Ashes", false);
+		}
 		// 0.3.5: Inventarwert (K2) und Profit-Tracker (K22) entfernt – Session-Panel zeigt Profit, auch im Inventar
 		if (cfg.hud != null) {
 			cfg.hud.remove("invworth");

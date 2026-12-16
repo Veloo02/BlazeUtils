@@ -43,7 +43,7 @@ class DropNameTest {
 			assertEquals(ChatParser.Type.DROP, e.type());
 			assertEquals("Millennia-Old Blaze Ashes", e.name(), mf);
 			assertEquals("Millennia-Old Blaze Ashes", dev.blazeutils.core.loot.DropTable.find(e.name()).orElseThrow().name());
-			assertTrue(dev.blazeutils.core.chat.ChatFilter.visible(e.name(), s));
+			assertFalse(dev.blazeutils.core.chat.ChatFilter.visible(e.name(), s)); // 0.3.19: ausgeblendet (Nutzerwunsch)
 		}
 		assertFalse(dev.blazeutils.core.chat.ChatFilter.visible("Blaze Ashes", s), "normale Blaze Ashes bleiben aus");
 	}

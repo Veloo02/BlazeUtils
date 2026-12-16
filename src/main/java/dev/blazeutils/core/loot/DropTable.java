@@ -13,7 +13,7 @@ public final class DropTable {
 	/** Ab dieser Chance (in %) oder seltener wird ein Drop standardmäßig im Chat angezeigt. */
 	public static final double DEFAULT_SHOW_AT_OR_BELOW_PERCENT = 0.25;
 	/** Drops, deren Chatzeile standardmäßig sichtbar bleibt, auch wenn sie häufiger sind (Nutzerwunsch). */
-	static final java.util.Set<String> ALWAYS_SHOWN = java.util.Set.of("Inferno Fragment", "Millennia-Old Blaze Ashes", "Enchanted Book (Fire Aspect III)");
+	static final java.util.Set<String> ALWAYS_SHOWN = java.util.Set.of("Inferno Fragment", "Enchanted Book (Fire Aspect III)");
 
 	public record BlazeDrop(String name, double chancePercentT4, int minSlayerLevel, boolean spawnPhase) {
 		public boolean defaultVisible() {

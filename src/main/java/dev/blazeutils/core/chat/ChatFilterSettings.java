@@ -52,6 +52,7 @@ public final class ChatFilterSettings {
 		s.hide.put(Keys.IMMUNE_MAGIC, true);
 		s.hide.put(Keys.EVENT_EXP, true);
 		s.hide.put(Keys.MOB_COCOON, true);
+		s.hide.put(Keys.LOADOUT, true);
 		return s;
 	}
 
@@ -97,6 +98,7 @@ public final class ChatFilterSettings {
 		public static final String IMMUNE_MAGIC = "immuneMagic";
 		public static final String EVENT_EXP = "eventExp";
 		public static final String MOB_COCOON = "mobCocoon";
+		public static final String LOADOUT = "loadout";
 
 		private Keys() {
 		}

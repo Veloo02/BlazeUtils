@@ -36,6 +36,8 @@ class ChatLinesTest {
 				"You earned 489 Event EXP from playing SkyBlock!",
 				"You earned 1,204 Event EXP from playing SkyBlock!",
 				"CAUGHT! You cocooned a Smoldering Blaze!",
+				"You equipped Loadout 6!",
+				"RARE DROP! Millennia-Old Blaze Ashes (+175 Magic Find)",
 				"CAUGHT! You cocooned an Mutated Blaze!"}) {
 			assertTrue(f.decide(ChatParser.parse(line), s, true, 0).hide(), line);
 		}
