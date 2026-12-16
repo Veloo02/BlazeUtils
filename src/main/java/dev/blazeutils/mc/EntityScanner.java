@@ -57,8 +57,8 @@ public final class EntityScanner {
 		try {
 			scan(mc);
 		} catch (Exception e) {
-			BlazeUtils.LOG.warn("Entity-Scan fehlgeschlagen", e);
-			dev.blazeutils.BlazeUtils.ERRORS.add(System.currentTimeMillis(), "Entity-Scan fehlgeschlagen", e);
+			BlazeUtils.LOG.warn("Entity scan failed", e);
+			dev.blazeutils.BlazeUtils.ERRORS.add(System.currentTimeMillis(), "Entity scan failed", e);
 		}
 		long micros = (System.nanoTime() - start) / 1000;
 		BlazeUtils.SCAN.lastScan = micros; // µs, für R8
@@ -160,12 +160,12 @@ public final class EntityScanner {
 		// 5) An den Zustandsautomaten melden
 		long now = BlazeUtils.now();
 		// R1: nur Änderungen in den Signal-Monitor
-		if (watchBoss.changed(s.bossFound ? "da" : null) && s.bossFound) BlazeUtils.SIGNALS.add(now, "Tag", "eigener Boss gefunden");
+		if (watchBoss.changed(s.bossFound ? "da" : null) && s.bossFound) BlazeUtils.SIGNALS.add(now, "Tag", "own boss found");
 		if (watchAtt.changed(s.attunement == null ? null : s.attunement.name()) && s.attunement != null) {
 			BlazeUtils.SIGNALS.add(now, "Tag", "Attunement " + s.attunement + (s.hitsLeft >= 0 ? " ♨" + s.hitsLeft : ""));
 		}
-		if (watchDemons.changed(s.demonsVisible ? "ja" : "nein")) BlazeUtils.SIGNALS.add(now, "Tag", s.demonsVisible ? "Dämonen sichtbar" : "Dämonen weg");
-		if (watchPillar.changed(s.pillarSeconds >= 0 ? "ja" : null) && s.pillarSeconds >= 0) {
+		if (watchDemons.changed(s.demonsVisible ? "yes" : "no")) BlazeUtils.SIGNALS.add(now, "Tag", s.demonsVisible ? "demons visible" : "demons gone");
+		if (watchPillar.changed(s.pillarSeconds >= 0 ? "yes" : null) && s.pillarSeconds >= 0) {
 			BlazeUtils.SIGNALS.add(now, "Tag", "Fire Pillar " + s.pillarSeconds + " s");
 		}
 		SlayerTracker tracker = BlazeUtils.TRACKER;
@@ -222,7 +222,7 @@ public final class EntityScanner {
 	private static void countCustomerKill(String name) {
 		BlazeUtils.CARRY.markKill(name, System.currentTimeMillis()).ifPresent(c -> {
 			BlazeUtils.flash("Carry: " + c.name + " " + c.done + "/" + c.ordered, 4_000);
-			if (c.finished()) BlazeUtils.alert(c.name.toUpperCase(java.util.Locale.ROOT) + " FERTIG", 0xFF4ADE80, 2_000);
+			if (c.finished()) BlazeUtils.alert(c.name.toUpperCase(java.util.Locale.ROOT) + " DONE", 0xFF4ADE80, 2_000);
 			BlazeUtils.saveCarry();
 		});
 	}

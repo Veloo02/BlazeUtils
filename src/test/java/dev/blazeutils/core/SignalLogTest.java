@@ -24,7 +24,7 @@ class SignalLogTest {
 		log.add(1, "Sidebar", "SPAWNING T4");
 		log.add(2, "Sidebar", "SPAWNING T4");
 		log.add(3, "Sidebar", "SPAWNING T4");
-		log.add(4, "Tag", "Dämonen sichtbar");
+		log.add(4, "Tag", "demons visible");
 		var e = log.entries();
 		assertEquals(2, e.size());
 		assertEquals(3, e.get(1).repeats());

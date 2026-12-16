@@ -263,7 +263,7 @@ public class SettingsScreen extends Screen {
 							Item ci = button(c[1], "Click opens the color picker", () -> BlazeUtilsClient.open(new ColorPickerScreen(this, c[1],
 									Theme.current(ck), Theme.defaultColor(ck), col -> {
 								cfg.hudColors.put(ck, col);
-								cfg.hudColorPreset = "Eigene";
+								cfg.hudColorPreset = "Custom";
 								BlazeUtils.applyTheme();
 							}).withContrastAgainst("panel".equals(ck) ? Theme.TEXT : 0xFF000000 | Theme.PANEL_RGB)));
 							SWATCH.put(ci, Theme.current(ck));
@@ -398,7 +398,7 @@ public class SettingsScreen extends Screen {
 				() -> dev.blazeutils.core.sound.SoundBoard.nameOf(dev.blazeutils.mc.Sounds.id(cfg, k)), () -> stepSound(cfg, k, 1));
 		ALT.put(sound, () -> stepSound(cfg, k, -1));
 		l.add(sound);
-		Item pitch = cycle("Pitch", "0.5 = low · 2.0 = high", () -> String.format(java.util.Locale.GERMANY, "%.1f", cfg.soundPitch.getOrDefault(k, 1.0f)), () -> {
+		Item pitch = cycle("Pitch", "0.5 = low · 2.0 = high", () -> String.format(java.util.Locale.ROOT, "%.1f", cfg.soundPitch.getOrDefault(k, 1.0f)), () -> {
 			cfg.soundPitch.put(k, dev.blazeutils.core.sound.SoundBoard.stepPitch(cfg.soundPitch.getOrDefault(k, 1.0f), 1));
 			changed(cfg, k);
 		});
@@ -425,7 +425,7 @@ public class SettingsScreen extends Screen {
 		l.add(button("Use for \"" + ev.label + "\"", soundIdInput.text.isBlank() ? "Enter an ID first" : valid ? typed : "Invalid ID (only a–z, 0–9, _ . / :)", () -> {
 			if (!valid) return;
 			cfg.soundIds.put(k, typed);
-			cfg.soundPreset = "Eigene";
+			cfg.soundPreset = "Custom";
 			dev.blazeutils.mc.Sounds.preview(k);
 		}));
 	}
@@ -445,7 +445,7 @@ public class SettingsScreen extends Screen {
 	}
 
 	private static void changed(BlazeConfig cfg, String k) {
-		cfg.soundPreset = "Eigene";
+		cfg.soundPreset = "Custom";
 		dev.blazeutils.mc.Sounds.preview(k);
 	}
 
@@ -711,7 +711,7 @@ public class SettingsScreen extends Screen {
 						for (var d : DropTable.DROPS) {
 							int n = got.getOrDefault(d.name(), 0);
 							if (n == 0 && d.chancePercentT4() < 1.0) continue;
-							l.add(rarityText(String.format(Locale.GERMANY, "%s:  %.1f / %s", d.name(), n * 100.0 / kills4, Fmt.percent(d.chancePercentT4())), d.name()));
+							l.add(rarityText(String.format(Locale.ROOT, "%s:  %.1f / %s", d.name(), n * 100.0 / kills4, Fmt.percent(d.chancePercentT4())), d.name()));
 						}
 					}
 				}
@@ -761,7 +761,7 @@ public class SettingsScreen extends Screen {
 				int t4Kills = (int) BlazeUtils.records().history.stream().filter(e -> "KILLED".equals(e.outcome) && "IV".equals(e.tier)).count();
 				if (t4Kills >= 20) {
 					double luck = dev.blazeutils.core.loot.DropStats.luckIndex(dropStats(), t4Kills, 0.25);
-					if (!Double.isNaN(luck)) l.add(text(String.format(Locale.GERMANY, "Luck index rare drops (T4, %d bosses): %.2f×  (1 = normal)", t4Kills, luck)));
+					if (!Double.isNaN(luck)) l.add(text(String.format(Locale.ROOT, "Luck index rare drops (T4, %d bosses): %.2f×  (1 = normal)", t4Kills, luck)));
 				}
 				l.add(header("Achievements (" + BlazeUtils.records().achievements.size() + "/" + dev.blazeutils.core.goals.Achievements.ALL.size() + ")"));
 				for (var a : dev.blazeutils.core.goals.Achievements.ALL) {
@@ -986,7 +986,7 @@ public class SettingsScreen extends Screen {
 				}));
 				l.add(feature("F3", "Mayor Badge", "Small \"XP ×1.25\" at the top of the session panel when a Slayer XP bonus is set below"));
 				l.add(cycle("Slayer XP bonus (Mayor)", "For XP per hour: ×1 / ×1.25 (Slayer XP Buff) / ×1.5 (Work Smarter)",
-						() -> "×" + String.format(Locale.GERMANY, "%.2f", cfg.slayerXpMultiplier),
+						() -> "×" + String.format(Locale.ROOT, "%.2f", cfg.slayerXpMultiplier),
 						() -> cfg.slayerXpMultiplier = cfg.slayerXpMultiplier < 1.2 ? 1.25 : cfg.slayerXpMultiplier < 1.4 ? 1.5 : 1.0));
 				l.add(choiceAfk(cfg));
 				addGoals(l);
@@ -1080,13 +1080,13 @@ public class SettingsScreen extends Screen {
 				for (var d : DropTable.DROPS) {
 					if (d.chancePercentT4() > 1.0) continue;
 					double p = dev.blazeutils.core.loot.LuckMath.atLeastOne(d.chancePercentT4() / 100.0, CHANCE_BOSSES[chanceIdx]);
-					l.add(text(String.format(Locale.GERMANY, "%s:  %.1f %%  (chance per boss %s %%)", d.name(), p * 100,
+					l.add(text(String.format(Locale.ROOT, "%s:  %.1f %%  (chance per boss %s %%)", d.name(), p * 100,
 							Fmt.percent(d.chancePercentT4()))));
 				}
 				l.add(header("Individual (on = show in chat)"));
 				for (DropTable.BlazeDrop d : DropTable.DROPS) {
 					if (d.chancePercentT4() >= 100) continue; // Derelict Ashe erscheint nie im Chat
-					String chance = d.spawnPhase() ? "Spawn Phase" : String.format(Locale.GERMANY, "%s %%", trim(d.chancePercentT4()));
+					String chance = d.spawnPhase() ? "Spawn Phase" : String.format(Locale.ROOT, "%s %%", trim(d.chancePercentT4()));
 					l.add(toggle(d.name(), chance, () -> ChatFilter.visible(d.name(), chat), v -> chat.showDrop.put(d.name(), v)));
 				}
 				l.add(toggle("Show unknown drops", "New drops that aren't in the list yet", () -> chat.showUnknownDrops, v -> chat.showUnknownDrops = v));
@@ -1324,7 +1324,7 @@ public class SettingsScreen extends Screen {
 						long target = rng.target(0);
 						int left = BlazeUtils.rngBossesLeft();
 						l.add(text("Stored: " + Fmt.shortNumber(rng.stored(), cfg.germanNumbers)
-								+ (target > 0 ? " / " + Fmt.shortNumber(target, cfg.germanNumbers) + String.format(Locale.GERMANY, " (%.0f %%)", rng.progress(0) * 100) : "")
+								+ (target > 0 ? " / " + Fmt.shortNumber(target, cfg.germanNumbers) + String.format(Locale.ROOT, " (%.0f %%)", rng.progress(0) * 100) : "")
 								+ (left >= 0 ? " · approx. " + left + " bosses" : "")
 								+ rngHours(left)));
 					} else {
@@ -1334,7 +1334,7 @@ public class SettingsScreen extends Screen {
 					double per = rng.xpPerKill() > 0 ? rng.xpPerKill() : Tier.IV.slayerXp;
 					var plan = dev.blazeutils.core.loot.RngMeter.plan(n -> BlazeUtils.PRICES.price(n).orElse(Double.NaN), per);
 					if (!plan.isEmpty()) {
-						l.add(text(String.format(Locale.GERMANY, "Planner (%.0f XP/kill): best value per boss –", per)));
+						l.add(text(String.format(Locale.ROOT, "Planner (%.0f XP/kill): best value per boss –", per)));
 						for (int i = 0; i < Math.min(4, plan.size()); i++) {
 							var pl = plan.get(i);
 							l.add(text("  " + (i + 1) + ". " + pl.item().replace("Enchanted Book (", "").replace(")", "") + "  "
@@ -1345,7 +1345,7 @@ public class SettingsScreen extends Screen {
 				l.add(feature("D2", "Profit Tracker", "Drop value − quest cost; Bazaar sell offer or Lowest BIN, whole session repriced on every refresh"));
 				l.add(cycle("Price refresh interval", "Bazaar + Auction House (Lowest BIN), only on SkyBlock – otherwise every 5 min", () -> cfg.priceRefreshSeconds + " s",
 						() -> cfg.priceRefreshSeconds = cfg.priceRefreshSeconds <= 15 ? 30 : cfg.priceRefreshSeconds <= 30 ? 60 : cfg.priceRefreshSeconds <= 60 ? 300 : 15));
-				l.add(cycle("Sell Tax", "Subtracted from the sell value", () -> String.format(Locale.GERMANY, "%.2f %%", cfg.sellTaxPercent),
+				l.add(cycle("Sell Tax", "Subtracted from the sell value", () -> String.format(Locale.ROOT, "%.2f %%", cfg.sellTaxPercent),
 						() -> cfg.sellTaxPercent = cfg.sellTaxPercent < 1 ? 1.25 : cfg.sellTaxPercent < 1.5 ? 2.0 : 0));
 				l.add(toggle("Estimate Derelict Ashe", "Never shows in chat – avg amount per tier × Magic Find", () -> cfg.includeDerelict, v -> cfg.includeDerelict = v));
 				{
@@ -1571,7 +1571,7 @@ public class SettingsScreen extends Screen {
 					var gearRows = cfg.feature("E16") ? dev.blazeutils.core.stats.TagStats.of(BlazeUtils.records().facts(true), tn) : List.<dev.blazeutils.core.stats.TagStats.Row>of();
 					if (gearRows.size() >= 2) {
 						l.add(header("Gear T" + runTierFilter + " (avg kill time)"));
-						for (var r : gearRows) l.add(text((r.tag().equals("ohne Tag") ? "unknown" : r.tag()) + ":  " + Fmt.time(r.meanMs())
+						for (var r : gearRows) l.add(text((r.tag().equals("no tag") ? "unknown" : r.tag()) + ":  " + Fmt.time(r.meanMs())
 								+ "  (" + Fmt.delta(r.deltaMs()) + " vs avg, " + r.runs() + " runs)"));
 					}
 					List<dev.blazeutils.core.stats.TopRuns.Entry> entries = new java.util.ArrayList<>();
@@ -1603,7 +1603,7 @@ public class SettingsScreen extends Screen {
 									+ "  ·  90 % under " + Fmt.time(dev.blazeutils.core.stats.KillHistogram.percentile(ks, 0.9))
 									+ (pct >= 0 ? "  ·  last kill " + Fmt.time(last) + " faster than " + pct + " %" : "")));
 							long sd = dev.blazeutils.core.stats.KillHistogram.spreadMs(ks);
-							if (sd >= 0) l.add(text("Consistency: ±" + String.format(java.util.Locale.GERMANY, "%.1f s", sd / 1000.0) + "  (" + dev.blazeutils.core.stats.KillHistogram.consistency(ks)
+							if (sd >= 0) l.add(text("Consistency: ±" + String.format(java.util.Locale.ROOT, "%.1f s", sd / 1000.0) + "  (" + dev.blazeutils.core.stats.KillHistogram.consistency(ks)
 									+ ")  ·  middle 50 % between " + Fmt.time(dev.blazeutils.core.stats.KillHistogram.percentile(ks, 0.25))
 									+ " and " + Fmt.time(dev.blazeutils.core.stats.KillHistogram.percentile(ks, 0.75))));
 						}
@@ -1615,7 +1615,7 @@ public class SettingsScreen extends Screen {
 						var et = dev.blazeutils.core.stats.ErrorTrend.of(wh);
 						if (et != null) {
 							l.add(header("Wrong hits T" + runTierFilter + " (last " + et.values().size() + " kills)"));
-							l.add(text(dev.blazeutils.core.stats.Sparkline.of(et.values()) + String.format(Locale.GERMANY, "   Avg before %.1f → recent %.1f   ", et.earlier(), et.recent())
+							l.add(text(dev.blazeutils.core.stats.Sparkline.of(et.values()) + String.format(Locale.ROOT, "   Avg before %.1f → recent %.1f   ", et.earlier(), et.recent())
 									+ (et.dir() < 0 ? "↓ better" : et.dir() > 0 ? "↑ more mistakes" : "→ same")));
 						}
 					}
@@ -1823,7 +1823,7 @@ public class SettingsScreen extends Screen {
 				wrong.subList(Math.max(0, wrong.size() - 20), wrong.size()));
 		l.add(header("Analysis T" + t.number + " – last " + r.runs() + " runs"));
 		l.add(text("Ø " + Fmt.time(Math.round(r.meanTotalMs())) + "   ·   Best " + Fmt.time(r.bestTotalMs())
-				+ (Double.isNaN(r.meanWrongHits()) ? "" : String.format(Locale.GERMANY, "   ·   Avg wrong hits %.1f", r.meanWrongHits()))));
+				+ (Double.isNaN(r.meanWrongHits()) ? "" : String.format(Locale.ROOT, "   ·   Avg wrong hits %.1f", r.meanWrongHits()))));
 		// C5: falsche Treffer je Abschnitt (letzte 20) und Verlauf (letzte 10 gegen die 10 davor)
 		double[] wrongMean = dev.blazeutils.core.stats.DaggerDiscipline.perSegmentMean(
 				wrongBySeg.subList(Math.max(0, wrongBySeg.size() - 20), wrongBySeg.size()), t.segmentNames().size());
@@ -1833,13 +1833,13 @@ public class SettingsScreen extends Screen {
 			if (seg.samples() == 0) continue;
 			String lever = i == r.lever() ? "   ← biggest gain (up to -" + Fmt.timeShort(Math.round(seg.potentialMs())) + ")" : "";
 			String wrongTxt = i < wrongMean.length && !Double.isNaN(wrongMean[i]) && wrongMean[i] > 0
-					? String.format(Locale.GERMANY, "  ·  ✗ %.1f", wrongMean[i]) + (i == worst ? " (most)" : "") : "";
+					? String.format(Locale.ROOT, "  ·  ✗ %.1f", wrongMean[i]) + (i == worst ? " (most)" : "") : "";
 			l.add(text(seg.name() + ":  Ø " + Fmt.timeShort(Math.round(seg.meanMs())) + "  ·  Best " + Fmt.timeShort(seg.bestMs())
 					+ "  ·  ±" + Math.round(seg.stdDevMs() / 1000) + "s" + wrongTxt + lever));
 		}
 		var trend = dev.blazeutils.core.stats.DaggerDiscipline.trend(wrong, 10);
 		if (!Double.isNaN(trend.change())) {
-			l.add(text(String.format(Locale.GERMANY, "Dagger discipline: avg %.1f wrong hits (last 10) vs %.1f before  %s",
+			l.add(text(String.format(Locale.ROOT, "Dagger discipline: avg %.1f wrong hits (last 10) vs %.1f before  %s",
 					trend.recent(), trend.before(), trend.improving() ? "↓ better" : trend.change() > 0.05 ? "↑ worse" : "→ same")));
 		}
 	}
@@ -1897,7 +1897,7 @@ public class SettingsScreen extends Screen {
 		if (bossesLeft <= 0 || se.kills() < 3) return "";
 		double h = dev.blazeutils.core.stats.Stats.hoursUntil(bossesLeft, se.killsPerHour());
 		if (Double.isInfinite(h)) return "";
-		return h < 1 ? " · ≈ " + Math.max(1, Math.round(h * 60)) + " min" : String.format(Locale.GERMANY, " · ≈ %.1f h", h);
+		return h < 1 ? " · ≈ " + Math.max(1, Math.round(h * 60)) + " min" : String.format(Locale.ROOT, " · ≈ %.1f h", h);
 	}
 
 	/** D13: Zeile in Seltenheitsfarbe des Items (Schalter D13). */
@@ -1927,7 +1927,7 @@ public class SettingsScreen extends Screen {
 	}
 
 	private static String trim(double v) {
-		String s = String.format(Locale.GERMANY, "%.4f", v);
+		String s = String.format(Locale.ROOT, "%.4f", v);
 		while (s.contains(",") && (s.endsWith("0") || s.endsWith(","))) s = s.substring(0, s.length() - 1);
 		return s;
 	}
@@ -1990,9 +1990,9 @@ public class SettingsScreen extends Screen {
 		}
 		double perWeek = dev.blazeutils.core.goals.LevelForecast.hoursPerWeek(act, when, System.currentTimeMillis());
 		var date = dev.blazeutils.core.goals.LevelForecast.date(hours, perWeek, java.time.LocalDate.now());
-		String h = String.format(Locale.GERMANY, "%.1f", hours);
+		String h = String.format(Locale.ROOT, "%.1f", hours);
 		return "Forecast LVL " + (lvl + 1) + ": " + bosses + "× T" + tier.number + " ≈ " + h + " h playtime"
-				+ (date == null ? "" : String.format(Locale.GERMANY, " · at %.1f h/week around %s", perWeek,
+				+ (date == null ? "" : String.format(Locale.ROOT, " · at %.1f h/week around %s", perWeek,
 				date.format(java.time.format.DateTimeFormatter.ofPattern("dd.MM.yyyy"))));
 	}
 
@@ -2000,9 +2000,9 @@ public class SettingsScreen extends Screen {
 
 	private static String sessionRow(String label, dev.blazeutils.core.stats.SessionSummary x, boolean german) {
 		if (x == null) return label + ":  –";
-		String perH = String.format(Locale.GERMANY, "%.1f", x.killsPerHour());
+		String perH = String.format(Locale.ROOT, "%.1f", x.killsPerHour());
 		String pph = Double.isNaN(x.profitPerHour()) ? "–" : Fmt.shortNumber(x.profitPerHour(), german);
-		String wrong = Double.isNaN(x.wrongPerKill()) ? "–" : String.format(Locale.GERMANY, "%.1f", x.wrongPerKill());
+		String wrong = Double.isNaN(x.wrongPerKill()) ? "–" : String.format(Locale.ROOT, "%.1f", x.wrongPerKill());
 		return label + ":  " + x.kills + " bosses · " + perH + "/h · avg kill " + Fmt.time(x.avgKillMs) + " · Profit/h " + pph + " · wrong hits avg " + wrong;
 	}
 
@@ -2028,7 +2028,7 @@ public class SettingsScreen extends Screen {
 			String mf = Double.isNaN(x.avgMagicFind) ? "" : " · MF avg " + Math.round(x.avgMagicFind) + " %";
 			String drop = x.bestDrop.isEmpty() ? "" : " · " + x.bestDrop;
 			l.add(danger(x.name + "  ·  " + x.kills + " bosses" + (x.mainTier.isEmpty() ? "" : " T" + tierNumber(x.mainTier))
-							+ " · " + String.format(Locale.GERMANY, "%.1f", x.killsPerHour()) + "/h" + drop + mf,
+							+ " · " + String.format(Locale.ROOT, "%.1f", x.killsPerHour()) + "/h" + drop + mf,
 					"Click twice to delete this session from the archive", "sess-" + x.startMillis, () -> {
 						all.remove(x);
 						store.save();

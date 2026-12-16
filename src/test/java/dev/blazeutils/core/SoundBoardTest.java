@@ -21,21 +21,21 @@ class SoundBoardTest {
 				assertTrue(s.pitch() >= 0.5f && s.pitch() <= 2.0f);
 			}
 		}
-		assertTrue(SoundBoard.PRESETS.containsKey("Lustig"));
+		assertTrue(SoundBoard.PRESETS.containsKey("Funny"));
 	}
 
 	@Test
 	void catalogHasNoDuplicates() {
 		var seen = new HashSet<String>();
 		for (var s : SoundBoard.CATALOG) assertTrue(seen.add(s.id()), s.id());
-		assertEquals("Aus", SoundBoard.CATALOG.get(0).name());
+		assertEquals("Off", SoundBoard.CATALOG.get(0).name());
 	}
 
 	@Test
 	void applyWritesAllEvents() {
 		Map<String, String> ids = new HashMap<>();
 		Map<String, Float> pitch = new HashMap<>(), vol = new HashMap<>();
-		assertTrue(SoundBoard.apply("Lustig", ids, pitch, vol));
+		assertTrue(SoundBoard.apply("Funny", ids, pitch, vol));
 		assertEquals("minecraft:entity.goat.screaming.ambient", ids.get("rare"));
 		assertEquals(5, ids.size());
 		assertFalse(SoundBoard.apply("Gibtsnicht", ids, pitch, vol));
@@ -43,10 +43,10 @@ class SoundBoardTest {
 
 	@Test
 	void stepWrapsAndHandlesCustomIds() {
-		assertEquals("Aus", SoundBoard.step(SoundBoard.CATALOG.get(SoundBoard.CATALOG.size() - 1).id(), 1).name());
+		assertEquals("Off", SoundBoard.step(SoundBoard.CATALOG.get(SoundBoard.CATALOG.size() - 1).id(), 1).name());
 		assertEquals(SoundBoard.CATALOG.get(SoundBoard.CATALOG.size() - 1), SoundBoard.step("", -1));
-		assertEquals("Aus", SoundBoard.step("minecraft:entity.cat.ambient", 1).name());
-		assertEquals("eigener: entity.cat.ambient", SoundBoard.nameOf("entity.cat.ambient"));
+		assertEquals("Off", SoundBoard.step("minecraft:entity.cat.ambient", 1).name());
+		assertEquals("custom: entity.cat.ambient", SoundBoard.nameOf("entity.cat.ambient"));
 		assertEquals("Pling", SoundBoard.nameOf("block.note_block.pling"));
 	}
 

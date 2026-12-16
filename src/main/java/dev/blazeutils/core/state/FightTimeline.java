@@ -12,8 +12,8 @@ import java.util.List;
  */
 public final class FightTimeline {
 	public enum Type {
-		PILLAR('S', "Säule"), DEMONS_START('D', "Dämonen"), DEMONS_END('E', "nächste Phase"),
-		FIRE_PITS('F', "Fire Pits"), DEATH('X', "Tod"), WRONG_HIT('W', "falscher Treffer");
+		PILLAR('S', "Pillar"), DEMONS_START('D', "Demons"), DEMONS_END('E', "next phase"),
+		FIRE_PITS('F', "Fire Pits"), DEATH('X', "Death"), WRONG_HIT('W', "wrong hit");
 
 		/** Ein Buchstabe zum Speichern – nie ändern, sonst passen alte runs.json nicht mehr. */
 		public final char code;

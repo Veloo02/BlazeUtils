@@ -17,13 +17,13 @@ class SellAdviceTest {
 		assertEquals(Method.OFFER, a.method());
 		assertEquals(120_000, a.price(), 1);
 		assertTrue(a.text().contains("+20"));
-		assertFalse(a.text().contains("dauern"));
+		assertFalse(a.text().contains("take a while"));
 	}
 
 	@Test
 	void slowItemsGetAHint() {
 		var a = SellAdvice.best(Quote.bazaar(100_000, 120_000, 40, Double.NaN), 0);
-		assertTrue(a.text().contains("dauern"));
+		assertTrue(a.text().contains("take a while"));
 	}
 
 	@Test

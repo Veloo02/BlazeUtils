@@ -14,9 +14,9 @@ class DaggerTiersTest {
 		var m = DaggerTiers.owned(List.of("Twilight Dagger", "✦ Heroic Mawdredge Dagger ✪✪", "", "Firedust Dagger"));
 		assertEquals(2, m.get(DaggerLine.TWILIGHT));
 		assertEquals(1, m.get(DaggerLine.FIREDUST));
-		assertEquals("Twilight-Linie: Mawdredge Dagger (2/3) → nächste: Deathripper Dagger", DaggerTiers.describe(DaggerLine.TWILIGHT, 2));
-		assertEquals("Firedust-Linie: Pyrochaos Dagger (3/3) (höchste Stufe)", DaggerTiers.describe(DaggerLine.FIREDUST, 3));
-		assertTrue(DaggerTiers.describe(DaggerLine.FIREDUST, 0).endsWith("keiner gesehen"));
+		assertEquals("Twilight line: Mawdredge Dagger (2/3) → next: Deathripper Dagger", DaggerTiers.describe(DaggerLine.TWILIGHT, 2));
+		assertEquals("Firedust line: Pyrochaos Dagger (3/3) (highest tier)", DaggerTiers.describe(DaggerLine.FIREDUST, 3));
+		assertTrue(DaggerTiers.describe(DaggerLine.FIREDUST, 0).endsWith("none seen"));
 	}
 
 	@Test

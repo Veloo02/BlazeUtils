@@ -34,7 +34,7 @@ class LootTest {
 		assertEquals(dev.blazeutils.core.parse.ChatParser.Type.DEATH, d.type());
 		t.onChat(d, 100);
 		assertEquals(1, t.current().deaths());
-		var e = new dev.blazeutils.core.stats.RunAnalytics.Entry("IV", "FAILED", "Tod", new long[0], null);
-		assertEquals("Tod", dev.blazeutils.core.stats.RunAnalytics.failReason(e));
+		var e = new dev.blazeutils.core.stats.RunAnalytics.Entry("IV", "FAILED", "Death", new long[0], null);
+		assertEquals("Death", dev.blazeutils.core.stats.RunAnalytics.failReason(e));
 	}
 }

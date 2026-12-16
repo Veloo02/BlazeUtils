@@ -104,8 +104,8 @@ public final class BlazeUtils {
 		}
 		if (config.feature("K5")) {
 			for (var a : records.priceAlerts.check(n -> PRICES.price(n).orElse(Double.NaN))) {
-				Messages.info("Preis-Alarm: " + a.title() + dev.blazeutils.core.text.Fmt.shortNumber(a.price, config.germanNumbers)
-						+ " – jetzt " + dev.blazeutils.core.text.Fmt.shortNumber(PRICES.price(a.item).orElse(0), config.germanNumbers));
+				Messages.info("Price alert: " + a.title() + dev.blazeutils.core.text.Fmt.shortNumber(a.price, config.germanNumbers)
+						+ " – now " + dev.blazeutils.core.text.Fmt.shortNumber(PRICES.price(a.item).orElse(0), config.germanNumbers));
 				dev.blazeutils.mc.Sounds.play("info");
 				changed = true;
 			}
@@ -250,7 +250,7 @@ public final class BlazeUtils {
 				// E13: Reicht das Geld für die nächsten Quests? (einmal pro Session bei < 3)
 				if (config.feature("E13") && run.tier() != null) {
 					long left = dev.blazeutils.core.prep.CoinsCheck.questsLeft(lastPurse, questCost(run.tier()));
-					if (left >= 0 && left < 3 && once("coins")) flash("Purse reicht nur noch für " + left + " T" + run.tier().number + "-Quests", 4_000);
+					if (left >= 0 && left < 3 && once("coins")) flash("Purse only covers " + left + " T" + run.tier().number + " more quests", 4_000);
 				}
 				SPAWN_ETA.reset();
 				MOBS.reset();
@@ -302,7 +302,7 @@ public final class BlazeUtils {
 					if (t != null && once("phasetip" + phase)) flash(t, 4_000);
 				}
 				if (!config.feature("B31")) return;
-				if (started) alert("DÄMONEN", 0xFFC084FC, 1_200);
+				if (started) alert("DEMONS", 0xFFC084FC, 1_200);
 				else if (run.tier() != null) alert("PHASE " + (index + 2), 0xFFF4F4F5, 1_000);
 			}
 
@@ -331,12 +331,12 @@ public final class BlazeUtils {
 			@Override
 			public void onSegmentCompleted(Run run, int segment) {
 				if (run.tier() != null && segment < run.tier().segmentNames().size()) {
-					SIGNALS.add(now(), "Split", run.tier().segmentNames().get(segment) + " fertig");
+					SIGNALS.add(now(), "Split", run.tier().segmentNames().get(segment) + " done");
 				}
 				if (!run.eligibleForRecords()) return;
 				var rec = records.forTier(run.tier());
 				if (rec.isGold(run.segmentEnds(), segment)) {
-					flash("Bester Abschnitt  " + run.tier().segmentNames().get(segment), 4_000);
+					flash("Best segment  " + run.tier().segmentNames().get(segment), 4_000);
 				}
 			}
 		});
@@ -349,10 +349,10 @@ public final class BlazeUtils {
 	private static void checkSignals(Run run) {
 		if (run.outcome() != Run.Outcome.KILLED || run.spawnAt() < 0 || run.tier() == null || run.killMs() < 15_000) return;
 		java.util.List<String> expected = new java.util.ArrayList<>(java.util.List.of("Boss-HP", "Attunement"));
-		if (run.tier().number >= 2) expected.add("Dämonen");
+		if (run.tier().number >= 2) expected.add("Demons");
 		for (String s : records.signalWatch.afterRun(expected, SEEN_SIGNALS)) {
-			Messages.info("„" + s + "“ wurde " + dev.blazeutils.core.perf.SignalWatch.THRESHOLD
-					+ " Bosse lang nicht erkannt – Hypixel hat vermutlich etwas geändert. Bitte /blazeutils dump im Kampf machen und schicken.");
+			Messages.info("\"" + s + "\" was not detected for " + dev.blazeutils.core.perf.SignalWatch.THRESHOLD
+					+ " bosses – Hypixel probably changed something. Please run /blazeutils dump during a fight and send it.");
 		}
 	}
 
@@ -369,14 +369,14 @@ public final class BlazeUtils {
 			}
 			panelsHintShown = true;
 			if (!any || !config.hudEnabled) {
-				Messages.info(!config.hudEnabled ? "BlazeUtils-HUD ist ausgeschaltet – Taste I › Einstellungen › HUD (oder Taste „HUD an/aus“)."
-						: "Blaze-Quest erkannt, aber alle Anzeigen sind aus. Taste I › Einstellungen › HUD › HUD-Elemente oder /blazeutils setup.");
+				Messages.info(!config.hudEnabled ? "BlazeUtils HUD is turned off – key I › Settings › HUD (or the \"Toggle HUD\" key)."
+						: "Blaze quest detected, but all displays are off. Key I › Settings › HUD › HUD elements, or /blazeutils setup.");
 			}
 		}
 		// B9: Poison-Timer (auch in der Simulation)
 		POISON.observe(TRACKER.current() != null && TRACKER.state() == SlayerTracker.State.BOSS && SCAN.poison, now());
 		if (config.feature("B9") && config.poisonWarn && POISON.warnDue(now(), 3)) {
-			flash("ᛤ Poison läuft ab – neu auftragen", 2_000);
+			flash("ᛤ Poison running out – reapply", 2_000);
 			dev.blazeutils.mc.Sounds.play("info");
 		}
 		minibossDone(MINIBOSS.poll(now(), false));
@@ -393,15 +393,15 @@ public final class BlazeUtils {
 		}
 		if (!selfTestReported && !selfTestFailures.isEmpty()) {
 			selfTestReported = true;
-			Messages.info("Selbsttest: " + selfTestFailures.size() + " Muster erkennen ihre Beispielzeile nicht ("
-					+ String.join(", ", selfTestFailures) + "). Erkennung kann lückenhaft sein.");
+			Messages.info("Self-test: " + selfTestFailures.size() + " patterns don't match their example line ("
+					+ String.join(", ", selfTestFailures) + "). Detection may be incomplete.");
 		}
 		if (pendingSummary != null && now() >= pendingAt) {
 			Run run = pendingSummary;
 			pendingSummary = null;
 			// R3: Simulierte Runs zählen nirgends (keine PB, Historie, Erfolge, Profit)
 			if (run.simulated) {
-				Messages.info("Simulation beendet (" + dev.blazeutils.core.text.Fmt.time(run.totalMs()) + ") – zählt nicht für Bestzeiten und Statistik.");
+				Messages.info("Simulation finished (" + dev.blazeutils.core.text.Fmt.time(run.totalMs()) + ") – doesn't count for PBs or stats.");
 			} else {
 				finishRun(run);
 			}
@@ -418,7 +418,7 @@ public final class BlazeUtils {
 		if (run != null && run.tier() != null && run.maxHp() > 0 && run.lastHp() > 0 && run.tier().hasFirePits() && config.feature("B7")) {
 			double f = (double) run.lastHp() / run.maxHp();
 			if (f <= 0.36 && f > 1.0 / 3.0 && SHOWN.add("pits-soon")) {
-				flash("Fire Pits gleich", 3_000);
+				flash("Fire Pits incoming", 3_000);
 				dev.blazeutils.mc.Sounds.play("info");
 			}
 			if (f <= 1.0 / 3.0 && SHOWN.add("pits")) {
@@ -428,13 +428,13 @@ public final class BlazeUtils {
 		}
 		if (run != null && TRACKER.state() == dev.blazeutils.core.state.SlayerTracker.State.SPAWNING && config.feature("H13")
 				&& SPAWN_ETA.progress() >= 0.9 && SHOWN.add("spawn-soon")) {
-			flash("Boss gleich da", 3_000);
+			flash("Boss spawning soon", 3_000);
 			dev.blazeutils.mc.Sounds.play("info");
 		}
 		long g = GUMMY.remaining(now());
 		if (g == 0) {
 			GUMMY.clear();
-			flash("Smoldering abgelaufen – neuen Gummy essen", 6_000);
+			flash("Smoldering expired – eat a new Gummy", 6_000);
 		}
 	}
 
@@ -462,7 +462,7 @@ public final class BlazeUtils {
 		}
 		if (run.outcome() == Run.Outcome.KILLED
 				&& dev.blazeutils.core.goals.SessionGoal.justReached(SESSION.kills() - 1, SESSION.kills(), config.sessionGoal)) {
-			alert("ZIEL ERREICHT", 0xFF4ADE80, 2_500);
+			alert("GOAL REACHED", 0xFF4ADE80, 2_500);
 			dev.blazeutils.mc.Sounds.play("rare");
 		}
 		if (SESSION.kills() >= 5) records.bestKillsPerHour = Math.max(records.bestKillsPerHour, SESSION.killsPerHour());
@@ -473,8 +473,8 @@ public final class BlazeUtils {
 				run.totalMs(), run.tier() == null ? 0 : run.tier().number, records.noFailStreak, records.rareDropEver, records.bestKillsPerHour);
 		for (var a : dev.blazeutils.core.goals.Achievements.check(facts, records.achievements)) {
 			records.achievements.add(a.id());
-			Messages.info("Erfolg freigeschaltet: " + a.title() + " – " + a.description());
-			flash("Erfolg: " + a.title(), 5_000);
+			Messages.info("Achievement unlocked: " + a.title() + " – " + a.description());
+			flash("Achievement: " + a.title(), 5_000);
 		}
 	}
 
@@ -486,8 +486,8 @@ public final class BlazeUtils {
 		java.util.List<Long> ks = new java.util.ArrayList<>();
 		for (Run r : SESSION.runs()) if (r.outcome() == Run.Outcome.KILLED && r.tier() == run.tier() && r.killMs() > 0) ks.add(r.killMs());
 		int slow = FATIGUE.check(ks);
-		if (slow > 0) Messages.info("Deine letzten " + dev.blazeutils.core.stats.Fatigue.RECENT + " Kills waren " + slow
-				+ " % langsamer als vorher in dieser Session – kurze Pause?");
+		if (slow > 0) Messages.info("Your last " + dev.blazeutils.core.stats.Fatigue.RECENT + " kills were " + slow
+				+ " % slower than earlier this session – short break?");
 	}
 
 	/** Run auswerten und speichern (verzögert nach dem Kill, damit Drops/Level-Zeile mit drin sind). */
@@ -523,7 +523,7 @@ public final class BlazeUtils {
 		// E16: Ausrüstung beim Ende merken (nur Namen)
 		if (config.feature("E16") && !records.history.isEmpty()) records.history.get(records.history.size() - 1).gear = gearNow();
 		if (run.outcome() == Run.Outcome.FAILED && run.deaths() == 0 && pendingTimerLeft >= 0 && pendingTimerLeft <= 3 && !records.history.isEmpty()) {
-			records.history.get(records.history.size() - 1).reason = "Zeitlimit";
+			records.history.get(records.history.size() - 1).reason = "Time limit";
 		}
 		if (!records.history.isEmpty()) {
 			var last = records.history.get(records.history.size() - 1);
@@ -549,7 +549,7 @@ public final class BlazeUtils {
 				alert(ms + ". BLAZE-BOSS", 0xFFFACC15, 3_000);
 				String since = java.time.Instant.ofEpochMilli(records.allTime.sinceMillis).atZone(java.time.ZoneId.systemDefault())
 						.format(java.time.format.DateTimeFormatter.ofPattern("dd.MM.yyyy"));
-				Messages.info(ms + ". Blaze-Boss! Seit " + since + " · " + dev.blazeutils.core.text.Fmt.duration(records.allTime.fightMillis) + " Kampfzeit");
+				Messages.info(ms + ". Blaze boss! Since " + since + " · " + dev.blazeutils.core.text.Fmt.duration(records.allTime.fightMillis) + " fight time");
 			}
 		}
 		checkGoals();
@@ -558,8 +558,8 @@ public final class BlazeUtils {
 			records.ensureChallenges(java.time.LocalDate.now(), System.currentTimeMillis());
 			for (var c : records.challenges.onRun(new dev.blazeutils.core.goals.Challenges.Run(run.tier().name(),
 					run.outcome() == Run.Outcome.KILLED, run.totalMs(), run.wrongHits()))) {
-				Messages.info("Wochen-Aufgabe geschafft: " + c.title(dev.blazeutils.core.text.Fmt::time));
-				flash("Wochen-Aufgabe geschafft!", 3_000);
+				Messages.info("Weekly challenge done: " + c.title(dev.blazeutils.core.text.Fmt::time));
+				flash("Weekly challenge done!", 3_000);
 			}
 		}
 		updateStreaksAndAchievements(run);
@@ -569,14 +569,14 @@ public final class BlazeUtils {
 		if (config.feature("D4") && run.outcome() == Run.Outcome.KILLED && !RNG.item().isEmpty() && RNG.progress(0) >= 0) {
 			int left = rngBossesLeft();
 			Messages.info("RNG: " + RNG.item().replace("Enchanted Book (", "").replace(")", "") + " " + Math.round(RNG.progress(0) * 100) + " %"
-					+ (left >= 0 ? " · ~" + left + " Bosse" : ""));
+					+ (left >= 0 ? " · ~" + left + " bosses" : ""));
 		}
-		for (String tip : tips) Messages.info("Tipp: " + tip);
+		for (String tip : tips) Messages.info("Tip: " + tip);
 		// C17: getrennte Bestzeiten (Gesamt hat Vorrang in der Anzeige)
 		if (!pb && run.countsForRecords() && !(config.ignoreLagRunsForPb && run.lag())) {
 			var rec = records.forTier(run.tier());
-			if (rec.lastNewKillPb) flash("Neue Kill-PB T" + run.tier().number + ": " + dev.blazeutils.core.text.Fmt.time(rec.pbKill), 5_000);
-			else if (rec.lastNewSpawnPb) flash("Neue Spawn-PB T" + run.tier().number + ": " + dev.blazeutils.core.text.Fmt.time(rec.pbSpawn), 4_000);
+			if (rec.lastNewKillPb) flash("New kill PB T" + run.tier().number + ": " + dev.blazeutils.core.text.Fmt.time(rec.pbKill), 5_000);
+			else if (rec.lastNewSpawnPb) flash("New spawn PB T" + run.tier().number + ": " + dev.blazeutils.core.text.Fmt.time(rec.pbSpawn), 4_000);
 		}
 		if (pb) sessionPbs++;
 		for (Run.Drop d : run.drops()) {
@@ -586,7 +586,7 @@ public final class BlazeUtils {
 				double usual = dev.blazeutils.core.stats.SessionSummary.usualMagicFind(records.sessions, 10);
 				if (config.feature("D11") && !mfWarned && dev.blazeutils.core.stats.SessionSummary.lowMagicFind(d.magicFind(), usual)) {
 					mfWarned = true;
-					Messages.info("Magic Find nur " + Math.round(d.magicFind()) + " % (sonst ~" + Math.round(usual) + " %) – Pet oder Ausrüstung vergessen?");
+					Messages.info("Magic Find only " + Math.round(d.magicFind()) + " % (usually ~" + Math.round(usual) + " %) – forgot your pet or gear?");
 				}
 			}
 			var price = PRICES.price(d.item());
@@ -597,20 +597,20 @@ public final class BlazeUtils {
 				sessionBestDropValue = v;
 			}
 		}
-		if (pb && config.feature("C15")) alert("NEUE PB!", 0xFFFACC15, 2_500); // C15: PB-Feier (gold, mit Ton)
+		if (pb && config.feature("C15")) alert("NEW PB!", 0xFFFACC15, 2_500); // C15: PB-Feier (gold, mit Ton)
 		if (pb && config.webhookPb && run.tier() != null) // Q6
-			dev.blazeutils.mc.Webhook.send("🏆 Neue PB T" + run.tier().number + ": " + dev.blazeutils.core.text.Fmt.time(run.totalMs()), false);
+			dev.blazeutils.mc.Webhook.send("🏆 New PB T" + run.tier().number + ": " + dev.blazeutils.core.text.Fmt.time(run.totalMs()), false);
 		// C14: Zielzeit erreicht → Hinweis + Vorschlag fürs nächste Ziel
 		if (config.feature("C14") && run.tier() != null && run.outcome() == Run.Outcome.KILLED) {
 			Long target = config.targetTimes.get(run.tier().name());
 			if (target != null && dev.blazeutils.core.goals.TargetTime.reached(run.totalMs(), target)) {
-				alert("ZIELZEIT GESCHAFFT", 0xFF4ADE80, 2_500);
+				alert("TARGET TIME BEATEN", 0xFF4ADE80, 2_500);
 				long next = dev.blazeutils.core.goals.TargetTime.suggest(run.totalMs());
-				Messages.info("Zielzeit T" + run.tier().number + " geschafft! Vorschlag fürs nächste Ziel: " + dev.blazeutils.core.text.Fmt.time(next) + " (Menü → Splits & Session)");
+				Messages.info("Target time T" + run.tier().number + " beaten! Suggested next target: " + dev.blazeutils.core.text.Fmt.time(next) + " (Menu → Splits & Session)");
 			}
 		}
 		if (pb) {
-			flash("Neue Bestzeit T" + run.tier().number + "!", 5_000);
+			flash("New PB T" + run.tier().number + "!", 5_000);
 			if (pendingGhost != null && pendingGhost.length() > 2) {
 				records.ghosts.put(run.tier().name(), pendingGhost.compact());
 				records.save();
@@ -671,8 +671,8 @@ public final class BlazeUtils {
 					if ("KILLED".equals(h.outcome)) since++;
 				}
 				alert(drop.get().name().toUpperCase(java.util.Locale.ROOT) + "!", 0xFFFACC15, 3_500);
-				flash("nach " + (since + 1) + " Bossen", 5_000);
-				if (config.webhookDrop) dev.blazeutils.mc.Webhook.send("🔥 " + drop.get().name() + " nach " + (since + 1) + " Bossen!", false); // Q6
+				flash("after " + (since + 1) + " bosses", 5_000);
+				if (config.webhookDrop) dev.blazeutils.mc.Webhook.send("🔥 " + drop.get().name() + " after " + (since + 1) + " bosses!", false); // Q6
 				// D16: Screenshot kurz danach, damit die Feier mit drauf ist
 				if (config.feature("D16")) {
 					String item = drop.get().name();
@@ -704,7 +704,7 @@ public final class BlazeUtils {
 		}
 		records.save();
 		if (kills == 0) return;
-		Messages.info("Gestern: " + kills + " Bosse" + (bestT4 > 0 ? " · beste T4 " + dev.blazeutils.core.text.Fmt.time(bestT4) : "")
+		Messages.info("Yesterday: " + kills + " bosses" + (bestT4 > 0 ? " · best T4 " + dev.blazeutils.core.text.Fmt.time(bestT4) : "")
 				+ (profit != 0 ? " · Profit " + dev.blazeutils.core.text.Fmt.shortNumber(profit, config.germanNumbers) : ""));
 	}
 
@@ -734,7 +734,7 @@ public final class BlazeUtils {
 		if (config == null || records == null || !config.feature("M5")) return;
 		if (records.tipsSeen == null) records.tipsSeen = new java.util.LinkedHashSet<>();
 		String t = dev.blazeutils.core.coach.Tips.firstContact(key, records.tipsSeen);
-		if (t != null) Messages.info("Tipp: " + t);
+		if (t != null) Messages.info("Tip: " + t);
 	}
 
 	/** Einmaliger Hinweis pro Run, z. B. Smoldering-Warnung beim Betreten des Gebiets. */
@@ -799,8 +799,8 @@ public final class BlazeUtils {
 				});
 		// K19: Verkaufs-Erinnerung (einmal je Überschreiten)
 		if (config.feature("K19") && dev.blazeutils.mc.SidebarReader.onSkyBlock(mc) && SELL_REMINDER.observe(INV_WORTH.total(), config.sellReminderAt)) {
-			Messages.info("Blaze-Loot im Inventar: " + dev.blazeutils.core.text.Fmt.shortNumber(INV_WORTH.total(), config.germanNumbers)
-					+ " – Zeit zum Verkaufen? Verkaufsplan: Menü › Statistik › Profit");
+			Messages.info("Blaze loot in inventory: " + dev.blazeutils.core.text.Fmt.shortNumber(INV_WORTH.total(), config.germanNumbers)
+					+ " – time to sell? Sell plan: Menu › Stats › Profit");
 			dev.blazeutils.mc.Sounds.play("info");
 		}
 	}
@@ -843,7 +843,7 @@ public final class BlazeUtils {
 		if (config.feature("I1") && (color == 0xFFFACC15 || color == 0xFFF87171 || color == 0xFFFBBF24)) {
 			dev.blazeutils.mc.Sounds.play(color == 0xFFFACC15 ? "rare" : "warn");
 		}
-		ALERTS.add(System.currentTimeMillis(), "Warnung", text);
+		ALERTS.add(System.currentTimeMillis(), "Warning", text);
 		alertText = text;
 		alertColor = color;
 		alertUntil = System.currentTimeMillis() + durationMs;
@@ -884,8 +884,8 @@ public final class BlazeUtils {
 		if (records.goals == null) records.goals = new dev.blazeutils.core.goals.Goals();
 		if (!config.feature("L3")) return;
 		for (var g : records.goals.check(goalFacts(), System.currentTimeMillis())) {
-			alert("ZIEL ERREICHT", Theme_GOLD, 2_500);
-			Messages.info("Ziel erreicht: " + g.title());
+			alert("GOAL REACHED", Theme_GOLD, 2_500);
+			Messages.info("Goal reached: " + g.title());
 		}
 	}
 
@@ -989,14 +989,14 @@ public final class BlazeUtils {
 
 	private static void offerUndo(String label, Runnable restore) {
 		UNDO.offer(label, restore, now());
-		Messages.infoWith(label + " zurückgesetzt – 30 s lang rückgängig machbar (/blazeutils undo).",
-				Messages.commandButton("Rückgängig", "Reset zurücknehmen", "/blazeutils undo"));
+		Messages.infoWith(label + " reset – can be undone for 30 s (/blazeutils undo).",
+				Messages.commandButton("Undo", "Undo reset", "/blazeutils undo"));
 	}
 
 	/** @return Rückmeldung für den Spieler */
 	public static String undo() {
 		String l = UNDO.undo(now());
-		return l == null ? "Nichts zum Rückgängigmachen (nur 30 s nach einem Reset)." : l + " wiederhergestellt.";
+		return l == null ? "Nothing to undo (only within 30 s of a reset)." : l + " restored.";
 	}
 
 	/** R4: Diagnose-Bericht ohne persönliche Daten (für die Zwischenablage). */
@@ -1012,14 +1012,14 @@ public final class BlazeUtils {
 		for (var e : ERRORS.entries()) errors.add(e.line());
 		java.util.List<String> silent = new java.util.ArrayList<>();
 		if (records.signalWatch != null) {
-			for (var e : records.signalWatch.misses.entrySet()) if (e.getValue() >= 5) silent.add(e.getKey() + " (" + e.getValue() + " Bosse)");
+			for (var e : records.signalWatch.misses.entrySet()) if (e.getValue() >= 5) silent.add(e.getKey() + " (" + e.getValue() + " bosses)");
 		}
 		var b = dev.blazeutils.mc.EntityScanner.BUDGET;
 		return dev.blazeutils.core.export.Diagnose.build(new dev.blazeutils.core.export.Diagnose.Info(
 				ver.apply("blazeutils"), ver.apply("minecraft"), ver.apply("fabricloader"), ver.apply("fabric-api"),
 				System.getProperty("java.version", "?"), System.getProperty("os.name", "?"),
 				on, mods, errors, selfTestFailures, silent, config.profile,
-				"alle " + b.interval() + " Ticks, letzter Scan " + b.lastMicros() + " µs"));
+				"every " + b.interval() + " ticks, last scan " + b.lastMicros() + " µs"));
 	}
 
 	public static String shareText() {
@@ -1070,7 +1070,7 @@ public final class BlazeUtils {
 				&& mc.player.getMaxHealth() > 0 && mc.player.getHealth() / mc.player.getMaxHealth() * 100 < config.lowHpPercent
 				&& now - lastLowHpAlert > 5_000) {
 			lastLowHpAlert = now;
-			alert("WENIG LEBEN", 0xFFF87171, 1_200);
+			alert("LOW HEALTH", 0xFFF87171, 1_200);
 		}
 		// D14: Inventar voll – Drops würden verloren gehen (einmal pro Quest, Prüfung 1×/s)
 		if (config.feature("D14") && run != null && mc.player != null && now - lastInvCheck > 1_000) {
@@ -1080,7 +1080,7 @@ public final class BlazeUtils {
 				var st = mc.player.getInventory().getItem(i);
 				if (st == null || st.isEmpty()) full = false;
 			}
-			if (full && once("inventar")) alert("INVENTAR VOLL", 0xFFFBBF24, 2_000);
+			if (full && once("inventar")) alert("INVENTORY FULL", 0xFFFBBF24, 2_000);
 		}
 		// B35: neue Säule auf der Zeitleiste markieren (Säulen-Tag taucht auf)
 		boolean pillarNow = SCAN.pillarSeconds >= 0;
@@ -1095,8 +1095,8 @@ public final class BlazeUtils {
 		PILLAR_RESCUE.observe(now, ownBoss ? SCAN.pillarSeconds : -1, SCAN.pillarHits);
 		if (!pillarNow) SHOWN.remove("pillar-rescue");
 		if (ownBoss && config.feature("B25") && PILLAR_RESCUE.impossible(SCAN.pillarSeconds, SCAN.pillarHits) && once("pillar-rescue")) {
-			alert("SÄULE NICHT ZU SCHAFFEN", 0xFFF87171, 1_500);
-			flash("Wither Cloak / Mithril Coat bereithalten!", 2_500);
+			alert("PILLAR CAN'T BE BROKEN IN TIME", 0xFFF87171, 1_500);
+			flash("Get Wither Cloak / Mithril Coat ready!", 2_500);
 		}
 		// I11: Countdown-Ticken (Säule und Zeitlimit, letzte 3 s)
 		if (config.feature("I11")) {
@@ -1109,7 +1109,7 @@ public final class BlazeUtils {
 		if (ownBoss && SCAN.demonsVisible && run.tier() != null) DEMON_PROGRESS.observe(now, SCAN.quaziiHp, SCAN.typhoeusHp, run.tier().demonHp);
 		// B32: Boss-Namensschild verschwunden (ohne Dämonenphase)
 		if (BOSS_VIS.observe(now, ownBoss, ownBoss && run.inDemonPhase(), SCAN.bossFound) && config.feature("B32")) {
-			flash("Boss nicht mehr sichtbar (Lag/Despawn?)", 3_000);
+			flash("Boss no longer visible (lag/despawn?)", 3_000);
 		}
 		// C27/C28: Reaktionszeiten
 		if (ownBoss) {
@@ -1130,7 +1130,7 @@ public final class BlazeUtils {
 		else lastToneAtt = null;
 		// B18: Treffer-Feedback aus dem ♨-Zähler
 		if (ownBoss) HIT_FEEDBACK.observe(SCAN.attunement, SCAN.hitsLeft, now);
-		if (SCAN.demonsVisible) SEEN_SIGNALS.add("Dämonen");
+		if (SCAN.demonsVisible) SEEN_SIGNALS.add("Demons");
 		boolean fighting = run != null && TRACKER.state() == SlayerTracker.State.BOSS && SCAN.bossFound && SCAN.bossHp >= 0;
 		if (!fighting || run.inDemonPhase()) {
 			DPS.pause();
@@ -1174,9 +1174,9 @@ public final class BlazeUtils {
 		// B38: Prognose passt nicht mehr ins Zeitlimit → einmal warnen, mit nötigen DPS
 		if (config.feature("B38") && TIME_GUARD.observe(now, killEtaMs, SCAN.timerSeconds >= 0 ? SCAN.timerSeconds * 1000L : -1)) {
 			double need = dev.blazeutils.core.stats.TimeLimitGuard.requiredDps(SCAN.bossHp, SCAN.timerSeconds * 1000L, pending);
-			alert("ZEITLIMIT IN GEFAHR", 0xFFF87171, 2_000);
-			flash(need > 0 ? "Brauchst ~" + dev.blazeutils.core.text.Fmt.shortNumber(need, config.germanNumbers) + "/s (jetzt "
-					+ dev.blazeutils.core.text.Fmt.shortNumber(DPS.dps(now), config.germanNumbers) + "/s)" : "Kaum noch zu schaffen", 4_000);
+			alert("TIME LIMIT AT RISK", 0xFFF87171, 2_000);
+			flash(need > 0 ? "Need ~" + dev.blazeutils.core.text.Fmt.shortNumber(need, config.germanNumbers) + "/s (now "
+					+ dev.blazeutils.core.text.Fmt.shortNumber(DPS.dps(now), config.germanNumbers) + "/s)" : "Barely possible now", 4_000);
 		}
 	}
 
@@ -1200,7 +1200,7 @@ public final class BlazeUtils {
 	public static void onActionBar(String cleaned) {
 		if (config == null || !config.feature("H10")) return;
 		boolean spawning = TRACKER.current() != null && TRACKER.state() == SlayerTracker.State.SPAWNING;
-		if (WRONG_MOBS.onActionBar(cleaned, spawning)) flash("Diese Mobs zählen nicht für deine Blaze-Quest", 4_000);
+		if (WRONG_MOBS.onActionBar(cleaned, spawning)) flash("These mobs don't count for your Blaze quest", 4_000);
 	}
 
 	/** E16: Namen der aktuellen Ausrüstung + aktives Pet (leer = unbekannt). */

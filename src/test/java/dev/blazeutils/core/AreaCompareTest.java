@@ -17,7 +17,7 @@ class AreaCompareTest {
 				Map.entry("Wasteland", 30_000L), Map.entry("", 1L), Map.entry("Stronghold", -1L)));
 		assertEquals(2, rows.size());
 		assertEquals("Stronghold", rows.get(0).area());
-		assertEquals("Im Stronghold 12 % schneller als im Smoldering Tomb", AreaCompare.summary(rows));
+		assertEquals("In the Stronghold 12 % faster than in Smoldering Tomb", AreaCompare.summary(rows));
 		assertEquals("", AreaCompare.summary(rows.subList(0, 1)));
 	}
 }

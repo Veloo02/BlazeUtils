@@ -20,19 +20,19 @@ class DashboardTest {
 		List<Entry> h = List.of(
 				kill("IV", 120_000, 1_000_000.0),
 				kill("IV", 100_000, 2_000_000.0),
-				new Entry("IV", "FAILED", "Zeitlimit", new long[]{10_000, -1}, null),
+				new Entry("IV", "FAILED", "Time limit", new long[]{10_000, -1}, null),
 				kill("IV", 110_000, null),
 				kill("IV", 130_000, -500_000.0),
 				kill("III", 60_000, null),
-				new Entry("IV", "ABORTED", "Server verlassen", new long[]{-1, -1}, null),
-				new Entry("IV", "FAILED", "Zeitlimit", new long[]{10_000, -1}, null));
+				new Entry("IV", "ABORTED", "left server", new long[]{-1, -1}, null),
+				new Entry("IV", "FAILED", "Time limit", new long[]{10_000, -1}, null));
 		var d = Dashboard.compute(h);
 		assertEquals(5, d.totalKills());
 		assertEquals(8, d.totalRuns());
 		assertTrue(d.hasProfit());
 		assertEquals(2_500_000, d.totalProfit(), 1e-6);
 		assertEquals(3, d.longestNoFailStreak(), "Abbruch bricht die Serie nicht");
-		assertEquals("Zeitlimit", d.mostCommonFail());
+		assertEquals("Time limit", d.mostCommonFail());
 		assertEquals(2, d.mostCommonFailCount());
 		var t4 = d.tiers().stream().filter(c -> c.tier().equals("IV")).findFirst().orElseThrow();
 		assertEquals(4, t4.kills());

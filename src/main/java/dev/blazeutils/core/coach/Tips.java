@@ -9,11 +9,11 @@ import java.util.Set;
  */
 public final class Tips {
 	public static final Map<String, String> FIRST_CONTACT = Map.of(
-			"pillar", "Fire Pillar: 8 Treffer in 7 Sekunden – sonst trifft die Explosion alle!",
-			"demons", "Dämonenphase: erst Quazii, dann Typhoeus – der andere ist immun.",
-			"miniboss", "Miniboss! Er gibt extra Combat XP und Derelict Ashe.",
-			"wrong", "Falsches Attunement: Dolch-Treffer im falschen Attunement machen fast keinen Schaden.",
-			"firepits", "Fire Pits: nach der Warnung sofort zur Seite gehen.");
+			"pillar", "Fire Pillar: 8 hits in 7 seconds – otherwise the explosion hits everyone!",
+			"demons", "Demon phase: Quazii first, then Typhoeus – the other one is immune.",
+			"miniboss", "Miniboss! It gives extra Combat XP and Derelict Ashe.",
+			"wrong", "Wrong attunement: dagger hits with the wrong attunement deal almost no damage.",
+			"firepits", "Fire Pits: move aside right after the warning.");
 
 	private Tips() {
 	}
@@ -27,10 +27,10 @@ public final class Tips {
 
 	/** B34: kurzer Tipp für Tier und Phase (Phase 0 = Dämonen), null wenn keiner. */
 	public static String phaseTip(int tier, int phase) {
-		if (phase == 0) return tier >= 2 ? "Dämonen haben Schilde – Dolch aufs angezeigte Attunement stellen." : "Erst Quazii, dann Typhoeus.";
-		if (tier >= 3 && phase == 3) return "Letzte Phase: Fire Pits – in Bewegung bleiben.";
-		if (tier >= 3 && phase == 2) return "ROFLcopter: aus Quaziis Strahl laufen, er heilt sich sonst.";
-		if (tier >= 2 && phase == 1) return "Hellion Shield: nach 8 richtigen Treffern wechselt das Attunement.";
+		if (phase == 0) return tier >= 2 ? "Demons have shields – set your dagger to the shown attunement." : "Quazii first, then Typhoeus.";
+		if (tier >= 3 && phase == 3) return "Last phase: Fire Pits – keep moving.";
+		if (tier >= 3 && phase == 2) return "ROFLcopter: walk out of Quazii's beam, otherwise he heals.";
+		if (tier >= 2 && phase == 1) return "Hellion Shield: the attunement changes after 8 correct hits.";
 		return null;
 	}
 }

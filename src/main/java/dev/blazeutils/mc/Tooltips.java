@@ -45,8 +45,8 @@ public final class Tooltips {
 		var price = BlazeUtils.PRICES.price(name);
 		if (price.isPresent()) {
 			int count = Math.max(1, stack.getCount());
-			String line = "Wert " + Fmt.shortNumber(price.getAsDouble(), cfg.germanNumbers)
-					+ (count > 1 ? "  ·  Stapel " + Fmt.shortNumber(price.getAsDouble() * count, cfg.germanNumbers) : "");
+			String line = "Value " + Fmt.shortNumber(price.getAsDouble(), cfg.germanNumbers)
+					+ (count > 1 ? "  ·  stack " + Fmt.shortNumber(price.getAsDouble() * count, cfg.germanNumbers) : "");
 			// K4: Trend gegen gestern aus dem lokalen Preisverlauf
 			if (cfg.feature("K4") && BlazeUtils.records().priceHistory != null) {
 				var ph = BlazeUtils.records().priceHistory;
@@ -64,19 +64,19 @@ public final class Tooltips {
 				var adv = dev.blazeutils.core.loot.SellAdvice.best(q, cfg.sellTaxPercent);
 				if (adv.method() != dev.blazeutils.core.loot.SellAdvice.Method.UNKNOWN) {
 					String extra = q.onBazaar() && !Double.isNaN(q.sellOffer()) && !Double.isNaN(q.instantSell())
-							? "  (sofort " + Fmt.shortNumber(q.instantSell(), cfg.germanNumbers) + " · Angebot " + Fmt.shortNumber(q.sellOffer(), cfg.germanNumbers) + ")" : "";
-					lines.add(Component.literal("Tipp: " + adv.text() + extra).withColor(0xFF67E8F9));
+							? "  (instant " + Fmt.shortNumber(q.instantSell(), cfg.germanNumbers) + " · offer " + Fmt.shortNumber(q.sellOffer(), cfg.germanNumbers) + ")" : "";
+					lines.add(Component.literal("Tip: " + adv.text() + extra).withColor(0xFF67E8F9));
 				}
 			}
 		}
 		double chance = drop.get().chancePercentT4();
 		if (chance > 0) {
-			lines.add(Component.literal("T4-Chance " + String.format(Locale.GERMANY, "%.3f", chance).replaceAll("0+$", "").replaceAll(",$", "") + " %"
-					+ "  ·  ~1 pro " + Math.round(drop.get().expectedInterval()) + " Bossen").withColor(0xFFA8A29E));
+			lines.add(Component.literal("T4 chance " + String.format(Locale.ROOT, "%.3f", chance).replaceAll("0+$", "").replaceAll(",$", "") + " %"
+					+ "  ·  ~1 per " + Math.round(drop.get().expectedInterval()) + " bosses").withColor(0xFFA8A29E));
 		}
 		var stat = stats().getOrDefault(drop.get().name(), stats().get(name));
 		if (stat != null && cfg.feature("D1")) {
-			lines.add(Component.literal("Seit letztem Drop: " + stat.bossesSinceLast() + " Bosse").withColor(stat.dryRatio() > 2 ? 0xFFFBBF24 : 0xFFA8A29E));
+			lines.add(Component.literal("Since last drop: " + stat.bossesSinceLast() + " bosses").withColor(stat.dryRatio() > 2 ? 0xFFFBBF24 : 0xFFA8A29E));
 		}
 	}
 

@@ -31,9 +31,9 @@ public final class Challenges {
 
 		public String title(java.util.function.LongFunction<String> time) {
 			return switch (kind) {
-				case FAST_RUNS -> target + " T4-Runs unter " + time.apply(threshold) + " (dein Ø)";
-				case CLEAN_RUNS -> target + " T4-Kills mit höchstens " + threshold + " falschen Treffern";
-				case BOSSES -> target + " Blaze-Bosse diese Woche";
+				case FAST_RUNS -> target + " T4 runs under " + time.apply(threshold) + " (your avg)";
+				case CLEAN_RUNS -> target + " T4 kills with at most " + threshold + " wrong hits";
+				case BOSSES -> target + " Blaze bosses this week";
 			};
 		}
 	}

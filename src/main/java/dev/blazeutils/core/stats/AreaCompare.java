@@ -39,6 +39,6 @@ public final class AreaCompare {
 		Row fast = rows.get(0), slow = rows.get(rows.size() - 1);
 		long pct = Math.round((1 - (double) fast.avgSpawnMs() / slow.avgSpawnMs()) * 100);
 		if (pct <= 0) return "";
-		return "Im " + fast.area() + " " + pct + " % schneller als im " + slow.area();
+		return "In the " + fast.area() + " " + pct + " % faster than in " + slow.area();
 	}
 }

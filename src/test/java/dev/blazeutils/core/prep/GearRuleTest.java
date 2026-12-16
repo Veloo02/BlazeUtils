@@ -21,8 +21,8 @@ class GearRuleTest {
 		var bad = new GearRule.Item("Pyrochaos Dagger", List.of("Damage: +300"));
 		var other = new GearRule.Item("Aspect of the Void", List.of("Smoldering V"));
 		assertNull(r.problem(List.of(bad, good)));
-		assertEquals("pyrochaos ohne „smoldering“", r.problem(List.of(bad, other)));
-		assertEquals("pyrochaos fehlt", r.problem(List.of(other)));
-		assertEquals("pyrochaos fehlt", r.problem(List.of()));
+		assertEquals("pyrochaos without \"smoldering\"", r.problem(List.of(bad, other)));
+		assertEquals("pyrochaos missing", r.problem(List.of(other)));
+		assertEquals("pyrochaos missing", r.problem(List.of()));
 	}
 }

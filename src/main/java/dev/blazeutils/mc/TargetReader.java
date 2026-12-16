@@ -61,7 +61,7 @@ public final class TargetReader {
 			hitsLeft = hits;
 			seenAt = BlazeUtils.now();
 		} catch (Exception ex) {
-			BlazeUtils.LOG.debug("Ziel-Anzeige", ex);
+			BlazeUtils.LOG.debug("Target info", ex);
 		}
 	}
 }

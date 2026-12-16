@@ -21,9 +21,9 @@ public final class CsvExport {
 	public static String runs(List<Row> rows, List<String> segmentNames, boolean germanExcel) {
 		char sep = germanExcel ? ';' : ',';
 		StringBuilder b = new StringBuilder();
-		b.append("Datum").append(sep).append("Tier").append(sep).append("Ergebnis").append(sep).append("Gesamt (s)");
+		b.append("Date").append(sep).append("Tier").append(sep).append("Result").append(sep).append("Total (s)");
 		for (String n : segmentNames) b.append(sep).append(escape(n + " (s)", sep));
-		b.append(sep).append("Falsche Treffer").append(sep).append("Lag").append(sep).append("Drops").append('\n');
+		b.append(sep).append("Wrong hits").append(sep).append("Lag").append(sep).append("Drops").append('\n');
 		DateTimeFormatter f = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss").withZone(ZoneId.systemDefault());
 		for (Row r : rows) {
 			long[] e = r.segmentEnds() == null ? new long[0] : r.segmentEnds();
@@ -36,7 +36,7 @@ public final class CsvExport {
 				b.append(sep).append(i < e.length ? seconds(e[i], germanExcel) : "");
 			}
 			b.append(sep).append(r.wrongHits())
-					.append(sep).append(r.lag() ? "ja" : "nein")
+					.append(sep).append(r.lag() ? "yes" : "no")
 					.append(sep).append(escape(String.join(", ", r.drops()), sep))
 					.append('\n');
 		}
@@ -50,7 +50,7 @@ public final class CsvExport {
 	public static String drops(List<DropRow> rows, boolean germanExcel) {
 		char sep = germanExcel ? ';' : ',';
 		StringBuilder b = new StringBuilder();
-		b.append("Datum").append(sep).append("Tier").append(sep).append("Ergebnis").append(sep).append("Menge").append(sep).append("Item").append('\n');
+		b.append("Date").append(sep).append("Tier").append(sep).append("Result").append(sep).append("Amount").append(sep).append("Item").append('\n');
 		DateTimeFormatter f = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss").withZone(ZoneId.systemDefault());
 		for (DropRow r : rows) {
 			String d = r.drop() == null ? "" : r.drop().strip();

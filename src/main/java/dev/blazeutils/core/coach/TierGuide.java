@@ -22,40 +22,40 @@ public final class TierGuide {
 		int i = tier - 1;
 
 		List<String> flow = new ArrayList<>();
-		flow.add("Quest (" + cost[i] + " Coins) → " + spawn[i] + " Combat XP an Blazes im Smoldering Tomb/Stronghold → Boss spawnt.");
-		flow.add("Boss " + hp[i] + " HP, Dämonen je " + demonHp[i] + ".");
-		if (tier <= 2) flow.add("Bei 50 % HP: Dämonenphase (Quazii, Typhoeus), danach zurück zum Boss – 2 Kampfphasen.");
-		else flow.add("Bei 66,7 % und 33,3 % HP je eine Dämonenphase – 3 Kampfphasen.");
-		if (tier == 1) flow.add("Quazii zuerst (Typhoeus ist immun und stößt weg), dann Typhoeus.");
-		if (tier == 2) flow.add("Dämonen tragen Schilde: Quazii wechselt Spirit/Crystal, Typhoeus Ashen/Auric.");
-		if (tier >= 2) flow.add("Hellion Shield: nur der Dolch im passenden Attunement trifft; Wechsel nach 8 richtigen Treffern (Ashen → Spirit → Auric → Crystal).");
-		out.add(new Section("Ablauf", flow));
+		flow.add("Quest (" + cost[i] + " coins) → " + spawn[i] + " Combat XP on Blazes in the Smoldering Tomb/Stronghold → boss spawns.");
+		flow.add("Boss " + hp[i] + " HP, demons " + demonHp[i] + ".");
+		if (tier <= 2) flow.add("At 50 % HP: demon phase (Quazii, Typhoeus), then back to the boss – 2 fight phases.");
+		else flow.add("One demon phase each at 66.7 % and 33.3 % HP – 3 fight phases.");
+		if (tier == 1) flow.add("Quazii first (Typhoeus is immune and knocks you back), then Typhoeus.");
+		if (tier == 2) flow.add("Demons have shields: Quazii switches Spirit/Crystal, Typhoeus Ashen/Auric.");
+		if (tier >= 2) flow.add("Hellion Shield: only the dagger with the matching attunement hits; changes after 8 correct hits (Ashen → Spirit → Auric → Crystal).");
+		out.add(new Section("How it goes", flow));
 
 		List<String> danger = new ArrayList<>();
 		String[] aura = {"45/65/115", "65/130/190", "80/160/320", "385/575/955"};
-		danger.add("Immolate: True Damage pro Sekunde je Phase " + aura[i] + ".");
-		if (tier >= 2) danger.add("Fire Pillars alle 20 s (T2 ab 50 %, T3/T4 ab 66,7 %): 7 s Zeit, 8 Treffer – sonst riesiger True Damage für alle.");
-		if (tier >= 3) danger.add("Fire Pits ab 33,3 %: bis zu 5 Gruben, 1,5 s Vorwarnung – sofort raus.");
-		if (tier >= 3) danger.add("ROFLcopter (Quazii): rotierender Strahl, heilt Quazii um 20 %.");
-		if (tier == 4) danger.add("Trail of Fire (Typhoeus): Kontakt kostet viel True Damage.");
-		danger.add("Zeitlimit: Restzeit steht am Boss-Namensschild.");
-		out.add(new Section("Gefahren", danger));
+		danger.add("Immolate: true damage per second per phase " + aura[i] + ".");
+		if (tier >= 2) danger.add("Fire Pillars every 20 s (T2 from 50 %, T3/T4 from 66.7 %): 7 s, 8 hits – otherwise huge true damage to everyone.");
+		if (tier >= 3) danger.add("Fire Pits from 33.3 %: up to 5 pits, 1.5 s warning – get out immediately.");
+		if (tier >= 3) danger.add("ROFLcopter (Quazii): rotating beam, heals Quazii by 20 %.");
+		if (tier == 4) danger.add("Trail of Fire (Typhoeus): contact deals a lot of true damage.");
+		danger.add("Time limit: time left is on the boss nametag.");
+		out.add(new Section("Dangers", danger));
 
 		List<String> prep = new ArrayList<>();
-		prep.add("Smoldering aktiv (Re-heated Gummy Polar Bear, 1 h).");
-		if (tier >= 2) prep.add("Beide Dolch-Linien in der Hotbar: Twilight (Spirit/Crystal) und Firedust (Ashen/Auric).");
-		if (tier >= 2) prep.add("Gegen die Säule: Wither Cloak Sword oder Mithril Coat blocken den Säulen-Schaden.");
-		prep.add("Twilight Arrow Poison mitnehmen (Symbol ᛤ am Boss, wirkt ca. 20 s).");
-		if (tier >= 3) prep.add("Platz im Inventar für Minibosse und Drops (ab T3 Minibosse in der Spawnphase).");
-		out.add(new Section("Vorbereitung", prep));
+		prep.add("Smoldering active (Re-heated Gummy Polar Bear, 1 h).");
+		if (tier >= 2) prep.add("Both dagger lines in the hotbar: Twilight (Spirit/Crystal) and Firedust (Ashen/Auric).");
+		if (tier >= 2) prep.add("Against the pillar: Wither Cloak Sword or Mithril Coat block the pillar damage.");
+		prep.add("Bring Twilight Arrow Poison (symbol ᛤ on the boss, lasts about 20 s).");
+		if (tier >= 3) prep.add("Inventory space for minibosses and drops (minibosses in the spawn phase from T3).");
+		out.add(new Section("Preparation", prep));
 
 		List<String> mistakes = new ArrayList<>();
-		if (tier >= 2) mistakes.add("Falsches Attunement → Treffer zählen kaum (99 % Reduktion). BlazeUtils zeigt das nächste Attunement und den passenden Hotbar-Slot.");
-		if (tier >= 2) mistakes.add("Säule zu spät angegriffen → nach dem Feuerball sofort umdrehen und draufhauen.");
-		mistakes.add("Dämonenphase verbummelt → Dämonen-Panel zeigt, wer gerade angreifbar ist.");
-		if (tier >= 3) mistakes.add("In den Fire Pits stehen geblieben.");
-		mistakes.add("Smoldering abgelaufen → Gummy-Timer im Blick behalten.");
-		out.add(new Section("Typische Fehler", mistakes));
+		if (tier >= 2) mistakes.add("Wrong attunement → hits barely count (99 % reduction). BlazeUtils shows the next attunement and the matching hotbar slot.");
+		if (tier >= 2) mistakes.add("Hit the pillar too late → turn around and hit it right after the fireball.");
+		mistakes.add("Slow demon phase → the demon panel shows who can be hit right now.");
+		if (tier >= 3) mistakes.add("Stood in the Fire Pits.");
+		mistakes.add("Smoldering expired → keep an eye on the Gummy timer.");
+		out.add(new Section("Common mistakes", mistakes));
 		return out;
 	}
 }

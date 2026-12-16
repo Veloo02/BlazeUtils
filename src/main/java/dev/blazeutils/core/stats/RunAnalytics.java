@@ -20,15 +20,20 @@ public final class RunAnalytics {
 
 	// ------------------------------------------------------------ C25
 
-	public static final List<String> FAIL_REASONS = List.of("Zeitlimit", "Tod", "Gescheitert", "Abgebrochen", "Lobbywechsel", "Neue Quest", "Verlassen", "Unbekannt");
+	public static final List<String> FAIL_REASONS = List.of("Time limit", "Death", "Failed", "Cancelled", "Lobby change", "New quest", "Left", "Unknown");
+
+	/** Gründe aus alten Versionen stehen noch auf Deutsch in runs.json – beide Sprachen erkennen. */
+	private static boolean has(String r, String en, String de) {
+		return r.contains(en) || r.contains(de);
+	}
 
 	public static String failReason(Entry e) {
 		String r = e.reason() == null ? "" : e.reason();
 		return switch (e.outcome()) {
-			case "FAILED" -> r.contains("Zeitlimit") ? "Zeitlimit" : r.contains("Tod") ? "Tod" : "Gescheitert";
-			case "CANCELLED" -> "Abgebrochen";
-			case "ABORTED" -> r.contains("Lobby") ? "Lobbywechsel" : r.contains("neue Quest") ? "Neue Quest"
-					: r.contains("verlassen") ? "Verlassen" : "Unbekannt";
+			case "FAILED" -> has(r, "Time limit", "Zeitlimit") ? "Time limit" : has(r, "Death", "Tod") ? "Death" : "Failed";
+			case "CANCELLED" -> "Cancelled";
+			case "ABORTED" -> r.contains("Lobby") ? "Lobby change" : has(r, "new quest", "neue Quest") ? "New quest"
+					: has(r, "left", "verlassen") ? "Left" : "Unknown";
 			default -> null;
 		};
 	}

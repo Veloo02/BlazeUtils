@@ -21,7 +21,7 @@ public final class PriceAlerts {
 		}
 
 		public String title() {
-			return item + (above ? " über " : " unter ");
+			return item + (above ? " above " : " below ");
 		}
 	}
 

@@ -115,7 +115,7 @@ class LogicTest {
 		assertTrue(hide(f, s, "▬▬▬▬▬▬▬▬", true, 10_050));
 		assertFalse(hide(f, s, "▬▬▬▬▬▬▬▬", true, 20_000));
 		assertEquals(2, f.hiddenLog().size());
-		assertEquals("Trennzeile", f.hiddenLog().get(0).reason());
+		assertEquals("Separator line", f.hiddenLog().get(0).reason());
 		s.setAll(false);
 		assertFalse(hide(f, s, "SLAYER QUEST STARTED!", true, 30_000));
 	}

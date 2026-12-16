@@ -11,11 +11,11 @@ public final class PillarStats {
 
 	public record Summary(int runs, int destroyed, int exploded, double meanSeconds, double bestSeconds) {
 		public String line(boolean german) {
-			if (destroyed == 0 && exploded == 0) return "Noch keine Säulen erfasst";
+			if (destroyed == 0 && exploded == 0) return "No pillars recorded yet";
 			StringBuilder b = new StringBuilder();
-			if (destroyed > 0) b.append("Ø Säule in ").append(num(meanSeconds, german)).append(" s zerstört (beste ").append(num(bestSeconds, german)).append(" s)");
+			if (destroyed > 0) b.append("Avg pillar broken in ").append(num(meanSeconds, german)).append(" s (best ").append(num(bestSeconds, german)).append(" s)");
 			if (b.length() > 0) b.append(" · ");
-			b.append(exploded == 1 ? "1 Explosion" : exploded + " Explosionen").append(" in ").append(runs).append(runs == 1 ? " Run" : " Runs");
+			b.append(exploded == 1 ? "1 explosion" : exploded + " explosions").append(" in ").append(runs).append(runs == 1 ? " Run" : " Runs");
 			return b.toString();
 		}
 

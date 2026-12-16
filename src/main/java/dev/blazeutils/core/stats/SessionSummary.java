@@ -49,7 +49,7 @@ public final class SessionSummary {
 		return day(a) + " " + hm.format(a) + "–" + end;
 	}
 
-	private static final String[] DAYS = {"Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"};
+	private static final String[] DAYS = {"Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"};
 
 	private static String day(LocalDateTime t) {
 		return DAYS[t.getDayOfWeek().getValue() - 1] + " " + String.format(Locale.ROOT, "%02d.%02d.", t.getDayOfMonth(), t.getMonthValue());
@@ -86,16 +86,16 @@ public final class SessionSummary {
 	/** C8: Abschlusskarte als Chatzeilen. */
 	public List<String> card(boolean german) {
 		List<String> l = new java.util.ArrayList<>();
-		l.add("Session " + name + " · " + dev.blazeutils.core.text.Fmt.duration(activeMs) + " aktiv");
-		l.add(kills + " Bosse" + (fails > 0 ? " (" + fails + " nicht getötet)" : "") + " · "
+		l.add("Session " + name + " · " + dev.blazeutils.core.text.Fmt.duration(activeMs) + " active");
+		l.add(kills + " bosses" + (fails > 0 ? " (" + fails + " not killed)" : "") + " · "
 				+ String.format(Locale.ROOT, "%.1f", killsPerHour()).replace('.', german ? ',' : '.') + "/h"
-				+ (bestKillMs > 0 ? " · beste " + dev.blazeutils.core.text.Fmt.time(bestKillMs) : "")
+				+ (bestKillMs > 0 ? " · best " + dev.blazeutils.core.text.Fmt.time(bestKillMs) : "")
 				+ (avgKillMs > 0 ? " · Ø " + dev.blazeutils.core.text.Fmt.time(avgKillMs) : ""));
 		StringBuilder b = new StringBuilder();
 		if (!Double.isNaN(profit) && profit != 0) b.append("Profit ").append(dev.blazeutils.core.text.Fmt.shortNumber(profit, german));
-		if (newPbs > 0) sep(b).append(newPbs == 1 ? "1 neue PB" : newPbs + " neue PBs");
-		if (!bestDrop.isEmpty()) sep(b).append("bester Drop: ").append(bestDrop);
-		if (kills > 0) sep(b).append("falsche Treffer Ø ").append(String.format(Locale.ROOT, "%.1f", wrongPerKill()).replace('.', german ? ',' : '.'));
+		if (newPbs > 0) sep(b).append(newPbs == 1 ? "1 new PB" : newPbs + " new PBs");
+		if (!bestDrop.isEmpty()) sep(b).append("best drop: ").append(bestDrop);
+		if (kills > 0) sep(b).append("wrong hits avg ").append(String.format(Locale.ROOT, "%.1f", wrongPerKill()).replace('.', german ? ',' : '.'));
 		if (b.length() > 0) l.add(b.toString());
 		return l;
 	}

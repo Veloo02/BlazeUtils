@@ -54,14 +54,14 @@ public final class Messages {
 		switch (run.outcome()) {
 			case KILLED -> {
 				c.append(Component.literal(Fmt.time(run.totalMs())).withStyle(ChatFormatting.WHITE));
-				if (pb) c.append(Component.literal("  neue PB!").withColor(0xFACC15));
+				if (pb) c.append(Component.literal("  new PB!").withColor(0xFACC15));
 				if (!Double.isNaN(profit)) c.append(Component.literal("  · " + (profit >= 0 ? "+" : "") + Fmt.shortNumber(profit, BlazeUtils.config().germanNumbers))
 						.withColor(profit >= 0 ? 0x4ADE80 : 0xF87171));
 				// C5: Dolch-Disziplin mit Vergleich zum eigenen Schnitt
 				if (run.wrongHits() > 0 || !Double.isNaN(avgWrong)) {
-					String avg = Double.isNaN(avgWrong) ? "" : String.format(java.util.Locale.GERMANY, " (Ø %.1f)", avgWrong);
+					String avg = Double.isNaN(avgWrong) ? "" : String.format(java.util.Locale.ROOT, " (Ø %.1f)", avgWrong);
 					int color = Double.isNaN(avgWrong) || run.wrongHits() <= avgWrong ? 0xA8A29E : 0xF87171;
-					c.append(Component.literal("  · falsche Treffer: " + run.wrongHits() + avg).withColor(color));
+					c.append(Component.literal("  · wrong hits: " + run.wrongHits() + avg).withColor(color));
 				}
 				if (!run.drops().isEmpty()) {
 					StringBuilder d = new StringBuilder("  · ");
@@ -71,14 +71,14 @@ public final class Messages {
 			}
 			case FAILED -> c.append(Component.literal("gescheitert").withColor(0xF87171));
 			case CANCELLED -> c.append(Component.literal("abgebrochen").withStyle(ChatFormatting.GRAY));
-			case ABORTED -> c.append(Component.literal("abgebrochen (" + run.endReason() + ")").withStyle(ChatFormatting.GRAY));
+			case ABORTED -> c.append(Component.literal("cancelled (" + run.endReason() + ")").withStyle(ChatFormatting.GRAY));
 			default -> {
 			}
 		}
 		// F7: Knöpfe – Details öffnet die Runs-Seite, Teilen kopiert nur in die Zwischenablage
 		if (BlazeUtils.config().feature("F7")) {
-			c.append(commandButton("Details", "Runs-Seite im Menü öffnen", "/blazeutils runs"));
-			if (run.outcome() == Run.Outcome.KILLED) c.append(copyButton("Teilen", "Zeit + Bosse/h in die Zwischenablage kopieren", BlazeUtils.shareText()));
+			c.append(commandButton("Details", "Open the Runs page in the menu", "/blazeutils runs"));
+			if (run.outcome() == Run.Outcome.KILLED) c.append(copyButton("Share", "Copy time + bosses/h to clipboard", BlazeUtils.shareText()));
 		}
 		send(c);
 	}

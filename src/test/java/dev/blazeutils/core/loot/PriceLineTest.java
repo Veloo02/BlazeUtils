@@ -17,10 +17,10 @@ class PriceLineTest {
 	void format() {
 		var q = SellAdvice.Quote.bazaar(1_200_000, 1_300_000, 100, Double.NaN);
 		String s = PriceLine.format("Archfiend Dice", q, Double.NaN, "▲ 3 %", false);
-		assertTrue(s.startsWith("Archfiend Dice: Sofort "), s);
-		assertTrue(s.contains(" · Angebot ") && s.endsWith(" · 24 h ▲ 3 %"), s);
+		assertTrue(s.startsWith("Archfiend Dice: Instant "), s);
+		assertTrue(s.contains(" · Offer ") && s.endsWith(" · 24 h ▲ 3 %"), s);
 		assertFalse(s.contains("NPC"));
 		assertTrue(PriceLine.format("X", null, 5_000, "", false).startsWith("X: "));
-		assertTrue(PriceLine.format("X", null, Double.NaN, "", false).contains("kein Preis"));
+		assertTrue(PriceLine.format("X", null, Double.NaN, "", false).contains("no price"));
 	}
 }

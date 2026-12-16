@@ -20,9 +20,9 @@ class ExtrasTest {
 		String csv = CsvExport.runs(List.of(row), Tier.IV.segmentNames(), true);
 		String[] lines = csv.split("\n");
 		assertEquals(2, lines.length);
-		assertTrue(lines[0].startsWith("Datum;Tier;Ergebnis;Gesamt (s);Spawn (s)"));
+		assertTrue(lines[0].startsWith("Date;Tier;Result;Total (s);Spawn (s)"));
 		assertTrue(lines[1].contains(";IV;KILLED;120,5;40,0;"));
-		assertTrue(lines[1].endsWith(";3;nein;\"Kelvin Inverter, Bundle; of Arrows\""));
+		assertTrue(lines[1].endsWith(";3;no;\"Kelvin Inverter, Bundle; of Arrows\""));
 		String en = CsvExport.runs(List.of(row), Tier.IV.segmentNames(), false);
 		assertTrue(en.split("\n")[1].contains(",IV,KILLED,120.5,40.0,"));
 	}
@@ -33,8 +33,8 @@ class ExtrasTest {
 				new long[]{38_000, 19_000, 14_000, 25_000, 9_000, 18_000}, 5_000);
 		var tips = Coach.tips(facts);
 		assertEquals(2, tips.size());
-		assertTrue(tips.get(0).startsWith("7 falsche Treffer"));
-		assertTrue(tips.get(1).startsWith("Phase 2 war 20 s langsamer"));
+		assertTrue(tips.get(0).startsWith("7 wrong hits"));
+		assertTrue(tips.get(1).startsWith("Phase 2 was 20 s slower"));
 		var clean = new Coach.RunFacts(Tier.IV, new long[]{40_000, 60_000, 75_000, 100_000, 110_000, 130_000}, 0, 0, false, 3.0,
 				new long[]{38_000, 19_000, 14_000, 25_000, 9_000, 18_000}, 0);
 		assertTrue(Coach.tips(clean).isEmpty());

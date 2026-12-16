@@ -79,7 +79,7 @@ public final class ChatHook {
 		ChatEvent event = ChatParser.parse(text);
 		ChatFilter.Decision d = BlazeUtils.CHAT_FILTER.decide(event, BlazeUtils.config().chat, true, now);
 		if (d.hide()) {
-			dev.blazeutils.Messages.info("Würde ausgeblendet: " + text);
+			dev.blazeutils.Messages.info("Would be hidden: " + text);
 			return;
 		}
 		if (!restyle(c, event, text, now)) ChatDisplay.show(c);
@@ -108,7 +108,7 @@ public final class ChatHook {
 			return !restyle(message, event, raw, now);
 		} catch (Exception e) {
 			BlazeUtils.LOG.warn("Fehler im Chat-Hook – Nachricht wird normal angezeigt", e);
-			dev.blazeutils.BlazeUtils.ERRORS.add(System.currentTimeMillis(), "Fehler im Chat-Hook", e);
+			dev.blazeutils.BlazeUtils.ERRORS.add(System.currentTimeMillis(), "Error in chat hook", e);
 			return true;
 		}
 	}

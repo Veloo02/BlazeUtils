@@ -13,19 +13,19 @@ public final class SelfTest {
 	}
 
 	private static final List<Check> CHECKS = List.of(
-			chat("Quest-Start (S1)", "  §r§5§lSLAYER QUEST STARTED!", ChatParser.Type.QUEST_STARTED),
-			chat("Quest-Ziel (S2)", "   §5§l» §7Slay §c28,000 Combat XP §7worth of Blazes§7.", ChatParser.Type.QUEST_GOAL),
-			chat("Boss getötet (S4)", "  §r§6§lNICE! SLAYER BOSS SLAIN!", ChatParser.Type.BOSS_SLAIN),
-			chat("Quest gescheitert", "  SLAYER QUEST FAILED!", ChatParser.Type.QUEST_FAILED),
-			chat("Falsches Attunement (S24)", "§cStrike using the §r§f§lSPIRIT §r§cattunement on your dagger!", ChatParser.Type.WRONG_ATTUNEMENT),
+			chat("Quest start (S1)", "  §r§5§lSLAYER QUEST STARTED!", ChatParser.Type.QUEST_STARTED),
+			chat("Quest goal (S2)", "   §5§l» §7Slay §c28,000 Combat XP §7worth of Blazes§7.", ChatParser.Type.QUEST_GOAL),
+			chat("Boss killed (S4)", "  §r§6§lNICE! SLAYER BOSS SLAIN!", ChatParser.Type.BOSS_SLAIN),
+			chat("Quest failed", "  SLAYER QUEST FAILED!", ChatParser.Type.QUEST_FAILED),
+			chat("Wrong attunement (S24)", "§cStrike using the §r§f§lSPIRIT §r§cattunement on your dagger!", ChatParser.Type.WRONG_ATTUNEMENT),
 			chat("Drop", "PRAY TO RNGESUS DROP! (High Class Archfiend Dice) (+250% ✯ Magic Find)", ChatParser.Type.DROP),
 			chat("Miniboss", "MINIBOSS! The Burningsoul Demon spawned!", ChatParser.Type.MINIBOSS_SPAWNED),
-			new Check("Spielerchat löst nichts aus", "[MVP+] Steve: SLAYER QUEST STARTED!", s -> ChatParser.parse(s).type() == ChatParser.Type.OTHER),
-			new Check("Boss-Namensschild (S8)", "☠ Inferno Demonlord 45M❤ ASHEN ♨8", s -> NameplateParser.boss(s).isPresent()),
+			new Check("Player chat triggers nothing", "[MVP+] Steve: SLAYER QUEST STARTED!", s -> ChatParser.parse(s).type() == ChatParser.Type.OTHER),
+			new Check("Boss nametag (S8)", "☠ Inferno Demonlord 45M❤ ASHEN ♨8", s -> NameplateParser.boss(s).isPresent()),
 			new Check("Attunement (S9)", "AURIC ♨5", s -> NameplateParser.attunement(s).map(a -> a.hitsLeft() == 5).orElse(false)),
 			new Check("Fire Pillar (S13)", "7s 8 hits", s -> NameplateParser.pillar(s).isPresent()),
-			new Check("Besitzer (S7)", "Kaiserlingo's SLAYER BOSS", s -> NameplateParser.owner(s).map("Kaiserlingo"::equals).orElse(false)),
-			new Check("Dämon (S11)", "ⓆⓊⒶⓏⒾⒾ 500k❤", NameplateParser::isDemon),
+			new Check("Owner (S7)", "Kaiserlingo's SLAYER BOSS", s -> NameplateParser.owner(s).map("Kaiserlingo"::equals).orElse(false)),
+			new Check("Demon (S11)", "ⓆⓊⒶⓏⒾⒾ 500k❤", NameplateParser::isDemon),
 			new Check("Sidebar Quest (S5)", "Inferno Demonlord IV",
 					s -> SidebarParser.parse(List.of("Slayer Quest", s, "Slay the boss!")).isBlazeQuest()));
 

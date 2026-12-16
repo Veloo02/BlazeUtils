@@ -30,7 +30,7 @@ public final class InventoryCheck {
 	public static List<String> missing(List<String> names, List<Integer> counts, int minFree, int minPoison) {
 		List<String> out = new ArrayList<>();
 		int free = freeSlots(names);
-		if (minFree > 0 && free < minFree) out.add("Platz: " + free + "/" + minFree + " frei");
+		if (minFree > 0 && free < minFree) out.add("Space: " + free + "/" + minFree + " free");
 		if (minPoison > 0) {
 			int p = poison(names, counts);
 			if (p < minPoison) out.add("Poison: " + p + "/" + minPoison);

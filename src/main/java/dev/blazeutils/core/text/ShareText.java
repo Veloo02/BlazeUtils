@@ -18,7 +18,7 @@ public final class ShareText {
 		StringBuilder b = new StringBuilder("Inferno");
 		if (tier > 0) b.append(" T").append(tier);
 		if (lastMs > 0) b.append(": ").append(Fmt.time(lastMs)).append(pb ? " (PB)" : "");
-		if (killsPerHour > 0) b.append(" · ").append(Math.round(killsPerHour)).append(" Bosse/h");
+		if (killsPerHour > 0) b.append(" · ").append(Math.round(killsPerHour)).append(" bosses/h");
 		if (!Double.isNaN(profitPerHour) && profitPerHour != 0) b.append(" · ").append(Fmt.shortNumber(profitPerHour, german)).append("/h");
 		return b.toString();
 	}

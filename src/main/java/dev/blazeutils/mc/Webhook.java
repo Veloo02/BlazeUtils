@@ -26,7 +26,7 @@ public final class Webhook {
 		if (Simulation.active() && !force) return; // simulierte Kämpfe nie posten
 		String url = cfg.discordWebhook == null ? "" : cfg.discordWebhook.strip();
 		if (!DiscordWebhook.validUrl(url)) {
-			lastStatus = "Adresse ungültig";
+			lastStatus = "Invalid address";
 			return;
 		}
 		long now = System.currentTimeMillis();
@@ -38,14 +38,14 @@ public final class Webhook {
 					.POST(HttpRequest.BodyPublishers.ofString(DiscordWebhook.payload(text), StandardCharsets.UTF_8)).build();
 			HTTP.sendAsync(req, HttpResponse.BodyHandlers.discarding()).whenComplete((r, e) -> {
 				if (e != null) {
-					lastStatus = "nicht erreichbar";
+					lastStatus = "unreachable";
 					BlazeUtils.LOG.info("Discord-Webhook fehlgeschlagen: {}", e.toString());
 				} else {
-					lastStatus = r.statusCode() / 100 == 2 ? "gesendet" : "Fehler " + r.statusCode();
+					lastStatus = r.statusCode() / 100 == 2 ? "gesendet" : "Error " + r.statusCode();
 				}
 			});
 		} catch (RuntimeException e) {
-			lastStatus = "Fehler";
+			lastStatus = "Error";
 		}
 	}
 

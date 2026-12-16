@@ -54,7 +54,7 @@ class RunAnalysisTest {
 		assertEquals(2, rows.size());
 		assertEquals("Phoenix", rows.get(0).tag());
 		assertTrue(rows.get(0).deltaMs() < 0);
-		assertEquals("ohne Tag", rows.get(1).tag());
+		assertEquals("no tag", rows.get(1).tag());
 		assertEquals("", TagStats.clean(" aus "));
 		assertEquals("Phoenix", TagStats.clean(" Phoenix "));
 	}

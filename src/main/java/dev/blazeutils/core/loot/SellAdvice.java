@@ -52,28 +52,28 @@ public final class SellAdvice {
 	public static final double SLOW_PER_WEEK = 500;
 
 	public static Advice best(Quote q, double taxPercent) {
-		if (q == null) return new Advice(Method.UNKNOWN, Double.NaN, "Preis unbekannt");
+		if (q == null) return new Advice(Method.UNKNOWN, Double.NaN, "Price unknown");
 		double tax = 1 - Math.max(0, taxPercent) / 100.0;
 		double npc = Double.isNaN(q.npc()) ? 0 : q.npc();
 		if (q.onBazaar()) {
 			double instant = Double.isNaN(q.instantSell()) ? 0 : q.instantSell() * tax;
 			double offer = Double.isNaN(q.sellOffer()) ? 0 : q.sellOffer() * tax;
-			if (npc > 0 && npc >= Math.max(instant, offer)) return new Advice(Method.NPC, npc, "an NPC verkaufen (bringt mehr als Bazaar)");
+			if (npc > 0 && npc >= Math.max(instant, offer)) return new Advice(Method.NPC, npc, "sell to NPC (pays more than Bazaar)");
 			double spread = q.spreadPercent();
 			if (offer > instant && !Double.isNaN(spread) && spread >= OFFER_WORTH_PERCENT) {
 				boolean slow = !Double.isNaN(q.weeklySold()) && q.weeklySold() < SLOW_PER_WEEK;
-				return new Advice(Method.OFFER, offer, String.format(java.util.Locale.GERMANY, "Verkaufsangebot (+%.0f %%%s)", spread,
-						slow ? ", kann dauern" : ""));
+				return new Advice(Method.OFFER, offer, String.format(java.util.Locale.ROOT, "sell offer (+%.0f %%%s)", spread,
+						slow ? ", may take a while" : ""));
 			}
-			return new Advice(Method.INSTANT, instant, "sofort verkaufen (Angebot bringt kaum mehr)");
+			return new Advice(Method.INSTANT, instant, "instant sell (offer barely pays more)");
 		}
 		if (!Double.isNaN(q.lowestBin()) && q.lowestBin() > 0) {
 			double ah = q.lowestBin() * tax;
-			if (npc > 0 && npc >= ah) return new Advice(Method.NPC, npc, "an NPC verkaufen");
-			return new Advice(Method.AUCTION, ah, "Auktionshaus (Lowest BIN)");
+			if (npc > 0 && npc >= ah) return new Advice(Method.NPC, npc, "sell to NPC");
+			return new Advice(Method.AUCTION, ah, "Auction House (Lowest BIN)");
 		}
-		if (npc > 0) return new Advice(Method.NPC, npc, "an NPC verkaufen");
-		return new Advice(Method.UNKNOWN, Double.NaN, "Preis unbekannt");
+		if (npc > 0) return new Advice(Method.NPC, npc, "sell to NPC");
+		return new Advice(Method.UNKNOWN, Double.NaN, "Price unknown");
 	}
 
 	/** Eine Inventar-Position (Anzeigename, Anzahl). */

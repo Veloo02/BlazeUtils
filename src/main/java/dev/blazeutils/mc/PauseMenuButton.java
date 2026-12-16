@@ -23,8 +23,8 @@ public final class PauseMenuButton {
 				Screens.getWidgets(screen).add(Button.builder(Component.literal("BlazeUtils"), b -> dev.blazeutils.BlazeUtilsClient.open(new SettingsScreen()))
 						.bounds(4, 4, 80, 20).build());
 			} catch (Throwable t) {
-				BlazeUtils.LOG.warn("Pausenmenü-Knopf konnte nicht hinzugefügt werden", t);
-				dev.blazeutils.BlazeUtils.ERRORS.add(System.currentTimeMillis(), "Pausenmenü-Knopf konnte nicht hinzugefügt werden", t);
+				BlazeUtils.LOG.warn("Couldn't add the pause menu button", t);
+				dev.blazeutils.BlazeUtils.ERRORS.add(System.currentTimeMillis(), "Couldn't add the pause menu button", t);
 			}
 		});
 	}

@@ -32,11 +32,11 @@ public final class Reminders {
 		if (maddoxAt >= 0 && now - maddoxAt >= MADDOX_AFTER_MS) {
 			maddoxAt = -1;
 			killAt = -1;
-			if (maddoxReminder) return "Slayer-XP noch nicht bei Maddox abgeholt?";
+			if (maddoxReminder) return "Slayer XP not collected from Maddox yet?";
 		}
 		if (killAt >= 0 && now - killAt >= QUEST_AFTER_MS) {
 			killAt = -1;
-			if (questReminder) return "Neue Quest?";
+			if (questReminder) return "New quest?";
 		}
 		return null;
 	}

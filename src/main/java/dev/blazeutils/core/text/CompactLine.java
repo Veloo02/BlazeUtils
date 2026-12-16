@@ -14,7 +14,7 @@ public final class CompactLine {
 	public static String boss(int tier, int phase, int phases, long hp, boolean german, String attunement, int hitsLeft, int timerSeconds) {
 		StringBuilder b = new StringBuilder();
 		if (tier > 0) b.append('T').append(tier);
-		sep(b).append(phase <= 0 ? "Dämonen" : "P" + phase + "/" + phases);
+		sep(b).append(phase <= 0 ? "Demons" : "P" + phase + "/" + phases);
 		if (hp >= 0) sep(b).append(Fmt.shortNumber(hp, german));
 		if (attunement != null && !attunement.isEmpty()) {
 			sep(b).append(attunement);

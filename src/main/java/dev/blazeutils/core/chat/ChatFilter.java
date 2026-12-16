@@ -74,7 +74,7 @@ public final class ChatFilter {
 		if (!s.enabled) return Decision.SHOW;
 		// G12: eigene Regeln zuerst
 		if (s.customHide != null && !s.customHide.isEmpty() && e.text() != null) {
-			for (java.util.regex.Pattern p : compiled(s.customHide)) if (p.matcher(e.text()).find()) return new Decision(true, "Eigene Regel");
+			for (java.util.regex.Pattern p : compiled(s.customHide)) if (p.matcher(e.text()).find()) return new Decision(true, "Custom rule");
 		}
 		boolean questScope = !s.onlyDuringBlazeQuest || blazeContext;
 		return switch (e.type()) {
@@ -99,7 +99,7 @@ public final class ChatFilter {
 			case AUTOPET -> rule(s, Keys.AUTOPET, true);
 			case DROP -> dropRule(e, s, blazeContext);
 			case SEPARATOR -> s.hideAdjacentSeparators && now - lastHiddenAt <= SEPARATOR_WINDOW_MS
-					? new Decision(true, "Trennzeile") : Decision.SHOW;
+					? new Decision(true, "Separator line") : Decision.SHOW;
 			default -> Decision.SHOW;
 		};
 	}

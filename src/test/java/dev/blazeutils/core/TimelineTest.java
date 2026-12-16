@@ -72,7 +72,7 @@ class TimelineTest {
 		t.add(Type.WRONG_HIT, 13_000);
 		t.add(Type.WRONG_HIT, 14_000);
 		t.add(Type.DEMONS_START, 31_000);
-		assertEquals("Säule " + Fmt.timeShort(12_000) + "  ·  Dämonen " + Fmt.timeShort(31_000) + "  ·  ✗ 2", t.summary(Fmt::timeShort));
+		assertEquals("Pillar " + Fmt.timeShort(12_000) + "  ·  Demons " + Fmt.timeShort(31_000) + "  ·  ✗ 2", t.summary(Fmt::timeShort));
 	}
 
 	@Test

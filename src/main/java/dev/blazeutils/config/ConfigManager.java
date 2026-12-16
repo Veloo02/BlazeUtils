@@ -59,6 +59,11 @@ public final class ConfigManager {
 		if (cfg.soundPitch == null) cfg.soundPitch = new java.util.LinkedHashMap<>();
 		if (cfg.soundVolumes == null) cfg.soundVolumes = new java.util.LinkedHashMap<>();
 		if (cfg.soundPreset == null) cfg.soundPreset = "Standard";
+		// 0.2.7: Menü auf Englisch – alte deutsche Vorlagen-Namen umbenennen
+		cfg.hudColorPreset = renamed(cfg.hudColorPreset);
+		cfg.soundPreset = renamed(cfg.soundPreset);
+		cfg.profile = renamed(cfg.profile);
+		cfg.layout = renamed(cfg.layout);
 		if (cfg.wishPet == null) cfg.wishPet = "";
 		if (cfg.discordWebhook == null) cfg.discordWebhook = "";
 		if (cfg.questNote == null) cfg.questNote = "";
@@ -124,5 +129,16 @@ public final class ConfigManager {
 		} catch (IOException e) {
 			BlazeUtils.LOG.warn("Konnte {} nicht speichern", file, e);
 		}
+	}
+
+	private static final java.util.Map<String, String> OLD_NAMES = java.util.Map.ofEntries(
+			java.util.Map.entry("Eigene", "Custom"), java.util.Map.entry("Eigenes", "Custom"), java.util.Map.entry("Alles", "Everything"),
+			java.util.Map.entry("Zentriert", "Centered"), java.util.Map.entry("Dezent", "Subtle"), java.util.Map.entry("Lustig", "Funny"),
+			java.util.Map.entry("Bauernhof", "Farm"), java.util.Map.entry("Episch", "Epic"), java.util.Map.entry("SkyHanni-Stil", "SkyHanni style"),
+			java.util.Map.entry("Eis", "Ice"), java.util.Map.entry("Lila", "Purple"), java.util.Map.entry("Smaragd", "Emerald"),
+			java.util.Map.entry("Klassisch (Minecraft)", "Classic (Minecraft)"));
+
+	static String renamed(String name) {
+		return name == null ? null : OLD_NAMES.getOrDefault(name, name);
 	}
 }

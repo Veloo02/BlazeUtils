@@ -32,6 +32,6 @@ class ChallengesTest {
 		var done = c.onRun(new Challenges.Run("IV", true, 150_000, 5));
 		assertTrue(done.contains(fast));
 		assertEquals(4, c.list.get(2).progress); // nur Runs mit ≤ 2 falschen Treffern
-		assertEquals("5 T4-Runs unter 160s (dein Ø)", fast.title(ms -> ms / 1000 + "s"));
+		assertEquals("5 T4 runs under 160s (your avg)", fast.title(ms -> ms / 1000 + "s"));
 	}
 }

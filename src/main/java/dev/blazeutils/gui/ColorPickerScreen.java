@@ -148,7 +148,7 @@ public class ColorPickerScreen extends Screen {
 		// O8: Lesbarkeit auf dem Panel (WCAG: ab 4,5 : 1 gut lesbar)
 		if (contrastBg != null) {
 			double cr = ColorMath.contrast(color(), contrastBg);
-			String ct = String.format(java.util.Locale.GERMANY, "Contrast %.1f:1", cr) + (cr < 4.5 ? " – hard to read" : "");
+			String ct = String.format(java.util.Locale.ROOT, "Contrast %.1f:1", cr) + (cr < 4.5 ? " – hard to read" : "");
 			Ui.text(g, font, fit(font, ct, pw), px, fy + 89, 1, cr >= 4.5 ? Theme.GOOD : Theme.WARN, false);
 		}
 

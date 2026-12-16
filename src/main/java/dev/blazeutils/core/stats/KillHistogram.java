@@ -60,7 +60,7 @@ public final class KillHistogram {
 		long sd = spreadMs(killMs), med = percentile(killMs, 0.5);
 		if (sd < 0 || med <= 0) return "";
 		double cv = sd / (double) med;
-		return cv < 0.05 ? "sehr konstant" : cv < 0.10 ? "konstant" : cv < 0.20 ? "schwankend" : "stark schwankend";
+		return cv < 0.05 ? "very consistent" : cv < 0.10 ? "konstant" : cv < 0.20 ? "schwankend" : "very inconsistent";
 	}
 
 	/** p-Quantil (0–1) nach dem Nearest-Rank-Verfahren; −1 ohne Daten. */

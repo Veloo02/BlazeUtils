@@ -87,8 +87,8 @@ public class BlazeUtilsClient implements ClientModInitializer {
 		ClientCommandRegistrationCallback.EVENT.register((dispatcher, buildContext) -> BlazeCommand.register(dispatcher));
 		// DISCONNECT kommt aus dem Netzwerk-Thread – Zustand nur im Spiel-Thread anfassen
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> client.execute(() -> {
-			guard("Verlassen", () -> leave("Server verlassen"));
-			guard("Speichern", BlazeUtils::saveAll);
+			guard("Left", () -> leave("left server"));
+			guard("Saving", BlazeUtils::saveAll);
 		}));
 		ClientLifecycleEvents.CLIENT_STOPPING.register(client -> BlazeUtils.saveAll());
 		BlazeUtils.LOG.info("BlazeUtils geladen ({})", modVersion());
@@ -117,29 +117,29 @@ public class BlazeUtilsClient implements ClientModInitializer {
 		while (compareKey.consumeClick()) {
 			var cfg = BlazeUtils.config();
 			cfg.splitCompare = cfg.splitCompare.next();
-			BlazeUtils.flash("Splits: Vergleich mit " + cfg.splitCompare.label, 2_000);
+			BlazeUtils.flash("Splits: comparing with " + cfg.splitCompare.label, 2_000);
 			dev.blazeutils.config.ConfigManager.saveConfig(cfg);
 		}
 		while (editorKey.consumeClick()) open(new dev.blazeutils.gui.HudEditorScreen(null));
 		while (focusKey.consumeClick()) {
 			HudRenderer.focus = !HudRenderer.focus;
-			BlazeUtils.flash("Fokus-Modus " + (HudRenderer.focus ? "an" : "aus"), 1_500);
+			BlazeUtils.flash("Focus mode " + (HudRenderer.focus ? "on" : "off"), 1_500);
 		}
 		while (chatKey.consumeClick()) {
 			var chat = BlazeUtils.config().chat;
 			chat.enabled = !chat.enabled;
-			Messages.info("Chat-Filter " + (chat.enabled ? "an" : "aus"));
+			Messages.info("Chat filter " + (chat.enabled ? "on" : "off"));
 		}
 		if (mc.level == null || mc.player == null) return;
 		// A15: Erst-Start-Assistent einmal beim ersten Betreten einer Welt
 		if (!BlazeUtils.config().setupDone && mc.gui.screen() == null && pendingScreen == null) open(new dev.blazeutils.gui.SetupScreen());
 
-		guard("Zustand", BlazeUtils::tick);
-		guard("Verzögerte Aktion", BlazeUtils::runLater);
-		guard("Inventar", () -> BlazeUtils.inventoryTick(mc));
-		guard("Ziel-Anzeige", () -> dev.blazeutils.mc.TargetReader.tick(mc));
+		guard("State", BlazeUtils::tick);
+		guard("Delayed action", BlazeUtils::runLater);
+		guard("Inventory", () -> BlazeUtils.inventoryTick(mc));
+		guard("Target info", () -> dev.blazeutils.mc.TargetReader.tick(mc));
 		dev.blazeutils.mc.ActionBarReader.tick(mc);
-		guard("Eingabe", () -> trackInput(mc));
+		guard("Input", () -> trackInput(mc));
 		guard("Simulation", Simulation::tick);
 		if (Simulation.active()) return; // echte Signale während der Simulation ignorieren
 
@@ -163,22 +163,22 @@ public class BlazeUtilsClient implements ClientModInitializer {
 				} else if (wasOnSkyBlock && !SidebarReader.title(mc).isBlank() && ++offSkyBlockChecks >= LEAVE_AFTER_CHECKS) {
 					// P10: Sidebar zeigt sichtbar etwas anderes (Lobby, anderes Spiel). Fehlt sie nur kurz
 					// (Insel-/Serverwechsel), läuft die Spawnphase weiter (A8).
-					leave("SkyBlock verlassen");
+					leave("left SkyBlock");
 				}
 				if (onSkyBlock) {
 					BlazeUtils.dailyRecap();
 					// Einmal pro Spielstart bestätigen, dass die Mod SkyBlock erkannt hat (hilft bei „HUD zeigt nichts“)
 					if (!skyBlockGreeted) {
 						skyBlockGreeted = true;
-						if (BlazeUtils.config().greetOnSkyBlock) Messages.info("BlazeUtils " + modVersion() + " aktiv: SkyBlock erkannt. Anzeigen erscheinen, sobald eine Blaze-Quest läuft (Menü: Taste I).");
+						if (BlazeUtils.config().greetOnSkyBlock) Messages.info("BlazeUtils " + modVersion() + " active: SkyBlock detected. Displays appear once a Blaze quest is running (menu: key I).");
 						if (BlazeUtils.simRunsRemoved > 0) {
-							Messages.info(BlazeUtils.simRunsRemoved + " alte Test-Runs (Simulation) aus der Statistik entfernt, Bestzeiten neu berechnet. Sicherung: config/blazeutils/backups/runs-vor-sim-bereinigung.json");
+							Messages.info(BlazeUtils.simRunsRemoved + " old test runs (simulation) removed from stats, PBs recalculated. Backup: config/blazeutils/backups/runs-vor-sim-bereinigung.json");
 							BlazeUtils.simRunsRemoved = 0;
 						}
 						if (BlazeUtils.config().seenChanges < dev.blazeutils.gui.SettingsScreen.CHANGES_ID) {
 							BlazeUtils.config().seenChanges = dev.blazeutils.gui.SettingsScreen.CHANGES_ID;
-							Messages.info("BlazeUtils wurde aktualisiert – " + dev.blazeutils.gui.SettingsScreen.CHANGES.size()
-									+ " Neuerungen: Taste I › Einstellungen › Regeln & Hilfe › „Was ist neu“.");
+							Messages.info("BlazeUtils was updated – " + dev.blazeutils.gui.SettingsScreen.CHANGES.size()
+									+ " What's new: key I › Settings › Rules & Help › \"What's new\".");
 						}
 					}
 					int parsesBefore = SIDEBAR.parses();
@@ -195,7 +195,7 @@ public class BlazeUtilsClient implements ClientModInitializer {
 					// E15: Blaze-Gebiet ohne Smoldering
 					if (BlazeUtils.config().feature("E15") && info.area().map(SidebarParser::isBlazeArea).orElse(false)
 							&& !BlazeUtils.GUMMY.active(now) && BlazeUtils.TRACKER.current() != null && BlazeUtils.once("smoldering")) {
-						BlazeUtils.alert("Kein Smoldering!", 0xFFFBBF24, 2_500);
+						BlazeUtils.alert("No Smoldering!", 0xFFFBBF24, 2_500);
 					}
 					if (info.purse() >= 0) BlazeUtils.lastPurse = info.purse(); // E13
 					// K10: Purse-Zuwachs in der eigenen Spawnphase = Mob-Coins
@@ -205,7 +205,7 @@ public class BlazeUtilsClient implements ClientModInitializer {
 					boolean wrongArea = BlazeUtils.TRACKER.current() != null && BlazeUtils.TRACKER.state() == dev.blazeutils.core.state.SlayerTracker.State.SPAWNING
 							&& info.area().isPresent() && !SidebarParser.isBlazeArea(info.area().get());
 					if (BlazeUtils.WRONG_AREA.observe(now, wrongArea) && BlazeUtils.config().feature("E4")) {
-						BlazeUtils.flash("Hier spawnen keine Blazes für deine Quest", 4_000);
+						BlazeUtils.flash("No Blazes for your quest spawn here", 4_000);
 					}
 					if (info.isBlazeQuest() && info.state() == SidebarParser.QuestState.SPAWNING) {
 						BlazeUtils.SPAWN_ETA.add(now, info.xpCurrent(), info.xpMax());
@@ -218,12 +218,12 @@ public class BlazeUtilsClient implements ClientModInitializer {
 					}
 				}
 			} catch (Exception e) {
-				BlazeUtils.LOG.warn("Sidebar konnte nicht gelesen werden", e);
-				dev.blazeutils.BlazeUtils.ERRORS.add(System.currentTimeMillis(), "Sidebar konnte nicht gelesen werden", e);
+				BlazeUtils.LOG.warn("Couldn't read the sidebar", e);
+				dev.blazeutils.BlazeUtils.ERRORS.add(System.currentTimeMillis(), "Couldn't read the sidebar", e);
 			}
 		}
 		guard("Entity-Scan", () -> SCANNER.tick(mc));
-		guard("Kampf", BlazeUtils::combatTick);
+		guard("Fight", BlazeUtils::combatTick);
 	}
 
 	// C20: nur lokale Bewegung/Blickrichtung lesen – hält die Session-Uhr wach
@@ -255,7 +255,7 @@ public class BlazeUtilsClient implements ClientModInitializer {
 			r.run();
 		} catch (Exception e) {
 			if (GUARD_LOGGED.add(part)) BlazeUtils.LOG.warn("Fehler in {} (weitere werden nicht geloggt)", part, e);
-			BlazeUtils.ERRORS.add(System.currentTimeMillis(), "Fehler in " + part, e);
+			BlazeUtils.ERRORS.add(System.currentTimeMillis(), "Error in " + part, e);
 		}
 	}
 

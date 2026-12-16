@@ -1,9 +1,9 @@
 {
   "key.category.blazeutils.main": "BlazeUtils",
-  "key.blazeutils.toggle_hud": "HUD an/aus",
-  "key.blazeutils.toggle_chatfilter": "Chat-Filter an/aus",
-  "key.blazeutils.menu": "Einstellungen öffnen",
-  "key.blazeutils.split_compare": "Splits: Vergleich wechseln",
-  "key.blazeutils.hud_editor": "HUD-Editor öffnen",
-  "key.blazeutils.focus": "Fokus-Modus an/aus"
+  "key.blazeutils.toggle_hud": "Toggle HUD",
+  "key.blazeutils.toggle_chatfilter": "Toggle chat filter",
+  "key.blazeutils.menu": "Open settings",
+  "key.blazeutils.split_compare": "Splits: cycle comparison",
+  "key.blazeutils.hud_editor": "Open HUD editor",
+  "key.blazeutils.focus": "Toggle focus mode"
 }

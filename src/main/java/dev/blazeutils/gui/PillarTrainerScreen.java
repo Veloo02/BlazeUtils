@@ -58,7 +58,7 @@ public class PillarTrainerScreen extends Screen {
 		if (trainer.finished()) {
 			finish();
 			Ui.textCentered(g, font, "Done!", cx, height / 2f - 40, 3, Theme.GOLD);
-			Ui.textCentered(g, font, "Ø " + (trainer.averageMs() < 0 ? "–" : String.format(java.util.Locale.GERMANY, "%.2f s", trainer.averageMs() / 1000.0))
+			Ui.textCentered(g, font, "Ø " + (trainer.averageMs() < 0 ? "–" : String.format(java.util.Locale.ROOT, "%.2f s", trainer.averageMs() / 1000.0))
 					+ " · exploded " + trainer.failed() + " · misclicks " + trainer.misses() + " · points " + trainer.score()
 					+ (newBest ? "  · new record!" : ""), cx, height / 2f, 1, Theme.TEXT);
 			long best = BlazeUtils.records().pillarTrainerBest;

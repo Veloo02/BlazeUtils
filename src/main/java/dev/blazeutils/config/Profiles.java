@@ -10,8 +10,8 @@ import java.util.Map;
  * Zusätzlich ein eigenes Profil, das man speichern und wieder laden kann.
  */
 public final class Profiles {
-	public static final List<String> BUILT_IN = List.of("Standard", "Minimal", "Alles", "Carry", "Streamer");
-	public static final String CUSTOM = "Eigenes";
+	public static final List<String> BUILT_IN = List.of("Standard", "Minimal", "Everything", "Carry", "Streamer");
+	public static final String CUSTOM = "Custom";
 	/** Werden von Profilen nie verändert (Wunsch des Nutzers bzw. Geschmackssache). */
 	static final List<String> KEEP = List.of("B6", "B17");
 	/** Minimal: nur Attunement, Phase (Boss-Panel) und große Warnungen. */
@@ -31,7 +31,7 @@ public final class Profiles {
 		switch (name) {
 			case "Standard" -> RECOMMENDED.forEach(id -> next.put(id, true));
 			case "Minimal" -> next.replaceAll((id, v) -> MINIMAL_ON.contains(id));
-			case "Alles" -> next.replaceAll((id, v) -> !ALL_EXCEPT.contains(id));
+			case "Everything" -> next.replaceAll((id, v) -> !ALL_EXCEPT.contains(id));
 			case "Carry" -> {
 				RECOMMENDED.forEach(id -> next.put(id, true));
 				next.put("J1", true);

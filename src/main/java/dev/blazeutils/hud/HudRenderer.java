@@ -111,7 +111,7 @@ public final class HudRenderer {
 					}
 				} catch (Exception ex) {
 					BlazeUtils.LOG.warn("HUD-Element {} fehlerhaft", name, ex);
-					dev.blazeutils.BlazeUtils.ERRORS.add(System.currentTimeMillis(), "HUD-Element fehlerhaft", ex);
+					dev.blazeutils.BlazeUtils.ERRORS.add(System.currentTimeMillis(), "HUD element failed", ex);
 				}
 				long us = (System.nanoTime() - t0) / 1000;
 				frameUs += us;
@@ -301,7 +301,7 @@ public final class HudRenderer {
 		g.pose().pushMatrix();
 		g.pose().translate(at[0], at[1]);
 		g.pose().scale(s, s);
-		String phase = run != null && run.inDemonPhase() ? "Dämonen" : "Phase " + Math.max(1, tier.phaseFor((double) hp / max)) + "/" + tier.bossPhases();
+		String phase = run != null && run.inDemonPhase() ? "Demons" : "Phase " + Math.max(1, tier.phaseFor((double) hp / max)) + "/" + tier.bossPhases();
 		Ui.text(g, font, phase, 0, 0, 1, Theme.TEXT_2, Ui.shadow);
 		String hpPct = Math.round(100.0 * hp / max) + " %";
 		String hpText = switch (cfg.bossHpMode) {
@@ -317,8 +317,8 @@ public final class HudRenderer {
 		double[] splits = tier.splitFractions();
 		Ui.hairBar(g, 0, 12, w, (double) hp / max, main, splits);
 		long next = tier.nextSplitHp(hp, max);
-		String info = next > 0 ? "Dämonen bei " + Fmt.shortNumber(next, cfg.germanNumbers)
-				: tier.hasFirePits() ? "Fire Pits aktiv" : "letzte Phase";
+		String info = next > 0 ? "Demons at " + Fmt.shortNumber(next, cfg.germanNumbers)
+				: tier.hasFirePits() ? "Fire Pits active" : "last phase";
 		// B41: Sekunden bis zur Dämonen-Schwelle bei aktuellen DPS
 		int demonEta = cfg.feature("B41") && next > 0
 				? dev.blazeutils.core.stats.PhaseEta.seconds(hp, next, previewAll ? 1_400_000 : BlazeUtils.DPS.dps(BlazeUtils.now())) : -1;
@@ -332,9 +332,9 @@ public final class HudRenderer {
 		int poisonLeft = BlazeUtils.POISON.secondsLeft(BlazeUtils.now());
 		if (previewAll && poisonLeft < 0) poisonLeft = 14;
 		if (cfg.feature("B9") && poisonLeft >= 0) {
-			String pz = "ᛤ " + (poisonLeft > 0 ? poisonLeft + "s" : "läuft");
+			String pz = "ᛤ " + (poisonLeft > 0 ? poisonLeft + "s" : "running");
 			if (font.width(pz + " · " + info) > w) info = next > 0
-					? (demonEta > 0 ? "Dämonen in " + demonEta + "s" : "Dämonen " + Fmt.shortNumber(next, cfg.germanNumbers)) : info.split(" · ")[0];
+					? (demonEta > 0 ? "Demons in " + demonEta + "s" : "Demons " + Fmt.shortNumber(next, cfg.germanNumbers)) : info.split(" · ")[0];
 			int pw = font.width(pz + " · ");
 			int total = pw + font.width(info);
 			float x0 = w / 2f - total / 2f;
@@ -348,7 +348,7 @@ public final class HudRenderer {
 		if (cfg.feature("C13") && ghost != null && run != null && run.spawnAt() >= 0 && !run.inDemonPhase()) {
 			double lead = ghost.leadPercent(BlazeUtils.now() - run.spawnAt(), (double) hp / max);
 			if (!Double.isNaN(lead)) {
-				String t = String.format(java.util.Locale.GERMANY, "Ghost %s%.1f %%", lead >= 0 ? "+" : "", lead);
+				String t = String.format(java.util.Locale.ROOT, "Ghost %s%.1f %%", lead >= 0 ? "+" : "", lead);
 				Ui.textCentered(g, font, t, w / 2f, 28, 1, lead >= 0 ? Theme.GOOD : Theme.BAD);
 			}
 		} else if (previewAll) {
@@ -475,7 +475,7 @@ public final class HudRenderer {
 			int left = previewAll ? 26 : BlazeUtils.MOBS.killsLeft(BlazeUtils.spawnXpMax);
 			if (k > 0) {
 				if (b.length() > 0) b.append("  ·  ");
-				b.append(k).append(" Kills").append(left >= 0 ? " · ~" + left + " bis Boss" : "");
+				b.append(k).append(" Kills").append(left >= 0 ? " · ~" + left + " to boss" : "");
 			}
 		}
 		// H11: Kill-Combo
@@ -497,7 +497,7 @@ public final class HudRenderer {
 		}
 		if (cfg.feature("H4") && (previewAll || BlazeUtils.SPAWN_SPLITS.minibossPossible(tier))) {
 			if (b.length() > 0) b.append("  ·  ");
-			b.append("◆ Miniboss möglich");
+			b.append("◆ Miniboss possible");
 		}
 		return b.toString();
 	}
@@ -562,8 +562,8 @@ public final class HudRenderer {
 			return;
 		}
 		HudPos p = pos(cfg, "pace");
-		String text = need == 0 ? "PB nicht mehr drin"
-				: "PB-Tempo " + Fmt.shortNumber(need, cfg.germanNumbers) + "/s" + (now > 0 ? "  ·  du " + Fmt.shortNumber(now, cfg.germanNumbers) + "/s" : "");
+		String text = need == 0 ? "PB out of reach"
+				: "PB pace " + Fmt.shortNumber(need, cfg.germanNumbers) + "/s" + (now > 0 ? "  ·  du " + Fmt.shortNumber(now, cfg.germanNumbers) + "/s" : "");
 		int col = need == 0 ? Theme.TEXT_3 : now >= need ? Theme.GOOD : Theme.BAD;
 		if (p.color != 0 && need > 0 && now >= need) col = p.color;
 		int sw = Math.round(font.width(text) * p.scale), sh = Math.round(9 * p.scale);
@@ -632,7 +632,7 @@ public final class HudRenderer {
 			}
 		}
 		HudPos p = pos(cfg, "invworth");
-		String head = "Loot im Inventar  " + Fmt.shortNumber(total, cfg.germanNumbers);
+		String head = "Loot in inventory  " + Fmt.shortNumber(total, cfg.germanNumbers);
 		int wdt = font.width(head);
 		for (String[] r : rows) wdt = Math.max(wdt, font.width(r[0] + "  " + r[1]));
 		int h = 10 + rows.size() * 10;
@@ -640,7 +640,7 @@ public final class HudRenderer {
 		int[] at = place(p, sw, sh);
 		BOUNDS.put("invworth", new int[]{at[0], at[1], at[0] + sw, at[1] + sh});
 		background(g, cfg, at[0], at[1], sw, sh);
-		Ui.text(g, font, "Loot im Inventar", at[0], at[1], p.scale, Theme.TEXT_2, Ui.shadow);
+		Ui.text(g, font, "Loot in inventory", at[0], at[1], p.scale, Theme.TEXT_2, Ui.shadow);
 		Ui.textRight(g, font, Fmt.shortNumber(total, cfg.germanNumbers), at[0] + sw, at[1], p.scale, p.color != 0 ? p.color : Theme.GOLD);
 		for (int i = 0; i < rows.size(); i++) {
 			float y = at[1] + (i + 1) * 10 * p.scale;
@@ -653,9 +653,9 @@ public final class HudRenderer {
 		var pm = BlazeUtils.PERF;
 		List<String> lines = new java.util.ArrayList<>();
 		double frame = pm.mean("frame");
-		lines.add(String.format(java.util.Locale.ROOT, "HUD %.0f µs/Frame (max %.0f)", Double.isNaN(frame) ? 0 : frame, Double.isNaN(frame) ? 0 : pm.peak("frame")));
+		lines.add(String.format(java.util.Locale.ROOT, "HUD %.0f µs/frame (max %.0f)", Double.isNaN(frame) ? 0 : frame, Double.isNaN(frame) ? 0 : pm.peak("frame")));
 		for (String k : pm.top(3, "frame")) lines.add(String.format(java.util.Locale.ROOT, "  %s %.0f µs", k, pm.mean(k)));
-		lines.add("Scan " + BlazeUtils.SCAN.lastScan + " µs · alle " + dev.blazeutils.mc.EntityScanner.interval() + " Ticks · "
+		lines.add("Scan " + BlazeUtils.SCAN.lastScan + " µs · every " + dev.blazeutils.mc.EntityScanner.interval() + " ticks · "
 				+ dev.blazeutils.mc.EntityScanner.lastTags() + " Tags");
 		HudPos p = pos(cfg, "perf");
 		int w = 0;
@@ -757,7 +757,7 @@ public final class HudRenderer {
 		g.pose().pushMatrix();
 		g.pose().translate(at[0], at[1]);
 		g.pose().scale(s, s);
-		Ui.text(g, font, "Signale", 0, 0, 1, Theme.TEXT_3, Ui.shadow);
+		Ui.text(g, font, "Signals", 0, 0, 1, Theme.TEXT_3, Ui.shadow);
 		long now = BlazeUtils.now();
 		int y = lh;
 		for (var e : list) {
@@ -871,7 +871,7 @@ public final class HudRenderer {
 			int col = hits <= 2 ? next.color : Theme.TEXT_3;
 			Ui.textCentered(g, font, "Next: " + next.name(), cx, at[1] + Math.round(9 * s) + 5, 1, col);
 		} else if (a == Attunement.IMMUNE) {
-			Ui.textCentered(g, font, "kein Schaden möglich", cx, at[1] + Math.round(9 * s) + 4, 1, Theme.TEXT_3);
+			Ui.textCentered(g, font, "no damage possible", cx, at[1] + Math.round(9 * s) + 4, 1, Theme.TEXT_3);
 		}
 		// B2-Hinweiszeile entfernt (Nutzerwunsch): Panel zeigt nur Attunement + nächstes; der passende Dolch steht über den Hotbar-Rahmen (B40)
 	}
@@ -958,7 +958,7 @@ public final class HudRenderer {
 		g.pose().pushMatrix();
 		g.pose().translate(at[0], at[1]);
 		g.pose().scale(s, s);
-		Ui.text(g, font, "Dämonen", 0, 0, 1, Theme.TEXT_3, Ui.shadow);
+		Ui.text(g, font, "Demons", 0, 0, 1, Theme.TEXT_3, Ui.shadow);
 		Ui.hair(g, 0, w, lh + 1, Theme.HAIR);
 		demonRow(g, font, "Quazii", live ? scan.quaziiHp : 3_200_000, live ? scan.quaziiAttunement : Attunement.SPIRIT, w, lh + 4, cfg);
 		demonRow(g, font, "Typhoeus", live ? scan.typhoeusHp : 5_000_000, live ? scan.typhoeusAttunement : Attunement.IMMUNE, w, lh * 2 + 4, cfg);
@@ -971,7 +971,7 @@ public final class HudRenderer {
 				g.fill(0, y + 3, bw, y + 5, Theme.HAIR_TRACK);
 				g.fill(0, y + 3, (int) Math.round(bw * (1 - rem)), y + 5, Theme.GOOD);
 			}
-			if (eta >= 0) Ui.textRight(g, font, "Boss zurück ~" + Fmt.timeShort(eta), w, y, 1, Theme.TEXT_2);
+			if (eta >= 0) Ui.textRight(g, font, "Boss back ~" + Fmt.timeShort(eta), w, y, 1, Theme.TEXT_2);
 		}
 		g.pose().popMatrix();
 	}
@@ -1000,7 +1000,7 @@ public final class HudRenderer {
 		int col = sec <= 2 ? Theme.BAD : sec <= 4 ? Theme.WARN : main;
 		Ui.textCentered(g, font, sec + "s", at[0] + w / 2f, at[1], p.scale, col);
 		int hits = scan.pillarHits >= 0 ? scan.pillarHits : (previewAll ? 5 : 8);
-		Ui.textCentered(g, font, hits + " Treffer", at[0] + w / 2f, at[1] + Math.round(9 * p.scale) + 2, 1, Theme.TEXT_3);
+		Ui.textCentered(g, font, hits + " hits", at[0] + w / 2f, at[1] + Math.round(9 * p.scale) + 2, 1, Theme.TEXT_3);
 		// B22: 8 Segmente, je Treffer eines weniger
 		if (cfg.feature("B22")) {
 			int sy = at[1] + Math.round(9 * p.scale) + 13, seg = 8, gap = 2, sw = (w - (seg - 1) * gap) / seg;
@@ -1049,7 +1049,7 @@ public final class HudRenderer {
 		Ui.text(g, font, "Session", 0, 0, 1, Theme.TEXT_3, Ui.shadow);
 		// F3: Mayor-Badge, wenn ein Slayer-XP-Bonus eingestellt ist
 		if (cfg.feature("F3") && cfg.slayerXpMultiplier > 1.0) {
-			String badge = "XP ×" + String.format(java.util.Locale.GERMANY, "%.2f", cfg.slayerXpMultiplier).replaceAll("0+$", "").replaceAll(",$", "");
+			String badge = "XP ×" + String.format(java.util.Locale.ROOT, "%.2f", cfg.slayerXpMultiplier).replaceAll("0+$", "").replaceAll("\\.$", "");
 			Ui.text(g, font, badge, font.width("Session  "), 0, 1, Theme.GOOD, Ui.shadow);
 		}
 		long nowMs = BlazeUtils.now();
@@ -1057,7 +1057,7 @@ public final class HudRenderer {
 		Ui.textRight(g, font, (afk ? "PAUSE  " : "") + Fmt.timeShort(se.activeMs(nowMs)), w, 0, 1, afk ? Theme.WARN : Theme.TEXT_3);
 		Ui.hair(g, 0, w, lh + 1, Theme.HAIR);
 		int y = lh + 4;
-		row(g, font, "Bosse", Integer.toString(se.kills()), w, y);
+		row(g, font, "Bosses", Integer.toString(se.kills()), w, y);
 		String arrow = "";
 		if (cfg.feature("C19")) {
 			List<Long> kt = new java.util.ArrayList<>();
@@ -1065,7 +1065,7 @@ public final class HudRenderer {
 			arrow = dev.blazeutils.core.stats.Trend.arrow(se.killsPerHour(),
 					dev.blazeutils.core.stats.Trend.recentPerHour(kt, BlazeUtils.now(), dev.blazeutils.core.stats.Trend.WINDOW_MS), se.activeMs());
 		}
-		row(g, font, "pro Stunde", (arrow.isEmpty() ? "" : arrow + " ") + String.format(java.util.Locale.ROOT, "%.1f", se.killsPerHour()), w, y += lh);
+		row(g, font, "per hour", (arrow.isEmpty() ? "" : arrow + " ") + String.format(java.util.Locale.ROOT, "%.1f", se.killsPerHour()), w, y += lh);
 		if (profitRows) {
 			// D2: Profit + Profit/h, alle 15 s mit aktuellen Preisen (Sell Offer / Lowest BIN) neu bewertet
 			double profit = previewAll && BlazeUtils.sessionProfit == 0 ? 6_400_000 : BlazeUtils.sessionProfit;
@@ -1087,7 +1087,7 @@ public final class HudRenderer {
 			Ui.text(g, font, label, 0, y, 1, Theme.TEXT_2, Ui.shadow);
 			Ui.textRight(g, font, val, w, y, 1, pr >= 1 ? Theme.GOOD : 0xFFE879F9);
 		}
-		if (rngValue) row(g, font, "RNG-Wert/h", Fmt.shortNumber(rngPerHour, cfg.germanNumbers), w, y += lh); // K16
+		if (rngValue) row(g, font, "RNG value/h", Fmt.shortNumber(rngPerHour, cfg.germanNumbers), w, y += lh); // K16
 		long gummy = BlazeUtils.GUMMY.remaining(BlazeUtils.now());
 		if (gummy > 0 && cfg.feature("E2")) {
 			Ui.text(g, font, "Gummy", 0, y + lh, 1, Theme.TEXT_2, Ui.shadow);
@@ -1103,7 +1103,7 @@ public final class HudRenderer {
 			int bosses = dev.blazeutils.core.goals.SlayerLevel.bossesToNext(toNext, tt.slayerXp, cfg.slayerXpMultiplier);
 			y += lh;
 			Ui.text(g, font, "LVL " + level, 0, y, 1, Theme.TEXT_2, Ui.shadow);
-			Ui.textRight(g, font, bosses < 0 ? "max" : "noch " + bosses + "× T" + tt.number, w, y, 1, Theme.TEXT_3);
+			Ui.textRight(g, font, bosses < 0 ? "max" : "" + bosses + "× T" + tt.number, w, y, 1, Theme.TEXT_3);
 		}
 		// L3: Session-Ziel – Zahl + dünner Balken + Restzeit
 		int goal = cfg.sessionGoal > 0 ? cfg.sessionGoal : (previewAll ? 50 : 0);
@@ -1112,8 +1112,8 @@ public final class HudRenderer {
 			double kph = previewAll && se.kills() == 0 ? 24.0 : se.killsPerHour();
 			long eta = dev.blazeutils.core.goals.SessionGoal.etaMs(kills, goal, kph);
 			y += lh + 2;
-			Ui.text(g, font, "Ziel " + Math.min(kills, goal) + "/" + goal, 0, y, 1, Theme.TEXT_2, Ui.shadow);
-			Ui.textRight(g, font, kills >= goal ? "✔" : eta < 0 ? "–" : "noch " + Fmt.timeShort(eta), w, y, 1, kills >= goal ? Theme.GOOD : Theme.TEXT_3);
+			Ui.text(g, font, "Goal " + Math.min(kills, goal) + "/" + goal, 0, y, 1, Theme.TEXT_2, Ui.shadow);
+			Ui.textRight(g, font, kills >= goal ? "✔" : eta < 0 ? "–" : "" + Fmt.timeShort(eta), w, y, 1, kills >= goal ? Theme.GOOD : Theme.TEXT_3);
 			int bw = (int) Math.round(w * dev.blazeutils.core.goals.SessionGoal.progress(kills, goal));
 			g.fill(0, y + lh, w, y + lh + 1, Theme.HAIR);
 			g.fill(0, y + lh, bw, y + lh + 1, kills >= goal ? Theme.GOOD : main);
@@ -1144,13 +1144,13 @@ public final class HudRenderer {
 		g.pose().translate(at[0], at[1]);
 		g.pose().scale(s, s);
 		Ui.text(g, font, "Carry", 0, 0, 1, Theme.TEXT_3, Ui.shadow);
-		if (waiting > 0) Ui.textRight(g, font, "+" + waiting + " warten", w, 0, 1, Theme.TEXT_3);
+		if (waiting > 0) Ui.textRight(g, font, "+" + waiting + " waiting", w, 0, 1, Theme.TEXT_3);
 		Ui.hair(g, 0, w, lh + 1, Theme.HAIR);
 		row(g, font, name, progress, w, lh + 4);
-		row(g, font, owed >= 0 ? "offen" : "Guthaben", Fmt.shortNumber(Math.abs(owed), cfg.germanNumbers), w, lh * 2 + 4);
+		row(g, font, owed >= 0 ? "Owed" : "Balance", Fmt.shortNumber(Math.abs(owed), cfg.germanNumbers), w, lh * 2 + 4);
 		int y = lh * 3 + 6;
 		// J7: Kunden-Notiz
-		String note = current.map(c -> c.note == null ? "" : c.note).orElse(previewAll ? "zahlt vorab" : "");
+		String note = current.map(c -> c.note == null ? "" : c.note).orElse(previewAll ? "pays upfront" : "");
 		if (cfg.feature("J7") && !note.isEmpty()) {
 			Ui.text(g, font, font.plainSubstrByWidth(note, w), 0, y - 2, 1, Theme.TEXT_3, Ui.shadow);
 			y += lh;
@@ -1193,7 +1193,7 @@ public final class HudRenderer {
 	private static void subtitle(GuiGraphicsExtractor g, Font font, BlazeConfig cfg) {
 		boolean live = System.currentTimeMillis() <= BlazeUtils.subtitleUntil && !BlazeUtils.subtitleText.isEmpty();
 		if (!live && !previewAll) return;
-		String text = live ? BlazeUtils.subtitleText : "♪ Warnung";
+		String text = live ? BlazeUtils.subtitleText : "♪ Warning";
 		HudPos p = pos(cfg, "subtitle");
 		int w = Math.round(font.width(text) * p.scale), h = Math.round(9 * p.scale);
 		int[] at = place(p, w, h);
@@ -1207,7 +1207,7 @@ public final class HudRenderer {
 	private static void flash(GuiGraphicsExtractor g, Font font, BlazeConfig cfg) {
 		boolean live = System.currentTimeMillis() <= BlazeUtils.flashUntil && !BlazeUtils.flashText.isEmpty();
 		if (!live && !previewAll) return;
-		String text = live ? BlazeUtils.flashText : "Bester Abschnitt  Dämonen 1";
+		String text = live ? BlazeUtils.flashText : "Best segment  Demons 1";
 		HudPos p = pos(cfg, "hint");
 		int w = Math.round(font.width(text) * p.scale), h = Math.round(9 * p.scale);
 		int[] at = place(p, w, h);

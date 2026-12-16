@@ -50,6 +50,6 @@ public final class PetCheck {
 		if (!known || wish == null || wish.isBlank()) return Optional.empty();
 		String w = wish.strip().toLowerCase(Locale.ROOT);
 		if (active.toLowerCase(Locale.ROOT).contains(w)) return Optional.empty();
-		return Optional.of(active.isEmpty() ? "Kein Pet aktiv – " + wish.strip() + " beschwören?" : active + " aktiv – " + wish.strip() + " vergessen?");
+		return Optional.of(active.isEmpty() ? "No pet active – summon " + wish.strip() + "?" : active + " active – " + wish.strip() + " forgotten?");
 	}
 }

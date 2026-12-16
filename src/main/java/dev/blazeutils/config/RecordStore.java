@@ -155,7 +155,7 @@ public final class RecordStore {
 		e.deaths = run.deaths();
 		e.tag = currentTag == null ? "" : currentTag;
 		e.area = run.area == null ? "" : run.area;
-		if (run.outcome() == Run.Outcome.FAILED && run.deaths() > 0) e.reason = "Tod";
+		if (run.outcome() == Run.Outcome.FAILED && run.deaths() > 0) e.reason = "Death";
 		for (Run.Drop d : run.drops()) e.drops.add(d.amount() + "x " + d.item());
 		history.add(e);
 		while (history.size() > MAX_HISTORY) history.remove(0);

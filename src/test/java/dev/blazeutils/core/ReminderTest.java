@@ -13,7 +13,7 @@ class ReminderTest {
 		Reminders r = new Reminders();
 		r.onKill(0);
 		assertNull(r.check(10_000, true, true));
-		assertEquals("Neue Quest?", r.check(20_000, true, true));
+		assertEquals("New quest?", r.check(20_000, true, true));
 		assertNull(r.check(40_000, true, true));
 	}
 
@@ -31,9 +31,9 @@ class ReminderTest {
 		Reminders r = new Reminders();
 		r.onKill(0);
 		r.onMaddox(0);
-		assertEquals("Neue Quest?", r.check(20_000, true, true));
+		assertEquals("New quest?", r.check(20_000, true, true));
 		assertNull(r.check(60_000, true, true));
-		assertEquals("Slayer-XP noch nicht bei Maddox abgeholt?", r.check(Reminders.MADDOX_AFTER_MS, true, true));
+		assertEquals("Slayer XP not collected from Maddox yet?", r.check(Reminders.MADDOX_AFTER_MS, true, true));
 		r.onMaddox(0);
 		assertNull(r.check(Reminders.MADDOX_AFTER_MS, true, false)); // abgeschaltet
 	}

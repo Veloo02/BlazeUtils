@@ -31,13 +31,13 @@ public final class PriceLine {
 		StringBuilder b = new StringBuilder(name).append(": ");
 		int parts = 0;
 		if (quote != null) {
-			if (ok(quote.instantSell())) parts = add(b, parts, "Sofort " + Fmt.shortNumber(quote.instantSell(), german));
-			if (ok(quote.sellOffer())) parts = add(b, parts, "Angebot " + Fmt.shortNumber(quote.sellOffer(), german));
+			if (ok(quote.instantSell())) parts = add(b, parts, "Instant " + Fmt.shortNumber(quote.instantSell(), german));
+			if (ok(quote.sellOffer())) parts = add(b, parts, "Offer " + Fmt.shortNumber(quote.sellOffer(), german));
 			if (ok(quote.lowestBin())) parts = add(b, parts, "Lowest BIN " + Fmt.shortNumber(quote.lowestBin(), german));
 			if (ok(quote.npc())) parts = add(b, parts, "NPC " + Fmt.shortNumber(quote.npc(), german));
 		}
 		if (parts == 0 && ok(price)) parts = add(b, parts, Fmt.shortNumber(price, german));
-		if (parts == 0) return name + ": kein Preis bekannt (Preise noch nicht geladen?)";
+		if (parts == 0) return name + ": no price known (prices not loaded yet?)";
 		if (trendTxt != null && !trendTxt.isEmpty()) add(b, parts, "24 h " + trendTxt);
 		return b.toString();
 	}

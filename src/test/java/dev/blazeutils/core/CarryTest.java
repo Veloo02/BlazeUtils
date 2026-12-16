@@ -29,7 +29,7 @@ class CarryTest {
 		for (int i = 0; i < 4; i++) b.markKill("Steve", 10 + i);
 		assertTrue(steve.finished());
 		assertEquals("Alex", b.current().orElseThrow().name);
-		assertEquals("5/5 T4 erledigt · 3000000 Coins erhalten · danke!", CarryBook.receipt(steve));
+		assertEquals("5/5 T4 done · 3000000 coins received · thanks!", CarryBook.receipt(steve));
 		b.remove("alex");
 		assertTrue(b.current().isEmpty());
 	}

@@ -28,9 +28,9 @@ public final class DaggerTiers {
 	/** Anzeigezeile, z. B. „Twilight-Linie: Mawdredge Dagger (2/3) → nächste: Deathripper Dagger“. */
 	public static String describe(DaggerLine line, int tier) {
 		String name = line == DaggerLine.TWILIGHT ? "Twilight" : "Firedust";
-		if (tier <= 0) return name + "-Linie: keiner gesehen";
+		if (tier <= 0) return name + " line: none seen";
 		String has = line.itemNames.get(tier - 1);
-		String next = tier < line.itemNames.size() ? " → nächste: " + line.itemNames.get(tier) : " (höchste Stufe)";
-		return name + "-Linie: " + has + " (" + tier + "/" + line.itemNames.size() + ")" + next;
+		String next = tier < line.itemNames.size() ? " → next: " + line.itemNames.get(tier) : " (highest tier)";
+		return name + " line: " + has + " (" + tier + "/" + line.itemNames.size() + ")" + next;
 	}
 }

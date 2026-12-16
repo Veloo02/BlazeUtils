@@ -35,7 +35,7 @@ public final class Theme {
 	public static int GOOD = 0xFF4ADE80;
 	public static int BAD = 0xFFF87171;
 
-	public static final String[] PALETTES = {"Standard", "Rot-Grün-Schwäche", "Blau-Gelb-Schwäche"};
+	public static final String[] PALETTES = {"Standard", "Red-green deficiency", "Blue-yellow deficiency"};
 
 	/** O1: 0 = grün/rot, 1 = blau/orange (Deuteranopie/Protanopie), 2 = grün/pink (Tritanopie). */
 	public static void applyPalette(int mode) {
@@ -68,14 +68,14 @@ public final class Theme {
 
 	/** Frei einstellbare HUD-Farben: Schlüssel, Name, Standardwert. */
 	public static final String[][] CUSTOM = {
-			{"accent", "Akzent (Titel, Balken, Schalter)"},
+			{"accent", "Accent (titles, bars, toggles)"},
 			{"text", "Text"},
-			{"text2", "Nebentext"},
-			{"good", "Gut (schneller, richtig)"},
-			{"bad", "Schlecht (langsamer, falsch)"},
-			{"warn", "Warnung"},
-			{"gold", "Gold (Bestzeit, seltene Drops)"},
-			{"panel", "Panel-Hintergrund"},
+			{"text2", "Secondary text"},
+			{"good", "Good (faster, correct)"},
+			{"bad", "Bad (slower, wrong)"},
+			{"warn", "Warning"},
+			{"gold", "Gold (PB, rare drops)"},
+			{"panel", "Panel background"},
 	};
 
 	public static int defaultColor(String key) {
@@ -97,13 +97,13 @@ public final class Theme {
 
 	static {
 		PRESETS.put("Standard", java.util.Map.of());
-		PRESETS.put("SkyHanni-Stil", java.util.Map.of("accent", 0xFF55FFFF, "text", 0xFFE0E0E0, "text2", 0xFFA0A0A0, "panel", 0xFF202026,
+		PRESETS.put("SkyHanni style", java.util.Map.of("accent", 0xFF55FFFF, "text", 0xFFE0E0E0, "text2", 0xFFA0A0A0, "panel", 0xFF202026,
 				"good", 0xFF55FF55, "bad", 0xFFFF5555, "gold", 0xFFFFAA00, "warn", 0xFFFFFF55));
-		PRESETS.put("Eis", java.util.Map.of("accent", 0xFF60A5FA, "text", 0xFFEFF6FF, "text2", 0xFF9FB4CC, "panel", 0xFF0B1220));
-		PRESETS.put("Lila", java.util.Map.of("accent", 0xFFC084FC, "text", 0xFFF5F3FF, "text2", 0xFFB8A9D9, "panel", 0xFF140F1F));
-		PRESETS.put("Smaragd", java.util.Map.of("accent", 0xFF34D399, "text", 0xFFECFDF5, "text2", 0xFFA7C4B8, "panel", 0xFF0A1410));
+		PRESETS.put("Ice", java.util.Map.of("accent", 0xFF60A5FA, "text", 0xFFEFF6FF, "text2", 0xFF9FB4CC, "panel", 0xFF0B1220));
+		PRESETS.put("Purple", java.util.Map.of("accent", 0xFFC084FC, "text", 0xFFF5F3FF, "text2", 0xFFB8A9D9, "panel", 0xFF140F1F));
+		PRESETS.put("Emerald", java.util.Map.of("accent", 0xFF34D399, "text", 0xFFECFDF5, "text2", 0xFFA7C4B8, "panel", 0xFF0A1410));
 		PRESETS.put("Inferno", java.util.Map.of("accent", 0xFFF87171, "text", 0xFFFFF1F2, "text2", 0xFFD4A5A5, "panel", 0xFF1A0A0A, "gold", 0xFFFDBA74));
-		PRESETS.put("Klassisch (Minecraft)", java.util.Map.of("accent", 0xFFFFAA00, "text", 0xFFFFFFFF, "text2", 0xFFAAAAAA, "panel", 0xFF000000,
+		PRESETS.put("Classic (Minecraft)", java.util.Map.of("accent", 0xFFFFAA00, "text", 0xFFFFFFFF, "text2", 0xFFAAAAAA, "panel", 0xFF000000,
 				"good", 0xFF55FF55, "bad", 0xFFFF5555, "gold", 0xFFFFFF55, "warn", 0xFFFFAA00));
 	}
 

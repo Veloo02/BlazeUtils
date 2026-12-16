@@ -44,8 +44,8 @@ public final class Exporter {
 				files++;
 			}
 		} catch (Exception e) {
-			BlazeUtils.LOG.warn("CSV-Export fehlgeschlagen", e);
-			dev.blazeutils.BlazeUtils.ERRORS.add(System.currentTimeMillis(), "CSV-Export fehlgeschlagen", e);
+			BlazeUtils.LOG.warn("CSV export failed", e);
+			dev.blazeutils.BlazeUtils.ERRORS.add(System.currentTimeMillis(), "CSV export failed", e);
 		}
 		return files;
 	}
@@ -65,7 +65,7 @@ public final class Exporter {
 			}
 		} catch (Exception e) {
 			BlazeUtils.LOG.warn("LiveSplit-Export fehlgeschlagen", e);
-			BlazeUtils.ERRORS.add(System.currentTimeMillis(), "LiveSplit-Export", e);
+			BlazeUtils.ERRORS.add(System.currentTimeMillis(), "LiveSplit export", e);
 		}
 		return files;
 	}
@@ -82,7 +82,7 @@ public final class Exporter {
 			return file;
 		} catch (Exception e) {
 			BlazeUtils.LOG.warn("HTML-Bericht fehlgeschlagen", e);
-			BlazeUtils.ERRORS.add(System.currentTimeMillis(), "HTML-Bericht", e);
+			BlazeUtils.ERRORS.add(System.currentTimeMillis(), "HTML report", e);
 			return null;
 		}
 	}
@@ -91,11 +91,11 @@ public final class Exporter {
 	public static void reportWithButton() {
 		Path f = exportReport();
 		if (f == null) {
-			dev.blazeutils.Messages.info("Bericht konnte nicht erstellt werden (siehe /blazeutils diag)");
+			dev.blazeutils.Messages.info("Couldn't create the report (see /blazeutils diag)");
 			return;
 		}
-		dev.blazeutils.Messages.infoWith("Bericht gespeichert: " + f.getFileName(),
-				dev.blazeutils.Messages.button("[Öffnen]", "Im Browser öffnen", new net.minecraft.network.chat.ClickEvent.OpenFile(f)));
+		dev.blazeutils.Messages.infoWith("Report saved: " + f.getFileName(),
+				dev.blazeutils.Messages.button("[Open]", "Open in browser", new net.minecraft.network.chat.ClickEvent.OpenFile(f)));
 	}
 
 	/** Q1: alles in export/blazeutils-backup-&lt;Zeit&gt;.json. @return Datei oder null */
@@ -112,8 +112,8 @@ public final class Exporter {
 			ConfigManager.save(file, b);
 			return file;
 		} catch (Exception e) {
-			BlazeUtils.LOG.warn("Komplett-Export fehlgeschlagen", e);
-			dev.blazeutils.BlazeUtils.ERRORS.add(System.currentTimeMillis(), "Komplett-Export fehlgeschlagen", e);
+			BlazeUtils.LOG.warn("Full export failed", e);
+			dev.blazeutils.BlazeUtils.ERRORS.add(System.currentTimeMillis(), "Full export failed", e);
 			return null;
 		}
 	}
@@ -122,7 +122,7 @@ public final class Exporter {
 	public static String importLatest() {
 		try {
 			Path dir = ConfigManager.dataDir().resolve("export");
-			if (!Files.isDirectory(dir)) return "Keine Sicherung in config/blazeutils/export/ gefunden";
+			if (!Files.isDirectory(dir)) return "No backup found in config/blazeutils/export/";
 			Path newest = null;
 			try (var files = Files.list(dir)) {
 				for (Path p : (Iterable<Path>) files::iterator) {
@@ -131,16 +131,16 @@ public final class Exporter {
 					if (newest == null || Files.getLastModifiedTime(p).compareTo(Files.getLastModifiedTime(newest)) > 0) newest = p;
 				}
 			}
-			if (newest == null) return "Keine blazeutils-backup-*.json in config/blazeutils/export/ gefunden";
+			if (newest == null) return "No blazeutils-backup-*.json found in config/blazeutils/export/";
 			FullBackup b = ConfigManager.read(newest, FullBackup.class);
-			if (b == null || !b.valid()) return "Datei " + newest.getFileName() + " ist unvollständig oder aus einer neueren Version";
+			if (b == null || !b.valid()) return "File " + newest.getFileName() + " is incomplete or from a newer version";
 			exportAll("vor-import");
 			BlazeUtils.replaceData(b.config, b.records, b.carry);
 			return "";
 		} catch (Exception e) {
-			BlazeUtils.LOG.warn("Import fehlgeschlagen", e);
-			dev.blazeutils.BlazeUtils.ERRORS.add(System.currentTimeMillis(), "Import fehlgeschlagen", e);
-			return "Import fehlgeschlagen (siehe Log)";
+			BlazeUtils.LOG.warn("Import failed", e);
+			dev.blazeutils.BlazeUtils.ERRORS.add(System.currentTimeMillis(), "Import failed", e);
+			return "Import failed (see log)";
 		}
 	}
 }

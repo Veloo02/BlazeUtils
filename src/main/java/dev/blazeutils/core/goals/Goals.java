@@ -41,11 +41,11 @@ public final class Goals {
 		public String title() {
 			String t = "T" + tierNumber(tier);
 			return switch (type) {
-				case KILLS -> target + " " + t + "-Bosse";
-				case PB_UNDER -> "PB " + t + " unter " + time(target);
+				case KILLS -> target + " " + t + " bosses";
+				case PB_UNDER -> "PB " + t + " below " + time(target);
 				case LEVEL -> "Blaze LVL " + target;
 				case PROFIT -> money(target) + " Profit";
-				case DROP -> item + " droppen";
+				case DROP -> item + " drop";
 			};
 		}
 	}
@@ -69,14 +69,14 @@ public final class Goals {
 			}
 			case PB_UNDER -> {
 				long pb = f.pbMs().getOrDefault(g.tier, -1L);
-				if (pb < 0) yield new Progress(0, "noch keine PB");
+				if (pb < 0) yield new Progress(0, "no PB yet");
 				yield new Progress(pb <= g.target ? 1 : Math.max(0, Math.min(0.99, g.target / (double) pb)), "PB " + time(pb));
 			}
-			case LEVEL -> new Progress(f.level() < 0 ? 0 : ratio(f.level(), g.target), f.level() < 0 ? "Level unbekannt" : "LVL " + f.level() + "/" + g.target);
+			case LEVEL -> new Progress(f.level() < 0 ? 0 : ratio(f.level(), g.target), f.level() < 0 ? "level unknown" : "LVL " + f.level() + "/" + g.target);
 			case PROFIT -> new Progress(ratio(Math.max(0, f.profit()), g.target), money(Math.max(0, f.profit())) + "/" + money(g.target));
 			case DROP -> {
 				int n = f.dropItems().getOrDefault(g.item, 0);
-				yield new Progress(n > 0 ? 1 : 0, n > 0 ? n + "× gedroppt" : "noch nicht");
+				yield new Progress(n > 0 ? 1 : 0, n > 0 ? n + "× dropped" : "not yet");
 			}
 		};
 	}

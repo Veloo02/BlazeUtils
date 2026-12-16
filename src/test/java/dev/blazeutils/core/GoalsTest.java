@@ -15,8 +15,8 @@ class GoalsTest {
 
 	@Test
 	void titles() {
-		assertEquals("100 T4-Bosse", new Goals.Goal(Goals.Type.KILLS, "IV", 100, "", 0).title());
-		assertEquals("PB T3 unter 2:30", new Goals.Goal(Goals.Type.PB_UNDER, "III", 150_000, "", 0).title());
+		assertEquals("100 T4 bosses", new Goals.Goal(Goals.Type.KILLS, "IV", 100, "", 0).title());
+		assertEquals("PB T3 below 2:30", new Goals.Goal(Goals.Type.PB_UNDER, "III", 150_000, "", 0).title());
 		assertEquals("1B Profit", new Goals.Goal(Goals.Type.PROFIT, "", 1_000_000_000L, "", 0).title());
 		assertEquals("1.5B Profit", new Goals.Goal(Goals.Type.PROFIT, "", 1_500_000_000L, "", 0).title());
 	}
@@ -29,7 +29,7 @@ class GoalsTest {
 		assertTrue(Goals.progress(new Goals.Goal(Goals.Type.PB_UNDER, "IV", 150_000, "", 0), f).fraction() < 1);
 		assertEquals("LVL 7/9", Goals.progress(new Goals.Goal(Goals.Type.LEVEL, "", 9, "", 0), f).text());
 		assertEquals("250M/1B", Goals.progress(new Goals.Goal(Goals.Type.PROFIT, "", 1_000_000_000L, "", 0), f).text());
-		assertEquals("noch keine PB", Goals.progress(new Goals.Goal(Goals.Type.PB_UNDER, "IV", 150_000, "", 0), facts(0, -1, -1, 0, null)).text());
+		assertEquals("no PB yet", Goals.progress(new Goals.Goal(Goals.Type.PB_UNDER, "IV", 150_000, "", 0), facts(0, -1, -1, 0, null)).text());
 	}
 
 	@Test

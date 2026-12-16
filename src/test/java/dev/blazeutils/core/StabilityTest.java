@@ -77,12 +77,12 @@ class StabilityTest {
 		});
 		t.onChat(ChatParser.parse("  SLAYER QUEST STARTED!"), 0);
 		t.onChat(ChatParser.parse("   » Slay 28,000 Combat XP worth of Blazes."), 10);
-		t.onLeave(5_000, "Server verlassen");
+		t.onLeave(5_000, "left server");
 		assertNull(t.current());
 		assertEquals(SlayerTracker.State.IDLE, t.state());
 		assertEquals(1, done.size());
 		assertEquals(Run.Outcome.ABORTED, done.get(0).outcome());
-		assertEquals("Server verlassen", done.get(0).endReason());
+		assertEquals("left server", done.get(0).endReason());
 	}
 
 	@Test

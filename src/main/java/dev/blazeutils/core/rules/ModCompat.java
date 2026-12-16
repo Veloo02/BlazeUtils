@@ -13,11 +13,11 @@ public final class ModCompat {
 	}
 
 	public static final List<KnownMod> KNOWN = List.of(
-			new KnownMod("skyhanni", "SkyHanni", "Fire Pillar, Slayer-Chat-Filter, Slayer-Profit"),
-			new KnownMod("skyblocker", "Skyblocker", "Slayer-Anzeigen und Bestzeiten"),
-			new KnownMod("nofrills", "NoFrills", "Slayer-Hilfen und Chat-Filter"),
-			new KnownMod("kaisers_slayers", "Kaiser's Slayers", "Slayer-Splits und -Timer"),
-			new KnownMod("blazeslayerhelper", "BlazeOverlay", "Attunement am Fadenkreuz, Gummy-Timer, Profit"));
+			new KnownMod("skyhanni", "SkyHanni", "Fire Pillar, slayer chat filter, slayer profit"),
+			new KnownMod("skyblocker", "Skyblocker", "slayer displays and PBs"),
+			new KnownMod("nofrills", "NoFrills", "slayer helpers and chat filter"),
+			new KnownMod("kaisers_slayers", "Kaiser's Slayers", "slayer splits and timer"),
+			new KnownMod("blazeslayerhelper", "BlazeOverlay", "attunement at the crosshair, Gummy timer, profit"));
 
 	private ModCompat() {
 	}
@@ -37,6 +37,6 @@ public final class ModCompat {
 	}
 
 	public static String hint(KnownMod m) {
-		return m.name() + " ist auch installiert – doppelt möglich: " + m.overlap() + ". Doppeltes in einem der beiden Mods abschalten.";
+		return m.name() + " is also installed – possible duplicates: " + m.overlap() + ". Turn off the duplicates in one of the two mods.";
 	}
 }

@@ -9,7 +9,7 @@ import java.util.List;
  */
 public final class GearSnapshot {
 	public static final int HAND = 0, HEAD = 1, CHEST = 2, LEGS = 3, FEET = 4, PET = 5;
-	private static final String[] LABELS = {"Hand", "Helm", "Brust", "Hose", "Schuhe", "Pet"};
+	private static final String[] LABELS = {"Hand", "Helm", "Chest", "Legs", "Boots", "Pet"};
 
 	private GearSnapshot() {
 	}

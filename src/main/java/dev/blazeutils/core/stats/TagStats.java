@@ -22,7 +22,7 @@ public final class TagStats {
 		int n = 0;
 		for (RunFacts r : runs) {
 			if (!r.killed() || r.totalMs() <= 0 || !tier.equals(r.tier())) continue;
-			long[] a = acc.computeIfAbsent(r.tag().isBlank() ? "ohne Tag" : r.tag(), k -> new long[2]);
+			long[] a = acc.computeIfAbsent(r.tag().isBlank() ? "no tag" : r.tag(), k -> new long[2]);
 			a[0] += r.totalMs();
 			a[1]++;
 			sum += r.totalMs();

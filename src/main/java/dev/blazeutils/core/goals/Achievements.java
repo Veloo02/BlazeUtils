@@ -18,18 +18,18 @@ public final class Achievements {
 	}
 
 	public static final List<Achievement> ALL = List.of(
-			new Achievement("first_kill", "Erster Kill", "Einen Inferno Demonlord getötet"),
-			new Achievement("first_t4", "Höllenfürst", "Ersten T4-Boss getötet"),
-			new Achievement("kills_100", "Hundert", "100 Blaze-Bosse getötet"),
-			new Achievement("kills_500", "Fünfhundert", "500 Blaze-Bosse getötet"),
-			new Achievement("kills_1000", "Tausend", "1.000 Blaze-Bosse getötet"),
-			new Achievement("clean_run", "Saubere Klinge", "Einen T3/T4-Run ohne falschen Treffer beendet"),
-			new Achievement("t4_under_3", "Schnell wie Feuer", "T4 in unter 3:00 getötet"),
-			new Achievement("t4_under_2", "Inferno-Sprinter", "T4 in unter 2:00 getötet"),
-			new Achievement("streak_10", "Ohne Pause", "10 Runs in Folge ohne Fail"),
-			new Achievement("streak_50", "Unaufhaltsam", "50 Runs in Folge ohne Fail"),
-			new Achievement("rare_drop", "RNGesus", "Einen Drop mit ≤ 0,25 % Chance bekommen"),
-			new Achievement("pace_20", "Fließband", "20 Bosse pro Stunde in einer Session"));
+			new Achievement("first_kill", "First kill", "Killed an Inferno Demonlord"),
+			new Achievement("first_t4", "Lord of Hell", "Killed your first T4 boss"),
+			new Achievement("kills_100", "Hundred", "Killed 100 Blaze bosses"),
+			new Achievement("kills_500", "Five hundred", "Killed 500 Blaze bosses"),
+			new Achievement("kills_1000", "Thousand", "Killed 1,000 Blaze bosses"),
+			new Achievement("clean_run", "Clean blade", "Finished a T3/T4 run without a wrong hit"),
+			new Achievement("t4_under_3", "Fast as fire", "Killed T4 in under 3:00"),
+			new Achievement("t4_under_2", "Inferno sprinter", "Killed T4 in under 2:00"),
+			new Achievement("streak_10", "Non-stop", "10 runs in a row without a fail"),
+			new Achievement("streak_50", "Unstoppable", "50 runs in a row without a fail"),
+			new Achievement("rare_drop", "RNGesus", "Got a drop with ≤ 0.25 % chance"),
+			new Achievement("pace_20", "Assembly line", "20 bosses per hour in one session"));
 
 	private Achievements() {
 	}

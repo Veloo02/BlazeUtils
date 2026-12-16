@@ -27,7 +27,7 @@ public final class Coach {
 
 		// Regel 1: viele falsche Treffer
 		if (f.wrongHits() >= 5 && (Double.isNaN(f.averageWrongHits()) || f.wrongHits() > f.averageWrongHits() * 1.3)) {
-			tips.add(f.wrongHits() + " falsche Treffer – stell den Dolch um, wenn die Vorschau „dann …“ aufleuchtet (≤ 2 Treffer).");
+			tips.add(f.wrongHits() + " wrong hits – switch your dagger when the preview \"then …\" lights up (≤ 2 hits).");
 		}
 		// Regel 2: Abschnitt deutlich langsamer als der Bestwert
 		int worst = -1;
@@ -43,18 +43,18 @@ public final class Coach {
 		if (worst >= 0) {
 			String name = names.get(worst);
 			long lost = d[worst] - f.bestSegments()[worst];
-			String hint = name.startsWith("Dämonen") ? "erst Quazii, dann Typhoeus – und auf IMMUNE achten" : "Attunement im Blick behalten und dranbleiben";
-			tips.add(name + " war " + Math.round(lost / 1000.0) + " s langsamer als dein Bestwert – " + hint + ".");
+			String hint = name.startsWith("Demons") ? "Quazii first, then Typhoeus – and watch for IMMUNE" : "keep an eye on the attunement and keep hitting";
+			tips.add(name + " was " + Math.round(lost / 1000.0) + " s slower than your best – " + hint + ".");
 		}
 		// Regel 3: lange Spawnphase
 		if (d.length > 0 && d[0] > 0 && f.bestSegments().length > 0 && f.bestSegments()[0] > 0 && d[0] > f.bestSegments()[0] * 1.5) {
-			tips.add("Spawnphase dauerte lange – im Stronghold oder Smoldering Tomb mit mehr Blazes grinden.");
+			tips.add("Spawn phase took long – grind in the Stronghold or Smoldering Tomb with more Blazes.");
 		}
 		// Regel 4: viel Leerlauf vor dem Run
 		if (f.idleBeforeMs() > 30_000) {
-			tips.add(Math.round(f.idleBeforeMs() / 1000.0) + " s zwischen Kill und neuer Quest – Auto-Slayer oder schneller neu starten spart Zeit.");
+			tips.add(Math.round(f.idleBeforeMs() / 1000.0) + " s between kill and new quest – Auto-Slayer or restarting faster saves time.");
 		}
-		if (f.lag()) tips.add("Der Server hat gelaggt – dieser Run zählt nicht als Bestzeit.");
+		if (f.lag()) tips.add("The server lagged – this run doesn't count as a PB.");
 		return tips.size() > 2 ? tips.subList(0, 2) : tips;
 	}
 }

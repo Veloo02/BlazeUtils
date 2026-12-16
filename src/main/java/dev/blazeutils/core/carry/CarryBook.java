@@ -73,12 +73,12 @@ public final class CarryBook {
 
 	/** J13: Kill-Protokoll eines Kunden als Text (eine Zeile pro Kill). */
 	public static String killLog(Customer c, java.time.ZoneId zone) {
-		StringBuilder b = new StringBuilder("Carry-Protokoll " + c.name + " (T" + c.tier + ")\n");
+		StringBuilder b = new StringBuilder("Carry log " + c.name + " (T" + c.tier + ")\n");
 		java.time.format.DateTimeFormatter f = java.time.format.DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm:ss");
 		for (int i = 0; i < c.killTimes.size(); i++) {
 			b.append(i + 1).append(". ").append(java.time.Instant.ofEpochMilli(c.killTimes.get(i)).atZone(zone).format(f)).append('\n');
 		}
-		b.append(c.done).append('/').append(c.ordered).append(" erledigt, bezahlt ").append(c.paid);
+		b.append(c.done).append('/').append(c.ordered).append(" done, paid ").append(c.paid);
 		return b.toString();
 	}
 
@@ -155,6 +155,6 @@ public final class CarryBook {
 
 	/** Quittungstext für die Zwischenablage (J5). */
 	public static String receipt(Customer c) {
-		return c.done + "/" + c.ordered + " T" + c.tier + " erledigt" + (c.paid > 0 ? " · " + c.paid + " Coins erhalten" : "") + " · danke!";
+		return c.done + "/" + c.ordered + " T" + c.tier + " done" + (c.paid > 0 ? " · " + c.paid + " coins received" : "") + " · thanks!";
 	}
 }

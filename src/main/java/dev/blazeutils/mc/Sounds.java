@@ -27,9 +27,9 @@ public final class Sounds {
 		if (id == null || id.isBlank()) return;
 		// O6: Untertitel, falls man ohne Ton spielt
 		if (cfg.feature("O6") && !"tick".equals(kind) && !"attunement".equals(kind)) BlazeUtils.subtitle("♪ " + switch (kind) {
-			case "warn" -> "Warnung";
-			case "rare" -> "Seltener Drop";
-			case "info" -> "Hinweis";
+			case "warn" -> "Warning";
+			case "rare" -> "Rare drop";
+			case "info" -> "Hint";
 			default -> kind;
 		});
 		float pitch = cfg.soundPitch.getOrDefault(kind, 1.0f);
@@ -63,7 +63,7 @@ public final class Sounds {
 			Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(event, Math.max(0.5f, Math.min(2.0f, pitch)), volume));
 		} catch (Exception e) {
 			BlazeUtils.LOG.warn("Ton {} konnte nicht gespielt werden", id, e);
-			dev.blazeutils.BlazeUtils.ERRORS.add(System.currentTimeMillis(), "Ton konnte nicht gespielt werden", e);
+			dev.blazeutils.BlazeUtils.ERRORS.add(System.currentTimeMillis(), "Couldn't play sound", e);
 		}
 	}
 }

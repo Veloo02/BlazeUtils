@@ -23,20 +23,20 @@ class ExtrasTwoTest {
 		assertEquals(2, mods.size());
 		assertEquals("SkyHanni", mods.get(0).name());
 		assertEquals("skyhanni;blazeslayerhelper;", ModCompat.key(mods));
-		assertTrue(ModCompat.hint(mods.get(1)).startsWith("BlazeOverlay ist auch installiert"));
+		assertTrue(ModCompat.hint(mods.get(1)).startsWith("BlazeOverlay is also installed"));
 		assertTrue(ModCompat.installed(id -> false).isEmpty());
 	}
 
 	@Test
 	void shareTextLikeTheSpec() {
 		String s = ShareText.build(4, 185_800, true, 18.2, 4_200_000, false);
-		assertEquals("Inferno T4: " + Fmt.time(185_800) + " (PB) · 18 Bosse/h · " + Fmt.shortNumber(4_200_000, false) + "/h", s);
+		assertEquals("Inferno T4: " + Fmt.time(185_800) + " (PB) · 18 bosses/h · " + Fmt.shortNumber(4_200_000, false) + "/h", s);
 	}
 
 	@Test
 	void shareTextLeavesOutUnknownParts() {
 		assertEquals("Inferno", ShareText.build(0, -1, false, 0, Double.NaN, false));
-		assertEquals("Inferno T2 · 30 Bosse/h", ShareText.build(2, -1, false, 30, Double.NaN, true));
+		assertEquals("Inferno T2 · 30 bosses/h", ShareText.build(2, -1, false, 30, Double.NaN, true));
 	}
 
 	@Test

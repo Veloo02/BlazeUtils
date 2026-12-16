@@ -20,7 +20,7 @@ public final class DropScreenshot {
 		String stamp = java.time.LocalDateTime.now().format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd_HH.mm.ss"));
 		try {
 			Screenshot.grab(mc.gameDirectory, "blazeutils_" + safe + "_" + stamp + ".png", mc.gameRenderer.mainRenderTarget(), 1,
-					c -> Messages.info("Drop-Screenshot gespeichert: " + safe + " (Ordner screenshots)"));
+					c -> Messages.info("Drop screenshot saved: " + safe + " (screenshots folder)"));
 		} catch (Exception e) {
 			BlazeUtils.LOG.warn("Drop-Screenshot fehlgeschlagen", e);
 		}

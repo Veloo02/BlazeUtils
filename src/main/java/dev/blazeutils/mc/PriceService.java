@@ -81,7 +81,7 @@ public final class PriceService {
 			BlazeUtils.LOG.debug("Preis-Cache nicht lesbar: {}", e.toString());
 		}
 		scheduler = Executors.newSingleThreadScheduledExecutor(r -> {
-			Thread t = new Thread(r, "BlazeUtils-Preise");
+			Thread t = new Thread(r, "BlazeUtils prices");
 			t.setDaemon(true);
 			return t;
 		});
@@ -214,7 +214,7 @@ public final class PriceService {
 				double[] q = idQuote.get(e.getValue());
 				if (q != null) nameQuotes.put(normalize(e.getKey()), q);
 			}
-			if (names.isEmpty()) throw new IllegalStateException("keine Preise");
+			if (names.isEmpty()) throw new IllegalStateException("no prices");
 			byName = names;
 			quotes = fromArrays(nameQuotes);
 			lastUpdate = System.currentTimeMillis();
@@ -228,15 +228,15 @@ public final class PriceService {
 				c.quotes = nameQuotes;
 				dev.blazeutils.config.ConfigManager.save(cacheFile(), c);
 			}
-			lastError = binFailed ? "Lowest BIN nicht erreichbar" : "";
+			lastError = binFailed ? "Lowest BIN unreachable" : "";
 			// K4/K5 + D2-Neuberechnung im Haupt-Thread (RecordStore wird dort gespeichert)
 			net.minecraft.client.Minecraft.getInstance().execute(BlazeUtils::onPricesUpdated);
 		} catch (Exception e) {
-			lastError = byName.isEmpty() ? "Preise nicht erreichbar" : "offline – letzter Stand wird genutzt";
+			lastError = byName.isEmpty() ? "Prices unreachable" : "offline – using last known prices";
 			if (!errorLogged) {
 				errorLogged = true;
 				BlazeUtils.LOG.warn("Preis-Update fehlgeschlagen (weitere Fehler werden nicht geloggt): {}", e.toString());
-				BlazeUtils.ERRORS.add(System.currentTimeMillis(), "Preis-Update", e);
+				BlazeUtils.ERRORS.add(System.currentTimeMillis(), "Price update", e);
 			}
 		}
 	}

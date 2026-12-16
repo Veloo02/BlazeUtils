@@ -19,9 +19,9 @@ class SessionArchiveTest {
 	void autoName() {
 		long a = LocalDateTime.of(2026, 12, 14, 14, 5).toInstant(ZoneOffset.UTC).toEpochMilli();
 		long b = LocalDateTime.of(2026, 12, 14, 16, 40).toInstant(ZoneOffset.UTC).toEpochMilli();
-		assertEquals("Mo 14.12. 14:05–16:40", SessionSummary.autoName(a, b, ZoneId.of("UTC")));
+		assertEquals("Mon 14.12. 14:05–16:40", SessionSummary.autoName(a, b, ZoneId.of("UTC")));
 		long c = LocalDateTime.of(2026, 12, 15, 1, 0).toInstant(ZoneOffset.UTC).toEpochMilli();
-		assertEquals("Mo 14.12. 14:05–Di 15.12. 01:00", SessionSummary.autoName(a, c, ZoneId.of("UTC")));
+		assertEquals("Mon 14.12. 14:05–Tue 15.12. 01:00", SessionSummary.autoName(a, c, ZoneId.of("UTC")));
 	}
 
 	@Test
@@ -54,17 +54,17 @@ class SessionArchiveTest {
 	@Test
 	void cardLines() {
 		SessionSummary s = new SessionSummary();
-		s.name = "Mo 14.12. 14:05–16:40";
+		s.name = "Mon 14.12. 14:05–16:40";
 		s.kills = 20;
 		s.activeMs = 3_600_000;
 		s.bestKillMs = 150_000;
 		s.wrongHits = 10;
 		s.newPbs = 1;
 		var card = s.card(true);
-		assertTrue(card.get(0).startsWith("Session Mo 14.12."));
-		assertTrue(card.get(1).contains("20 Bosse · 20,0/h · beste 2:30.0"));
-		assertTrue(card.get(2).contains("1 neue PB"));
-		assertTrue(card.get(2).contains("falsche Treffer Ø 0,5"));
+		assertTrue(card.get(0).startsWith("Session Mon 14.12."));
+		assertTrue(card.get(1).contains("20 bosses · 20,0/h · best 2:30.0"));
+		assertTrue(card.get(2).contains("1 new PB"));
+		assertTrue(card.get(2).contains("wrong hits avg 0,5"));
 	}
 
 	private static void run(SlayerTracker t, long start) {

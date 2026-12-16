@@ -39,8 +39,8 @@ class PrepTwoTest {
 		List<Integer> counts = List.of(64, 0, 0, 1, 10);
 		assertEquals(2, InventoryCheck.freeSlots(names));
 		assertEquals(74, InventoryCheck.poison(names, counts));
-		assertEquals(List.of("Platz: 2/3 frei"), InventoryCheck.missing(names, counts, 3, 32));
-		assertEquals(List.of("Platz: 2/3 frei", "Poison: 74/128"), InventoryCheck.missing(names, counts, 3, 128));
+		assertEquals(List.of("Space: 2/3 free"), InventoryCheck.missing(names, counts, 3, 32));
+		assertEquals(List.of("Space: 2/3 free", "Poison: 74/128"), InventoryCheck.missing(names, counts, 3, 128));
 		assertTrue(InventoryCheck.missing(names, counts, 0, 0).isEmpty());
 	}
 
@@ -49,7 +49,7 @@ class PrepTwoTest {
 		assertEquals("https://wiki.hypixel.net/Inferno_Demonlord", Wiki.url("inferno demonlord"));
 		assertEquals("https://wiki.hypixel.net/Inferno_Demonlord", Wiki.url(" "));
 		assertEquals("https://wiki.hypixel.net/High_Class_Archfiend_Dice", Wiki.url("High Class  Archfiend Dice"));
-		assertEquals("SPIRIT = Twilight-Linie", Wiki.attunementHint(Attunement.SPIRIT));
-		assertEquals("AURIC = Firedust-Linie", Wiki.attunementHint(Attunement.AURIC));
+		assertEquals("SPIRIT = Twilight line", Wiki.attunementHint(Attunement.SPIRIT));
+		assertEquals("AURIC = Firedust line", Wiki.attunementHint(Attunement.AURIC));
 	}
 }

@@ -37,8 +37,8 @@ class ProgressTest {
 		var s = PillarStats.summarize(List.of(new PillarStats.Entry(new long[]{3_000, 3_200}, 0), new PillarStats.Entry(null, 1)));
 		assertEquals(2, s.destroyed());
 		assertEquals(3.1, s.meanSeconds(), 1e-9);
-		assertEquals("Ø Säule in 3,1 s zerstört (beste 3,0 s) · 1 Explosion in 2 Runs", s.line(true));
-		assertEquals("Noch keine Säulen erfasst", PillarStats.summarize(List.of()).line(true));
+		assertEquals("Avg pillar broken in 3,1 s (best 3,0 s) · 1 explosion in 2 Runs", s.line(true));
+		assertEquals("No pillars recorded yet", PillarStats.summarize(List.of()).line(true));
 	}
 
 	@Test
@@ -71,7 +71,7 @@ class ProgressTest {
 		String csv = CsvExport.drops(List.of(new CsvExport.DropRow(0, "IV", "KILLED", "2x Enchanted Blaze Powder"),
 				new CsvExport.DropRow(0, "IV", "KILLED", "Fire Aspect III; Buch")), true);
 		String[] lines = csv.split("\n");
-		assertEquals("Datum;Tier;Ergebnis;Menge;Item", lines[0]);
+		assertEquals("Date;Tier;Result;Amount;Item", lines[0]);
 		assertTrue(lines[1].endsWith(";IV;KILLED;2;Enchanted Blaze Powder"));
 		assertTrue(lines[2].endsWith(";1;\"Fire Aspect III; Buch\""));
 	}
@@ -100,8 +100,8 @@ class ProgressTest {
 	void diagnoseHasNoGaps() {
 		String d = Diagnose.build(new Diagnose.Info("0.1.0", "26.2", "0.20.1", "0.161.2", "25", "Linux",
 				List.of("B1", "C1"), List.of(), List.of(), List.of(), List.of(), "Standard", "alle 3 Ticks"));
-		assertTrue(d.contains("Features an (2): B1, C1"));
-		assertTrue(d.contains("Andere SkyBlock-Mods: –"));
-		assertTrue(d.endsWith("Letzte Fehler: keine"));
+		assertTrue(d.contains("Features on (2): B1, C1"));
+		assertTrue(d.contains("Other SkyBlock mods: –"));
+		assertTrue(d.endsWith("Last errors: none"));
 	}
 }

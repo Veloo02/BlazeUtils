@@ -11,7 +11,7 @@ class GearSnapshotTest {
 		var g = GearSnapshot.of("✦ Heroic Pyrochaos Dagger ✪✪✪✪✪➌", "", "Ancient Crimson Chestplate ✪✪", "", null, "Phoenix");
 		assertEquals("Heroic Pyrochaos Dagger", g.get(GearSnapshot.HAND));
 		assertEquals("Ancient Crimson Chestplate · Phoenix", GearSnapshot.signature(g));
-		assertEquals("Hand: Heroic Pyrochaos Dagger · Brust: Ancient Crimson Chestplate · Pet: Phoenix", GearSnapshot.describe(g));
+		assertEquals("Hand: Heroic Pyrochaos Dagger · Chest: Ancient Crimson Chestplate · Pet: Phoenix", GearSnapshot.describe(g));
 		assertEquals("", GearSnapshot.signature(GearSnapshot.of("", "", "", "", "", "")));
 	}
 }

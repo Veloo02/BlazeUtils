@@ -78,11 +78,11 @@ public final class YearReview {
 	public List<String> lines() {
 		List<String> l = new ArrayList<>();
 		if (kills + fails == 0) return l;
-		l.add("Inferno Wrapped " + year + ": " + kills + " Bosse an " + days + " Tagen" + (fails > 0 ? " · " + fails + " Fails" : ""));
-		if (bestT4Ms > 0) l.add("Beste T4: " + Fmt.time(bestT4Ms) + " am " + bestT4Date);
-		if (favouriteHour >= 0) l.add("Lieblingszeit: " + favouriteHour + "–" + (favouriteHour + 1) + " Uhr");
-		if (busiestDayKills > 0) l.add("Stärkster Tag: " + busiestDay + " mit " + busiestDayKills + " Bossen");
-		if (!rarestDrop.isEmpty()) l.add("Seltenster Drop: " + rarestDrop + " (" + Fmt.percent(rarestChance) + " %)" + (rareDrops > 1 ? " · " + rareDrops + " seltene insgesamt" : ""));
+		l.add("Inferno Wrapped " + year + ": " + kills + " bosses on " + days + " days" + (fails > 0 ? " · " + fails + " Fails" : ""));
+		if (bestT4Ms > 0) l.add("Best T4: " + Fmt.time(bestT4Ms) + " on " + bestT4Date);
+		if (favouriteHour >= 0) l.add("Favourite time: " + favouriteHour + "–" + (favouriteHour + 1) + ":00");
+		if (busiestDayKills > 0) l.add("Busiest day: " + busiestDay + " with " + busiestDayKills + " bosses");
+		if (!rarestDrop.isEmpty()) l.add("Rarest drop: " + rarestDrop + " (" + Fmt.percent(rarestChance) + " %)" + (rareDrops > 1 ? " · " + rareDrops + " rare in total" : ""));
 		return l;
 	}
 }

@@ -23,22 +23,22 @@ class ToolsTest {
 	@Test
 	void patternTesterShowsChatTypeAndFilter() {
 		var out = PatternTester.test("  §r§6§lNICE! SLAYER BOSS SLAIN!", ChatFilterSettings.defaults());
-		assertEquals("Bereinigt: „NICE! SLAYER BOSS SLAIN!“", out.get(0));
+		assertEquals("Cleaned: \"NICE! SLAYER BOSS SLAIN!\"", out.get(0));
 		assertTrue(out.get(1).startsWith("Chat: BOSS_SLAIN"), out.toString());
-		assertTrue(out.get(2).startsWith("Filter: ausgeblendet"), out.toString());
+		assertTrue(out.get(2).startsWith("Filter: hidden"), out.toString());
 	}
 
 	@Test
 	void patternTesterShowsNameplates() {
 		var out = PatternTester.test("☠ Inferno Demonlord 45M❤ ASHEN ♨8", ChatFilterSettings.defaults());
-		assertTrue(out.stream().anyMatch(l -> l.startsWith("Namensschild: Boss")), out.toString());
-		assertTrue(out.stream().anyMatch(l -> l.contains("Attunement ASHEN") && l.contains("noch 8")), out.toString());
+		assertTrue(out.stream().anyMatch(l -> l.startsWith("Nametag: boss")), out.toString());
+		assertTrue(out.stream().anyMatch(l -> l.contains("attunement ASHEN") && l.contains("· 8 hits")), out.toString());
 	}
 
 	@Test
 	void patternTesterSaysWhenNothingMatches() {
 		var out = PatternTester.test("[MVP+] Steve: hallo", ChatFilterSettings.defaults());
-		assertEquals("Kein Muster erkannt.", out.get(out.size() - 1));
+		assertEquals("No pattern matched.", out.get(out.size() - 1));
 	}
 
 	@Test

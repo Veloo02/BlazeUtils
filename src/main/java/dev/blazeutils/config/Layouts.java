@@ -11,7 +11,7 @@ import java.util.List;
  * Minimal = kleine Elemente am Rand.
  */
 public final class Layouts {
-	public static final List<String> ALL = List.of("Standard", "Zentriert", "Streamer", "Minimal");
+	public static final List<String> ALL = List.of("Standard", "Centered", "Streamer", "Minimal");
 
 	private Layouts() {
 	}
@@ -22,7 +22,7 @@ public final class Layouts {
 		BlazeConfig d = BlazeConfig.defaults();
 		for (var e : d.hud.entrySet()) set(cfg, e.getKey(), e.getValue());
 		switch (name) {
-			case "Zentriert" -> {
+			case "Centered" -> {
 				set(cfg, "splits", new HudPos(Anchor.CENTER, -150, -20, 1.0f));
 				set(cfg, "boss", new HudPos(Anchor.CENTER, 0, -90, 1.0f));
 				set(cfg, "spawn", new HudPos(Anchor.CENTER, 0, -90, 1.0f));

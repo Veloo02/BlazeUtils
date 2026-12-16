@@ -20,7 +20,7 @@ public final class Fmt {
 	/** Kurze Dauer mit zwei Nachkommastellen: 720 → „0,72 s“. */
 	public static String seconds(long ms) {
 		if (ms < 0) return "–";
-		return String.format(java.util.Locale.GERMANY, "%.2f s", ms / 1000.0);
+		return String.format(java.util.Locale.ROOT, "%.2f s", ms / 1000.0);
 	}
 
 	/** 178_000 → „2:58“. */
@@ -52,7 +52,7 @@ public final class Fmt {
 
 	/** Prozentwert ohne überflüssige Nullen, deutsches Komma: 0.25 → „0,25“, 2.0 → „2“. */
 	public static String percent(double v) {
-		return new java.math.BigDecimal(Double.toString(v)).stripTrailingZeros().toPlainString().replace('.', ',');
+		return new java.math.BigDecimal(Double.toString(v)).stripTrailingZeros().toPlainString();
 	}
 
 	public static String shortNumber(double v, boolean german) {

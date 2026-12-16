@@ -39,7 +39,7 @@ class ChatLinesTest {
 		s.customHide.add("([unclosed"); // ungültig → ignoriert
 		assertTrue(f.decide(ChatParser.parse("[Bazaar] Bought 64x Enchanted Coal!"), s, false, 0).hide());
 		assertFalse(f.decide(ChatParser.parse("Steve: [Bazaar] lol"), s, false, 0).hide());
-		assertEquals("Eigene Regel", f.decide(ChatParser.parse("[Bazaar] Sold 1x Archfiend Dice"), s, false, 0).reason());
+		assertEquals("Custom rule", f.decide(ChatParser.parse("[Bazaar] Sold 1x Archfiend Dice"), s, false, 0).reason());
 		s.customHide.clear();
 		assertFalse(f.decide(ChatParser.parse("[Bazaar] Bought 64x Enchanted Coal!"), s, false, 0).hide());
 		assertNull(ChatFilter.compile("([x"));

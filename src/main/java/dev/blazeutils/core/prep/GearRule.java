@@ -34,6 +34,6 @@ public record GearRule(String name, String lore) {
 			found = true;
 			if (it.lore() != null) for (String line : it.lore()) if (line != null && line.toLowerCase(Locale.ROOT).contains(l)) return null;
 		}
-		return found ? name + " ohne „" + lore + "“" : name + " fehlt";
+		return found ? name + " without \"" + lore + "\"" : name + " missing";
 	}
 }

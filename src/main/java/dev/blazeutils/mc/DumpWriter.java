@@ -41,21 +41,21 @@ public final class DumpWriter {
 		StringBuilder b = new StringBuilder();
 		b.append("BlazeUtils Dump ").append(LocalDateTime.now()).append("\n\n");
 
-		b.append("== Zustand ==\n");
+		b.append("== State ==\n");
 		b.append("Tracker: ").append(BlazeUtils.TRACKER.state()).append("  Run: ").append(BlazeUtils.TRACKER.current()).append('\n');
 		b.append("Scan: boss=").append(BlazeUtils.SCAN.bossFound).append(" hp=").append(BlazeUtils.SCAN.bossHp)
 				.append(" att=").append(BlazeUtils.SCAN.attunement).append(' ').append(BlazeUtils.SCAN.hitsLeft)
 				.append(" demons=").append(BlazeUtils.SCAN.demonsVisible).append(" pillar=").append(BlazeUtils.SCAN.pillarSeconds)
 				.append('\n');
 
-		b.append("\n== Sidebar (roh | bereinigt) ==\n");
-		b.append("Titel: ").append(SidebarReader.title(mc)).append('\n');
+		b.append("\n== Sidebar (raw | cleaned) ==\n");
+		b.append("Title: ").append(SidebarReader.title(mc)).append('\n');
 		b.append("Actionbar: ").append(ActionBarReader.last()).append('\n');
 		for (String line : SidebarReader.rawLines(mc)) {
 			b.append(line).append("   |   ").append(Text.clean(line)).append('\n');
 		}
 
-		b.append("\n== Entities mit Namen (≤ 20 Blöcke) ==\n");
+		b.append("\n== Named entities (≤ 20 blocks) ==\n");
 		if (mc.level != null && mc.player != null) {
 			for (Entity e : mc.level.entitiesForRendering()) {
 				if (e == mc.player || e.distanceTo(mc.player) > 20) continue;
@@ -67,7 +67,7 @@ public final class DumpWriter {
 			}
 		}
 
-		b.append("\n== Letzte Chatzeilen (roh) ==\n");
+		b.append("\n== Last chat lines (raw) ==\n");
 		for (String c : CHAT) b.append(c).append('\n');
 
 		b.append("\n== Hotbar ==\n");
@@ -90,8 +90,8 @@ public final class DumpWriter {
 			Files.writeString(file, b.toString(), StandardCharsets.UTF_8);
 			return file;
 		} catch (Exception e) {
-			BlazeUtils.LOG.warn("Dump fehlgeschlagen", e);
-			dev.blazeutils.BlazeUtils.ERRORS.add(System.currentTimeMillis(), "Dump fehlgeschlagen", e);
+			BlazeUtils.LOG.warn("Dump failed", e);
+			dev.blazeutils.BlazeUtils.ERRORS.add(System.currentTimeMillis(), "Dump failed", e);
 			return null;
 		}
 	}

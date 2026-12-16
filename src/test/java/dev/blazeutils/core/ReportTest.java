@@ -20,9 +20,9 @@ class ReportTest {
 				new RunFacts(day + 7_200_000, "IV", false, 60_000, -1, List.of(), ""));
 		String html = HtmlReport.build(runs, "IV", ZoneOffset.UTC, LocalDate.of(2026, 12, 14));
 		assertTrue(html.startsWith("<!DOCTYPE html>"));
-		assertTrue(html.contains("Kill-Zeiten IV"));
+		assertTrue(html.contains("Kill times IV"));
 		assertTrue(html.contains("Archfiend Dice"));
-		assertTrue(html.contains("Bosse pro Tag"));
+		assertTrue(html.contains("Bosses per day"));
 		assertFalse(html.contains("<script"));
 		assertEquals("a &lt;b&gt; &amp; &quot;c&quot;", HtmlReport.esc("a <b> & \"c\""));
 	}

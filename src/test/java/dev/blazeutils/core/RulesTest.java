@@ -30,7 +30,7 @@ class RulesTest {
 		for (var r : FeatureRules.all().values()) {
 			if (r.light() == FeatureRules.Light.YELLOW) assertFalse(d.feature(r.id()), r.id() + " muss standardmäßig aus sein");
 		}
-		assertTrue(FeatureRules.tooltip("B11").startsWith("Auf eigenes Risiko"));
+		assertTrue(FeatureRules.tooltip("B11").startsWith("At your own risk"));
 	}
 
 	@Test

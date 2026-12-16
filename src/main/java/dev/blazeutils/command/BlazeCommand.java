@@ -37,7 +37,7 @@ public final class BlazeCommand {
 					}))
 					.then(ClientCommands.literal("dump").executes(ctx -> {
 						var file = DumpWriter.write(Minecraft.getInstance());
-						Messages.info(file != null ? "Dump gespeichert: " + file.getFileName() : "Dump fehlgeschlagen (siehe Log)");
+						Messages.info(file != null ? "Dump saved: " + file.getFileName() : "Dump failed (see log)");
 						return Command.SINGLE_SUCCESS;
 					}))
 					.then(ClientCommands.literal("sim")
@@ -50,7 +50,7 @@ public final class BlazeCommand {
 						return Command.SINGLE_SUCCESS;
 					}))
 					.then(ClientCommands.literal("profile")
-							.executes(ctx -> usage("Profil laden: /blazeutils profile Standard (oder Minimal, Alles, Carry, Streamer, Eigenes)"))
+							.executes(ctx -> usage("Load profile: /blazeutils profile Standard (or Minimal, Everything, Carry, Streamer, Custom)"))
 							.then(ClientCommands.argument("name", com.mojang.brigadier.arguments.StringArgumentType.word())
 									.suggests((ctx, b) -> {
 										dev.blazeutils.config.Profiles.BUILT_IN.forEach(b::suggest);
@@ -65,19 +65,19 @@ public final class BlazeCommand {
 												.filter(n -> n.equalsIgnoreCase(want)).findFirst().orElse(want);
 										boolean ok = dev.blazeutils.config.Profiles.apply(BlazeUtils.config(), profile);
 										if (ok) dev.blazeutils.config.ConfigManager.saveConfig(BlazeUtils.config());
-										Messages.info(ok ? "Profil „" + profile + "“ geladen" : "Unbekanntes Profil. Verfügbar: "
+										Messages.info(ok ? "Profile \"" + profile + "\" loaded" : "Unknown profile. Available: "
 												+ String.join(", ", dev.blazeutils.config.Profiles.BUILT_IN) + ", " + dev.blazeutils.config.Profiles.CUSTOM);
 										return Command.SINGLE_SUCCESS;
 									})))
 					.then(ClientCommands.literal("price")
-							.executes(ctx -> usage("Preis abfragen: /blazeutils price archfiend"))
+							.executes(ctx -> usage("Price check: /blazeutils price archfiend"))
 							.then(ClientCommands.argument("item", com.mojang.brigadier.arguments.StringArgumentType.greedyString())
 									.executes(ctx -> {
 										// K20: Preis-Schnellcheck
 										String q = com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "item");
 										var d = dev.blazeutils.core.loot.PriceLine.search(q);
 										if (d.isEmpty()) {
-											Messages.info("Kein Blaze-Drop passt zu „" + q + "“ – z. B. /blazeutils price archfiend");
+											Messages.info("No Blaze drop matches \"" + q + "\" – e.g. /blazeutils price archfiend");
 											return 1;
 										}
 										var cfg = BlazeUtils.config();
@@ -92,7 +92,7 @@ public final class BlazeCommand {
 										return 1;
 									})))
 					.then(ClientCommands.literal("chance")
-							.executes(ctx -> usage("Drop-Chance: /blazeutils chance 100 high class"))
+							.executes(ctx -> usage("Drop chance: /blazeutils chance 100 high class"))
 							.then(ClientCommands.argument("bosse", com.mojang.brigadier.arguments.IntegerArgumentType.integer(1, 100_000))
 									.then(ClientCommands.argument("item", com.mojang.brigadier.arguments.StringArgumentType.greedyString())
 											.executes(ctx -> {
@@ -101,32 +101,32 @@ public final class BlazeCommand {
 												String item = com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "item");
 												var d = dev.blazeutils.core.loot.DropTable.find(item);
 												if (d.isEmpty()) {
-													Messages.info("Unbekanntes Item „" + item + "“ – Namen wie im Chat schreiben, z. B. High Class Archfiend Dice");
+													Messages.info("Unknown item \"" + item + "\" – write the name as in chat, e.g. High Class Archfiend Dice");
 												} else {
 													double p = dev.blazeutils.core.loot.LuckMath.atLeastOne(d.get().chancePercentT4() / 100.0, n);
-													Messages.info(String.format(java.util.Locale.GERMANY, "Chance auf mind. 1× %s in %d T4-Bossen: %.1f %%",
+													Messages.info(String.format(java.util.Locale.ROOT, "Chance of at least 1× %s in %d T4 bosses: %.1f %%",
 															d.get().name(), n, p * 100));
 												}
 												return Command.SINGLE_SUCCESS;
 											}))))
 					.then(ClientCommands.literal("note")
-							.executes(ctx -> usage("Notiz an den letzten Run: /blazeutils note neues Pet"))
+							.executes(ctx -> usage("Note on the last run: /blazeutils note new pet"))
 							.then(ClientCommands.argument("text", com.mojang.brigadier.arguments.StringArgumentType.greedyString())
 									.executes(ctx -> {
 										boolean ok = BlazeUtils.records().noteLast(com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "text"));
-										Messages.info(ok ? "Notiz am letzten Run gespeichert" : "Noch kein Run vorhanden");
+										Messages.info(ok ? "Note saved on the last run" : "No runs yet");
 										return Command.SINGLE_SUCCESS;
 									})))
 					.then(ClientCommands.literal("tag")
 							.executes(ctx -> {
 								String t = BlazeUtils.records().currentTag;
-								Messages.info(t.isEmpty() ? "Kein Setup-Tag gesetzt. Beispiel: /blazeutils tag Phoenix" : "Setup-Tag: " + t + " (aus: /blazeutils tag aus)");
+								Messages.info(t.isEmpty() ? "No setup tag set. Example: /blazeutils tag Phoenix" : "Setup tag: " + t + " (remove: /blazeutils tag off)");
 								return Command.SINGLE_SUCCESS;
 							})
 							.then(ClientCommands.argument("text", com.mojang.brigadier.arguments.StringArgumentType.greedyString())
 									.executes(ctx -> {
 										String t = BlazeUtils.setTag(com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "text"));
-										Messages.info(t.isEmpty() ? "Setup-Tag entfernt" : "Setup-Tag „" + t + "“ gilt ab dem nächsten Run");
+										Messages.info(t.isEmpty() ? "Setup tag removed" : "Setup tag \"" + t + "\" applies from the next run");
 										return Command.SINGLE_SUCCESS;
 									})))
 					.then(ClientCommands.literal("wiki")
@@ -152,18 +152,18 @@ public final class BlazeCommand {
 					.then(ClientCommands.literal("diag").executes(ctx -> {
 						// R4: Diagnose-Bericht ohne persönliche Daten
 						Minecraft.getInstance().keyboardHandler.setClipboard(BlazeUtils.diagnoseText());
-						Messages.info("Diagnose-Bericht in die Zwischenablage kopiert (ohne Spielername). Einfach mit Strg+V weitergeben.");
+						Messages.info("Diagnostics report copied to clipboard (without player name). Just paste it with Ctrl+V.");
 						return Command.SINGLE_SUCCESS;
 					}))
 					.then(ClientCommands.literal("share").executes(ctx -> {
 						// F4: nur Zwischenablage – der Mod schreibt nie selbst in den Chat
 						String text = BlazeUtils.shareText();
 						Minecraft.getInstance().keyboardHandler.setClipboard(text);
-						Messages.info("In die Zwischenablage kopiert: " + text);
+						Messages.info("Copied to clipboard: " + text);
 						return Command.SINGLE_SUCCESS;
 					}))
 					.then(ClientCommands.literal("regex")
-							.executes(ctx -> usage("Muster testen: /blazeutils regex <Zeile aus Chat/Sidebar>"))
+							.executes(ctx -> usage("Test patterns: /blazeutils regex <line from chat/sidebar>"))
 							.then(ClientCommands.argument("text", com.mojang.brigadier.arguments.StringArgumentType.greedyString())
 									.executes(ctx -> {
 										// R2: welches Muster/welche Filterregel greift
@@ -173,7 +173,7 @@ public final class BlazeCommand {
 										return Command.SINGLE_SUCCESS;
 									})))
 					.then(ClientCommands.literal("chatprobe")
-							.executes(ctx -> usage("Chat-Anzeige testen (G7/G8/G9, Filter): /blazeutils chatprobe <Zeile>"))
+							.executes(ctx -> usage("Test chat display (G7/G8/G9, filter): /blazeutils chatprobe <line>"))
 							.then(ClientCommands.argument("text", com.mojang.brigadier.arguments.StringArgumentType.greedyString())
 									.executes(ctx -> {
 										String text = com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "text");
@@ -182,16 +182,16 @@ public final class BlazeCommand {
 									})))
 					.then(ClientCommands.literal("test").executes(ctx -> {
 						dev.blazeutils.hud.HudRenderer.demo(10_000);   // A5
-						Messages.info("Demo: alle Anzeigen 10 Sekunden mit Beispieldaten");
+						Messages.info("Demo: all displays for 10 seconds with sample data");
 						return Command.SINGLE_SUCCESS;
 					}))
 					.then(ClientCommands.literal("state").executes(ctx -> {
-						Messages.info("Zustand: " + BlazeUtils.TRACKER.state() + " · Run: " + BlazeUtils.TRACKER.current());
+						Messages.info("State: " + BlazeUtils.TRACKER.state() + " · Run: " + BlazeUtils.TRACKER.current());
 						return Command.SINGLE_SUCCESS;
 					}))
 					.then(ClientCommands.literal("chatlog").executes(ctx -> {
 						var log = BlazeUtils.CHAT_FILTER.hiddenLog();
-						Messages.info("Zuletzt ausgeblendet (" + log.size() + "):");
+						Messages.info("Recently hidden (" + log.size() + "):");
 						log.stream().limit(15).forEach((ChatFilter.Hidden h) -> Messages.info("  " + h.text() + "  [" + h.reason() + "]"));
 						return Command.SINGLE_SUCCESS;
 					})));
@@ -204,44 +204,44 @@ public final class BlazeCommand {
 		String url = dev.blazeutils.core.coach.Wiki.url(term);
 		try {
 			Messages.infoWith("Wiki: " + (term.isBlank() ? "Inferno Demonlord" : term.strip()),
-					Messages.button("[Öffnen]", url, new net.minecraft.network.chat.ClickEvent.OpenUrl(java.net.URI.create(url))));
+					Messages.button("[Open]", url, new net.minecraft.network.chat.ClickEvent.OpenUrl(java.net.URI.create(url))));
 		} catch (IllegalArgumentException e) {
-			Messages.info("Ungültiger Begriff");
+			Messages.info("Invalid term");
 		}
 		return Command.SINGLE_SUCCESS;
 	}
 
 	private static int help() {
-		Messages.info("BlazeUtils – Befehle (auch kurz /bu, alles geht auch im Menü):");
+		Messages.info("BlazeUtils – commands (also /bu, everything also works in the menu):");
 		String[][] cmds = {
-				{"/blazeutils", "Menü öffnen (Taste I)"},
-				{"/blazeutils hud", "HUD-Editor: Anzeigen verschieben, skalieren, an/aus"},
-				{"/blazeutils profile <Name>", "Profil laden: Standard, Minimal, Alles, Carry, Streamer, Eigenes"},
-				{"/blazeutils setup", "Einrichtungs-Assistent erneut öffnen"},
-				{"/blazeutils test", "alle Anzeigen 10 s mit Beispieldaten"},
-				{"/blazeutils sim [1-4]", "ganzen Kampf simulieren (ohne Hypixel)"},
-				{"/blazeutils share", "letzte Zeit + Session in die Zwischenablage"},
-				{"/blazeutils chance <Bosse> <Item>", "Chance auf mind. 1 Drop in so vielen T4-Bossen"},
-				{"/blazeutils price <Item>", "Preis eines Blaze-Drops: sofort, Angebot, Lowest BIN, 24-h-Trend"},
-				{"/blazeutils note <Text>", "Notiz an den letzten Run hängen"},
-				{"/blazeutils trainer", "Attunement-Trainer (Übungsspiel, offline)"},
-				{"/blazeutils report", "HTML-Bericht mit Diagrammen (lokale Datei)"},
-				{"/blazeutils wiki <Begriff>", "Link ins Hypixel-Wiki (öffnet erst nach Klick)"},
-				{"/blazeutils tag <Name>", "Setup-Tag für die folgenden Runs (aus: /blazeutils tag aus)"},
-				{"/blazeutils runs", "Menü direkt auf der Runs-Seite öffnen"},
-				{"/blazeutils undo", "letzten Reset (Session/PB) rückgängig – 30 s lang"},
-				{"/blazeutils diag", "Diagnose-Bericht (Versionen, Features, Fehler) in die Zwischenablage"},
-				{"/blazeutils dump", "Debug-Datei für Fehlerberichte schreiben"},
-				{"/blazeutils regex <Text>", "testen, welches Muster eine Zeile erkennt"},
-				{"/blazeutils chatlog", "zuletzt ausgeblendete Chatzeilen"},
-				{"/blazeutils state", "aktueller Zustand (für Fehlersuche)"}};
+				{"/blazeutils", "Open menu (key I)"},
+				{"/blazeutils hud", "HUD editor: move, scale, toggle displays"},
+				{"/blazeutils profile <name>", "Load profile: Standard, Minimal, Everything, Carry, Streamer, Custom"},
+				{"/blazeutils setup", "Open the setup wizard again"},
+				{"/blazeutils test", "all displays for 10 s with sample data"},
+				{"/blazeutils sim [1-4]", "simulate a full fight (no Hypixel needed)"},
+				{"/blazeutils share", "copy last time + session to clipboard"},
+				{"/blazeutils chance <bosses> <item>", "chance of at least 1 drop in that many T4 bosses"},
+				{"/blazeutils price <item>", "price of a Blaze drop: instant, offer, Lowest BIN, 24 h trend"},
+				{"/blazeutils note <text>", "attach a note to the last run"},
+				{"/blazeutils trainer", "Attunement trainer (practice game, offline)"},
+				{"/blazeutils report", "HTML report with charts (local file)"},
+				{"/blazeutils wiki <term>", "link to the Hypixel wiki (opens only when clicked)"},
+				{"/blazeutils tag <name>", "setup tag for the next runs (remove: /blazeutils tag off)"},
+				{"/blazeutils runs", "open the menu on the Runs page"},
+				{"/blazeutils undo", "undo the last reset (session/PB) – within 30 s"},
+				{"/blazeutils diag", "copy diagnostics report (versions, features, errors) to clipboard"},
+				{"/blazeutils dump", "write a debug file for bug reports"},
+				{"/blazeutils regex <text>", "test which pattern matches a line"},
+				{"/blazeutils chatlog", "recently hidden chat lines"},
+				{"/blazeutils state", "current state (for debugging)"}};
 		for (String[] c : cmds) Messages.info("  " + c[0] + "  –  " + c[1]);
 		return Command.SINGLE_SUCCESS;
 	}
 
 	private static int sim(int tier) {
 		Simulation.start(Tier.fromNumber(tier).orElse(Tier.IV), 3);
-		Messages.info("Simulation T" + tier + " läuft (dreifache Geschwindigkeit)");
+		Messages.info("Simulation T" + tier + " running (triple speed)");
 		return Command.SINGLE_SUCCESS;
 	}
 

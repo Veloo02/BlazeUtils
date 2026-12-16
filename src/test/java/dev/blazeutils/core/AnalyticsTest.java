@@ -14,17 +14,17 @@ class AnalyticsTest {
 	private static final List<Entry> H = List.of(
 			new Entry("IV", "KILLED", "", new long[]{30_000, 50_000, 60_000, 80_000, 90_000, 120_000}, 2_000_000.0),
 			new Entry("IV", "KILLED", "", new long[]{30_000, 52_000, 66_000, 85_000, 95_000, 120_000}, null),
-			new Entry("IV", "FAILED", "Zeitlimit", new long[]{30_000, -1, -1, -1, -1, -1}, null),
-			new Entry("IV", "ABORTED", "Lobbywechsel", new long[0], null),
-			new Entry("III", "CANCELLED", "Quest abgebrochen", new long[0], null),
+			new Entry("IV", "FAILED", "Time limit", new long[]{30_000, -1, -1, -1, -1, -1}, null),
+			new Entry("IV", "ABORTED", "Lobby change", new long[0], null),
+			new Entry("III", "CANCELLED", "quest cancelled", new long[0], null),
 			new Entry("III", "KILLED", "", new long[]{20_000, 40_000, 48_000, 60_000, 66_000, 80_000}, 500_000.0));
 
 	@Test
 	void failAnalysis() {
 		var all = RunAnalytics.failReasons(H, null);
-		assertEquals(List.of("Zeitlimit", "Abgebrochen", "Lobbywechsel"), List.copyOf(all.keySet()));
-		assertEquals(Integer.valueOf(1), RunAnalytics.failReasons(H, "IV").get("Zeitlimit"));
-		assertNull(RunAnalytics.failReasons(H, "IV").get("Abgebrochen"));
+		assertEquals(List.of("Time limit", "Cancelled", "Lobby change"), List.copyOf(all.keySet()));
+		assertEquals(Integer.valueOf(1), RunAnalytics.failReasons(H, "IV").get("Time limit"));
+		assertNull(RunAnalytics.failReasons(H, "IV").get("Cancelled"));
 		assertEquals(0.5, RunAnalytics.failRate(H, "IV"), 1e-9);
 	}
 

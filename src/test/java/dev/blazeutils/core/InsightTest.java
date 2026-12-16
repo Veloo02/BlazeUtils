@@ -28,7 +28,7 @@ class InsightTest {
 		Heatmap h = Heatmap.of(l, ZoneId.of("UTC"));
 		assertEquals(10, h.runs());
 		assertEquals(160_000, h.overallMean(), 1e-9);
-		assertEquals("Du bist abends 6 % schneller als im Schnitt", h.insight());
+		assertEquals("You are 6 % faster in the evening than on average", h.insight());
 		assertTrue(Double.isNaN(h.weekdayMeans()[2]));
 		assertEquals(2, h.lines(ms -> ms / 1000 + "s").size());
 	}

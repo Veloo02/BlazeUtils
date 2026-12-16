@@ -46,7 +46,7 @@ public final class ChatDisplay {
 		} catch (Exception e) {
 			failed = true;
 			BlazeUtils.LOG.warn("Chat stapeln (G8) nicht möglich – Zeilen bleiben einfach stehen: {}", e.toString());
-			BlazeUtils.ERRORS.add(System.currentTimeMillis(), "Chat stapeln", e);
+			BlazeUtils.ERRORS.add(System.currentTimeMillis(), "Chat stacking", e);
 		}
 		return false;
 	}

@@ -21,7 +21,7 @@ public final class Checklist {
 	}
 
 	public static List<String> missing(boolean preview) {
-		if (preview) return List.of("Firedust-Dolch", "Smoldering");
+		if (preview) return List.of("Firedust dagger", "Smoldering");
 		long now = BlazeUtils.now();
 		if (now - cachedAt < 1_000) return cached;
 		cachedAt = now;
@@ -47,8 +47,8 @@ public final class Checklist {
 				else firedust = true;
 			}
 		}
-		if (!twilight) out.add("Twilight-Dolch");
-		if (!firedust) out.add("Firedust-Dolch");
+		if (!twilight) out.add("Twilight dagger");
+		if (!firedust) out.add("Firedust dagger");
 		if (cfg.feature("E2") && BlazeUtils.GUMMY.remaining(now) < 5 * 60_000) out.add("Smoldering");
 		// E11/E12: freie Plätze und Twilight Arrow Poison im ganzen Inventar
 		if (cfg.feature("E11") || cfg.feature("E12")) {

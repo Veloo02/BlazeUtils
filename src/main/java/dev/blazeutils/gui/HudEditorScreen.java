@@ -105,7 +105,7 @@ public class HudEditorScreen extends Screen {
 		Ui.pixelRect(g, x1 - 4, y - 4, x2 + 4, y + 14 + 6 * ROW + 6, 0xE60A0A0B);
 		Ui.text(g, font, ((meta != null ? meta[1] : selected) + " customize").toUpperCase(java.util.Locale.ROOT), x1, y, 1, Theme.TEXT_3, false);
 		y += 14;
-		y = property(g, font, x1, x2, y, "Size", String.format(java.util.Locale.GERMANY, "%.2f×", p.scale),
+		y = property(g, font, x1, x2, y, "Size", String.format(java.util.Locale.ROOT, "%.2f×", p.scale),
 				() -> update(p, q -> q.scale = q.scale >= 3f ? 0.5f : q.scale + 0.25f));
 		String colName = p.color == 0 ? "Theme" : dev.blazeutils.core.color.ColorMath.hex(p.color);
 		if (p.color != 0) g.fill(x2 - font.width(colName + "  ›") - 12, y, x2 - font.width(colName + "  ›") - 3, y + 8, p.color | 0xFF000000);

@@ -69,8 +69,8 @@ public enum Tier {
 	/** Namen der Split-Abschnitte für die Splits-Anzeige. */
 	public List<String> segmentNames() {
 		return number <= 2
-				? List.of("Spawn", "Phase 1", "Dämonen 1", "Phase 2")
-				: List.of("Spawn", "Phase 1", "Dämonen 1", "Phase 2", "Dämonen 2", "Phase 3");
+				? List.of("Spawn", "Phase 1", "Demons 1", "Phase 2")
+				: List.of("Spawn", "Phase 1", "Demons 1", "Phase 2", "Demons 2", "Phase 3");
 	}
 
 	public static Optional<Tier> fromNumber(int n) {

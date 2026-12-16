@@ -23,7 +23,7 @@ class ProfilesTest {
 	@Test
 	void pillarAndCrosshairStayAsTheUserSetThem() {
 		BlazeConfig c = BlazeConfig.defaults();
-		assertTrue(Profiles.apply(c, "Alles"));
+		assertTrue(Profiles.apply(c, "Everything"));
 		assertFalse(c.feature("B6"), "Fire Pillar bleibt aus (Wunsch des Nutzers)");
 		assertFalse(c.feature("B17"));
 		assertTrue(c.feature("C1"));
@@ -53,7 +53,7 @@ class ProfilesTest {
 		c.features.put("C1", false);
 		c.features.put("D2", false);
 		Profiles.saveCustom(c);
-		Profiles.apply(c, "Alles");
+		Profiles.apply(c, "Everything");
 		assertTrue(c.feature("C1"));
 		assertTrue(Profiles.apply(c, Profiles.CUSTOM));
 		assertFalse(c.feature("C1"));

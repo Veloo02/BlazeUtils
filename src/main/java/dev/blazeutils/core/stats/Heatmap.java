@@ -13,8 +13,8 @@ public final class Heatmap {
 	}
 
 	/** 0 Nacht (0–6), 1 Morgen (6–12), 2 Nachmittag (12–18), 3 Abend (18–24). */
-	public static final String[] DAYPARTS = {"nachts", "morgens", "nachmittags", "abends"};
-	public static final String[] WEEKDAYS = {"Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"};
+	public static final String[] DAYPARTS = {"at night", "in the morning", "in the afternoon", "in the evening"};
+	public static final String[] WEEKDAYS = {"Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"};
 	/** Mindestanzahl Runs je Gruppe, damit sie zählt. */
 	public static final int MIN_RUNS = 5;
 
@@ -94,7 +94,7 @@ public final class Heatmap {
 			}
 		}
 		if (groups < 2 || best < 0 || bestPct < 2) return null;
-		return String.format(Locale.GERMANY, "Du bist %s %.0f %% schneller als im Schnitt", DAYPARTS[best], bestPct);
+		return String.format(Locale.ROOT, "You are %2$.0f %% faster %1$s than on average", DAYPARTS[best], bestPct);
 	}
 
 	public int runs() {
@@ -111,7 +111,7 @@ public final class Heatmap {
 			if (Double.isNaN(p[i])) continue;
 			if (b.length() > 0) b.append("   ·   ");
 			b.append(DAYPARTS[i]).append(' ').append(fmt.apply(Math.round(p[i])))
-					.append(String.format(Locale.GERMANY, " (%+.0f %%)", percentFaster(p[i], overall)));
+					.append(String.format(Locale.ROOT, " (%+.0f %%)", percentFaster(p[i], overall)));
 		}
 		if (b.length() > 0) out.add(b.toString());
 		double[] w = weekdayMeans();

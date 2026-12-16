@@ -95,7 +95,7 @@ public final class SlayerTracker {
 	public void onChat(ChatEvent e, long now) {
 		switch (e.type()) {
 			case QUEST_STARTED -> {
-				if (current != null) finish(Run.Outcome.ABORTED, "neue Quest gestartet", now);
+				if (current != null) finish(Run.Outcome.ABORTED, "new quest started", now);
 				start(now, false);
 			}
 			case QUEST_GOAL -> {
@@ -130,10 +130,10 @@ public final class SlayerTracker {
 				}
 			}
 			case QUEST_FAILED -> {
-				if (current != null) finish(Run.Outcome.FAILED, "Quest gescheitert", now);
+				if (current != null) finish(Run.Outcome.FAILED, "Quest failed", now);
 			}
 			case QUEST_CANCELLED -> {
-				if (current != null) finish(Run.Outcome.CANCELLED, "Quest abgebrochen", now);
+				if (current != null) finish(Run.Outcome.CANCELLED, "quest cancelled", now);
 			}
 			case WRONG_ATTUNEMENT -> {
 				if (current != null && state == State.BOSS) {
@@ -180,7 +180,7 @@ public final class SlayerTracker {
 
 	public void onSidebar(SidebarInfo info, long now) {
 		if (current != null && now - current.questStart > MAX_RUN_MS) {
-			finish(Run.Outcome.ABORTED, "zu lange ohne Ende", now);
+			finish(Run.Outcome.ABORTED, "too long without an end", now);
 		}
 		boolean questVisible = info.bossName().isPresent();
 		if (!questVisible) {
@@ -189,10 +189,10 @@ public final class SlayerTracker {
 				// Hypixel kürzt die Sidebar auf 15 Zeilen: bei Events (Holidays …) fällt der Slayer-Abschnitt im Kampf oft weg.
 				// Im Bosskampf beendet deshalb nur Chat (Kill/RNG-Zeile/Fail) den Run – oder nach BOSS_TIMEOUT_MS.
 				else if (state == State.BOSS && current.killAt < 0) {
-					if (current.spawnAt >= 0 && now - current.spawnAt >= BOSS_TIMEOUT_MS) finish(Run.Outcome.ABORTED, "kein Ende erkannt", now);
+					if (current.spawnAt >= 0 && now - current.spawnAt >= BOSS_TIMEOUT_MS) finish(Run.Outcome.ABORTED, "no end detected", now);
 				} else if (now - noQuestSince >= (state == State.SPAWNING ? SPAWN_NO_QUEST_GRACE_MS : NO_QUEST_GRACE_MS)) {
 					if (current.killAt >= 0) finish(Run.Outcome.KILLED, "", now);
-					else finish(Run.Outcome.ABORTED, "Quest nicht mehr sichtbar", now);
+					else finish(Run.Outcome.ABORTED, "quest no longer visible", now);
 				}
 			}
 			return;
@@ -278,7 +278,7 @@ public final class SlayerTracker {
 	/** Lobbywechsel (A8): Boss ist weg; Spawnphase darf weiterlaufen. */
 	public void onLobbyChange(long now) {
 		if (current != null && state == State.BOSS && current.killAt < 0) {
-			finish(Run.Outcome.ABORTED, "Lobbywechsel", now);
+			finish(Run.Outcome.ABORTED, "Lobby change", now);
 		}
 	}
 

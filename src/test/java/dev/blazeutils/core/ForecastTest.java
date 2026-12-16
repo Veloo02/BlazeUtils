@@ -33,9 +33,9 @@ class ForecastTest {
 
 	@Test
 	void percentFormat() {
-		assertEquals("0,25", dev.blazeutils.core.text.Fmt.percent(0.25));
+		assertEquals("0.25", dev.blazeutils.core.text.Fmt.percent(0.25));
 		assertEquals("2", dev.blazeutils.core.text.Fmt.percent(2.0));
-		assertEquals("0,0004", dev.blazeutils.core.text.Fmt.percent(0.0004));
+		assertEquals("0.0004", dev.blazeutils.core.text.Fmt.percent(0.0004));
 	}
 
 	@Test
