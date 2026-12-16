@@ -112,7 +112,6 @@ public final class SlayerTracker {
 				// Fallback: Quest-Start nicht gesehen (Zeile von anderer Mod ausgeblendet, Auto-Slayer) → Run hier beginnen
 				if (current == null && e.text().contains("Inferno Demonlord")) {
 					start(now, true);
-			current.sidebarSawSpawning = true; // von der Sidebar selbst erkannt → Stand ist aktuell
 					current.blazeConfirmed = true;
 					String t = e.text().replaceFirst("^.*Inferno Demonlord\\s+", "").replaceFirst("\\s*spawned!.*$", "");
 					Tier.parse(t).ifPresent(tier -> {
@@ -210,6 +209,7 @@ public final class SlayerTracker {
 			// Sidebar hinkt nach dem Kill nach („Slay the boss!“ steht noch kurz da) → sonst Geister-Run, Bosse 1 zu viel
 			if (info.state() != QuestState.SPAWNING && lastFinished != null && now - lastFinished.endAt < SIDEBAR_RESTART_BLOCK_MS) return;
 			start(now, true);
+			current.sidebarSawSpawning = true; // von der Sidebar selbst erkannt → Stand ist aktuell
 			// Mitten in der Quest erkannt (Fortschritt schon da): Uhr sofort starten
 			if (info.state() != QuestState.SPAWNING || info.xpCurrent() > 0) startTimer(now);
 		}

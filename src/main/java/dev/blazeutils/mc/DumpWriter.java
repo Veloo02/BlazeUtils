@@ -75,6 +75,13 @@ public final class DumpWriter {
 			b.append("price '").append(probe).append("' = ").append(pr.isPresent() ? Math.round(pr.getAsDouble()) : "NO PRICE").append('\n');
 		}
 
+		b.append("\n== Signals (newest first, seconds ago) ==\n");
+		long nowSig = BlazeUtils.now();
+		for (var e : BlazeUtils.SIGNALS.entries()) {
+			b.append(String.format(java.util.Locale.ROOT, "%7.1f  %-7s %s%s%n", (nowSig - e.at()) / 1000.0, e.kind(), e.text(),
+					e.repeats() > 1 ? "  (x" + e.repeats() + ")" : ""));
+		}
+
 		b.append("\n== Sidebar (raw | cleaned) ==\n");
 		b.append("Title: ").append(SidebarReader.title(mc)).append('\n');
 		b.append("Actionbar: ").append(ActionBarReader.last()).append('\n');

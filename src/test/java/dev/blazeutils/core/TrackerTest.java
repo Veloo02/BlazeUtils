@@ -322,4 +322,28 @@ class TrackerTest {
 		assertNotNull(t.current());
 		assertEquals(SlayerTracker.State.SPAWNING, t.state());
 	}
+
+	@Test
+	void killsAfterIslandWarpAreCounted() {
+		// Nutzer-Log 0.3.8: Kill → Auto-Slayer → Insel → zurück → Boss → Kill (zweimal), nur der erste Kill wurde gemeldet
+		SlayerTracker t = new SlayerTracker();
+		Recorder r = new Recorder();
+		t.addListener(r);
+		var noQuest = SidebarParser.parse(List.of("Your Island", "Purse: 1,000"));
+		long now = 0;
+		t.onSidebar(sidebar("IV", "Slay the boss!"), now); // Mod mitten im Kampf gestartet
+		chat(t, "SLAYER BOSS! The Inferno Demonlord IV spawned!", now += 1_000);
+		for (int k = 0; k < 3; k++) {
+			chat(t, "  SLAYER QUEST COMPLETE!", now += 24_000);
+			chat(t, "  SLAYER QUEST STARTED!", now + 1);
+			t.onSidebar(sidebar("IV", "Boss slain!"), now += 500);
+			t.onSidebar(sidebar("IV", "Boss slain!"), now += 1_000);
+			// Insel: Sidebar ohne Quest, dann zurück
+			for (int i = 0; i < 8; i++) t.onSidebar(noQuest, now += 1_000);
+			for (int i = 0; i < 20; i++) t.onSidebar(sidebar("IV", "(" + (i * 1400) + "/28,000) Combat XP"), now += 1_000);
+			chat(t, "SLAYER BOSS! The Inferno Demonlord IV spawned!", now += 1_000);
+			t.onSidebar(sidebar("IV", "Slay the boss!"), now += 500);
+		}
+		assertEquals(3, r.finished.stream().filter(x -> x.outcome() == Run.Outcome.KILLED).count(), r.finished.toString());
+	}
 }

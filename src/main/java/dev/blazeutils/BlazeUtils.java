@@ -105,7 +105,7 @@ public final class BlazeUtils {
 	private static dev.blazeutils.core.model.Attunement lastToneAtt;
 
 	/** R1: letzte erkannte Signale für den Signal-Monitor. */
-	public static final dev.blazeutils.core.perf.SignalLog SIGNALS = new dev.blazeutils.core.perf.SignalLog();
+	public static final dev.blazeutils.core.perf.SignalLog SIGNALS = new dev.blazeutils.core.perf.SignalLog(150); // Monitor zeigt die neuesten 15, Dump alle
 	/** H5: aktueller Miniboss in der Spawnphase. */
 	public static final dev.blazeutils.core.state.MinibossTracker MINIBOSS = new dev.blazeutils.core.state.MinibossTracker();
 	/** D2/K11: Preise im Hintergrund. */
@@ -220,6 +220,7 @@ public final class BlazeUtils {
 		TRACKER.addListener(new SlayerTracker.Listener() {
 			@Override
 			public void onQuestStarted(Run run) {
+				SIGNALS.add(now(), "Run", "started" + (run.partial ? " (partial)" : ""));
 				// E13: Reicht das Geld für die nächsten Quests? (einmal pro Session bei < 3)
 				if (config.feature("E13") && run.tier() != null) {
 					long left = dev.blazeutils.core.prep.CoinsCheck.questsLeft(lastPurse, questCost(run.tier()));
@@ -351,6 +352,8 @@ public final class BlazeUtils {
 		while (!PENDING.isEmpty() && now() >= PENDING.peek().at()) {
 			Pending p = PENDING.poll();
 			Run run = p.run();
+			SIGNALS.add(now(), "Run", "evaluated " + run.outcome() + " T" + (run.tier() == null ? "? (no tier → no summary)" : run.tier().number)
+					+ " drops=" + run.drops().size());
 			pendingGhost = p.ghost();
 			pendingTimerLeft = p.timerLeft();
 			// R3: Simulierte Runs zählen nirgends (keine PB, Historie, Erfolge, Profit)

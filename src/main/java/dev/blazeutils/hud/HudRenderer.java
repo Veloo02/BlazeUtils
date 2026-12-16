@@ -607,6 +607,7 @@ public final class HudRenderer {
 
 	private static void signals(GuiGraphicsExtractor g, Font font, BlazeConfig cfg) {
 		var list = BlazeUtils.SIGNALS.entries();
+		if (list.size() > dev.blazeutils.core.perf.SignalLog.SIZE) list = list.subList(0, dev.blazeutils.core.perf.SignalLog.SIZE);
 		if (list.isEmpty() && !previewAll) return;
 		if (list.isEmpty()) {
 			var demo = new dev.blazeutils.core.perf.SignalLog();
