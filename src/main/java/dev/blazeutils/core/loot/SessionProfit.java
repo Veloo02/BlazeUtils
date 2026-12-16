@@ -22,6 +22,11 @@ public final class SessionProfit {
 		kills.add(k);
 	}
 
+	/** Kill nachträglich ersetzen (Drop-Zeile kam erst nach der Auswertung). */
+	public void set(int index, Kill k) {
+		if (index >= 0 && index < kills.size()) kills.set(index, k);
+	}
+
 	public void clear() {
 		kills.clear();
 	}

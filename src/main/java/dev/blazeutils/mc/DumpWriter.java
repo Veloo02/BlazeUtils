@@ -48,6 +48,33 @@ public final class DumpWriter {
 				.append(" demons=").append(BlazeUtils.SCAN.demonsVisible)
 				.append('\n');
 
+		// Profit-Diagnose (Nutzer: „Profit macht meistens nix“)
+		b.append("\n== Profit ==\n");
+		var cfg = BlazeUtils.config();
+		var prices = BlazeUtils.PRICES;
+		b.append("D2 on: ").append(cfg != null && cfg.feature("D2")).append("  prices known: ").append(prices.known())
+				.append("  last update: ").append(prices.lastUpdateMillis() <= 0 ? "never" : (System.currentTimeMillis() - prices.lastUpdateMillis()) / 1000 + " s ago")
+				.append("  last try: ").append(prices.lastAttemptMillis() <= 0 ? "never" : (System.currentTimeMillis() - prices.lastAttemptMillis()) / 1000 + " s ago")
+				.append("  error: '").append(prices.lastError()).append("'\n");
+		b.append("Session: kills=").append(BlazeUtils.SESSION.kills()).append(" fails=").append(BlazeUtils.SESSION.fails())
+				.append(" stopped=").append(BlazeUtils.SESSION.stopped()).append(" profit=").append(Math.round(BlazeUtils.sessionProfit))
+				.append(" profitKills=").append(BlazeUtils.SESSION_PROFIT.size()).append('\n');
+		var runs = BlazeUtils.SESSION.runs();
+		for (int i = Math.max(0, runs.size() - 8); i < runs.size(); i++) {
+			var r = runs.get(i);
+			b.append("Run ").append(i + 1).append(": ").append(r.outcome()).append(" T").append(r.tier() == null ? "?" : r.tier().number)
+					.append(" partial=").append(r.partial).append(" sim=").append(r.simulated).append(" cost=").append(r.questCost()).append('\n');
+			for (var d : r.drops()) {
+				var pr = prices.price(d.item());
+				b.append("   ").append(d.amount()).append("x '").append(d.item()).append("' -> ")
+						.append(pr.isPresent() ? Math.round(pr.getAsDouble()) : "NO PRICE").append('\n');
+			}
+		}
+		for (String probe : new String[]{"Derelict Ashe", "Kelvin Inverter", "Scorched Power Crystal", "Blaze Ashes"}) {
+			var pr = prices.price(probe);
+			b.append("price '").append(probe).append("' = ").append(pr.isPresent() ? Math.round(pr.getAsDouble()) : "NO PRICE").append('\n');
+		}
+
 		b.append("\n== Sidebar (raw | cleaned) ==\n");
 		b.append("Title: ").append(SidebarReader.title(mc)).append('\n');
 		b.append("Actionbar: ").append(ActionBarReader.last()).append('\n');

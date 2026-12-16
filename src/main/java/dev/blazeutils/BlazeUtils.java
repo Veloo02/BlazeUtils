@@ -261,6 +261,15 @@ public final class BlazeUtils {
 			}
 
 			@Override
+			public void onRunUpdated(Run run) {
+				// Drop-Zeile kam erst nach der Profit-Auswertung → Kill mit allen Drops neu bewerten
+				if (run == lastProfitRun && lastProfitIndex >= 0 && lastProfitIndex < SESSION_PROFIT.size()) {
+					SESSION_PROFIT.set(lastProfitIndex, profitKill(run));
+					repriceSession();
+				}
+			}
+
+			@Override
 			public void onRunFinished(Run run) {
 				if (run.outcome() == Run.Outcome.KILLED) REMINDERS.onKill(now());
 				SIGNALS.add(now(), "Run", run.outcome() + (run.endReason().isEmpty() ? "" : " (" + run.endReason() + ")"));
@@ -392,6 +401,17 @@ public final class BlazeUtils {
 		if (SESSION.kills() >= 5) records.bestKillsPerHour = Math.max(records.bestKillsPerHour, SESSION.killsPerHour());
 	}
 
+	private static Run lastProfitRun;
+	private static int lastProfitIndex = -1;
+
+	private static dev.blazeutils.core.loot.SessionProfit.Kill profitKill(Run run) {
+		var items = run.drops().stream().map(d -> new dev.blazeutils.core.loot.ProfitCalc.Item(d.item(), d.amount())).toList();
+		double mf = run.drops().stream().mapToDouble(Run.Drop::magicFind).filter(x -> x > 0).average().orElse(-1);
+		boolean rare = run.drops().stream().anyMatch(d -> dev.blazeutils.core.loot.DropTable.find(d.item())
+				.map(x -> x.chancePercentT4() > 0 && x.chancePercentT4() <= 1.0).orElse(false));
+		return new dev.blazeutils.core.loot.SessionProfit.Kill(run.tier(), items, questCost(run), mf, rare);
+	}
+
 	/** Run auswerten und speichern (verzögert nach dem Kill, damit Drops/Level-Zeile mit drin sind). */
 	private static void finishRun(Run run) {
 		double profit = Double.NaN;
@@ -405,6 +425,8 @@ public final class BlazeUtils {
 			boolean rareKill = run.drops().stream().anyMatch(d -> dev.blazeutils.core.loot.DropTable.find(d.item())
 					.map(x -> x.chancePercentT4() > 0 && x.chancePercentT4() <= 1.0).orElse(false));
 			SESSION_PROFIT.add(new dev.blazeutils.core.loot.SessionProfit.Kill(run.tier(), items, questCost(run), mf, rareKill));
+			lastProfitRun = run;
+			lastProfitIndex = SESSION_PROFIT.size() - 1;
 			sessionProfit += profit;
 			// K13: Profit-Verlauf, seltene Drops markieren
 			PROFIT_CURVE.add(sessionProfit);
@@ -763,6 +785,8 @@ public final class BlazeUtils {
 		}
 		sessionProfit = 0;
 		SESSION_PROFIT.clear();
+		lastProfitRun = null;
+		lastProfitIndex = -1;
 		PROFIT_CURVE.clear();
 		PROFIT_RARE.clear();
 		sessionPbs = 0;
