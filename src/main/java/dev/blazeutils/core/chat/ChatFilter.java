@@ -105,6 +105,7 @@ public final class ChatFilter {
 			case LOADOUT -> rule(s, Keys.LOADOUT, true);
 			case RNG_RESELECT -> rule(s, Keys.RNG_RESELECT, true);
 			case FLARE -> rule(s, Keys.FLARE, true);
+			case HOPPITY -> rule(s, Keys.HOPPITY, true);
 			case DROP -> dropRule(e, s, blazeContext);
 			case SEPARATOR -> s.hideAdjacentSeparators && now - lastHiddenAt <= SEPARATOR_WINDOW_MS
 					? new Decision(true, "Separator line") : Decision.SHOW;

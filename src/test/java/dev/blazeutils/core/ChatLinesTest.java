@@ -37,6 +37,8 @@ class ChatLinesTest {
 				"You earned 1,204 Event EXP from playing SkyBlock!",
 				"CAUGHT! You cocooned a Smoldering Blaze!",
 				"You equipped Loadout 6!",
+				"HOPPITY'S HUNT A Chocolate Lunch Egg has appeared!",
+				"HOPPITY'S HUNT You found a Chocolate Breakfast Egg in the Smoldering Tomb!",
 				"Your previous SOS Flare was removed!",
 				"RARE DROP! Netherrack-Looking Sunshade (+175 Magic Find)",
 				"RARE DROP! Enchanted Book (Fire Aspect 3) (+175 Magic Find)",

@@ -125,6 +125,9 @@ public final class ConfigManager {
 			if (cfg.chat.hide != null) cfg.chat.hide.put(ChatFilterSettings.Keys.FLARE, true);
 			if (cfg.chat.showDrop != null) cfg.chat.showDrop.put("Netherrack-Looking Sunshade", false);
 		}
+		if (cfg.schemaVersion < 10 && cfg.chat != null && cfg.chat.hide != null) {
+			cfg.chat.hide.put(ChatFilterSettings.Keys.HOPPITY, true); // 10: Nutzerwunsch 0.3.25
+		}
 		// 0.3.5: Inventarwert (K2) und Profit-Tracker (K22) entfernt – Session-Panel zeigt Profit, auch im Inventar
 		if (cfg.hud != null) {
 			cfg.hud.remove("invworth");

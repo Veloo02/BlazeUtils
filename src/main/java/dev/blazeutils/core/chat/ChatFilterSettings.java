@@ -55,6 +55,7 @@ public final class ChatFilterSettings {
 		s.hide.put(Keys.LOADOUT, true);
 		s.hide.put(Keys.RNG_RESELECT, true);
 		s.hide.put(Keys.FLARE, true);
+		s.hide.put(Keys.HOPPITY, true);
 		return s;
 	}
 
@@ -103,6 +104,7 @@ public final class ChatFilterSettings {
 		public static final String LOADOUT = "loadout";
 		public static final String RNG_RESELECT = "rngReselect";
 		public static final String FLARE = "flare";
+		public static final String HOPPITY = "hoppity";
 
 		private Keys() {
 		}

@@ -10,7 +10,7 @@ import java.util.Map;
  * Bei Änderungen am Aufbau {@link #schemaVersion} erhöhen und in {@link ConfigManager#migrate} nachziehen (A11).
  */
 public final class BlazeConfig {
-	public static final int CURRENT_SCHEMA = 9;
+	public static final int CURRENT_SCHEMA = 10;
 
 	public int schemaVersion = CURRENT_SCHEMA;
 

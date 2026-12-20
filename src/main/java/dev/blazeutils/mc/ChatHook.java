@@ -108,7 +108,7 @@ public final class ChatHook {
 				// SkyBlock zeigt (Nutzer 0.3.17) – diese exakten Hypixel-Zeilen trotzdem nach Filter ausblenden.
 				ChatEvent early = ChatParser.parse(raw);
 				switch (early.type()) {
-					case HOLIDAY_REMINDER, RADIO, EVENT_EXP, AUTOPET, LOADOUT -> {
+					case HOLIDAY_REMINDER, RADIO, EVENT_EXP, AUTOPET, LOADOUT, HOPPITY -> {
 						return !BlazeUtils.CHAT_FILTER.decide(early, BlazeUtils.config().chat, false, BlazeUtils.now()).hide();
 					}
 					default -> {

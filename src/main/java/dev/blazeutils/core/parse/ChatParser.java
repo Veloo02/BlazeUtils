@@ -40,7 +40,7 @@ public final class ChatParser {
 	public enum Type {
 		QUEST_STARTED, QUEST_GOAL, QUEST_COMPLETE, BOSS_SLAIN, BOSS_SPAWNED, QUEST_FAILED, QUEST_CANCELLED, COCOONED,
 		MINIBOSS_SPAWNED, MINIBOSS_CREDIT, WRONG_ATTUNEMENT, HELLION_REDUCED, SLAYER_LEVEL, LEVEL_UP, RNG_METER, RNG_SET,
-		MADDOX_TALK, MADDOX_RING, AUTO_SLAYER_COST, DROP, GUMMY_EATEN, KILL_COMBO, COMBO_EXPIRED, SACKS, DEATH, SLAYER_HEAL, AUTOPET, HOLIDAY_REMINDER, RADIO, IMMUNE_MAGIC, EVENT_EXP, MOB_COCOONED, LOADOUT, RNG_RESELECT, FLARE, SEPARATOR, OTHER
+		MADDOX_TALK, MADDOX_RING, AUTO_SLAYER_COST, DROP, GUMMY_EATEN, KILL_COMBO, COMBO_EXPIRED, SACKS, DEATH, SLAYER_HEAL, AUTOPET, HOLIDAY_REMINDER, RADIO, IMMUNE_MAGIC, EVENT_EXP, MOB_COCOONED, LOADOUT, RNG_RESELECT, FLARE, HOPPITY, SEPARATOR, OTHER
 	}
 
 	/**
@@ -171,6 +171,10 @@ public final class ChatParser {
 		// „CAUGHT! You cocooned a Smoldering Blaze!“ – egal welcher Mob; die Boss-Zeile (Großbuchstaben) bleibt COCOONED
 		if (MOB_COCOONED.matcher(t).matches()) {
 			return ChatEvent.of(Type.MOB_COCOONED, t);
+		}
+		// „HOPPITY'S HUNT A Chocolate Lunch Egg has appeared!“ – alle Hoppity-Zeilen
+		if (t.startsWith("HOPPITY'S HUNT")) {
+			return ChatEvent.of(Type.HOPPITY, t);
 		}
 		// „Your previous SOS Flare was removed!“ (auch andere Flares)
 		if (t.startsWith("Your previous ") && t.endsWith(" Flare was removed!")) {
