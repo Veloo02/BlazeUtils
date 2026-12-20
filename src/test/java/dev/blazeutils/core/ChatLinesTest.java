@@ -38,6 +38,7 @@ class ChatLinesTest {
 				"CAUGHT! You cocooned a Smoldering Blaze!",
 				"You equipped Loadout 6!",
 				"HOPPITY'S HUNT A Chocolate Lunch Egg has appeared!",
+				"Hoppity's Hunt has begun! Help Hoppity find his Chocolate Rabbit Eggs across SkyBlock each day during the Spring!",
 				"HOPPITY'S HUNT You found a Chocolate Breakfast Egg in the Smoldering Tomb!",
 				"Your previous SOS Flare was removed!",
 				"RARE DROP! Netherrack-Looking Sunshade (+175 Magic Find)",

@@ -173,7 +173,7 @@ public final class ChatParser {
 			return ChatEvent.of(Type.MOB_COCOONED, t);
 		}
 		// „HOPPITY'S HUNT A Chocolate Lunch Egg has appeared!“ – alle Hoppity-Zeilen
-		if (t.startsWith("HOPPITY'S HUNT")) {
+		if (t.regionMatches(true, 0, "Hoppity's Hunt", 0, 14)) {
 			return ChatEvent.of(Type.HOPPITY, t);
 		}
 		// „Your previous SOS Flare was removed!“ (auch andere Flares)
