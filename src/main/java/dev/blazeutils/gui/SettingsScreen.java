@@ -292,8 +292,10 @@ public class SettingsScreen extends Screen {
 
 	/** Farbfeld rechts neben einer Zeile (Farb-Einstellungen). */
 	/** Neuigkeiten mit Fundort (Einstellungen › Regeln & Hilfe). Bei neuen Punkten {@link #CHANGES_ID} erhöhen. */
-	public static final int CHANGES_ID = 33;
+	public static final int CHANGES_ID = 34;
 	public static final List<String> CHANGES = List.of(
+			"Session panel: hover over Profit in your inventory to see the top 5 items",
+			"Total: import your SkyHanni Blaze profit tracker (Statistics › Session)",
 			"Session panel: click the ▼ arrow in your inventory to collapse it to title + time",
 			"Session panel: switch between Session and Total (all-time, never reset) – button in your inventory",
 			"Hidden: \"Hoppity's Hunt has begun! …\" (any spelling of Hoppity's Hunt)",
@@ -838,6 +840,8 @@ public class SettingsScreen extends Screen {
 				l.add(toggle("Session panel in inventory", "Show it with a reset button in your inventory.", () -> cfg.sessionInInventory, v -> cfg.sessionInInventory = v));
 				l.add(toggle("Hide profit", "Show Hidden instead of profit, still tracked.", () -> cfg.hideProfit, v -> cfg.hideProfit = v));
 				l.add(toggle("Collapse session panel", "Show only the title and time.", () -> cfg.sessionCollapsed, v -> cfg.sessionCollapsed = v));
+				l.add(button("Import from SkyHanni", "Add your SkyHanni Blaze tracker to Total.", () -> dev.blazeutils.Messages.info(dev.blazeutils.mc.SkyHanniImporter.run())));
+				l.add(button("Remove SkyHanni import", "Take the imported numbers out of Total.", () -> dev.blazeutils.Messages.info(dev.blazeutils.mc.SkyHanniImporter.remove())));
 				l.add(toggle("Show total instead of session", "Show all-time stats, never reset.", () -> cfg.sessionTotal, v -> cfg.sessionTotal = v));
 				l.add(toggle("Drop value in chat", "Show the price of drops worth 100k+.", () -> cfg.dropValueLine, v -> cfg.dropValueLine = v));
 				l.add(cycle("Session Goal", "Boss goal for the session.", () -> cfg.sessionGoal == 0 ? "off" : cfg.sessionGoal + " bosses", () -> {

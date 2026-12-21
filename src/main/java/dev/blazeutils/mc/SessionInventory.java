@@ -30,6 +30,8 @@ public final class SessionInventory {
 						HudRenderer.SESSION_BUTTONS.clear();
 						return;
 					}
+					HudRenderer.mouseX = mx;
+					HudRenderer.mouseY = my;
 					HudRenderer.sessionPanel(g, Minecraft.getInstance().font, BlazeUtils.config(), true);
 				} catch (Throwable t) {
 					HudRenderer.SESSION_BUTTONS.clear();

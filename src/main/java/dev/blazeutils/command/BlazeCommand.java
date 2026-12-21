@@ -45,6 +45,11 @@ public final class BlazeCommand {
 							.then(ClientCommands.argument("tier", IntegerArgumentType.integer(1, 4))
 									.executes(ctx -> sim(IntegerArgumentType.getInteger(ctx, "tier")))))
 					.then(ClientCommands.literal("help").executes(ctx -> help()))
+					.then(ClientCommands.literal("import")
+							.then(ClientCommands.literal("skyhanni").executes(ctx -> {
+								dev.blazeutils.Messages.info(dev.blazeutils.mc.SkyHanniImporter.run());
+								return 1;
+							})))
 					.then(ClientCommands.literal("setup").executes(ctx -> {
 						BlazeUtilsClient.open(new dev.blazeutils.gui.SetupScreen());   // A15
 						return Command.SINGLE_SUCCESS;

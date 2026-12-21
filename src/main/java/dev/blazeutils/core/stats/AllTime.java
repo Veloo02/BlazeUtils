@@ -82,11 +82,34 @@ public final class AllTime {
 		}
 	}
 
+	/**
+	 * 0.3.29: SkyHanni-Import, getrennt gespeichert (erneuter Import überschreibt, „Remove“ setzt 0).
+	 * Wird zu Total addiert. Kann negativ sein, wenn SkyHanni Kills enthält, die BlazeUtils auch gezählt hat.
+	 */
+	public long importedKills;
+	public double importedProfit;
+	public long importedMillis;
+	public long importedAt;
+	/** Stückzahlen aus dem Import (NEU-ID → Menge) für die Top-Liste. */
+	public Map<String, Long> importedItems = new LinkedHashMap<>();
+	public Map<String, Double> importedItemValues = new LinkedHashMap<>();
+
 	/** Kills über alle Stufen. */
 	public int killsTotal() {
 		int n = 0;
 		if (kills != null) for (int v : kills.values()) n += v;
 		return n;
+	}
+
+	/** 0.3.29: Wert je Item zum Drop-Zeitpunkt (nach Steuer), wird nie neu bewertet. */
+	public Map<String, Double> dropValues = new LinkedHashMap<>();
+
+	public void recordDropValue(String item, double value) {
+		if (item == null || item.isBlank() || Double.isNaN(value) || value <= 0) return;
+		item = dev.blazeutils.core.parse.ChatParser.cleanItem(item);
+		if (item.isEmpty()) return;
+		if (dropValues == null) dropValues = new LinkedHashMap<>();
+		dropValues.merge(item.strip(), value, Double::sum);
 	}
 
 	public void recordDrop(String item) {

@@ -431,6 +431,42 @@ public final class BlazeUtils {
 		return p;
 	}
 
+	/** 0.3.29: Top-Items der Session (ausgewertete Kills + laufende Drops), Preise von jetzt. */
+	public static java.util.List<dev.blazeutils.core.loot.TopDrops.Entry> sessionTopDrops(int n) {
+		java.util.Map<String, Long> amounts = new java.util.LinkedHashMap<>();
+		for (var k : SESSION_PROFIT.kills()) for (var it : k.drops()) amounts.merge(it.name(), Math.max(1, it.amount()), Long::sum);
+		if (config.feature("D2") && !SESSION.stopped()) {
+			java.util.List<Run> live = new java.util.ArrayList<>();
+			Run cur = TRACKER.current();
+			if (cur != null && !cur.simulated) live.add(cur);
+			for (Pending pd : PENDING) {
+				if (!pd.run().simulated && (pd.run().outcome() == Run.Outcome.KILLED || pd.run().outcome() == Run.Outcome.FAILED)) live.add(pd.run());
+			}
+			for (Run r : live) for (Run.Drop d : r.drops()) amounts.merge(d.item(), Math.max(1, d.amount()), Long::sum);
+		}
+		return dev.blazeutils.core.loot.TopDrops.top(amounts, null, PRICES::price, config.sellTaxPercent, n);
+	}
+
+	/** 0.3.29: Top-Items seit Installation (+ SkyHanni-Import), Werte zum Drop-Zeitpunkt. */
+	public static java.util.List<dev.blazeutils.core.loot.TopDrops.Entry> totalTopDrops(int n) {
+		var at = records.allTime == null ? new dev.blazeutils.core.stats.AllTime() : records.allTime;
+		java.util.Map<String, Long> amounts = new java.util.LinkedHashMap<>();
+		java.util.Map<String, Double> values = new java.util.LinkedHashMap<>();
+		if (at.dropAmounts != null) amounts.putAll(at.dropAmounts);
+		// alte Drops (vor 0.3.29) haben keinen gespeicherten Wert → TopDrops schätzt mit dem Preis von jetzt
+		if (at.dropValues != null) values.putAll(at.dropValues);
+		if (at.importedItems != null) {
+			for (var e : at.importedItems.entrySet()) {
+				String key = amounts.keySet().stream().filter(k -> k.equalsIgnoreCase(e.getKey())).findFirst().orElse(e.getKey());
+				double own = values.containsKey(key) ? values.get(key)
+						: PRICES.price(key).orElse(0) * amounts.getOrDefault(key, 0L) * (1 - Math.max(0, config.sellTaxPercent) / 100.0);
+				amounts.merge(key, e.getValue(), Long::sum);
+				values.put(key, own + (at.importedItemValues == null ? 0 : at.importedItemValues.getOrDefault(e.getKey(), 0.0)));
+			}
+		}
+		return dev.blazeutils.core.loot.TopDrops.top(amounts, values, PRICES::price, config.sellTaxPercent, n);
+	}
+
 	private static double liveDropValue(Run run) {
 		if (run.drops().isEmpty()) return 0;
 		double factor = 1 - Math.max(0, config.sellTaxPercent) / 100.0, v = 0;
@@ -499,7 +535,12 @@ public final class BlazeUtils {
 			records.allTime.record(run.tier() == null ? "?" : run.tier().name(), run.outcome() == Run.Outcome.KILLED,
 					run.totalMs(), run.spawnAt() < 0 ? 0 : run.endAt() - run.spawnAt(), profit, xp, run.drops().size(), run.deaths(),
 					0, 0, run.wrongHits(), System.currentTimeMillis());
-			for (Run.Drop d : run.drops()) records.allTime.recordDrop(d.item(), d.amount());
+			double dvFactor = 1 - Math.max(0, config.sellTaxPercent) / 100.0;
+			for (Run.Drop d : run.drops()) {
+				records.allTime.recordDrop(d.item(), d.amount());
+				var dp = PRICES.price(d.item()); // Wert zum Drop-Zeitpunkt, danach fest (Total)
+				if (dp.isPresent()) records.allTime.recordDropValue(d.item(), dp.getAsDouble() * Math.max(1, d.amount()) * dvFactor);
+			}
 		}
 		checkGoals();
 		updateStreaks(run);

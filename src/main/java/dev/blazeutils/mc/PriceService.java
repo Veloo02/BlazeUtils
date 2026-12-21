@@ -163,6 +163,33 @@ public final class PriceService {
 		return p == null ? OptionalDouble.empty() : OptionalDouble.of(p);
 	}
 
+	/** 0.3.29: Preis für eine NEU-/SkyHanni-ID („HIGH_CLASS_ARCHFIEND_DICE“, „ULTIMATE_REITERATE;1“, „LAVATEARS_RUNE;1“). */
+	public OptionalDouble priceById(String id) {
+		if (id == null || id.isEmpty()) return OptionalDouble.empty();
+		if (id.contains("_RUNE;")) return OptionalDouble.of(1); // feste Preise wie FixedPrices: Runen 1 Coin
+		Double p = byId.get(id);
+		int semi = id.indexOf(';');
+		if (p == null && semi > 0) p = byId.get("ENCHANTMENT_" + id.substring(0, semi) + "_" + id.substring(semi + 1));
+		if (p != null) return OptionalDouble.of(p);
+		String name = idNames.get(id);
+		return name == null ? OptionalDouble.empty() : price(name);
+	}
+
+	/** 0.3.29: Anzeigename zu einer NEU-ID, sonst aus der ID geraten („HIGH_CLASS_ARCHFIEND_DICE“ → „High Class Archfiend Dice“). */
+	public String nameForId(String id) {
+		String d = idDisplay.get(id);
+		if (d != null && !d.isEmpty()) return d;
+		String base = id.contains(";") ? id.substring(0, id.indexOf(';')) : id;
+		StringBuilder sb = new StringBuilder();
+		for (String w : base.toLowerCase(java.util.Locale.ROOT).split("_")) {
+			if (w.isEmpty()) continue;
+			if (sb.length() > 0) sb.append(' ');
+			sb.append(Character.toUpperCase(w.charAt(0))).append(w.substring(1));
+		}
+		if (id.contains(";")) sb.append(' ').append(id.substring(id.indexOf(';') + 1));
+		return sb.toString();
+	}
+
 	/** K3: Preise je Verkaufsart oder null. */
 	public dev.blazeutils.core.loot.SellAdvice.Quote quote(String displayName) {
 		return quotes.get(normalize(displayName));
@@ -192,6 +219,8 @@ public final class PriceService {
 
 	/** Item-ID → Anzeigename klein und NPC-Preis; selten neu geladen (große Datei). */
 	private volatile Map<String, String> idNames = Map.of();
+	/** 0.3.29: Item-ID → Anzeigename wie im Spiel (für den SkyHanni-Import). */
+	private volatile Map<String, String> idDisplay = Map.of();
 	private volatile Map<String, Double> idNpc = Map.of();
 	private volatile long itemsLoadedAt = -1;
 	private static final long ITEMS_EVERY_MS = 60 * 60_000L;
@@ -237,15 +266,18 @@ public final class PriceService {
 			}
 			if (items != null) {
 				Map<String, String> names = new HashMap<>();
+				Map<String, String> display = new HashMap<>();
 				Map<String, Double> npcs = new HashMap<>();
 				for (JsonElement el : JsonParser.parseString(items.get(15, TimeUnit.SECONDS)).getAsJsonObject().getAsJsonArray("items")) {
 					JsonObject o = el.getAsJsonObject();
 					if (!o.has("name") || !o.has("id")) continue;
 					String id = o.get("id").getAsString();
 					names.put(id, normalize(o.get("name").getAsString()));
+					display.put(id, Text.clean(o.get("name").getAsString()).strip());
 					if (o.has("npc_sell_price")) npcs.put(id, o.get("npc_sell_price").getAsDouble());
 				}
 				idNames = names;
+				idDisplay = display;
 				idNpc = npcs;
 				itemsLoadedAt = System.currentTimeMillis();
 			}

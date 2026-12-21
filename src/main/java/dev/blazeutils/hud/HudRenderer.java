@@ -880,7 +880,7 @@ public final class HudRenderer {
 		// 0.3.27: Umschalter Session/Total – Total = L11-Zähler seit Installation, wird nie zurückgesetzt
 		boolean total = cfg.sessionTotal;
 		var allT = BlazeUtils.records().allTime != null ? BlazeUtils.records().allTime : new dev.blazeutils.core.stats.AllTime();
-		int shownKills = total ? allT.totalKills() : se.kills();
+		int shownKills = total ? (int) Math.max(0, allT.totalKills() + allT.importedKills) : se.kills();
 		if (!inventory && shownKills == 0 && BlazeUtils.TRACKER.current() == null && !previewAll) return;
 		if (inventory) style(pos(cfg, "session"));
 		HudPos p = pos(cfg, "session");
@@ -893,6 +893,7 @@ public final class HudRenderer {
 		if (previewAll && cfg.feature("K16") && rngPerHour < 0) rngPerHour = 410_000;
 		boolean rngValue = false; // Nutzerwunsch: RNG-Wert/h nicht im Session-Panel
 		boolean profitRows = cfg.feature("D2") && (BlazeUtils.PRICES.known() > 0 || previewAll);
+		profitRow = null;
 		boolean collapsed = cfg.sessionCollapsed; // 0.3.28: zugeklappt = nur Titel + Zeit
 		int lh = 10, w = 120, h = collapsed ? lh : lh * (5 + (profitRows ? 1 : 0) + (!total && (cfg.sessionGoal > 0 || previewAll) ? 2 : 0) + (lvl ? 1 : 0) + (rngRow ? 1 : 0) + (rngValue ? 1 : 0)) + 6;
 		int[] at = place(p, Math.round(w * s), Math.round(h * s));
@@ -910,7 +911,7 @@ public final class HudRenderer {
 		}
 		long nowMs = BlazeUtils.now();
 		boolean afk = !total && cfg.feature("C20") && se.paused(nowMs);
-		long shownMs = total ? allT.questMillis : se.activeMs(nowMs);
+		long shownMs = total ? Math.max(0, allT.questMillis + allT.importedMillis) : se.activeMs(nowMs);
 		Ui.textRight(g, font, (afk ? "PAUSE  " : "") + Fmt.timeShort(shownMs), w, 0, 1, afk ? Theme.WARN : Theme.TEXT_3);
 		if (!collapsed) {
 		Ui.hair(g, 0, w, lh + 1, Theme.HAIR);
@@ -922,12 +923,13 @@ public final class HudRenderer {
 			// D2: Profit + Profit/h, alle 15 s mit aktuellen Preisen (Sell Offer / Lowest BIN) neu bewertet
 			double live = BlazeUtils.displayedProfit(); // inkl. Drops des laufenden Bosses
 			// Total: gespeicherter Profit aller Runs + Drops, die noch nicht ausgewertet sind
-			if (total) live = allT.profit + (live - BlazeUtils.sessionProfit);
+			if (total) live = allT.profit + allT.importedProfit + (live - BlazeUtils.sessionProfit);
 			double profit = previewAll && live == 0 ? 6_400_000 : live;
 			double perHour = previewAll && live == 0 ? 12_800_000
 					: dev.blazeutils.core.loot.SessionProfit.perHour(live, total ? shownMs : se.activeMs());
 			// Hide: Profit läuft weiter, wird nur nicht gezeigt (Überraschung am Session-Ende)
 			row(g, font, "Profit", cfg.hideProfit ? "Hidden" : Fmt.shortNumber(profit, cfg.germanNumbers), w, y += lh);
+			profitRow = new int[]{at[0], at[1] + Math.round(y * s), at[0] + Math.round(w * s), at[1] + Math.round((y + lh) * s)};
 			row(g, font, "Profit/h", cfg.hideProfit ? "Hidden" : Double.isNaN(perHour) ? "–" : Fmt.shortNumber(perHour, cfg.germanNumbers), w, y += lh);
 		}
 		// D4: RNG-Meter „RNG Duplex I   62 % ~38“
@@ -975,6 +977,10 @@ public final class HudRenderer {
 		}
 		} // !collapsed
 		g.pose().popMatrix();
+		// 0.3.29: Hover über „Profit“ (nur im Inventar, dort gibt es eine Maus) → Top 5 Items
+		if (inventory && profitRow != null && !cfg.hideProfit && mouseX >= profitRow[0] && mouseX < profitRow[2] && mouseY >= profitRow[1] && mouseY < profitRow[3]) {
+			profitTooltip(g, font, cfg, total ? BlazeUtils.totalTopDrops(5) : BlazeUtils.sessionTopDrops(5), total);
+		}
 		if (inventory) {
 			SESSION_BUTTONS.clear();
 			// Pfeil/Titelzeile klappt das Panel auf und zu (Aktion 4)
@@ -992,6 +998,36 @@ public final class HudRenderer {
 				SESSION_BUTTONS.add(new int[]{bx, by, bx + bw, by + 12, i});
 				bx += bw + 4;
 			}
+		}
+	}
+
+	/** 0.3.29: Mausposition im Inventar (setzt der Inventar-Hook vor dem Zeichnen). */
+	public static int mouseX = -1, mouseY = -1;
+	private static int[] profitRow;
+
+	private static void profitTooltip(GuiGraphicsExtractor g, Font font, BlazeConfig cfg, List<dev.blazeutils.core.loot.TopDrops.Entry> top, boolean total) {
+		List<String[]> lines = new java.util.ArrayList<>();
+		for (var e : top) lines.add(new String[]{e.amount() + "x " + e.name(), Fmt.shortNumber(e.value(), cfg.germanNumbers)});
+		String head = "Top items (" + (total ? "total" : "session") + ")";
+		int lw = font.width(head), lineH = 10;
+		for (String[] l : lines) lw = Math.max(lw, font.width(l[0]) + 12 + font.width(l[1]));
+		if (lines.isEmpty()) lw = Math.max(lw, font.width("No drops yet"));
+		int bw = lw + 8, bh = lineH * (1 + Math.max(1, lines.size())) + 6;
+		int sw = Minecraft.getInstance().getWindow().getGuiScaledWidth(), sh = Minecraft.getInstance().getWindow().getGuiScaledHeight();
+		int x = mouseX + 10, y = mouseY - 4;
+		if (x + bw > sw) x = mouseX - bw - 6;
+		if (y + bh > sh) y = sh - bh;
+		if (y < 0) y = 0;
+		g.fill(x, y, x + bw, y + bh, 0xF0101012);
+		g.fill(x, y, x + bw, y + 1, 0xFF3A3A40);
+		g.fill(x, y + bh - 1, x + bw, y + bh, 0xFF3A3A40);
+		Ui.text(g, font, head, x + 4, y + 4, 1, Theme.TEXT_3, true);
+		int yy = y + 4 + lineH + 1;
+		if (lines.isEmpty()) Ui.text(g, font, "No drops yet", x + 4, yy, 1, Theme.TEXT_2, true);
+		for (String[] l : lines) {
+			Ui.text(g, font, l[0], x + 4, yy, 1, Theme.TEXT_2, true);
+			Ui.textRight(g, font, l[1], x + bw - 4, yy, 1, Theme.GOOD);
+			yy += lineH;
 		}
 	}
 
