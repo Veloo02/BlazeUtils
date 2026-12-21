@@ -871,7 +871,7 @@ public final class HudRenderer {
 		sessionPanel(g, font, cfg, false);
 	}
 
-	/** Knöpfe im Inventar: {x1, y1, x2, y2, Aktion 0 = Stop/Resume, 1 = Reset, 2 = Profit verdecken/zeigen, 3 = Session/Total}. */
+	/** Knöpfe im Inventar: {x1, y1, x2, y2, Aktion 0 = Stop/Resume, 1 = Reset, 2 = Profit verdecken/zeigen, 3 = Session/Total, 4 = auf-/zuklappen}. */
 	public static final List<int[]> SESSION_BUTTONS = new java.util.concurrent.CopyOnWriteArrayList<>();
 
 	/** C3 Session-Panel; im Inventar immer sichtbar und mit Knopf „Reset Session“ darunter. */
@@ -893,14 +893,15 @@ public final class HudRenderer {
 		if (previewAll && cfg.feature("K16") && rngPerHour < 0) rngPerHour = 410_000;
 		boolean rngValue = false; // Nutzerwunsch: RNG-Wert/h nicht im Session-Panel
 		boolean profitRows = cfg.feature("D2") && (BlazeUtils.PRICES.known() > 0 || previewAll);
-		int lh = 10, w = 120, h = lh * (5 + (profitRows ? 1 : 0) + (!total && (cfg.sessionGoal > 0 || previewAll) ? 2 : 0) + (lvl ? 1 : 0) + (rngRow ? 1 : 0) + (rngValue ? 1 : 0)) + 6;
+		boolean collapsed = cfg.sessionCollapsed; // 0.3.28: zugeklappt = nur Titel + Zeit
+		int lh = 10, w = 120, h = collapsed ? lh : lh * (5 + (profitRows ? 1 : 0) + (!total && (cfg.sessionGoal > 0 || previewAll) ? 2 : 0) + (lvl ? 1 : 0) + (rngRow ? 1 : 0) + (rngValue ? 1 : 0)) + 6;
 		int[] at = place(p, Math.round(w * s), Math.round(h * s));
 		BOUNDS.put("session", new int[]{at[0], at[1], at[0] + Math.round(w * s), at[1] + Math.round(h * s)});
 		background(g, cfg, at[0], at[1], Math.round(w * s), Math.round(h * s));
 		g.pose().pushMatrix();
 		g.pose().translate(at[0], at[1]);
 		g.pose().scale(s, s);
-		String title = (total ? "Total" : "Session") + (se.stopped() ? " (stopped)" : "");
+		String title = (collapsed ? "▶ " : "▼ ") + (total ? "Total" : "Session") + (se.stopped() ? " (stopped)" : "");
 		Ui.text(g, font, title, 0, 0, 1, se.stopped() ? Theme.WARN : Theme.TEXT_3, Ui.shadow);
 		// F3: Mayor-Badge, wenn ein Slayer-XP-Bonus eingestellt ist
 		if (cfg.feature("F3") && cfg.slayerXpMultiplier > 1.0) {
@@ -911,6 +912,7 @@ public final class HudRenderer {
 		boolean afk = !total && cfg.feature("C20") && se.paused(nowMs);
 		long shownMs = total ? allT.questMillis : se.activeMs(nowMs);
 		Ui.textRight(g, font, (afk ? "PAUSE  " : "") + Fmt.timeShort(shownMs), w, 0, 1, afk ? Theme.WARN : Theme.TEXT_3);
+		if (!collapsed) {
 		Ui.hair(g, 0, w, lh + 1, Theme.HAIR);
 		int y = lh + 4;
 		double shownKph = total ? (shownMs < 60_000 ? 0 : shownKills * 3_600_000.0 / shownMs) : se.killsPerHour();
@@ -971,9 +973,12 @@ public final class HudRenderer {
 			g.fill(0, y + lh, w, y + lh + 1, Theme.HAIR);
 			g.fill(0, y + lh, bw, y + lh + 1, kills >= goal ? Theme.GOOD : main);
 		}
+		} // !collapsed
 		g.pose().popMatrix();
 		if (inventory) {
 			SESSION_BUTTONS.clear();
+			// Pfeil/Titelzeile klappt das Panel auf und zu (Aktion 4)
+			SESSION_BUTTONS.add(new int[]{at[0], at[1], at[0] + Math.round(w * s), at[1] + Math.round(lh * s), 4});
 			boolean stopped = se.stopped();
 			String[] labels = {stopped ? "Resume" : "Stop", "Reset", cfg.hideProfit ? "Show profit" : "Hide profit", total ? "Session" : "Total"};
 			int[] colors = {stopped ? 0xFF55FF55 : 0xFFFFAA00, 0xFFFF5555, 0xFF55FFFF, 0xFFFFFF55};

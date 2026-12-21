@@ -60,6 +60,7 @@ Ein clientseitiger Fabric-Mod für **Hypixel SkyBlock**, komplett auf den **Blaz
 - **0.3.25 (Nutzerwunsch, „unbedingt“):** alle Zeilen ab „HOPPITY'S HUNT“ ausgeblendet (Gruppe `HOPPITY`, überall, auch vor SkyBlock-Erkennung, Schema 10).
 - **0.3.26:** HOPPITY greift jetzt groß/klein-unabhängig auf jedes „Hoppity's Hunt …“ (z. B. „Hoppity's Hunt has begun! …“, jede Season). Kein Schemawechsel.
 - **0.3.27 (Nutzerwunsch):** Session-Panel umschaltbar Session/Total (`cfg.sessionTotal`, Knopf [Total]/[Session] im Inventar = Aktion 3, Schalter bei C3). Total = `AllTime` (Kills, `questMillis`, `profit`), wird nie zurückgesetzt und **nie neu bewertet**: Preis zum Drop-Zeitpunkt (Nutzerwunsch: HCAD 30M bleibt 30M). Späte Drops (`onRunUpdated`) addieren die Differenz zu `allTime.profit`. Items ohne Preis beim Drop zählen im Total mit 0.
+- **0.3.28 (Nutzerwunsch):** Session-Panel zuklappbar mit Pfeil ▼/▶ vor dem Titel (`cfg.sessionCollapsed`): zugeklappt nur Titel + Zeit. Im Inventar ist die Titelzeile ein Knopf (Aktion 4), Schalter auch im Menü bei C3.
 - **Bewusst offen:** A9 (Signal-Bus – größerer Umbau, erst mit Nutzer absprechen), D10 (Sack-Meldungen – braucht Dump)
 Alles andere aus FEATURES.md ist offen – Reihenfolge laut Meilensteinen.
 
