@@ -871,13 +871,17 @@ public final class HudRenderer {
 		sessionPanel(g, font, cfg, false);
 	}
 
-	/** Knöpfe im Inventar: {x1, y1, x2, y2, Aktion 0 = Stop/Resume, 1 = Reset, 2 = Profit verdecken/zeigen}. */
+	/** Knöpfe im Inventar: {x1, y1, x2, y2, Aktion 0 = Stop/Resume, 1 = Reset, 2 = Profit verdecken/zeigen, 3 = Session/Total}. */
 	public static final List<int[]> SESSION_BUTTONS = new java.util.concurrent.CopyOnWriteArrayList<>();
 
 	/** C3 Session-Panel; im Inventar immer sichtbar und mit Knopf „Reset Session“ darunter. */
 	public static void sessionPanel(GuiGraphicsExtractor g, Font font, BlazeConfig cfg, boolean inventory) {
 		Session se = BlazeUtils.SESSION;
-		if (!inventory && se.kills() == 0 && BlazeUtils.TRACKER.current() == null && !previewAll) return;
+		// 0.3.27: Umschalter Session/Total – Total = L11-Zähler seit Installation, wird nie zurückgesetzt
+		boolean total = cfg.sessionTotal;
+		var allT = BlazeUtils.records().allTime != null ? BlazeUtils.records().allTime : new dev.blazeutils.core.stats.AllTime();
+		int shownKills = total ? allT.totalKills() : se.kills();
+		if (!inventory && shownKills == 0 && BlazeUtils.TRACKER.current() == null && !previewAll) return;
 		if (inventory) style(pos(cfg, "session"));
 		HudPos p = pos(cfg, "session");
 		float s = p.scale;
@@ -889,32 +893,37 @@ public final class HudRenderer {
 		if (previewAll && cfg.feature("K16") && rngPerHour < 0) rngPerHour = 410_000;
 		boolean rngValue = false; // Nutzerwunsch: RNG-Wert/h nicht im Session-Panel
 		boolean profitRows = cfg.feature("D2") && (BlazeUtils.PRICES.known() > 0 || previewAll);
-		int lh = 10, w = 120, h = lh * (5 + (profitRows ? 1 : 0) + (cfg.sessionGoal > 0 || previewAll ? 2 : 0) + (lvl ? 1 : 0) + (rngRow ? 1 : 0) + (rngValue ? 1 : 0)) + 6;
+		int lh = 10, w = 120, h = lh * (5 + (profitRows ? 1 : 0) + (!total && (cfg.sessionGoal > 0 || previewAll) ? 2 : 0) + (lvl ? 1 : 0) + (rngRow ? 1 : 0) + (rngValue ? 1 : 0)) + 6;
 		int[] at = place(p, Math.round(w * s), Math.round(h * s));
 		BOUNDS.put("session", new int[]{at[0], at[1], at[0] + Math.round(w * s), at[1] + Math.round(h * s)});
 		background(g, cfg, at[0], at[1], Math.round(w * s), Math.round(h * s));
 		g.pose().pushMatrix();
 		g.pose().translate(at[0], at[1]);
 		g.pose().scale(s, s);
-		Ui.text(g, font, se.stopped() ? "Session (stopped)" : "Session", 0, 0, 1, se.stopped() ? Theme.WARN : Theme.TEXT_3, Ui.shadow);
+		String title = (total ? "Total" : "Session") + (se.stopped() ? " (stopped)" : "");
+		Ui.text(g, font, title, 0, 0, 1, se.stopped() ? Theme.WARN : Theme.TEXT_3, Ui.shadow);
 		// F3: Mayor-Badge, wenn ein Slayer-XP-Bonus eingestellt ist
 		if (cfg.feature("F3") && cfg.slayerXpMultiplier > 1.0) {
 			String badge = "XP ×" + String.format(java.util.Locale.ROOT, "%.2f", cfg.slayerXpMultiplier).replaceAll("0+$", "").replaceAll("\\.$", "");
-			Ui.text(g, font, badge, font.width("Session  "), 0, 1, Theme.GOOD, Ui.shadow);
+			Ui.text(g, font, badge, font.width(title + "  "), 0, 1, Theme.GOOD, Ui.shadow);
 		}
 		long nowMs = BlazeUtils.now();
-		boolean afk = cfg.feature("C20") && se.paused(nowMs);
-		Ui.textRight(g, font, (afk ? "PAUSE  " : "") + Fmt.timeShort(se.activeMs(nowMs)), w, 0, 1, afk ? Theme.WARN : Theme.TEXT_3);
+		boolean afk = !total && cfg.feature("C20") && se.paused(nowMs);
+		long shownMs = total ? allT.questMillis : se.activeMs(nowMs);
+		Ui.textRight(g, font, (afk ? "PAUSE  " : "") + Fmt.timeShort(shownMs), w, 0, 1, afk ? Theme.WARN : Theme.TEXT_3);
 		Ui.hair(g, 0, w, lh + 1, Theme.HAIR);
 		int y = lh + 4;
-		row(g, font, "Bosses", Integer.toString(se.kills()), w, y);
-		row(g, font, "per hour", String.format(java.util.Locale.ROOT, "%.1f", se.killsPerHour()), w, y += lh);
+		double shownKph = total ? (shownMs < 60_000 ? 0 : shownKills * 3_600_000.0 / shownMs) : se.killsPerHour();
+		row(g, font, "Bosses", Integer.toString(shownKills), w, y);
+		row(g, font, "per hour", String.format(java.util.Locale.ROOT, "%.1f", shownKph), w, y += lh);
 		if (profitRows) {
 			// D2: Profit + Profit/h, alle 15 s mit aktuellen Preisen (Sell Offer / Lowest BIN) neu bewertet
 			double live = BlazeUtils.displayedProfit(); // inkl. Drops des laufenden Bosses
+			// Total: gespeicherter Profit aller Runs + Drops, die noch nicht ausgewertet sind
+			if (total) live = allT.profit + (live - BlazeUtils.sessionProfit);
 			double profit = previewAll && live == 0 ? 6_400_000 : live;
 			double perHour = previewAll && live == 0 ? 12_800_000
-					: dev.blazeutils.core.loot.SessionProfit.perHour(live, se.activeMs());
+					: dev.blazeutils.core.loot.SessionProfit.perHour(live, total ? shownMs : se.activeMs());
 			// Hide: Profit läuft weiter, wird nur nicht gezeigt (Überraschung am Session-Ende)
 			row(g, font, "Profit", cfg.hideProfit ? "Hidden" : Fmt.shortNumber(profit, cfg.germanNumbers), w, y += lh);
 			row(g, font, "Profit/h", cfg.hideProfit ? "Hidden" : Double.isNaN(perHour) ? "–" : Fmt.shortNumber(perHour, cfg.germanNumbers), w, y += lh);
@@ -950,7 +959,7 @@ public final class HudRenderer {
 			Ui.textRight(g, font, bosses < 0 ? "max" : "" + bosses + "× T" + tt.number, w, y, 1, Theme.TEXT_3);
 		}
 		// L3: Session-Ziel – Zahl + dünner Balken + Restzeit
-		int goal = cfg.sessionGoal > 0 ? cfg.sessionGoal : (previewAll ? 50 : 0);
+		int goal = total ? 0 : cfg.sessionGoal > 0 ? cfg.sessionGoal : (previewAll ? 50 : 0);
 		if (goal > 0) {
 			int kills = previewAll && se.kills() == 0 ? 23 : se.kills();
 			double kph = previewAll && se.kills() == 0 ? 24.0 : se.killsPerHour();
@@ -966,8 +975,8 @@ public final class HudRenderer {
 		if (inventory) {
 			SESSION_BUTTONS.clear();
 			boolean stopped = se.stopped();
-			String[] labels = {stopped ? "Resume" : "Stop", "Reset", cfg.hideProfit ? "Show profit" : "Hide profit"};
-			int[] colors = {stopped ? 0xFF55FF55 : 0xFFFFAA00, 0xFFFF5555, 0xFF55FFFF};
+			String[] labels = {stopped ? "Resume" : "Stop", "Reset", cfg.hideProfit ? "Show profit" : "Hide profit", total ? "Session" : "Total"};
+			int[] colors = {stopped ? 0xFF55FF55 : 0xFFFFAA00, 0xFFFF5555, 0xFF55FFFF, 0xFFFFFF55};
 			int bx = at[0], by = at[1] + Math.round(h * s) + 4;
 			if (by + 14 > Minecraft.getInstance().getWindow().getGuiScaledHeight()) by = at[1] - 18; // Panel unten am Rand → Knöpfe darüber
 			for (int i = 0; i < labels.length; i++) {

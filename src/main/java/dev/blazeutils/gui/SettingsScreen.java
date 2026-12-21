@@ -292,8 +292,9 @@ public class SettingsScreen extends Screen {
 
 	/** Farbfeld rechts neben einer Zeile (Farb-Einstellungen). */
 	/** Neuigkeiten mit Fundort (Einstellungen › Regeln & Hilfe). Bei neuen Punkten {@link #CHANGES_ID} erhöhen. */
-	public static final int CHANGES_ID = 31;
+	public static final int CHANGES_ID = 32;
 	public static final List<String> CHANGES = List.of(
+			"Session panel: switch between Session and Total (all-time, never reset) – button in your inventory",
 			"Hidden: \"Hoppity's Hunt has begun! …\" (any spelling of Hoppity's Hunt)",
 			"Hidden: all \"HOPPITY'S HUNT …\" messages",
 			"Failed quests count in profit: minus quest cost, plus drops before the death",
@@ -835,6 +836,7 @@ public class SettingsScreen extends Screen {
 				l.add(feature("C3", "Session Panel", "Show your session stats."));
 				l.add(toggle("Session panel in inventory", "Show it with a reset button in your inventory.", () -> cfg.sessionInInventory, v -> cfg.sessionInInventory = v));
 				l.add(toggle("Hide profit", "Show Hidden instead of profit, still tracked.", () -> cfg.hideProfit, v -> cfg.hideProfit = v));
+				l.add(toggle("Show total instead of session", "Show all-time stats, never reset.", () -> cfg.sessionTotal, v -> cfg.sessionTotal = v));
 				l.add(toggle("Drop value in chat", "Show the price of drops worth 100k+.", () -> cfg.dropValueLine, v -> cfg.dropValueLine = v));
 				l.add(cycle("Session Goal", "Boss goal for the session.", () -> cfg.sessionGoal == 0 ? "off" : cfg.sessionGoal + " bosses", () -> {
 					int[] goals = {0, 10, 25, 50, 75, 100, 150, 200};

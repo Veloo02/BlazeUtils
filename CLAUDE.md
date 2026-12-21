@@ -59,6 +59,7 @@ Ein clientseitiger Fabric-Mod für **Hypixel SkyBlock**, komplett auf den **Blaz
 - **0.3.24 (Nutzerwunsch):** FAILED-Runs (Tod/Zeit) zählen zum Session-Profit: − Questkosten + Drops vor dem Tod (z. B. Inferno Fragment), **keine Derelict-Schätzung** (Boss nicht besiegt). `SessionProfit.Kill.failed`, `finishRun` nimmt KILLED + FAILED, `displayedProfit` zählt Drops wartender FAILED-Runs. Kill-Zähler bleibt nur KILLED. CANCELLED/ABORTED zählen weiter nicht. Feste Preise (Nutzerwunsch, `core/loot/FixedPrices`, vor Bazaar/BIN in `PriceService.price`): Wisp-Trank 10k, alle Runen 1 Coin, Inferno Demonlord Shard 50k.
 - **0.3.25 (Nutzerwunsch, „unbedingt“):** alle Zeilen ab „HOPPITY'S HUNT“ ausgeblendet (Gruppe `HOPPITY`, überall, auch vor SkyBlock-Erkennung, Schema 10).
 - **0.3.26:** HOPPITY greift jetzt groß/klein-unabhängig auf jedes „Hoppity's Hunt …“ (z. B. „Hoppity's Hunt has begun! …“, jede Season). Kein Schemawechsel.
+- **0.3.27 (Nutzerwunsch):** Session-Panel umschaltbar Session/Total (`cfg.sessionTotal`, Knopf [Total]/[Session] im Inventar = Aktion 3, Schalter bei C3). Total = `AllTime` (Kills, `questMillis`, `profit`), wird nie zurückgesetzt und **nie neu bewertet**: Preis zum Drop-Zeitpunkt (Nutzerwunsch: HCAD 30M bleibt 30M). Späte Drops (`onRunUpdated`) addieren die Differenz zu `allTime.profit`. Items ohne Preis beim Drop zählen im Total mit 0.
 - **Bewusst offen:** A9 (Signal-Bus – größerer Umbau, erst mit Nutzer absprechen), D10 (Sack-Meldungen – braucht Dump)
 Alles andere aus FEATURES.md ist offen – Reihenfolge laut Meilensteinen.
 

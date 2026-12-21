@@ -26,6 +26,8 @@ public final class BlazeConfig {
 	public boolean sessionInInventory = true;
 	/** C3/D2: Profit im Session-Panel verdecken („Hidden“), wird weiter gezählt. */
 	public boolean hideProfit = false;
+	/** 0.3.27: Session-Panel zeigt Gesamtwerte seit Installation (nie zurückgesetzt) statt der Session. */
+	public boolean sessionTotal = false;
 	/** D2: wertvoller Drop → kurze Zeile „◆ Inferno Fragment +1.6M“ (zählt sofort zum Profit). */
 	public boolean dropValueLine = true;
 	/** Kill-Zeile „◆ T4 0:42.7 · +306k · …“ im Chat (Nutzerwunsch 0.3.20). */

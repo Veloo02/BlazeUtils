@@ -266,7 +266,15 @@ public final class BlazeUtils {
 			public void onRunUpdated(Run run) {
 				// Drop-Zeile kam erst nach der Profit-Auswertung → Kill mit allen Drops neu bewerten
 				if (run == lastProfitRun && lastProfitIndex >= 0 && lastProfitIndex < SESSION_PROFIT.size()) {
-					SESSION_PROFIT.set(lastProfitIndex, profitKill(run));
+					var before = SESSION_PROFIT.kills().get(lastProfitIndex);
+					var after = profitKill(run);
+					SESSION_PROFIT.set(lastProfitIndex, after);
+					// Total: späte Drops mit dem Preis von jetzt (Drop-Zeitpunkt) dazuzählen, danach nie neu bewerten
+					if (records.allTime != null && PRICES.known() > 0) {
+						double d = dev.blazeutils.core.loot.SessionProfit.profit(after, PRICES::price, config.sellTaxPercent, config.includeDerelict)
+								- dev.blazeutils.core.loot.SessionProfit.profit(before, PRICES::price, config.sellTaxPercent, config.includeDerelict);
+						if (!Double.isNaN(d) && d != 0) records.allTime.profit += d;
+					}
 					repriceSession();
 				}
 			}

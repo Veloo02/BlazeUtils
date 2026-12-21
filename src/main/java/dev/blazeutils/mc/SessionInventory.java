@@ -41,7 +41,10 @@ public final class SessionInventory {
 					if (event.x() >= b[0] && event.x() < b[2] && event.y() >= b[1] && event.y() < b[3]) {
 						if (b[4] == 0) BlazeUtils.SESSION.setStopped(!BlazeUtils.SESSION.stopped(), BlazeUtils.now());
 						else if (b[4] == 1) BlazeUtils.resetSession();
-						else {
+						else if (b[4] == 3) {
+							BlazeUtils.config().sessionTotal = !BlazeUtils.config().sessionTotal;
+							dev.blazeutils.config.ConfigManager.saveConfig(BlazeUtils.config());
+						} else {
 							BlazeUtils.config().hideProfit = !BlazeUtils.config().hideProfit;
 							dev.blazeutils.config.ConfigManager.saveConfig(BlazeUtils.config());
 						}
