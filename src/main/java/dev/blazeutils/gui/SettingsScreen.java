@@ -306,8 +306,10 @@ public class SettingsScreen extends Screen {
 
 	/** Farbfeld rechts neben einer Zeile (Farb-Einstellungen). */
 	/** Neuigkeiten mit Fundort (Einstellungen › Regeln & Hilfe). Bei neuen Punkten {@link #CHANGES_ID} erhöhen. */
-	public static final int CHANGES_ID = 36;
+	public static final int CHANGES_ID = 37;
 	public static final List<String> CHANGES = List.of(
+			"Aatrox: the half quest price (SLASHED Pricing) is detected automatically and used in your profit",
+			"Fixed: the Slayer block and your purse in the sidebar are read again – real spawn progress, \"Boss spawning soon\" works",
 			"Now runs on Minecraft 26.2 and 26.3",
 			"Performance: fewer checks per frame (SkyBlock detection, top-5 list, entity scan)",
 			"Total: drops that arrive after the kill now also count in the top 5",
@@ -1195,8 +1197,20 @@ public class SettingsScreen extends Screen {
 			case 7 -> {
 				l.add(feature("K1", "Price in Tooltip", "Show price and drop chance in tooltips."));
 				l.add(feature("K3", "Best Sell Method", "Show the best way to sell in tooltips."));
-				l.add(toggle("Aatrox: Slashed Pricing", "Halve the quest cost.",
-						() -> cfg.slashedPricing, v -> cfg.slashedPricing = v));
+				// K6: Auto erkennt den Mayor selbst, An/Aus legt den halben Preis fest
+				l.add(cycle("Aatrox: Slashed Pricing", "Detect the half quest price automatically.",
+						() -> cfg.slashedAuto ? "Auto" : cfg.slashedPricing ? "On" : "Off", () -> {
+							if (cfg.slashedAuto) {
+								cfg.slashedAuto = false;
+								cfg.slashedPricing = true;
+							} else if (cfg.slashedPricing) cfg.slashedPricing = false;
+							else cfg.slashedAuto = true;
+						}));
+				{
+					var mayor = BlazeUtils.PRICES.mayor();
+					l.add(text((mayor.known() ? "Mayor " + mayor.name() + (mayor.minister().isEmpty() ? "" : ", minister " + mayor.minister()) : "Mayor not loaded yet")
+							+ "  ·  T4 quest " + Fmt.shortNumber(BlazeUtils.questCost(Tier.IV), cfg.germanNumbers) + (BlazeUtils.halfPrice() ? " (half price)" : "")));
+				}
 				// K15: Verkaufsplan – je Item die beste Verkaufsart
 				l.add(feature("K15", "Sell Plan", "Show how to sell your Blaze loot."));
 				if (cfg.feature("K15")) {

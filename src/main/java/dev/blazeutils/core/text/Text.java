@@ -7,7 +7,11 @@ import java.util.regex.Pattern;
  * Alle Hypixel-Texte werden vor dem Vergleichen mit {@link #clean(String)} bereinigt.
  */
 public final class Text {
-	private static final Pattern FORMAT_CODES = Pattern.compile("(?i)§[0-9A-FK-ORX]");
+	/**
+	 * Alle §-Codes, auch erfundene: Hypixel setzt in jede Sidebar-Zeile einen eindeutigen Code wie {@code §j} mitten in den Text
+	 * („Purse: 58,481,§j224“, „Inferno Demonl§jord IV“). Bis 0.3.31 blieben die stehen → Slayer-Block nie erkannt, Purse zu klein.
+	 */
+	private static final Pattern FORMAT_CODES = Pattern.compile("§[0-9A-Za-z]");
 	private static final Pattern INVISIBLE = Pattern.compile("[\\u200B-\\u200F\\uFEFF\\u2060]");
 	private static final Pattern MULTI_SPACE = Pattern.compile("[ \\t\\u00A0\\u2007\\u202F]+");
 

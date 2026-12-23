@@ -20,7 +20,8 @@ Preise kommen asynchron aus öffentlichen Quellen (Hypixel-Bazaar-API, Lowest-BI
 - Benachrichtigung, wenn ein Blaze-Drop über/unter einen eingestellten Preis fällt.
 
 ### K6 · Questkosten mit Mayor-Rabatt 🟢 P3
-- Questkosten je Tier (BLAZE-MECHANIKEN) mit aktivem Mayor-Perk verrechnen (Quelle S22 ❓), sonst Auto-Slayer-Abbuchung (S28) als echte Kosten.
+- Reihenfolge (`core/loot/QuestPrice`): gesehene Abbuchung (Purse in der Sidebar ±4 s um den Quest-Start, dazu die Bank-Zeile S28) → Mayor/Minister aus der API (S22, `core/loot/Mayor`, alle 10 min) → normaler Tier-Preis.
+- Menü: Auto (Standard) / On / Off.
 
 ### K7 · Tier-Vergleich ⭐ 🟢 P2
 - Profit/h und XP/h je Tier aus deiner eigenen Historie → „Bei deinem Tempo lohnt T3 für XP, T4 für Coins“.

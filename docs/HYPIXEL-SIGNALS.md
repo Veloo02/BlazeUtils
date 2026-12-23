@@ -47,6 +47,8 @@ Quellen-Kürzel: **SH** = SkyHanni (`hannibal002/SkyHanni`), **SB** = Skyblocker
 
 | ID | Bedeutung | Format | Status | Quelle |
 |---|---|---|---|---|
+| S3a | Codes in jeder Zeile | Hypixel setzt in jede Sidebar-Zeile einen eindeutigen Code ohne Wirkung, oft mitten ins Wort: `§4Inferno Demonl§j§4ord IV`, `Purse: §653,776,§t§6313` → vor dem Lesen **alle** `§x` entfernen (`Text.clean`) | ✅ | Nutzer-Dumps 16.12.2026 |
+| S3b | Gebiets-Symbol | Statt `⏣` steht ein eigenes Zeichen aus Hypixels Ressourcenpaket (Private Use Area, von `SidebarReader.removeJunk` entfernt): ` §7 §5Stronghold`. Das Gebiet steht immer direkt unter der Uhrzeit | ✅ (Zeichen ❓) | Nutzer-Dumps 16.12.2026 |
 | S3 | Quest-Block | Zeile `Slayer Quest`, direkt darunter `Inferno Demonlord IV` (römische Stufe I–IV, evtl. V) | ✅ | SH (`dropWhile { it != "Slayer Quest" }`), SB, NF |
 | S15 | Spawn-Fortschritt | Zeile nach dem Boss-Namen: `(0/4.8k) Combat XP` – Regex `\((?<cur>[\d.,]+k?)/(?<max>[\d.,]+k?)\) Combat XP` | ✅ | SH Regex-Test |
 | S4 | Boss lebt | Fortschrittszeile ist genau `Slay the boss!` | ✅ | SH, NF |
@@ -126,5 +128,6 @@ Titel-Empfang braucht einen Hook (Fabric hat kein fertiges Event) → kleiner Mi
 - S16 Drop-Regex ist nur aus BO abgeleitet → mit echten Drop-Zeilen bestätigen
 - S17 RNG-Meter: XP-Ziel pro Item kommt bei SH aus dem NEU-Repo (`rngscore`), Menü heißt `<Boss> RNG Meter` bzw. `Slayer` – beim Öffnen auslesen
 - S21 Wann genau `IMMUNE` erscheint (vermutlich Dämonenphase / Typhoeus bei T1)
-- S22 Mayor-Anzeige in der Tab-Liste
+- S22 Mayor: gelöst über die öffentliche API `https://api.hypixel.net/v2/resources/skyblock/election` (`mayor.perks[].name`, `mayor.minister.perk.name`; Aatrox = `SLASHED Pricing`, `Slayer XP Buff`, `Pathfinder`), Format nach SkyHanni/Skyblocker. Wechsel am 27. Late Spring. ❓ Jerry (Perkpocalypse) steht nicht drin
+- S28 Auto-Slayer: Bei genug Geld in der Purse kommt keine Bank-Zeile, die Kosten gehen sofort von der Purse ab. ❓ Kostet die Quest nach einem Kokon etwas? (Dump: `purse=` je Run)
 - Gibt es inzwischen ein Tier V beim Blaze? (SB hat einen fünften XP-Wert vorbereitet)

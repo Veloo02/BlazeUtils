@@ -689,15 +689,20 @@ public final class BlazeUtils {
 	}
 
 
-	/** K6: echte Abbuchung, sonst Tier-Preis (mit Aatrox „Slashed Pricing“ halbiert). */
+	/** K6: Preis der Quest dieses Runs – gesehene Abbuchung, sonst Tier-Preis (bei „SLASHED Pricing“ die Hälfte). */
 	public static long questCost(Run run) {
-		if (run.questCost() >= 0) return run.questCost();
-		if (run.tier() == null) return -1;
-		return questCost(run.tier());
+		if (run.tier() == null) return run.questCost();
+		boolean auto = config.feature("K6") && config.slashedAuto;
+		return dev.blazeutils.core.loot.QuestPrice.of(run.tier(), run.questCost(), auto ? run.purseCharge() : 0, halfPrice());
 	}
 
 	public static long questCost(dev.blazeutils.core.model.Tier tier) {
-		return config.feature("K6") && config.slashedPricing ? tier.questCost / 2 : tier.questCost;
+		return halfPrice() ? tier.questCost / 2 : tier.questCost;
+	}
+
+	/** K6: Kosten Slayer-Quests gerade die Hälfte (Mayor-API oder von Hand)? */
+	public static boolean halfPrice() {
+		return config.feature("K6") && (config.slashedAuto ? PRICES.mayor().halfPrice() : config.slashedPricing);
 	}
 
 	/** K2: Wert des Blaze-Loots im Inventar (1×/s neu berechnet). */

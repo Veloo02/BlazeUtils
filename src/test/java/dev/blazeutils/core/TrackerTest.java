@@ -391,4 +391,121 @@ class TrackerTest {
 		assertEquals(1, second.drops().size());
 		assertEquals(dev.blazeutils.core.model.Tier.IV, t.current().tier());
 	}
+
+	/** Sidebar wie in den Nutzer-Dumps: Hypixel setzt eindeutige Codes ({@code §j} …) mitten in die Zeilen. */
+	private static SidebarParser.SidebarInfo hypixel(String purse, String progress) {
+		return SidebarParser.parse(List.of("§712/16/26 §8m82§z§8CR", "  §y", " Early Summer 23§xrd", " §74:00pm §e§w", " §7 §5Stronghol§v§5d",
+				"      §u", "Purse: §6" + purse, "Bits: §b110,905§s", "         §q", "Slayer Quest§p", "§4Inferno Demonl§j§4ord IV",
+				progress, "             §h", "§ewww.hypixel.ne§g§et"));
+	}
+
+	private static final String FIGHT = "§eSlay the boss!§i", SLAIN = "§aBoss slain!§i";
+
+	@Test
+	void autoSlayerWithLaggingSidebarCountsEveryKillOnce() {
+		// Zeiten aus dem Nutzer-Dump 21:44 (Kill 21:43:46 → Quest 21:43:48 …), Sidebar hinkt 2 s nach
+		SlayerTracker t = new SlayerTracker();
+		Recorder r = new Recorder();
+		t.addListener(r);
+		long at = 0;
+		for (int i = 0; i < 3; i++) {
+			chat(t, "  SLAYER QUEST STARTED!", at);
+			chat(t, "   » Slay 28,000 Combat XP worth of Blazes.", at);
+			t.onSidebar(hypixel("53,926,§t§6313", i == 0 ? " §7(§e0§7/§c28§i§ck§7) Combat XP" : FIGHT), at + 500);
+			t.onSidebar(hypixel("53,776,§t§6313", i == 0 ? " §7(§e0§7/§c28§i§ck§7) Combat XP" : SLAIN), at + 1_500);
+			t.onSidebar(hypixel("53,776,§t§6313", " §7(§e560§7/§c28§i§ck§7) Combat XP"), at + 2_500);
+			chat(t, "SLAYER BOSS! The Inferno Demonlord IV spawned!", at + 16_000);
+			t.onBossHp(150_000_000, at + 16_200);
+			for (int lag = 500; lag <= 2_000; lag += 500) t.onSidebar(hypixel("53,776,§t§6900", " §7(§e27.8k§7/§c28§i§ck§7) Combat XP"), at + 16_000 + lag);
+			assertEquals(SlayerTracker.State.BOSS, t.state(), "Fortschritt steht nach dem Spawn noch kurz da – kein Kill");
+			t.onSidebar(hypixel("53,776,§t§6900", FIGHT), at + 18_500);
+			t.onBossHp(2_000_000, at + 39_900);
+			t.onSidebar(hypixel("53,776,§t§6900", SLAIN), at + 41_000);
+			chat(t, "VERY RARE DROP! (Archfiend Dice) (+179 Magic Find)", at + 41_100);
+			chat(t, "  SLAYER QUEST COMPLETE!", at + 41_600);
+			assertEquals(i + 1, r.finished.size());
+			assertEquals(1, r.finished.get(i).drops().size());
+			at += 41_610;
+		}
+		assertTrue(r.finished.stream().allMatch(x -> x.outcome() == Run.Outcome.KILLED && x.tier() == dev.blazeutils.core.model.Tier.IV));
+	}
+
+	@Test
+	void cocoonedBossWithSidebarIsCountedOnce() {
+		// Nutzer-Dump 21:42: Boss tot 0 s, Drop +1,1 s, COMPLETE/STARTED +5,75 s (ohne Ziel-Zeile), zweiter Boss sofort da, tot +29,5 s, COMPLETE +31 s
+		SlayerTracker t = new SlayerTracker();
+		Recorder r = new Recorder();
+		t.addListener(r);
+		chat(t, "  SLAYER QUEST STARTED!", 0);
+		chat(t, "   » Slay 28,000 Combat XP worth of Blazes.", 1);
+		chat(t, "SLAYER BOSS! The Inferno Demonlord IV spawned!", 22_000);
+		t.onSidebar(hypixel("56,898,§j§6500", FIGHT), 24_000);
+		t.onBossHp(9_000_000, 44_900);
+		chat(t, "  YOU COCOONED YOUR SLAYER BOSS", 45_300);
+		t.onSidebar(hypixel("56,898,§j§6500", SLAIN), 45_800); // HP eben noch gesehen
+		assertEquals(0, r.finished.size());
+		t.onSidebar(hypixel("56,898,§j§6500", SLAIN), 45_950); // 5,1 s vor „SLAYER QUEST STARTED!“
+		chat(t, "VERY RARE DROP! (16x Enchanted Blaze Powder) (+179 Magic Find)", 46_400);
+		chat(t, "  SLAYER QUEST COMPLETE!", 51_050);
+		chat(t, "  SLAYER QUEST STARTED!", 51_052);
+		t.onBossHp(150_000_000, 51_200);
+		t.onSidebar(hypixel("56,898,§j§6500", SLAIN), 52_000);
+		t.onSidebar(hypixel("56,898,§j§6500", SLAIN), 53_500);
+		for (long s = 54_000; s < 74_000; s += 500) {
+			if (s < 60_000 || s > 66_000) t.onBossHp(100_000_000, s - 100); // dazwischen Dämonenphase: Boss-HP nicht lesbar
+			t.onSidebar(hypixel("56,898,§j§6500", FIGHT), s);
+		}
+		assertEquals(1, r.finished.size(), "zweiter Boss lebt noch");
+		assertEquals(1, r.finished.get(0).drops().size());
+		chat(t, "RARE DROP! Kelvin Inverter (+179 Magic Find)", 75_500);
+		chat(t, "  SLAYER QUEST COMPLETE!", 76_350);
+		assertEquals(2, r.finished.size());
+		assertEquals(Run.Outcome.KILLED, r.finished.get(1).outcome());
+		assertEquals(dev.blazeutils.core.model.Tier.IV, r.finished.get(1).tier());
+		assertEquals(1, r.finished.get(1).drops().size());
+	}
+
+	@Test
+	void cocoonedBossKeepsTierWhenTheSlayerBlockIsCutOff() {
+		// Boss-Tod steht in der Sidebar, danach fehlt der Slayer-Abschnitt (Events, 15 Zeilen) – 5,75 s später startet die Kokon-Quest ohne Ziel-Zeile
+		SlayerTracker t = new SlayerTracker();
+		chat(t, "  SLAYER QUEST STARTED!", 0);
+		chat(t, "   » Slay 28,000 Combat XP worth of Blazes.", 1);
+		chat(t, "SLAYER BOSS! The Inferno Demonlord IV spawned!", 22_000);
+		t.onSidebar(hypixel("56,898,§j§6500", FIGHT), 24_000);
+		t.onSidebar(hypixel("56,898,§j§6500", SLAIN), 45_800);
+		t.onSidebar(SidebarParser.parse(List.of("Purse: §656,898,§j§6500")), 46_300);
+		chat(t, "  SLAYER QUEST COMPLETE!", 51_050);
+		chat(t, "  SLAYER QUEST STARTED!", 51_052);
+		assertEquals(dev.blazeutils.core.model.Tier.IV, t.current().tier());
+	}
+
+	@Test
+	void cancelledQuestLeavesNoGhostRun() {
+		SlayerTracker t = new SlayerTracker();
+		chat(t, "  SLAYER QUEST STARTED!", 0);
+		t.onSidebar(hypixel("53,776,§t§6313", " §7(§e560§7/§c28§i§ck§7) Combat XP"), 3_000);
+		chat(t, "Your Slayer Quest has been cancelled!", 5_000);
+		assertNull(t.current());
+		t.onSidebar(hypixel("53,776,§t§6313", " §7(§e560§7/§c28§i§ck§7) Combat XP"), 6_500);
+		assertNull(t.current());
+	}
+
+	@Test
+	void questPriceIsReadFromThePurse() {
+		SlayerTracker t = new SlayerTracker();
+		t.onSidebar(hypixel("53,776,§t§6313", SLAIN), 0);
+		chat(t, "  SLAYER QUEST STARTED!", 10_000);
+		assertEquals(0, t.current().purseCharge());
+		t.onSidebar(hypixel("53,701,§t§6353", FIGHT), 10_500); // −75.000 + 40 aus einem Mob
+		assertEquals(74_960, t.current().purseCharge());
+		t.onSidebar(hypixel("48,701,§t§6353", FIGHT), 20_000); // späterer Einkauf gehört nicht zur Quest
+		assertEquals(74_960, t.current().purseCharge());
+		// Abzug steht schon in der Sidebar, bevor die Chatzeile ankommt
+		t.onSidebar(hypixel("48,551,§t§6353", SLAIN), 60_000);
+		chat(t, "  SLAYER QUEST COMPLETE!", 60_300);
+		chat(t, "  SLAYER QUEST STARTED!", 60_301);
+		t.onSidebar(hypixel("48,551,§t§6353", FIGHT), 60_500);
+		assertEquals(150_000, t.current().purseCharge());
+	}
 }

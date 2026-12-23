@@ -23,6 +23,8 @@ public final class Run {
 	/** Uhr läuft erst ab dem ersten Quest-Fortschritt (Nutzerwunsch 0.3.2). */
 	/** Sidebar hat für diesen Run schon die Spawnphase gezeigt (sonst ist ein Boss-Stand evtl. vom alten Run). */
 	boolean sidebarSawSpawning;
+	/** Sidebar hat für diesen Run „Slay the boss!“ gezeigt. */
+	boolean sidebarSawBoss;
 	boolean timerStarted;
 	/** Erster gesehener Quest-Fortschritt (XP aus der Sidebar), -1 = noch keiner. */
 	long firstXp = -1;
@@ -46,7 +48,10 @@ public final class Run {
 	int reducedHits;
 	int minibosses;
 	int deaths;
+	/** Auto-Slayer-Betrag von der Bank (Chat) oder -1. */
 	long questCost = -1;
+	/** K6: was beim Quest-Start von der Purse abging (Sidebar), 0 = nichts gesehen. */
+	long purseCharge;
 	boolean lag;
 	Outcome outcome = Outcome.RUNNING;
 	String endReason = "";
@@ -129,6 +134,10 @@ public final class Run {
 
 	public long questCost() {
 		return questCost;
+	}
+
+	public long purseCharge() {
+		return purseCharge;
 	}
 
 	public boolean lag() {

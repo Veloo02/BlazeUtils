@@ -34,6 +34,8 @@ import java.util.concurrent.TimeUnit;
 public final class PriceService {
 	private static final String BAZAAR = "https://api.hypixel.net/v2/skyblock/bazaar";
 	private static final String ITEMS = "https://api.hypixel.net/v2/resources/skyblock/items";
+	/** K6: Mayor und Minister (öffentlich, ohne Key). */
+	private static final String ELECTION = "https://api.hypixel.net/v2/resources/skyblock/election";
 	/**
 	 * Lowest-BIN-Quellen in dieser Reihenfolge; die zuletzt funktionierende wird zuerst gefragt.
 	 * Nutzer-Dump 16.12.: moulberry.codes bei ihm nicht erreichbar → Auktionshaus-Items ohne/mit alten Preisen.
@@ -138,8 +140,28 @@ public final class PriceService {
 		scheduler.schedule(this::loop, 0, TimeUnit.SECONDS);
 	}
 
+	private volatile dev.blazeutils.core.loot.Mayor mayor = dev.blazeutils.core.loot.Mayor.UNKNOWN;
+	private volatile long mayorTriedAt = -1;
+
+	/** K6: aktueller Mayor, {@code UNKNOWN} solange noch nichts geladen ist. */
+	public dev.blazeutils.core.loot.Mayor mayor() {
+		return mayor;
+	}
+
+	/** K6: Mayor laden, wenn fällig. Wartet nicht und hat eigene Fehlerbehandlung – die Preise merken davon nichts. */
+	private void refreshMayor() {
+		long now = System.currentTimeMillis();
+		if (!mayor.due(now, mayorTriedAt)) return;
+		mayorTriedAt = now;
+		get(ELECTION).thenAccept(body -> mayor = dev.blazeutils.core.loot.Mayor.parse(body)).exceptionally(e -> {
+			BlazeUtils.LOG.debug("Mayor nicht ladbar: {}", e.toString());
+			return null;
+		});
+	}
+
 	private void loop() {
 		try {
+			refreshMayor();
 			refreshNow();
 		} finally {
 			long sec = 300;

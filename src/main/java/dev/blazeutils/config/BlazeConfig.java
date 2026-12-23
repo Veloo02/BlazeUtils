@@ -87,7 +87,9 @@ public final class BlazeConfig {
 	public Map<String, Float> soundVolumes = new LinkedHashMap<>();
 	/** Eigene HUD-Farben (Schlüssel aus Theme.CUSTOM), fehlend = Standard. */
 	public Map<String, Integer> hudColors = new LinkedHashMap<>();
-	/** K6: Mayor Aatrox „Slashed Pricing“ aktiv → Questkosten halb (nur wenn keine echte Abbuchung erkannt). */
+	/** K6: halben Questpreis (Aatrox „SLASHED Pricing“) selbst erkennen; aus = {@link #slashedPricing} gilt fest. */
+	public boolean slashedAuto = true;
+	/** K6: von Hand – Questkosten halb (nur ohne {@link #slashedAuto}). */
 	public boolean slashedPricing;
 	/** E8: Wunsch-Pet für Blaze (Teil des Namens, leer = keine Prüfung). */
 	public String wishPet = "";

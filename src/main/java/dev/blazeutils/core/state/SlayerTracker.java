@@ -62,10 +62,16 @@ public final class SlayerTracker {
 	private Run current;
 	private Run lastFinished;
 	private long noQuestSince = -1;
-	/** Nach einem Run-Ende darf die (verzögerte) Sidebar so lange keinen neuen Run im Bosskampf starten. */
 	/** So lange nach Quest-Annahme per Chat gilt ein Boss-/Slain-Stand der Sidebar als veraltet (Auto-Slayer). */
 	static final long STALE_SIDEBAR_MS = 8_000;
+	/** Nach einem Run-Ende darf die (verzögerte) Sidebar so lange keinen neuen Run im Bosskampf starten. */
 	static final long SIDEBAR_RESTART_BLOCK_MS = 30_000;
+	/** Gleiches für die Spawnphase: So lange steht nach dem Abbrechen noch der alte Fortschritt da. */
+	static final long SIDEBAR_LAG_MS = 3_000;
+	/** Eigener Boss mit HP in den letzten … ms gesehen → er lebt, egal was die Sidebar sagt. */
+	static final long BOSS_SEEN_MS = 1_000;
+	/** Neue Quest so kurz nach einem Blaze-Kill ist wieder Blaze. Nach einem Kokon liegen 6 s zwischen Boss-Tod und Quest-Zeilen. */
+	static final long AUTO_SLAYER_MS = 15_000;
 	/** Wann der eigene Boss zuletzt mit HP gesehen wurde (für die Kill-Zeit, wenn nur die verspätete RNG-Zeile kommt). */
 	private long lastHpAt = -1;
 	/** So lange darf der letzte HP-Wert alt sein, um als Kill-Zeitpunkt zu gelten. */
@@ -103,7 +109,7 @@ public final class SlayerTracker {
 				start(now, false);
 				// Auto-Slayer: neue Quest direkt nach einem Blaze-Kill ist wieder Blaze, gleiches Tier.
 				// Nutzer-Dump 16.12.: nach „YOU COCOONED YOUR SLAYER BOSS“ fehlten Ziel- und Spawn-Zeile → Run unbestätigt, nichts gezählt.
-				if (lastFinished != null && lastFinished.blazeConfirmed && now - lastFinished.endAt <= 5_000) {
+				if (lastFinished != null && lastFinished.blazeConfirmed && now - lastFinished.endAt <= AUTO_SLAYER_MS) {
 					current.blazeConfirmed = true;
 					if (lastFinished.tier != null) setTier(lastFinished.tier, false);
 				}
@@ -204,10 +210,30 @@ public final class SlayerTracker {
 
 	// ------------------------------------------------------------------ Sidebar
 
+	/** K6: Eine Abbuchung so nah am Quest-Start gehört zur Quest (Sidebar wird alle 0,5 s gelesen und hinkt etwas nach). */
+	static final long CHARGE_WINDOW_MS = 4_000;
+	private long lastPurse = -1;
+	private long purseDrop;
+	private long purseDropAt = -1;
+
+	/** K6: größten Abzug von der Purse rund um den Quest-Start am Run merken – ob es der Questpreis war, entscheidet {@code QuestPrice}. */
+	private void onPurse(long purse, long now) {
+		if (purse < 0) return;
+		if (lastPurse > purse) {
+			purseDrop = lastPurse - purse;
+			purseDropAt = now;
+		}
+		lastPurse = purse;
+		if (current != null && purseDropAt >= 0 && Math.abs(purseDropAt - current.acceptedAt) <= CHARGE_WINDOW_MS) {
+			current.purseCharge = Math.max(current.purseCharge, purseDrop);
+		}
+	}
+
 	public void onSidebar(SidebarInfo info, long now) {
 		if (current != null && now - current.acceptedAt > MAX_RUN_MS) {
 			finish(Run.Outcome.ABORTED, "too long without an end", now);
 		}
+		onPurse(info.purse(), now);
 		boolean questVisible = info.bossName().isPresent();
 		if (!questVisible) {
 			if (current != null) {
@@ -230,8 +256,9 @@ public final class SlayerTracker {
 		}
 		if (current == null) {
 			if (info.state() == QuestState.SLAIN) return; // alter Zustand, nichts zu tun
-			// Sidebar hinkt nach dem Kill nach („Slay the boss!“ steht noch kurz da) → sonst Geister-Run, Bosse 1 zu viel
-			if (info.state() != QuestState.SPAWNING && lastFinished != null && now - lastFinished.endAt < SIDEBAR_RESTART_BLOCK_MS) return;
+			// Sidebar hinkt nach dem Ende nach („Slay the boss!“ bzw. alter Fortschritt steht noch kurz da) → sonst Geister-Run, Bosse 1 zu viel
+			long block = info.state() == QuestState.SPAWNING ? SIDEBAR_LAG_MS : SIDEBAR_RESTART_BLOCK_MS;
+			if (lastFinished != null && now - lastFinished.endAt < block) return;
 			start(now, true);
 			current.sidebarSawSpawning = true; // von der Sidebar selbst erkannt → Stand ist aktuell
 			// Mitten in der Quest erkannt (Fortschritt schon da): Uhr sofort starten
@@ -244,14 +271,19 @@ public final class SlayerTracker {
 		});
 		if (info.state() == QuestState.SPAWNING) current.sidebarSawSpawning = true;
 		// Auto-Slayer: „SLAYER QUEST STARTED!“ kommt im selben Moment wie COMPLETE, die Sidebar zeigt aber
-		// noch ein paar Sekunden den alten Kampf („Slay the boss!“/„Boss slain!“) → nicht als Spawn/Kill der neuen Quest werten
-		boolean stale = !current.sidebarSawSpawning && current.spawnAt < 0 && now - current.acceptedAt < STALE_SIDEBAR_MS;
+		// noch ein paar Sekunden den alten Kampf („Slay the boss!“/„Boss slain!“) → nicht als Spawn/Kill der neuen Quest werten.
+		// Gilt auch, wenn der Boss schon da ist: Nach einem Kokon steht er sofort, während die Sidebar noch „Boss slain!“ zeigt.
+		boolean stale = !current.sidebarSawSpawning && now - current.acceptedAt < STALE_SIDEBAR_MS;
 		if (stale && (info.state() == QuestState.BOSS || info.state() == QuestState.SLAIN)) return;
+		boolean bossAlive = current.lastHp > 0 && now - lastHpAt <= BOSS_SEEN_MS;
 		switch (info.state()) {
 			case BOSS -> {
+				current.sidebarSawBoss = true;
 				if (current.spawnAt < 0) spawn(now);
 			}
-			case SLAIN -> kill(now);
+			case SLAIN -> {
+				if (!bossAlive) kill(now);
+			}
 			case SPAWNING -> {
 				// Uhr startet mit dem ersten Fortschritt (erste Blaze getötet)
 				if (info.xpCurrent() >= 0) {
@@ -260,8 +292,9 @@ public final class SlayerTracker {
 						if (info.xpCurrent() > 0) startTimer(now); // erste Blaze schon tot
 					} else if (info.xpCurrent() > current.firstXp) startTimer(now);
 				}
-				// Sidebar zeigt wieder Spawnphase, obwohl wir „Boss“ dachten → Boss war schon tot (Auto-Slayer)
-				if (state == State.BOSS && current.killAt < 0 && current.spawnAt >= 0 && now - current.spawnAt > 1_000) {
+				// Sidebar zeigt nach „Slay the boss!“ wieder Spawnphase → Boss war schon tot (Auto-Slayer).
+				// Ohne vorheriges „Slay the boss!“ hinkt sie nur dem Spawn hinterher.
+				if (state == State.BOSS && current.killAt < 0 && current.sidebarSawBoss && !bossAlive && now - current.spawnAt > 1_000) {
 					kill(now);
 				}
 			}

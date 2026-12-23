@@ -58,6 +58,9 @@ public final class DumpWriter {
 				.append("  error: '").append(prices.lastError()).append("'\n");
 		b.append("BIN source: ").append(prices.binSourceUsed().isEmpty() ? "none" : prices.binSourceUsed())
 				.append("  BIN age: ").append(prices.lastBinsMillis() <= 0 ? "never" : (System.currentTimeMillis() - prices.lastBinsMillis()) / 1000 + " s").append('\n');
+		var mayor = prices.mayor();
+		b.append("Mayor: ").append(mayor.known() ? mayor.name() + " (minister " + (mayor.minister().isEmpty() ? "none" : mayor.minister()) + ") " + mayor.perks() : "unknown")
+				.append("  half price: ").append(BlazeUtils.halfPrice()).append("  purse: ").append(BlazeUtils.lastPurse).append('\n');
 		b.append("Session: kills=").append(BlazeUtils.SESSION.kills()).append(" fails=").append(BlazeUtils.SESSION.fails())
 				.append(" stopped=").append(BlazeUtils.SESSION.stopped()).append(" profit=").append(Math.round(BlazeUtils.sessionProfit))
 				.append(" profitKills=").append(BlazeUtils.SESSION_PROFIT.size()).append('\n');
@@ -65,7 +68,8 @@ public final class DumpWriter {
 		for (int i = Math.max(0, runs.size() - 20); i < runs.size(); i++) {
 			var r = runs.get(i);
 			b.append("Run ").append(i + 1).append(": ").append(r.outcome()).append(" T").append(r.tier() == null ? "?" : r.tier().number)
-					.append(" partial=").append(r.partial).append(" sim=").append(r.simulated).append(" cost=").append(r.questCost()).append('\n');
+					.append(" partial=").append(r.partial).append(" sim=").append(r.simulated).append(" bank=").append(r.questCost())
+					.append(" purse=").append(r.purseCharge()).append('\n');
 			if (cfg != null) {
 				// Aufschlüsselung wie im Session-Panel: Drops (nach Gebühr) + Derelict-Schätzung − Questkosten
 				var items = r.drops().stream().map(d -> new dev.blazeutils.core.loot.ProfitCalc.Item(d.item(), d.amount())).toList();
