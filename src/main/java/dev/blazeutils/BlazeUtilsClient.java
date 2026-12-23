@@ -65,18 +65,18 @@ public class BlazeUtilsClient implements ClientModInitializer {
 
 		KeyMapping.Category category = KeyMapping.Category.register(id("main"));
 		menuKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
-				"key.blazeutils.menu", InputConstants.Type.KEYSYM, 73 /* I */, category));
+				"key.blazeutils.menu", dev.blazeutils.mc.KeyCodes.keyboard(), dev.blazeutils.mc.KeyCodes.I, category));
 		hudKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
-				"key.blazeutils.toggle_hud", InputConstants.Type.KEYSYM, InputConstants.UNKNOWN.getValue(), category));
+				"key.blazeutils.toggle_hud", dev.blazeutils.mc.KeyCodes.keyboard(), InputConstants.UNKNOWN.getValue(), category));
 		chatKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
-				"key.blazeutils.toggle_chatfilter", InputConstants.Type.KEYSYM, InputConstants.UNKNOWN.getValue(), category));
+				"key.blazeutils.toggle_chatfilter", dev.blazeutils.mc.KeyCodes.keyboard(), InputConstants.UNKNOWN.getValue(), category));
 		compareKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
-				"key.blazeutils.split_compare", InputConstants.Type.KEYSYM, InputConstants.UNKNOWN.getValue(), category));
+				"key.blazeutils.split_compare", dev.blazeutils.mc.KeyCodes.keyboard(), InputConstants.UNKNOWN.getValue(), category));
 		editorKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
-				"key.blazeutils.hud_editor", InputConstants.Type.KEYSYM, InputConstants.UNKNOWN.getValue(), category));
+				"key.blazeutils.hud_editor", dev.blazeutils.mc.KeyCodes.keyboard(), InputConstants.UNKNOWN.getValue(), category));
 
 		focusKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
-				"key.blazeutils.focus", InputConstants.Type.KEYSYM, InputConstants.UNKNOWN.getValue(), category));
+				"key.blazeutils.focus", dev.blazeutils.mc.KeyCodes.keyboard(), InputConstants.UNKNOWN.getValue(), category));
 
 		HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, id("hud"), HudRenderer::render);
 		ChatHook.register();

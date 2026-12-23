@@ -120,6 +120,20 @@ public class SettingsScreen extends Screen {
 	private final java.util.Map<Item, TextInput> inputs = new java.util.IdentityHashMap<>();
 	private String search = "";
 	private boolean searchFocused;
+	/** 26.3: eigene Textfelder beim Spiel anmelden, sonst kommt kein getippter Text an. */
+	private boolean textInput;
+
+	private void textInput(boolean on) {
+		if (on == textInput) return;
+		textInput = on;
+		net.minecraft.client.Minecraft.getInstance().onTextInputFocusChange(this, on);
+	}
+
+	@Override
+	public void removed() {
+		textInput(false);
+		super.removed();
+	}
 	private double scroll;
 	private int contentHeight;
 	private final List<Hit> hits = new ArrayList<>();
@@ -292,8 +306,9 @@ public class SettingsScreen extends Screen {
 
 	/** Farbfeld rechts neben einer Zeile (Farb-Einstellungen). */
 	/** Neuigkeiten mit Fundort (Einstellungen › Regeln & Hilfe). Bei neuen Punkten {@link #CHANGES_ID} erhöhen. */
-	public static final int CHANGES_ID = 35;
+	public static final int CHANGES_ID = 36;
 	public static final List<String> CHANGES = List.of(
+			"Now runs on Minecraft 26.2 and 26.3",
 			"Performance: fewer checks per frame (SkyBlock detection, top-5 list, entity scan)",
 			"Total: drops that arrive after the kill now also count in the top 5",
 			"Session panel: hover over Profit in your inventory to see the top 5 items",
@@ -1853,6 +1868,7 @@ public class SettingsScreen extends Screen {
 
 	@Override
 	public void extractRenderState(GuiGraphicsExtractor g, int mx, int my, float delta) {
+		textInput(focused != null || searchFocused);
 		super.extractRenderState(g, mx, my, delta);
 		hits.clear();
 		altHits.clear();
@@ -2134,7 +2150,7 @@ public class SettingsScreen extends Screen {
 	public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
 		dirty = true;
 		double mx = event.x(), my = event.y();
-		if (event.button() == 1) {
+		if (event.button() == dev.blazeutils.mc.KeyCodes.MOUSE_RIGHT) {
 			// Rechtsklick: Auswahl zurückblättern
 			for (Hit h : altHits) {
 				if (Ui.inside(mx, my, h.x1, h.y1, h.x2, h.y2) && my > contentTop) {
@@ -2169,8 +2185,8 @@ public class SettingsScreen extends Screen {
 		dirty = true;
 		if (focused != null) {
 			int key = event.key();
-			// Strg+V (GLFW: V = 86, Strg = Bit 0x2 in modifiers): Zwischenablage einfügen, unerlaubte Zeichen weglassen
-			if (key == 86 && (event.modifiers() & 0x2) != 0) {
+			// Strg+V: Zwischenablage einfügen, unerlaubte Zeichen weglassen
+			if (key == dev.blazeutils.mc.KeyCodes.V && event.hasControlDown()) {
 				String clip = Minecraft.getInstance().keyboardHandler.getClipboard();
 				StringBuilder b = new StringBuilder(focused.text);
 				clip.codePoints().forEach(cp -> {
@@ -2180,22 +2196,22 @@ public class SettingsScreen extends Screen {
 				focused.text = b.toString();
 				return true;
 			}
-			if (key == 259 && !focused.text.isEmpty()) {
+			if (key == dev.blazeutils.mc.KeyCodes.BACKSPACE && !focused.text.isEmpty()) {
 				focused.text = focused.text.substring(0, focused.text.length() - 1);
 				return true;
 			}
-			if (key == 257 || key == 335 || key == 256) {
+			if (key == dev.blazeutils.mc.KeyCodes.ENTER || key == dev.blazeutils.mc.KeyCodes.KP_ENTER || key == dev.blazeutils.mc.KeyCodes.ESCAPE) {
 				focused = null;
 				return true;
 			}
 		}
 		if (searchFocused) {
 			int key = event.key();
-			if (key == 259 && !search.isEmpty()) { // Backspace
+			if (key == dev.blazeutils.mc.KeyCodes.BACKSPACE && !search.isEmpty()) { // Backspace
 				search = search.substring(0, search.length() - 1);
 				return true;
 			}
-			if (key == 257 || key == 335) { // Enter
+			if (key == dev.blazeutils.mc.KeyCodes.ENTER || key == dev.blazeutils.mc.KeyCodes.KP_ENTER) { // Enter
 				searchFocused = false;
 				return true;
 			}

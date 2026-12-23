@@ -39,6 +39,20 @@ public class ColorPickerScreen extends Screen {
 	private float h, s, v;
 	private String hexText;
 	private boolean hexFocused;
+	/** 26.3: eigenes Textfeld beim Spiel anmelden, sonst kommt kein getippter Text an. */
+	private boolean textInput;
+
+	private void textInput(boolean on) {
+		if (on == textInput) return;
+		textInput = on;
+		net.minecraft.client.Minecraft.getInstance().onTextInputFocusChange(this, on);
+	}
+
+	@Override
+	public void removed() {
+		textInput(false);
+		super.removed();
+	}
 	private int dragging; // 0 = nichts, 1 = Feld, 2 = Farbton
 	private final List<Hit> hits = new ArrayList<>();
 	private int bx, by;
@@ -99,6 +113,7 @@ public class ColorPickerScreen extends Screen {
 
 	@Override
 	public void extractRenderState(GuiGraphicsExtractor g, int mx, int my, float delta) {
+		textInput(hexFocused);
 		super.extractRenderState(g, mx, my, delta);
 		hits.clear();
 		Font font = Minecraft.getInstance().font;
@@ -258,23 +273,23 @@ public class ColorPickerScreen extends Screen {
 	public boolean keyPressed(KeyEvent event) {
 		if (hexFocused) {
 			int key = event.key();
-			if (key == 259 && !hexText.isEmpty()) {
+			if (key == dev.blazeutils.mc.KeyCodes.BACKSPACE && !hexText.isEmpty()) {
 				hexText = hexText.substring(0, hexText.length() - 1);
 				applyHex();
 				return true;
 			}
-			if (key == 86 && (event.modifiers() & 0x2) != 0) {
+			if (key == dev.blazeutils.mc.KeyCodes.V && event.hasControlDown()) {
 				String clip = Minecraft.getInstance().keyboardHandler.getClipboard().strip();
 				if (clip.length() <= 11) hexText = clip;
 				applyHex();
 				return true;
 			}
-			if (key == 257 || key == 335) {
+			if (key == dev.blazeutils.mc.KeyCodes.ENTER || key == dev.blazeutils.mc.KeyCodes.KP_ENTER) {
 				hexFocused = false;
 				return true;
 			}
 		}
-		if (event.key() == 256) { // ESC = Abbrechen
+		if (event.key() == dev.blazeutils.mc.KeyCodes.ESCAPE) { // ESC = Abbrechen
 			apply.accept(original);
 			close();
 			return true;

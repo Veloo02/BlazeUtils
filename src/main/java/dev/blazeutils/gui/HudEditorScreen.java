@@ -179,7 +179,7 @@ public class HudEditorScreen extends Screen {
 		if (p == null) return super.mouseClicked(event, doubleClick);
 		selected = p;
 		BlazeConfig cfg = BlazeUtils.config();
-		if (event.button() == 1) {
+		if (event.button() == dev.blazeutils.mc.KeyCodes.MOUSE_RIGHT) {
 			cfg.hud.put(p, BlazeConfig.defaults().pos(p).copy());
 			return true;
 		}
@@ -236,12 +236,12 @@ public class HudEditorScreen extends Screen {
 	public boolean keyPressed(KeyEvent event) {
 		// Pfeiltasten verschieben das ausgewählte Element um 1 px (O7)
 		int key = event.key();
-		if (key == 258) { // Tab
+		if (key == dev.blazeutils.mc.KeyCodes.TAB) { // Tab
 			listLeft = !listLeft;
 			return true;
 		}
-		int ddx = key == 262 ? 1 : key == 263 ? -1 : 0;
-		int ddy = key == 264 ? 1 : key == 265 ? -1 : 0;
+		int ddx = key == dev.blazeutils.mc.KeyCodes.RIGHT ? 1 : key == dev.blazeutils.mc.KeyCodes.LEFT ? -1 : 0;
+		int ddy = key == dev.blazeutils.mc.KeyCodes.DOWN ? 1 : key == dev.blazeutils.mc.KeyCodes.UP ? -1 : 0;
 		if (ddx != 0 || ddy != 0) {
 			HudPos pos = BlazeUtils.config().pos(selected);
 			BlazeUtils.config().hud.put(selected, pos.moved(pos.dx + ddx, pos.dy + ddy));
