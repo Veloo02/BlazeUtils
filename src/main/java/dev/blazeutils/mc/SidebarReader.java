@@ -56,10 +56,24 @@ public final class SidebarReader {
 	public static boolean onSkyBlock(Minecraft mc) {
 		Objective obj = sidebar(mc);
 		if (obj == null) return false;
-		if (isSkyBlockTitle(title(mc))) return true;
+		// Perf 0.3.30: wird pro Bild mehrfach gefragt (HUD, Inventar, Chat) – Ergebnis 250 ms je Sidebar merken
+		long now = System.currentTimeMillis();
+		if (obj == cachedObj && now - cachedAt < 250) return cachedResult;
+		boolean r = compute(mc, obj, now);
+		cachedObj = obj;
+		cachedAt = now;
+		cachedResult = r;
+		return r;
+	}
+
+	private static Objective cachedObj;
+	private static long cachedAt;
+	private static boolean cachedResult;
+
+	private static boolean compute(Minecraft mc, Objective obj, long now) {
+		if (isSkyBlockTitle(obj.getDisplayName().getString())) return true;
 		// Fallback: SkyBlock-typische Zeilen (Gebiet ⏣, Purse/Piggy), falls der Titel anders aussieht.
 		// Höchstens alle 500 ms neu prüfen (wird auch beim Rendern abgefragt).
-		long now = System.currentTimeMillis();
 		if (now - fallbackAt > 500) {
 			fallbackAt = now;
 			fallback = looksLikeSkyBlock(rawLines(mc));
@@ -95,11 +109,13 @@ public final class SidebarReader {
 	 */
 	static String removeJunk(String s) {
 		StringBuilder b = new StringBuilder(s.length());
-		s.codePoints().forEach(cp -> {
+		for (int i = 0; i < s.length(); ) {
+			int cp = s.codePointAt(i);
+			i += Character.charCount(cp);
 			boolean emoji = cp >= 0x1F000 || (cp >= 0x2600 && cp <= 0x26FF) || (cp >= 0xFE00 && cp <= 0xFE0F)
 					|| (cp >= 0x200B && cp <= 0x200F) || cp == 0xFEFF || (cp >= 0xE000 && cp <= 0xF8FF);
 			if (!emoji) b.appendCodePoint(cp);
-		});
+		}
 		return b.toString();
 	}
 }

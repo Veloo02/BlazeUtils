@@ -979,7 +979,14 @@ public final class HudRenderer {
 		g.pose().popMatrix();
 		// 0.3.29: Hover über „Profit“ (nur im Inventar, dort gibt es eine Maus) → Top 5 Items
 		if (inventory && profitRow != null && !cfg.hideProfit && mouseX >= profitRow[0] && mouseX < profitRow[2] && mouseY >= profitRow[1] && mouseY < profitRow[3]) {
-			profitTooltip(g, font, cfg, total ? BlazeUtils.totalTopDrops(5) : BlazeUtils.sessionTopDrops(5), total);
+			long nowT = System.currentTimeMillis();
+			// Liste nur alle 500 ms neu rechnen, nicht jedes Bild
+			if (topCache == null || topCacheTotal != total || nowT - topCacheAt > 500) {
+				topCache = total ? BlazeUtils.totalTopDrops(5) : BlazeUtils.sessionTopDrops(5);
+				topCacheTotal = total;
+				topCacheAt = nowT;
+			}
+			profitTooltip(g, font, cfg, topCache, total);
 		}
 		if (inventory) {
 			SESSION_BUTTONS.clear();
@@ -1004,6 +1011,9 @@ public final class HudRenderer {
 	/** 0.3.29: Mausposition im Inventar (setzt der Inventar-Hook vor dem Zeichnen). */
 	public static int mouseX = -1, mouseY = -1;
 	private static int[] profitRow;
+	private static List<dev.blazeutils.core.loot.TopDrops.Entry> topCache;
+	private static boolean topCacheTotal;
+	private static long topCacheAt;
 
 	private static void profitTooltip(GuiGraphicsExtractor g, Font font, BlazeConfig cfg, List<dev.blazeutils.core.loot.TopDrops.Entry> top, boolean total) {
 		List<String[]> lines = new java.util.ArrayList<>();

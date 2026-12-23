@@ -292,8 +292,10 @@ public class SettingsScreen extends Screen {
 
 	/** Farbfeld rechts neben einer Zeile (Farb-Einstellungen). */
 	/** Neuigkeiten mit Fundort (Einstellungen › Regeln & Hilfe). Bei neuen Punkten {@link #CHANGES_ID} erhöhen. */
-	public static final int CHANGES_ID = 34;
+	public static final int CHANGES_ID = 35;
 	public static final List<String> CHANGES = List.of(
+			"Performance: fewer checks per frame (SkyBlock detection, top-5 list, entity scan)",
+			"Total: drops that arrive after the kill now also count in the top 5",
 			"Session panel: hover over Profit in your inventory to see the top 5 items",
 			"Total: import your SkyHanni Blaze profit tracker (Statistics › Session)",
 			"Session panel: click the ▼ arrow in your inventory to collapse it to title + time",

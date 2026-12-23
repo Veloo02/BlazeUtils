@@ -275,6 +275,19 @@ public final class BlazeUtils {
 								- dev.blazeutils.core.loot.SessionProfit.profit(before, PRICES::price, config.sellTaxPercent, config.includeDerelict);
 						if (!Double.isNaN(d) && d != 0) records.allTime.profit += d;
 					}
+					// 0.3.30: späte Drops fehlten in Total-Stückzahlen und -Werten (Top 5) – Differenz nachtragen
+					if (records.allTime != null) {
+						java.util.Map<String, Long> diff = new java.util.LinkedHashMap<>();
+						for (var it : after.drops()) diff.merge(it.name(), Math.max(1, it.amount()), Long::sum);
+						for (var it : before.drops()) diff.merge(it.name(), -Math.max(1, it.amount()), Long::sum);
+						double f = 1 - Math.max(0, config.sellTaxPercent) / 100.0;
+						diff.forEach((item, n) -> {
+							if (n <= 0) return;
+							records.allTime.recordDrop(item, n);
+							var p = PRICES.price(item);
+							if (p.isPresent()) records.allTime.recordDropValue(item, p.getAsDouble() * n * f);
+						});
+					}
 					repriceSession();
 				}
 			}

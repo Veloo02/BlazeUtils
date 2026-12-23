@@ -68,7 +68,7 @@ public final class EntityScanner {
 		List<Tag> tags = new ArrayList<>();
 		for (Entity e : mc.level.entitiesForRendering()) {
 			if (!(e instanceof ArmorStand) || !e.hasCustomName() || e.getCustomName() == null) continue;
-			if (e.position().distanceTo(playerPos) > RANGE) continue;
+			if (e.position().distanceToSqr(playerPos) > RANGE * RANGE) continue; // ohne Wurzel
 			tags.add(new Tag(e, Text.clean(e.getCustomName().getString())));
 		}
 
