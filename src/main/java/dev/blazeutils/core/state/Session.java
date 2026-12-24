@@ -47,6 +47,12 @@ public final class Session implements SlayerTracker.Listener {
 		if (!stop && start >= 0) lastActivity = now;
 	}
 
+	/** Fortsetzen. Läuft gerade eine Quest, beginnt damit auch die Uhr einer Session, die noch gar nichts gezählt hat. */
+	public void resume(boolean questRunning, long now) {
+		setStopped(false, now);
+		if (questRunning) activity(now);
+	}
+
 	/** Aktivität melden (Quest-Ereignis, Kill, Eingabe). Lange Lücken zählen nicht als aktive Zeit. */
 	public void activity(long now) {
 		if (stopped) return;
@@ -56,8 +62,20 @@ public final class Session implements SlayerTracker.Listener {
 			return;
 		}
 		long gap = now - lastActivity;
-		if (gap > 0 && gap <= pauseAfterMs) activeMs += gap;
+		if (gap > 0 && gap <= pauseAfterMs) {
+			activeMs += gap;
+			if (onActive != null) onActive.accept(gap);
+		}
 		lastActivity = Math.max(lastActivity, now);
+	}
+
+	/** C38: bekommt jedes gezählte Stück aktiver Zeit bzw. Leerlauf (für den Tageszähler, der einen Reset überlebt). */
+	private java.util.function.LongConsumer onActive;
+	private java.util.function.LongConsumer onIdle;
+
+	public void setTimeListener(java.util.function.LongConsumer active, java.util.function.LongConsumer idle) {
+		onActive = active;
+		onIdle = idle;
 	}
 
 	/** C20: Pausenschwelle ändern (Einstellung „AFK nach … min“). */
@@ -134,7 +152,7 @@ public final class Session implements SlayerTracker.Listener {
 
 	@Override
 	public void onQuestStarted(Run run) {
-		if (stopped) return;
+		if (stopped || run.simulated) return;
 		if (autoSplitMs > 0 && start >= 0 && hasRuns() && run.acceptedAt - lastActivity > autoSplitMs) {
 			if (onEnded != null) onEnded.accept(snapshot());
 			reset();
@@ -145,13 +163,14 @@ public final class Session implements SlayerTracker.Listener {
 			if (idle <= pauseAfterMs) {
 				idleSumMs += idle;
 				idleSamples++;
+				if (onIdle != null) onIdle.accept(idle);
 			}
 		}
 	}
 
 	@Override
 	public void onRunFinished(Run run) {
-		if (stopped) return;
+		if (stopped || run.simulated) return;
 		activity(run.endAt);
 		runs.add(run);
 		if (run.outcome() == Run.Outcome.KILLED) {

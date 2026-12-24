@@ -24,55 +24,33 @@ public final class ChatHook {
 		ClientReceiveMessageEvents.ALLOW_GAME.register(early, ChatHook::onGameMessage);
 	}
 
-	private static final dev.blazeutils.core.chat.ChatStacker STACKER = new dev.blazeutils.core.chat.ChatStacker();
-	/** G8: Text der zuletzt gezeigten (ggf. schon umgestalteten) Zeile der aktuellen Folge. */
-	private static String lastShown = "";
-
-	/**
-	 * G7/G8/G9: Zeile umgestaltet neu anzeigen (nur lokal). @return true = Original wird ersetzt
-	 */
-	private static boolean restyle(Component message, ChatEvent event, String raw, long now) {
+	/** G7/G9: Zeile umgestaltet neu anzeigen (nur lokal). @return true = Original wird ersetzt */
+	private static boolean restyle(Component message, ChatEvent event, String raw) {
 		var cfg = BlazeUtils.config();
-		boolean g7 = cfg.feature("G7"), g8 = cfg.feature("G8"), g9 = cfg.feature("G9");
-		if (!g7 && !g8 && !g9) return false;
-		String clean = dev.blazeutils.core.text.Text.clean(raw);
+		boolean g7 = cfg.feature("G7"), g9 = cfg.feature("G9");
 		// G7: kompakte Drop-Zeile, Original beim Überfahren
 		if (g7 && event.type() == ChatParser.Type.DROP && !event.name().isEmpty()) {
-			STACKER.interrupt();
 			double price = BlazeUtils.PRICES.price(event.name()).orElse(Double.NaN);
 			String line = dev.blazeutils.core.chat.DropLine.compact(event.rarity(), event.name(), event.number(), price, event.magicFind(), cfg.germanNumbers);
-			var c = dev.blazeutils.Messages.prefix().append(net.minecraft.network.chat.Component.literal(line)
+			var c = dev.blazeutils.Messages.prefix().append(Component.literal(line)
 					.withStyle(st -> st.withColor(0xFACC15).withHoverEvent(new net.minecraft.network.chat.HoverEvent.ShowText(message))));
 			ChatDisplay.show(c);
 			return true;
 		}
-		Component shown = message;
-		boolean changed = false;
 		// G9: Schlüsselwörter → farbiger Balken vor der Zeile (Original-Text und Klicks bleiben)
 		if (g9) {
 			java.util.List<String> words = new java.util.ArrayList<>(cfg.highlightWords);
 			var p = Minecraft.getInstance().player;
 			if (cfg.highlightOwnName && p != null) words.add(p.getGameProfile().name());
-			if (dev.blazeutils.core.chat.Highlight.match(clean, words) != null) {
-				shown = net.minecraft.network.chat.Component.literal("▌ ").withColor(0xFACC15).append(message);
-				changed = true;
+			if (dev.blazeutils.core.chat.Highlight.match(dev.blazeutils.core.text.Text.clean(raw), words) != null) {
+				ChatDisplay.show(Component.literal("▌ ").withColor(0xFACC15).append(message));
+				return true;
 			}
 		}
-		// G8: gleiche Folgezeile → alte Zeile weg, neue mit (×n)
-		if (g8) {
-			int n = STACKER.observe(clean, now);
-			if (n > 1 && ChatDisplay.removeLatest(lastShown)) {
-				shown = shown.copy().append(net.minecraft.network.chat.Component.literal(dev.blazeutils.core.chat.ChatStacker.suffix(n))
-						.withStyle(net.minecraft.ChatFormatting.GRAY));
-				changed = true;
-			}
-			if (n > 0) lastShown = shown.getString();
-		}
-		if (changed) ChatDisplay.show(shown);
-		return changed;
+		return false;
 	}
 
-	/** Testzeile wie eine Server-Meldung anzeigen (nur Anzeige: Filter + G7/G8/G9, kein Tracker). */
+	/** Testzeile wie eine Server-Meldung anzeigen (nur Anzeige: Filter + G7/G9, kein Tracker). */
 	public static void probe(String text) {
 		Component c = Component.literal(text);
 		long now = BlazeUtils.now();
@@ -82,19 +60,31 @@ public final class ChatHook {
 			dev.blazeutils.Messages.info("Would be hidden: " + text);
 			return;
 		}
-		if (!restyle(c, event, text, now)) ChatDisplay.show(c);
+		if (!restyle(c, event, text)) ChatDisplay.show(c);
 	}
 
 	/** Offene „weiche“ Ausblendungen (Sack-Zeilen): Zähler = Versuche in Ticks. */
 	private static final java.util.ArrayDeque<long[]> SOFT_REMOVE = new java.util.ArrayDeque<>();
 
-	/** Jeden Client-Tick: weich ausgeblendete Zeilen aus der Anzeige entfernen (max. 10 Ticks Versuch). */
+	/** Jeden Client-Tick: weich ausgeblendete Zeilen entfernen (max. 10 Ticks Versuch), Wiederholungen stapeln (G8). */
 	public static void tick() {
+		softRemove(true);
+		ChatDisplay.stack();
+	}
+
+	/** Dasselbe direkt vor jedem Bild, damit eine Zeile nicht erst kurz doppelt aufblitzt. */
+	public static void beforeDraw() {
+		softRemove(false);
+		ChatDisplay.stack();
+	}
+
+	private static void softRemove(boolean countTry) {
 		int n = SOFT_REMOVE.size();
 		for (int i = 0; i < n; i++) {
 			long[] p = SOFT_REMOVE.poll();
 			if (ChatDisplay.removeLatestMatching(s -> s.startsWith("[Sacks] "))) continue;
-			if (++p[0] < 10) SOFT_REMOVE.add(p);
+			if (countTry) p[0]++;
+			if (p[0] < 10) SOFT_REMOVE.add(p);
 		}
 	}
 
@@ -103,6 +93,7 @@ public final class ChatHook {
 		try {
 			String raw = message.getString();
 			DumpWriter.rememberChat(raw);
+			BlazeUtils.onGearLine(dev.blazeutils.core.text.Text.clean(raw), () -> LegacyText.of(message), BlazeUtils.now());
 			if (!SidebarReader.onSkyBlock(Minecraft.getInstance())) {
 				// Beim Serverwechsel kommen „You haven't claimed your Holidays Rewards yet!“ & Co., bevor die Sidebar
 				// SkyBlock zeigt (Nutzer 0.3.17) – diese exakten Hypixel-Zeilen trotzdem nach Filter ausblenden.
@@ -126,7 +117,6 @@ public final class ChatHook {
 			ChatFilter.Decision d = BlazeUtils.CHAT_FILTER.decide(event, BlazeUtils.config().chat,
 					BlazeUtils.TRACKER.blazeContext(now), now);
 			if (d.hide()) {
-				STACKER.interrupt();
 				if (event.type() == ChatParser.Type.SACKS) {
 					// Nutzerwunsch 0.3.23: Sack-Zeile nur für den Spieler ausblenden – andere Mods (SkyHanni-Sack-Tracker …)
 					// sollen sie weiter lesen. Deshalb durchlassen und nach dem Einfügen aus der Chat-Anzeige entfernen.
@@ -135,7 +125,7 @@ public final class ChatHook {
 				}
 				return false;
 			}
-			return !restyle(message, event, raw, now);
+			return !restyle(message, event, raw);
 		} catch (Exception e) {
 			BlazeUtils.LOG.warn("Fehler im Chat-Hook – Nachricht wird normal angezeigt", e);
 			dev.blazeutils.BlazeUtils.ERRORS.add(System.currentTimeMillis(), "Error in chat hook", e);

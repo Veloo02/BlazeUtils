@@ -43,6 +43,20 @@ class MayorTest {
 		assertFalse(Mayor.parse(mayor("Cole", perk("Prospection"), minister("Aatrox", "Pathfinder"))).halfPrice());
 	}
 
+	private static String perk(String name, String description) {
+		return "{\"name\":\"" + name + "\",\"description\":\"" + description + "\"}";
+	}
+
+	@Test
+	void slayerXpBonusComesFromTheDescription() {
+		assertEquals(1.25, Mayor.parse(mayor("Aatrox", perk("Slayer XP Buff", "Earn §a25% §7more Slayer XP."), "")).slayerXp(), 1e-9);
+		assertEquals(1.4, Mayor.parse(mayor("Aatrox", perk("Slayer XP Buff", "Earn 40% more Slayer XP."), "")).slayerXp(), 1e-9);
+		assertEquals(1.25, Mayor.parse(mayor("Aatrox", perk("Slayer XP Buff", "…"), "")).slayerXp(), 1e-9, "ohne Zahl der übliche Wert");
+		assertEquals(1.25, Mayor.parse(mayor("Cole", perk("Prospection"), minister("Aatrox", "Slayer XP Buff"))).slayerXp(), 1e-9);
+		assertEquals(1, Mayor.parse(mayor("Aatrox", perk("SLASHED Pricing", "Slayer quests are 50% cheaper."), "")).slayerXp(), 1e-9);
+		assertEquals(1, Mayor.UNKNOWN.slayerXp(), 1e-9);
+	}
+
 	@Test
 	void runningElectionDoesNotCount() {
 		// Aatrox steht mit dem Perk nur zur Wahl (election/current), regiert aber nicht

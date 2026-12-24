@@ -54,7 +54,7 @@ Quellen-Kürzel: **SH** = SkyHanni (`hannibal002/SkyHanni`), **SB** = Skyblocker
 | S4 | Boss lebt | Fortschrittszeile ist genau `Slay the boss!` | ✅ | SH, NF |
 | S5c | Boss tot | Fortschrittszeile ist genau `Boss slain!` | ✅ | SH |
 | S18 | Purse | `Purse: §6423,085,776 §e(+5)` oder `Piggy: §6423,085,766` – Regex (roh) `(?:§.)*(?:Piggy\|Purse): §6(?<coins>[\d,.]+)(?: ?(?:§.)*\([+-](?<earned>[\d,.]+)\)?\|.*)?$` | ✅ | SH Regex-Test (`PurseApi`) |
-| S30 | Gebiet | Zeile beginnt mit `⏣ ` – Blaze-Gebiete: `Smoldering Tomb`, `Stronghold`, (`The Wasteland`) | ✅ | SH (`SlayerApi`, `GummyWarning`), NF |
+| S30 | Gebiet | Zeile direkt unter der Uhr (`4:00pm`), beginnt mit `⏣ ` – beim Nutzer mit einem eigenen Symbolzeichen statt `⏣`, deshalb zählt die Position. Blaze-Gebiete: `Smoldering Tomb`, `Stronghold`, (`The Wasteland`) | ✅ | Nutzer-Dumps, SH (`SlayerApi`, `GummyWarning`), NF |
 
 **Achtung Reihenfolge:** `scoreboard.getTrackedPlayers()` liefert die Einträge **ungeordnet**. Für „Zeile nach `Slayer Quest`“ nach Score-Wert absteigend sortieren (so zeigt Minecraft die Sidebar an).
 **Fallback:** In manchen Gebieten (z. B. The Park) fehlt der Quest-Block in der Sidebar; dann steht er im Tab-Listen-Widget „Slayer“ (SH ab Dezember 2025). Für Blaze selten relevant, aber Fallback einplanen.
@@ -117,17 +117,19 @@ Titel-Empfang braucht einen Hook (Fabric hat kein fertiges Event) → kleiner Mi
 | S44 | Eigene HP | Actionbar (`overlay == true`), z. B. `❤ 1234/5000` vor weiteren Werten | ❓ | – |
 | S45 | Eigener Tod | Chat beim Tod (enthält „You died“ bzw. „killed by“) | ❓ | – |
 | S46 | Sack-Zusammenfassung | Chat `[Sacks] +80 items. (Last 5s.)`, Hover-Text listet die Items | ❓ | – |
-| S47 | Aktives Pet | Tab-Listen-Widget „Pet“ oder Chat: `You summoned your <Pet>!`, `You despawned your <Pet>!`, `Autopet equipped your [Lvl N] <Pet>! VIEW RULE` (E8 nutzt den Chat) | ❓ | – |
+| S47 | Aktives Pet | Chat `Autopet equipped your §7[Lvl 200] §6Golden Dragon! VIEW RULE` ✅ (Nutzer-Log; Farbe des Namens = Seltenheit, E19 und E8). ❓ `You summoned your <Pet>!`, `You despawned your <Pet>!`, `Your <Pet> leveled up to level N!` und der Block `Pet:` der Tab-Liste (`[Lvl N] <Pet>`, darunter `… (45.2%)`) – Dump zeigt ihn unter `== Gear ==` | 🟨 | Nutzer-Log |
 | S44b | Combat-XP-Gewinn | Actionbar: `+28.5 Combat (45.2%)` bzw. `+28.5 Combat (1,234/5,000)` zwischen HP und Defense (H10). Gelesen über `Hud.overlayMessageString` (`mc/ActionBarReader`, deckt System-Chat-Overlay UND Actionbar-Paket ab); `/blazeutils dump` zeigt die letzte Actionbar | ❓ | – |
 | S17c | RNG-Ziel-XP je Item | NEU-Repo `constants/rngscore.json` → `slayer` › `Inferno Demonlord` (in `core/loot/RngMeter.TARGETS` übernommen, Stand 12/2026) | 🟨 | NEU |
 | S48 | Kill-Combo | `+20 Kill Combo +15☯ Combat Wisdom` · `Your Kill Combo has expired! You reached a 3 Kill Combo!` | ✅ | SH Regex-Tests (`RemainingSlayerKills`) |
 | S49 | Trade abgeschlossen | Chat nach einem Handel (z. B. `Trade completed with …`) | ❓ | – |
 | S50 | Party-Liste | Antwort auf `/p list`: `Party Members (3)` + Zeilen mit Namen | ❓ | – |
+| S51 | Flare (B42) | Rüstungsständer mit Flare-Kopf, erkannt am Textur-Hash (`FlareTimer.Type`: Warning `22e2bf6c…`, Alert `9d2bf986…`, SOS `c0062cc9…`). Chat: `Your previous SOS Flare was removed!` (kommt beim Aufstellen einer neuen), `Your flare disappeared because you were too far away!`. Laut Item 3 min, 40 Blöcke | 🟨 Chat ✅ (Nutzer-Log), Texturen ❓ | Nutzer-Log, NEU |
+| S52 | Loadout (E18) | `You equipped Loadout 6!`, `Loadout 6 is already equipped!` | ✅ | Nutzer-Log |
 
 ## Noch komplett offen (❓) – per Dump klären
 - S16 Drop-Regex ist nur aus BO abgeleitet → mit echten Drop-Zeilen bestätigen
 - S17 RNG-Meter: XP-Ziel pro Item kommt bei SH aus dem NEU-Repo (`rngscore`), Menü heißt `<Boss> RNG Meter` bzw. `Slayer` – beim Öffnen auslesen
 - S21 Wann genau `IMMUNE` erscheint (vermutlich Dämonenphase / Typhoeus bei T1)
 - S22 Mayor: gelöst über die öffentliche API `https://api.hypixel.net/v2/resources/skyblock/election` (`mayor.perks[].name`, `mayor.minister.perk.name`; Aatrox = `SLASHED Pricing`, `Slayer XP Buff`, `Pathfinder`), Format nach SkyHanni/Skyblocker. Wechsel am 27. Late Spring. ❓ Jerry (Perkpocalypse) steht nicht drin
-- S28 Auto-Slayer: Bei genug Geld in der Purse kommt keine Bank-Zeile, die Kosten gehen sofort von der Purse ab. ❓ Kostet die Quest nach einem Kokon etwas? (Dump: `purse=` je Run)
+- S28 Auto-Slayer: Bei genug Geld in der Purse kommt keine Bank-Zeile, die Kosten gehen sofort von der Purse ab. ❓ Kostet die Quest nach einem Kokon etwas? (Dump ab 0.3.33: Abschnitt `== Quest starts ==`, Zeile mit „AFTER COCOON“ zeigt alle Purse-Änderungen 10 s davor bis 20 s danach)
 - Gibt es inzwischen ein Tier V beim Blaze? (SB hat einen fünften XP-Wert vorbereitet)

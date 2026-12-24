@@ -10,7 +10,7 @@ import java.util.Map;
  * Bei Änderungen am Aufbau {@link #schemaVersion} erhöhen und in {@link ConfigManager#migrate} nachziehen (A11).
  */
 public final class BlazeConfig {
-	public static final int CURRENT_SCHEMA = 10;
+	public static final int CURRENT_SCHEMA = 11;
 
 	public int schemaVersion = CURRENT_SCHEMA;
 
@@ -28,12 +28,24 @@ public final class BlazeConfig {
 	public boolean hideProfit = false;
 	/** 0.3.27: Session-Panel zeigt Gesamtwerte seit Installation (nie zurückgesetzt) statt der Session. */
 	public boolean sessionTotal = false;
+	/** C38: Session-Panel zeigt den heutigen Tag. {@link #sessionTotal} geht vor. */
+	public boolean sessionToday = false;
+	/** C39: angehaltene Session läuft weiter, sobald du wieder Bosse machst. */
+	public boolean sessionAutoResume = true;
+	/** C37: Zeilen des Session-Panels (ID aus {@code PanelRow} → an/aus), Reihenfolge = Reihenfolge im Panel. Leer = Standard. */
+	public Map<String, Boolean> sessionRows = new LinkedHashMap<>();
 	/** 0.3.28: Session-Panel zugeklappt – nur Titel und Zeit (Pfeil im Inventar). */
 	public boolean sessionCollapsed = false;
 	/** D2: wertvoller Drop → kurze Zeile „◆ Inferno Fragment +1.6M“ (zählt sofort zum Profit). */
 	public boolean dropValueLine = true;
 	/** Kill-Zeile „◆ T4 0:42.7 · +306k · …“ im Chat (Nutzerwunsch 0.3.20). */
 	public boolean killSummary = true;
+	/** B11: Partikel im Smoldering Tomb während des eigenen Bosskampfs trotzdem zeigen. */
+	public boolean particlesInBossFight = false;
+	/** E19: Pet-Anzeige 0 = Karte, 1 = eine Zeile, 2 = nur Kopf. */
+	public int petLayout = 0;
+	/** E18: eigene Namen für Loadouts, z. B. „1 Boss, 6 Mobs“ (leer = nur die Nummer). */
+	public String loadoutNames = "";
 	/** E1: weitere Items, die in der Hotbar sein sollen (Teil des Namens reicht, z. B. „Wither Cloak“). */
 	public java.util.List<String> checklistItems = new java.util.ArrayList<>();
 	/** K18: Bazaar-Watchlist (Anzeigenamen aus der DropTable). */
@@ -103,6 +115,8 @@ public final class BlazeConfig {
 	public boolean greetOnSkyBlock = true;
 	/** B9: Ton + Hinweis, wenn das Poison nur noch 3 s hält (Standard aus). */
 	public boolean poisonWarn;
+	/** F5: neue Versionen 0 = nicht suchen, 1 = im Chat melden, 2 = von selbst installieren. */
+	public int updateMode = 1;
 	/** Zuletzt gezeigte Neuigkeiten ({@code SettingsScreen.CHANGES_ID}). */
 	public int seenChanges = 0;
 	/** Name der gewählten Farb-Vorlage („Eigene“ nach Änderungen). */
@@ -128,13 +142,15 @@ public final class BlazeConfig {
 	public boolean focusAuto = false;
 	/** P7: Für welche Kombination anderer Mods der Hinweis schon gezeigt wurde. */
 	public String compatHintKey = "";
-	/** Mayor-Bonus auf Slayer-XP (S36), 1.0 = keiner. */
+	/** F3: Mayor-Bonus auf Slayer-XP selbst erkennen. */
+	public boolean slayerXpAuto = true;
+	/** Bonus von Hand (S36), 1.0 = keiner. Gilt ohne {@link #slayerXpAuto} und solange der Mayor nicht geladen ist. */
 	public double slayerXpMultiplier = 1.0;
 
 	public static BlazeConfig defaults() {
 		BlazeConfig c = new BlazeConfig();
 		c.features.put("G7", false);  // kompakte Drop-Zeilen (Nutzerwunsch: Standard aus)
-		c.features.put("G8", false);  // gleiche Chatzeilen stapeln
+		c.features.put("G8", true);   // gleiche Chatzeilen stapeln
 		c.features.put("G9", false);  // Schlüsselwörter markieren
 		c.features.put("B1", true);   // Attunement XL + Vorschau
 		c.features.put("B3", true);   // Boss-HP & Phase
@@ -165,6 +181,7 @@ public final class BlazeConfig {
 		c.features.put("L1", true);   // Slayer-Level im Session-Element
 		c.features.put("E5", true);   // Miniboss-Alarm + Zähler
 		c.features.put("E1", true);   // Vorbereitungs-Checkliste in der Spawnphase
+		c.features.put("B11", false); // Partikel im Smoldering Tomb ausblenden (gelb → Standard aus)
 		c.features.put("B17", false); // Fadenkreuz-Markierung (Standard aus, Geschmackssache)
 		c.features.put("B14", true);  // Live-DPS im Boss-Panel
 		c.features.put("B15", true);  // Kill-Prognose
@@ -195,7 +212,7 @@ public final class BlazeConfig {
 		c.features.put("B41", true);  // Dämonen-Countdown
 		c.features.put("K19", true);  // Verkaufs-Erinnerung
 		c.features.put("E6", true);   // Ausrüstungs-Regeln (nur mit „Name | Lore“-Einträgen)
-		c.features.put("F3", true);   // Mayor-Badge (nur mit eingestelltem XP-Bonus)
+		c.features.put("F3", true);   // Mayor-Badge (nur mit XP-Bonus)
 		c.features.put("E8", true);   // Pet-Erinnerung (nur mit eingetragenem Wunsch-Pet)
 		c.features.put("D16", false); // Drop-Screenshot (Standard aus laut FEATURES)
 		c.features.put("D13", true);  // Seltenheitsfarben
@@ -238,6 +255,13 @@ public final class BlazeConfig {
 		c.hud.put("target", new HudPos(Anchor.CENTER, 100, 0, 1.0f));
 		c.hud.put("pace", new HudPos(Anchor.TOP_CENTER, 0, 92, 1.0f));
 		c.hud.put("watch", new HudPos(Anchor.TOP_RIGHT, -6, 110, 1.0f));
+		c.features.put("B42", false); // Flare-Timer
+		c.features.put("E18", false); // Loadout
+		c.features.put("E19", false); // Pet
+		// untereinander direkt über dem Chat (der reicht höchstens bis 130 px über den unteren Rand)
+		c.hud.put("flare", new HudPos(Anchor.BOTTOM_LEFT, 6, -177, 1.0f));
+		c.hud.put("pet", new HudPos(Anchor.BOTTOM_LEFT, 6, -151, 1.0f));
+		c.hud.put("loadout", new HudPos(Anchor.BOTTOM_LEFT, 6, -134, 1.0f));
 		panelsOff(c);
 		return c;
 	}
@@ -250,6 +274,17 @@ public final class BlazeConfig {
 		for (String[] e : HUD_ELEMENTS.values()) {
 			if (!ALWAYS_ON.contains(e[0])) c.features.put(e[0], false);
 		}
+	}
+
+	/** C38: welche Zahlen das Session-Panel zeigt. */
+	public dev.blazeutils.core.stats.PanelStats.View sessionView() {
+		return sessionTotal ? dev.blazeutils.core.stats.PanelStats.View.TOTAL
+				: sessionToday ? dev.blazeutils.core.stats.PanelStats.View.TODAY : dev.blazeutils.core.stats.PanelStats.View.SESSION;
+	}
+
+	public void sessionView(dev.blazeutils.core.stats.PanelStats.View v) {
+		sessionTotal = v == dev.blazeutils.core.stats.PanelStats.View.TOTAL;
+		sessionToday = v == dev.blazeutils.core.stats.PanelStats.View.TODAY;
 	}
 
 	public boolean feature(String id) {
@@ -280,6 +315,9 @@ public final class BlazeConfig {
 		HUD_ELEMENTS.put("attunement", new String[]{"B1", "Attunement"});
 		HUD_ELEMENTS.put("demons", new String[]{"B4", "Demons"});
 		HUD_ELEMENTS.put("session", new String[]{"C3", "Session"});
+		HUD_ELEMENTS.put("flare", new String[]{"B42", "Flare Timer"});
+		HUD_ELEMENTS.put("pet", new String[]{"E19", "Pet"});
+		HUD_ELEMENTS.put("loadout", new String[]{"E18", "Loadout"});
 		HUD_ELEMENTS.put("hint", new String[]{"I1b", "Hints"});
 		HUD_ELEMENTS.put("alert", new String[]{"I1", "Big Warnings"});
 		HUD_ELEMENTS.put("status", new String[]{"F12", "Status Line"});

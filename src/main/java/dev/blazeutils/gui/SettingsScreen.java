@@ -11,6 +11,7 @@ import dev.blazeutils.core.loot.DropTable;
 import dev.blazeutils.core.model.Tier;
 import dev.blazeutils.core.splits.SplitRecords;
 import dev.blazeutils.core.text.Fmt;
+import dev.blazeutils.core.text.Numbers;
 import dev.blazeutils.hud.Theme;
 import dev.blazeutils.hud.Ui;
 import dev.blazeutils.mc.DumpWriter;
@@ -111,6 +112,12 @@ public class SettingsScreen extends Screen {
 	private final TextInput ownCheckInput = new TextInput(40, "[^§]");
 	/** G12: neue eigene Filterregel. */
 	private final TextInput customRuleInput = new TextInput(120, "[^§]");
+	/** G15: getippter Mindestwert und der Wert, den das Feld gerade darstellt. */
+	private final TextInput dropMinInput = new TextInput(12, "[0-9.,kKmMbB ]");
+	private long dropMinShown;
+	/** E18: eigene Loadout-Namen und der Stand, den das Feld gerade darstellt. */
+	private final TextInput loadoutNamesInput = new TextInput(80, "[^§]");
+	private String loadoutNamesShown = "";
 	/** G9: neues Schlüsselwort. */
 	private final TextInput highlightInput = new TextInput(30, "[^§]");
 	/** K5: Auswahl im Preis-Alarm. */
@@ -169,6 +176,8 @@ public class SettingsScreen extends Screen {
 				l.addAll(pick(f, "Attunement Display", "Boss HP & Phase", "Demon Panel", "Dagger Hint"));
 				l.add(more("More Displays"));
 				l.addAll(pick(f, "Hotbar Dagger Highlight", "Status Line", "Compact Boss Line"));
+				l.addAll(section(f, "Smoldering Tomb"));
+				l.addAll(section(f, "Flare, Pet & Loadout"));
 				l.add(header("Warnings"));
 				l.addAll(pick(f, "Phase Change Banner", "Low Health", "Low health limit"));
 				l.add(more("More Warnings"));
@@ -236,6 +245,7 @@ public class SettingsScreen extends Screen {
 						}));
 						l.add(header("Appearance"));
 						l.addAll(pick(ui, "Good/bad colors", "German Number Format", "Pause Menu Button", "Welcome Message on SkyBlock"));
+						if (dev.blazeutils.mc.Updater.supported()) addUpdates(l, cfg);
 						l.add(more("Accessibility"));
 						l.addAll(pick(ui, "Large Text", "High Contrast", "Reduce Animations", "Sound Subtitles"));
 						l.addAll(section(ui, "Profile"));
@@ -306,8 +316,21 @@ public class SettingsScreen extends Screen {
 
 	/** Farbfeld rechts neben einer Zeile (Farb-Einstellungen). */
 	/** Neuigkeiten mit Fundort (Einstellungen › Regeln & Hilfe). Bei neuen Punkten {@link #CHANGES_ID} erhöhen. */
-	public static final int CHANGES_ID = 37;
+	public static final int CHANGES_ID = 38;
 	public static final List<String> CHANGES = List.of(
+			"Updates: get a chat message when a new version is out, or install it automatically (Settings › General › Updates)",
+			"Chat: repeated messages stack without a limit, e.g. \"hallo (×300)\" (Chat › Messages)",
+			"Session panel: pick and sort 31 rows, new cocoon counter (Stats › Splits & Session › Panel Rows)",
+			"Session panel: new view \"Today\" next to Session and Total",
+			"Session: a stopped session continues by itself on your next quest",
+			"New displays: flare timer, pet and loadout, each with its own switch (Fight › Flare, Pet & Loadout)",
+			"New: hide all particles in the Smoldering Tomb (Fight › Smoldering Tomb)",
+			"Drops: only show drops worth X coins or more (Chat › Drops › Minimum Drop Value)",
+			"Mayor: the Slayer XP bonus is detected automatically",
+			"Fixed: your area is detected again, so \"No Smoldering\" and \"Wrong Area\" warnings work",
+			"Fixed: nine Boss Panel switches were missing in the menu (Fight › Boss Panel)",
+			"Fixed: a simulated fight no longer counts as a boss in your session",
+			"HUD editor: the element list scrolls on small screens",
 			"Aatrox: the half quest price (SLASHED Pricing) is detected automatically and used in your profit",
 			"Fixed: the Slayer block and your purse in the sidebar are read again – real spawn progress, \"Boss spawning soon\" works",
 			"Now runs on Minecraft 26.2 and 26.3",
@@ -672,7 +695,7 @@ public class SettingsScreen extends Screen {
 					for (var m : at.minibosses.entrySet()) {
 						long mean = at.minibossMean(m.getKey());
 						mb.append(first ? "" : "   ·   ").append(m.getKey().replace(" Demon", "")).append(' ').append(m.getValue()).append('×')
-								.append(mean > 0 ? " (Ø " + Fmt.timeShort(mean) + ")" : "");
+								.append(mean > 0 ? " (avg " + Fmt.timeShort(mean) + ")" : "");
 						first = false;
 					}
 					l.add(text(mb.toString()));
@@ -794,7 +817,7 @@ public class SettingsScreen extends Screen {
 				l.add(feature("I6", "Screen Edge Pulse", "Pulse the screen edge when your health is low."));
 				l.add(cycle("Low health limit", "", () -> cfg.lowHpPercent + " %", () -> cfg.lowHpPercent = cfg.lowHpPercent >= 50 ? 20 : cfg.lowHpPercent + 5));
 				l.add(feature("D14", "Inventory Full", "Warn when your inventory is full."));
-				l.add(header("Boss panel: bottom line"));
+				l.add(header("Boss Panel"));
 				l.add(feature("B14", "Live DPS", "Show your live DPS."));
 				l.add(feature("B15", "Kill ETA", "Show the estimated kill time."));
 				l.add(feature("B39", "PB Pace", "Show the DPS needed to beat your PB."));
@@ -806,6 +829,18 @@ public class SettingsScreen extends Screen {
 						() -> switch (cfg.bossHpMode) { case 1 -> "Percent"; case 2 -> "both"; default -> "Number"; },
 						() -> cfg.bossHpMode = (cfg.bossHpMode + 1) % 3));
 				l.add(feature("B41", "Demon Countdown", "Show the time until the next demon phase."));
+				l.add(header("Smoldering Tomb"));
+				l.add(feature("B11", "Hide Particles", "Hide all particles in the Smoldering Tomb."));
+				if (cfg.feature("B11")) l.add(toggle("Particles in Boss Fight", "Show them while your boss is alive.",
+						() -> cfg.particlesInBossFight, v -> cfg.particlesInBossFight = v));
+				l.add(header("Flare, Pet & Loadout"));
+				l.add(feature("B42", "Flare Timer", "Show how long your flare lasts."));
+				l.add(feature("E19", "Pet Display", "Show your active pet."));
+				if (cfg.feature("E19")) l.add(cycle("Pet Layout", "Pick how your pet is shown.",
+						() -> switch (cfg.petLayout) { case 1 -> "One line"; case 2 -> "Icon only"; default -> "Card"; },
+						() -> cfg.petLayout = (cfg.petLayout + 1) % 3));
+				l.add(feature("E18", "Loadout Display", "Show your active loadout."));
+				if (cfg.feature("E18")) addLoadoutNames(l, cfg);
 				l.add(header("Fight Helpers"));
 				l.add(feature("B16", "Attunement Ring", "Show all attunements as a ring."));
 				l.add(feature("B18", "Hit Feedback", "Show feedback on correct and wrong hits."));
@@ -824,7 +859,7 @@ public class SettingsScreen extends Screen {
 							case AVERAGE_10 -> "Avg last 10";
 						}, () -> cfg.splitCompare = cfg.splitCompare.next()));
 				l.add(cycle("Layout", "Choose how many splits are shown.",
-						() -> new String[]{"Detail", "Kompakt", "Mini"}[Math.floorMod(cfg.splitsLayout, 3)], () -> cfg.splitsLayout = (cfg.splitsLayout + 1) % 3));
+						() -> new String[]{"Detail", "Compact", "Mini"}[Math.floorMod(cfg.splitsLayout, 3)], () -> cfg.splitsLayout = (cfg.splitsLayout + 1) % 3));
 				l.add(feature("C17", "Separate PBs", "Show best kill and spawn time separately."));
 				// C14: Zielzeit je Tier
 				l.add(feature("C14", "Target Time", "Set a target kill time per tier."));
@@ -856,12 +891,17 @@ public class SettingsScreen extends Screen {
 						() -> cfg.ignoreLagRunsForPb, v -> cfg.ignoreLagRunsForPb = v));
 				l.add(header("Session"));
 				l.add(feature("C3", "Session Panel", "Show your session stats."));
+				l.add(new Item(Kind.BUTTON, "Panel Rows", "Choose and sort the rows of the panel.", null, null,
+						() -> BlazeUtilsClient.open(new PanelRowsScreen(this)), () -> PanelRowsScreen.summary(cfg) + "  ›"));
+				l.add(cycle("Panel Shows", "Your session, today or everything ever tracked.", () -> cfg.sessionView().label,
+						() -> cfg.sessionView(cfg.sessionView().next())));
+				l.add(toggle("Resume session automatically", "Continue a stopped session on your next quest.",
+						() -> cfg.sessionAutoResume, v -> cfg.sessionAutoResume = v));
 				l.add(toggle("Session panel in inventory", "Show it with a reset button in your inventory.", () -> cfg.sessionInInventory, v -> cfg.sessionInInventory = v));
 				l.add(toggle("Hide profit", "Show Hidden instead of profit, still tracked.", () -> cfg.hideProfit, v -> cfg.hideProfit = v));
 				l.add(toggle("Collapse session panel", "Show only the title and time.", () -> cfg.sessionCollapsed, v -> cfg.sessionCollapsed = v));
 				l.add(button("Import from SkyHanni", "Add your SkyHanni Blaze tracker to Total.", () -> dev.blazeutils.Messages.info(dev.blazeutils.mc.SkyHanniImporter.run())));
 				l.add(button("Remove SkyHanni import", "Take the imported numbers out of Total.", () -> dev.blazeutils.Messages.info(dev.blazeutils.mc.SkyHanniImporter.remove())));
-				l.add(toggle("Show total instead of session", "Show all-time stats, never reset.", () -> cfg.sessionTotal, v -> cfg.sessionTotal = v));
 				l.add(toggle("Drop value in chat", "Show the price of drops worth 100k+.", () -> cfg.dropValueLine, v -> cfg.dropValueLine = v));
 				l.add(cycle("Session Goal", "Boss goal for the session.", () -> cfg.sessionGoal == 0 ? "off" : cfg.sessionGoal + " bosses", () -> {
 					int[] goals = {0, 10, 25, 50, 75, 100, 150, 200};
@@ -873,11 +913,11 @@ public class SettingsScreen extends Screen {
 				// L7: XP-Rechner – Bosse je Tier bis zu jedem Level
 				int lvl = BlazeUtils.records().slayerLevel;
 				if (lvl >= 0 && lvl < dev.blazeutils.core.goals.SlayerLevel.MAX_LEVEL) {
-					l.add(text("XP Calculator (LVL " + lvl + ", bonus ×" + cfg.slayerXpMultiplier + "):"));
+					l.add(text("XP Calculator (LVL " + lvl + ", bonus " + times(BlazeUtils.slayerXpMultiplier()) + "):"));
 					for (int target = lvl + 1; target <= dev.blazeutils.core.goals.SlayerLevel.MAX_LEVEL; target++) {
 						StringBuilder row = new StringBuilder("  to LVL " + target + ":");
 						for (Tier t : Tier.values()) {
-							int n = dev.blazeutils.core.goals.SlayerLevel.bossesToLevel(lvl, BlazeUtils.records().xpToNext, target, t.slayerXp, cfg.slayerXpMultiplier);
+							int n = dev.blazeutils.core.goals.SlayerLevel.bossesToLevel(lvl, BlazeUtils.records().xpToNext, target, t.slayerXp, BlazeUtils.slayerXpMultiplier());
 							row.append("   T").append(t.number).append(" ").append(n < 0 ? "?" : n);
 						}
 						l.add(text(row.toString()));
@@ -910,9 +950,16 @@ public class SettingsScreen extends Screen {
 					BlazeUtils.flash(err.isEmpty() ? "Backup restored" : err, 5_000);
 				}));
 				l.add(feature("F3", "Mayor Badge", "Show the mayor's Slayer XP bonus."));
-				l.add(cycle("Slayer XP bonus (Mayor)", "The mayor's Slayer XP bonus.",
-						() -> "×" + String.format(Locale.ROOT, "%.2f", cfg.slayerXpMultiplier),
-						() -> cfg.slayerXpMultiplier = cfg.slayerXpMultiplier < 1.2 ? 1.25 : cfg.slayerXpMultiplier < 1.4 ? 1.5 : 1.0));
+				// F3: Auto erkennt den Bonus am Mayor, sonst fester Wert
+				l.add(cycle("Slayer XP Bonus", "Detect the mayor's Slayer XP bonus automatically.",
+						() -> cfg.slayerXpAuto ? "Auto (" + times(BlazeUtils.slayerXpMultiplier()) + ")" : times(cfg.slayerXpMultiplier), () -> {
+							if (cfg.slayerXpAuto) {
+								cfg.slayerXpAuto = false;
+								cfg.slayerXpMultiplier = 1.0;
+							} else if (cfg.slayerXpMultiplier < 1.2) cfg.slayerXpMultiplier = 1.25;
+							else if (cfg.slayerXpMultiplier < 1.4) cfg.slayerXpMultiplier = 1.5;
+							else cfg.slayerXpAuto = true;
+						}));
 				l.add(choiceAfk(cfg));
 				addGoals(l);
 				addSessions(l, cfg);
@@ -934,8 +981,8 @@ public class SettingsScreen extends Screen {
 				l.add(button("Standard", "Hide Slayer messages, only show rare drops.", () -> cfg.chat = ChatFilterSettings.defaults()));
 				// G10: Vorschau reagiert sofort auf die Schalter
 				l.add(header("Preview"));
-				for (var pv : dev.blazeutils.core.parse.PatternTester.preview(chat)) {
-					l.add(text((pv.shown() ? "✔ visible     " : "✖ ausgeblendet  ") + pv.line()));
+				for (var pv : dev.blazeutils.core.parse.PatternTester.preview(chat, BlazeUtils.CHAT_FILTER.fresh())) {
+					l.add(text((pv.shown() ? "✔ visible     " : "✖ hidden      ") + pv.line()));
 				}
 				l.add(header("Hide slayer messages"));
 				l.add(group(chat, Keys.QUEST_STARTED, "SLAYER QUEST STARTED!", "Big message at quest start"));
@@ -972,7 +1019,7 @@ public class SettingsScreen extends Screen {
 				l.add(text("Hidden today: " + BlazeUtils.CHAT_FILTER.hiddenCount() + " messages"));
 				// G7/G8/G9: Anzeige umgestalten (nur lokal)
 				l.add(header("Chat Display"));
-				l.add(feature("G8", "Stack Repeated Lines", "Stack repeated chat messages."));
+				l.add(feature("G8", "Stack Repeated Lines", "Stack every repeated chat message, no limit."));
 				l.add(feature("G7", "Compact Drop Lines", "Compact drop messages."));
 				l.add(feature("G9", "Highlight Keywords", "Highlight messages with your keywords."));
 				if (cfg.feature("G9")) {
@@ -1006,6 +1053,7 @@ public class SettingsScreen extends Screen {
 			case 4 -> {
 				l.add(toggle("Drop Filter", "Hide drop messages for the items you choose.",
 						() -> chat.isHidden(Keys.DROPS), v -> chat.hide.put(Keys.DROPS, v)));
+				addDropMinimum(l, chat);
 				l.add(button("Only show RNG drops (≤ 0.25 %)", "Only show drops with 0.25 % chance or rarer.", () -> ChatFilter.applyThreshold(chat, 0.25)));
 				l.add(button("Show everything 1 % and rarer", "", () -> ChatFilter.applyThreshold(chat, 1.0)));
 				l.add(button("Show all drops", "", () -> DropTable.DROPS.forEach(d -> chat.showDrop.put(d.name(), true))));
@@ -1023,8 +1071,12 @@ public class SettingsScreen extends Screen {
 				l.add(header("Individual (on = show in chat)"));
 				for (DropTable.BlazeDrop d : DropTable.DROPS) {
 					if (d.chancePercentT4() >= 100) continue; // Derelict Ashe erscheint nie im Chat
-					String chance = d.spawnPhase() ? "Spawn Phase" : String.format(Locale.ROOT, "%s %%", trim(d.chancePercentT4()));
-					l.add(toggle(d.name(), chance, () -> ChatFilter.visible(d.name(), chat), v -> chat.showDrop.put(d.name(), v)));
+					String info = d.spawnPhase() ? "Spawn Phase" : Fmt.percent(d.chancePercentT4()) + " %";
+					var price = chat.dropMinCoins > 0 ? BlazeUtils.PRICES.price(d.name()) : java.util.OptionalDouble.empty();
+					if (price.isPresent()) info += "  ·  " + Fmt.shortNumber(price.getAsDouble(), cfg.germanNumbers);
+					// An, aber zu billig: sonst sähe es aus, als ginge der Schalter nicht
+					if (price.isPresent() && price.getAsDouble() < chat.dropMinCoins && !Boolean.FALSE.equals(chat.showDrop.get(d.name()))) info += "  (below your minimum)";
+					l.add(toggle(d.name(), info, () -> ChatFilter.visible(d.name(), price, chat), v -> chat.showDrop.put(d.name(), v)));
 				}
 				l.add(toggle("Show unknown drops", "Show drops that aren't in the list yet.", () -> chat.showUnknownDrops, v -> chat.showUnknownDrops = v));
 				l.add(toggle("Only filter during Blaze quests", "Only hide drops while you have a Blaze quest.", () -> chat.dropsOnlyInBlazeContext, v -> chat.dropsOnlyInBlazeContext = v));
@@ -1502,7 +1554,7 @@ public class SettingsScreen extends Screen {
 				l.add(header("Pattern Tester"));
 				l.add(input("Test line", "Test what the mod detects.", patternInput));
 				if (!patternInput.text.isBlank()) {
-					for (String line : dev.blazeutils.core.parse.PatternTester.test(patternInput.text, chat)) l.add(text("   " + line));
+					for (String line : dev.blazeutils.core.parse.PatternTester.test(patternInput.text, chat, BlazeUtils.CHAT_FILTER.fresh())) l.add(text("   " + line));
 				}
 				l.add(header("Wiki"));
 				l.add(text("Wiki: /blazeutils wiki <term> posts a link in chat (opens only on click)."));
@@ -1554,7 +1606,7 @@ public class SettingsScreen extends Screen {
 		var r = dev.blazeutils.core.stats.SplitAnalysis.analyze(t.segmentNames(), recent,
 				wrong.subList(Math.max(0, wrong.size() - 20), wrong.size()));
 		l.add(header("Analysis T" + t.number + " – last " + r.runs() + " runs"));
-		l.add(text("Ø " + Fmt.time(Math.round(r.meanTotalMs())) + "   ·   Best " + Fmt.time(r.bestTotalMs())
+		l.add(text("Avg " + Fmt.time(Math.round(r.meanTotalMs())) + "   ·   Best " + Fmt.time(r.bestTotalMs())
 				+ (Double.isNaN(r.meanWrongHits()) ? "" : String.format(Locale.ROOT, "   ·   Avg wrong hits %.1f", r.meanWrongHits()))));
 		// C5: falsche Treffer je Abschnitt (letzte 20) und Verlauf (letzte 10 gegen die 10 davor)
 		double[] wrongMean = dev.blazeutils.core.stats.DaggerDiscipline.perSegmentMean(
@@ -1566,7 +1618,7 @@ public class SettingsScreen extends Screen {
 			String lever = i == r.lever() ? "   ← biggest gain (up to -" + Fmt.timeShort(Math.round(seg.potentialMs())) + ")" : "";
 			String wrongTxt = i < wrongMean.length && !Double.isNaN(wrongMean[i]) && wrongMean[i] > 0
 					? String.format(Locale.ROOT, "  ·  ✗ %.1f", wrongMean[i]) + (i == worst ? " (most)" : "") : "";
-			l.add(text(seg.name() + ":  Ø " + Fmt.timeShort(Math.round(seg.meanMs())) + "  ·  Best " + Fmt.timeShort(seg.bestMs())
+			l.add(text(seg.name() + ":  avg " + Fmt.timeShort(Math.round(seg.meanMs())) + "  ·  Best " + Fmt.timeShort(seg.bestMs())
 					+ "  ·  ±" + Math.round(seg.stdDevMs() / 1000) + "s" + wrongTxt + lever));
 		}
 		var trend = dev.blazeutils.core.stats.DaggerDiscipline.trend(wrong, 10);
@@ -1581,6 +1633,49 @@ public class SettingsScreen extends Screen {
 				() -> in.text.isEmpty() && focused != in ? "click and type" : in.text + (focused == in ? "_" : ""));
 		inputs.put(it, in);
 		return it;
+	}
+
+	/** F5: Updates suchen, melden, installieren. */
+	private void addUpdates(List<Item> l, BlazeConfig cfg) {
+		l.add(header("Updates"));
+		l.add(cycle("New Versions", "Choose what happens with updates.",
+				() -> switch (cfg.updateMode) { case dev.blazeutils.mc.Updater.OFF -> "Ignore"; case dev.blazeutils.mc.Updater.AUTO -> "Install automatically"; default -> "Tell me in chat"; },
+				() -> cfg.updateMode = (cfg.updateMode + 1) % 3));
+		var release = dev.blazeutils.mc.Updater.release();
+		String have = "You have " + BlazeUtilsClient.modVersion() + ".";
+		switch (dev.blazeutils.mc.Updater.state()) {
+			case READY -> l.add(text(release.version() + " is installed. Restart Minecraft to use it."));
+			case AVAILABLE -> l.add(button("Download " + release.version(), have, dev.blazeutils.mc.Updater::next));
+			case CHECKING, DOWNLOADING -> l.add(text(have + " Working on it …"));
+			default -> l.add(button("Check for Updates", have, dev.blazeutils.mc.Updater::next));
+		}
+		if (!dev.blazeutils.mc.Updater.note().isEmpty()) l.add(text(dev.blazeutils.mc.Updater.note()));
+	}
+
+	/** E18: Namen für Loadouts. Wirkt sofort beim Tippen; die Zeile darunter zeigt, was verstanden wurde. */
+	private void addLoadoutNames(List<Item> l, BlazeConfig cfg) {
+		if (!loadoutNamesShown.equals(cfg.loadoutNames)) loadoutNamesInput.text = cfg.loadoutNames; // von woanders geändert
+		cfg.loadoutNames = loadoutNamesShown = loadoutNamesInput.text;
+		l.add(input("Loadout Names", "Name them: 1 Boss, 6 Mobs.", loadoutNamesInput));
+		var names = dev.blazeutils.core.prep.Loadout.names(cfg.loadoutNames);
+		List<String> shown = new ArrayList<>();
+		names.forEach((n, name) -> shown.add(n + " = " + name));
+		if (!shown.isEmpty()) l.add(text("Loadout " + String.join("  ·  ", shown)));
+	}
+
+	/** G15: Drops im Chat erst ab einem Wert. Wirkt sofort beim Tippen; die Zeile darunter zeigt, wie der Betrag verstanden wurde. */
+	private void addDropMinimum(List<Item> l, ChatFilterSettings chat) {
+		if (dropMinShown != chat.dropMinCoins) { // von woanders geändert (Standard, Backup)
+			dropMinShown = chat.dropMinCoins;
+			dropMinInput.text = chat.dropMinCoins > 0 ? Numbers.exact(chat.dropMinCoins) : "";
+		}
+		var typed = dropMinInput.text.isBlank() ? java.util.OptionalDouble.of(0) : Numbers.parseInput(dropMinInput.text);
+		if (typed.isPresent()) chat.dropMinCoins = dropMinShown = Math.round(typed.getAsDouble());
+		l.add(input("Minimum Drop Value", "Hide cheaper drops, e.g. 100k.", dropMinInput));
+		if (typed.isEmpty()) l.add(text("Type an amount like 250k or 1.5M."));
+		else if (chat.dropMinCoins > 0) l.add(text(String.format(Locale.ROOT, "Shows drops worth %,d coins or more. ", chat.dropMinCoins)
+				+ (!chat.isHidden(Keys.DROPS) ? "Turn on the Drop Filter first."
+				: !BlazeUtils.config().feature("D2") ? "Turn on the Profit Tracker for prices." : BlazeUtils.PRICES.known() == 0 ? "No prices loaded yet." : "Without a price, the list below decides.")));
 	}
 
 	/** C25: Fail-Quote und Gründe je Tier. */
@@ -1658,12 +1753,6 @@ public class SettingsScreen extends Screen {
 		return dev.blazeutils.core.loot.DropStats.compute(bosses);
 	}
 
-	private static String trim(double v) {
-		String s = String.format(Locale.ROOT, "%.4f", v);
-		while (s.contains(",") && (s.endsWith("0") || s.endsWith(","))) s = s.substring(0, s.length() - 1);
-		return s;
-	}
-
 	private static Item header(String label) {
 		return new Item(Kind.HEADER, label, "", null, null, null, null);
 	}
@@ -1695,6 +1784,11 @@ public class SettingsScreen extends Screen {
 		return new Item(Kind.BUTTON, label, desc, null, null, action, null);
 	}
 
+	/** 1.25 → „×1.25“ */
+	private static String times(double factor) {
+		return "×" + String.format(Locale.ROOT, "%.2f", factor);
+	}
+
 	private static Item cycle(String label, String desc, Supplier<String> value, Runnable next) {
 		return new Item(Kind.CYCLE, label, desc, null, null, next, value);
 	}
@@ -1712,7 +1806,7 @@ public class SettingsScreen extends Screen {
 		}
 		if (Double.isNaN(perHour) || perHour <= 0) return null;
 		Tier tier = Tier.parse(tierName).orElse(Tier.IV);
-		int bosses = dev.blazeutils.core.goals.SlayerLevel.bossesToLevel(lvl, store.xpToNext, lvl + 1, tier.slayerXp, cfg.slayerXpMultiplier);
+		int bosses = dev.blazeutils.core.goals.SlayerLevel.bossesToLevel(lvl, store.xpToNext, lvl + 1, tier.slayerXp, BlazeUtils.slayerXpMultiplier());
 		double hours = dev.blazeutils.core.goals.LevelForecast.hours(bosses, perHour);
 		if (Double.isNaN(hours)) return null;
 		long[] act = new long[sessions.size()], when = new long[sessions.size()];

@@ -8,7 +8,6 @@ import dev.blazeutils.core.model.DaggerLine;
 import dev.blazeutils.core.model.Tier;
 import dev.blazeutils.core.splits.SplitRecords;
 import dev.blazeutils.core.state.Run;
-import dev.blazeutils.core.state.Session;
 import dev.blazeutils.core.state.SlayerTracker;
 import dev.blazeutils.core.text.Fmt;
 import dev.blazeutils.mc.ScanState;
@@ -104,6 +103,9 @@ public final class HudRenderer {
 						case "target" -> target(g, font, cfg);
 						case "pace" -> pace(g, font, cfg);
 						case "watch" -> watch(g, font, cfg);
+						case "flare" -> GearPanels.flare(g, font, cfg);
+						case "pet" -> GearPanels.pet(g, font, cfg);
+						case "loadout" -> GearPanels.loadout(g, font, cfg);
 						default -> {
 						}
 					}
@@ -117,9 +119,7 @@ public final class HudRenderer {
 			}
 			if (cfg.feature("R8")) BlazeUtils.PERF.record("frame", frameUs);
 		} finally {
-			Ui.shadow = true;
-			main = Theme.TEXT;
-			panelBg = -1;
+			endStyle();
 		}
 	}
 
@@ -127,10 +127,21 @@ public final class HudRenderer {
 	private static int main = Theme.TEXT;
 	private static int panelBg = -1;
 
-	private static void style(HudPos p) {
+	static void style(HudPos p) {
 		Ui.shadow = p.shadow;
 		main = p.color != 0 ? p.color : Theme.TEXT;
 		panelBg = p.bgAlpha;
+	}
+
+	/** Nach dem letzten Element: Menüs zeichnen wieder im Grundstil. */
+	static void endStyle() {
+		Ui.shadow = true;
+		main = Theme.TEXT;
+		panelBg = -1;
+	}
+
+	static int mainColor() {
+		return main;
 	}
 
 	// ------------------------------------------------------------------ Layout
@@ -154,7 +165,7 @@ public final class HudRenderer {
 		return new int[]{x, y};
 	}
 
-	private static void background(GuiGraphicsExtractor g, BlazeConfig cfg, int x, int y, int w, int h) {
+	static void background(GuiGraphicsExtractor g, BlazeConfig cfg, int x, int y, int w, int h) {
 		int a = panelBg >= 0 ? panelBg : cfg.panelBackgroundAlpha;
 		if (cfg.highContrast) {
 			// O3: deckender Hintergrund mit Rahmen
@@ -344,7 +355,7 @@ public final class HudRenderer {
 				Ui.textCentered(g, font, t, w / 2f, 28, 1, lead >= 0 ? Theme.GOOD : Theme.BAD);
 			}
 		} else if (previewAll) {
-			Ui.textCentered(g, font, "Ghost +3,0 %", w / 2f, 28, 1, Theme.GOOD);
+			Ui.textCentered(g, font, "Ghost +3.0 %", w / 2f, 28, 1, Theme.GOOD);
 		}
 		// B14 DPS · B15 Kill-Prognose – eine ruhige Zeile
 		if (extra) {
@@ -469,7 +480,7 @@ public final class HudRenderer {
 		}
 		HudPos p = pos(cfg, "pace");
 		String text = need == 0 ? "PB out of reach"
-				: "PB pace " + Fmt.shortNumber(need, cfg.germanNumbers) + "/s" + (now > 0 ? "  ·  du " + Fmt.shortNumber(now, cfg.germanNumbers) + "/s" : "");
+				: "PB pace " + Fmt.shortNumber(need, cfg.germanNumbers) + "/s" + (now > 0 ? "  ·  you " + Fmt.shortNumber(now, cfg.germanNumbers) + "/s" : "");
 		int col = need == 0 ? Theme.TEXT_3 : now >= need ? Theme.GOOD : Theme.BAD;
 		if (p.color != 0 && need > 0 && now >= need) col = p.color;
 		int sw = Math.round(font.width(text) * p.scale), sh = Math.round(9 * p.scale);
@@ -844,7 +855,7 @@ public final class HudRenderer {
 	private static void demonRow(GuiGraphicsExtractor g, Font font, String name, long hp, Attunement att, int w, int y, BlazeConfig cfg) {
 		boolean dead = hp == 0;
 		Ui.text(g, font, name, 0, y, 1, dead ? Theme.TEXT_3 : main, Ui.shadow);
-		String hpText = hp < 0 ? "–" : dead ? "tot" : Fmt.shortNumber(hp, cfg.germanNumbers);
+		String hpText = hp < 0 ? "–" : dead ? "dead" : Fmt.shortNumber(hp, cfg.germanNumbers);
 		Ui.text(g, font, hpText, 52, y, 1, Theme.TEXT_2, Ui.shadow);
 		if (att != null && !dead) {
 			boolean immune = att == Attunement.IMMUNE;
@@ -855,7 +866,7 @@ public final class HudRenderer {
 	/** O2: Großschrift – alle Elemente eine Stufe (×1,25) größer, ohne die gespeicherte Größe zu ändern. */
 	public static final float LARGE_TEXT_FACTOR = 1.25f;
 
-	private static HudPos pos(BlazeConfig cfg, String name) {
+	static HudPos pos(BlazeConfig cfg, String name) {
 		HudPos p = cfg.pos(name);
 		if (!cfg.largeText) return p;
 		HudPos c = p.copy();
@@ -871,179 +882,14 @@ public final class HudRenderer {
 		sessionPanel(g, font, cfg, false);
 	}
 
-	/** Knöpfe im Inventar: {x1, y1, x2, y2, Aktion 0 = Stop/Resume, 1 = Reset, 2 = Profit verdecken/zeigen, 3 = Session/Total, 4 = auf-/zuklappen}. */
+	/** Knöpfe im Inventar: {x1, y1, x2, y2, Aktion 0 = Stop/Resume, 1 = Reset, 2 = Profit verdecken/zeigen, 3 = nächste Ansicht, 4 = auf-/zuklappen}. */
 	public static final List<int[]> SESSION_BUTTONS = new java.util.concurrent.CopyOnWriteArrayList<>();
-
-	/** C3 Session-Panel; im Inventar immer sichtbar und mit Knopf „Reset Session“ darunter. */
-	public static void sessionPanel(GuiGraphicsExtractor g, Font font, BlazeConfig cfg, boolean inventory) {
-		Session se = BlazeUtils.SESSION;
-		// 0.3.27: Umschalter Session/Total – Total = L11-Zähler seit Installation, wird nie zurückgesetzt
-		boolean total = cfg.sessionTotal;
-		var allT = BlazeUtils.records().allTime != null ? BlazeUtils.records().allTime : new dev.blazeutils.core.stats.AllTime();
-		int shownKills = total ? (int) Math.max(0, allT.totalKills() + allT.importedKills) : se.kills();
-		if (!inventory && shownKills == 0 && BlazeUtils.TRACKER.current() == null && !previewAll) return;
-		if (inventory) style(pos(cfg, "session"));
-		HudPos p = pos(cfg, "session");
-		float s = p.scale;
-		boolean lvl = false; // Nutzerwunsch: LVL nicht im Session-Panel
-		var rng = BlazeUtils.RNG;
-		boolean rngRow = false; // Nutzerwunsch: RNG-Meter nicht im Session-Panel
-		double rngPerHour = cfg.feature("K16") && !rng.item().isEmpty()
-				? rng.valuePerHour(BlazeUtils.PRICES.price(rng.item()).orElse(Double.NaN), se.killsPerHour(), 0) : -1;
-		if (previewAll && cfg.feature("K16") && rngPerHour < 0) rngPerHour = 410_000;
-		boolean rngValue = false; // Nutzerwunsch: RNG-Wert/h nicht im Session-Panel
-		boolean profitRows = cfg.feature("D2") && (BlazeUtils.PRICES.known() > 0 || previewAll);
-		profitRow = null;
-		boolean collapsed = cfg.sessionCollapsed; // 0.3.28: zugeklappt = nur Titel + Zeit
-		int lh = 10, w = 120, h = collapsed ? lh : lh * (5 + (profitRows ? 1 : 0) + (!total && (cfg.sessionGoal > 0 || previewAll) ? 2 : 0) + (lvl ? 1 : 0) + (rngRow ? 1 : 0) + (rngValue ? 1 : 0)) + 6;
-		int[] at = place(p, Math.round(w * s), Math.round(h * s));
-		BOUNDS.put("session", new int[]{at[0], at[1], at[0] + Math.round(w * s), at[1] + Math.round(h * s)});
-		background(g, cfg, at[0], at[1], Math.round(w * s), Math.round(h * s));
-		g.pose().pushMatrix();
-		g.pose().translate(at[0], at[1]);
-		g.pose().scale(s, s);
-		String title = (collapsed ? "▶ " : "▼ ") + (total ? "Total" : "Session") + (se.stopped() ? " (stopped)" : "");
-		Ui.text(g, font, title, 0, 0, 1, se.stopped() ? Theme.WARN : Theme.TEXT_3, Ui.shadow);
-		// F3: Mayor-Badge, wenn ein Slayer-XP-Bonus eingestellt ist
-		if (cfg.feature("F3") && cfg.slayerXpMultiplier > 1.0) {
-			String badge = "XP ×" + String.format(java.util.Locale.ROOT, "%.2f", cfg.slayerXpMultiplier).replaceAll("0+$", "").replaceAll("\\.$", "");
-			Ui.text(g, font, badge, font.width(title + "  "), 0, 1, Theme.GOOD, Ui.shadow);
-		}
-		long nowMs = BlazeUtils.now();
-		boolean afk = !total && cfg.feature("C20") && se.paused(nowMs);
-		long shownMs = total ? Math.max(0, allT.questMillis + allT.importedMillis) : se.activeMs(nowMs);
-		Ui.textRight(g, font, (afk ? "PAUSE  " : "") + Fmt.timeShort(shownMs), w, 0, 1, afk ? Theme.WARN : Theme.TEXT_3);
-		if (!collapsed) {
-		Ui.hair(g, 0, w, lh + 1, Theme.HAIR);
-		int y = lh + 4;
-		double shownKph = total ? (shownMs < 60_000 ? 0 : shownKills * 3_600_000.0 / shownMs) : se.killsPerHour();
-		row(g, font, "Bosses", Integer.toString(shownKills), w, y);
-		row(g, font, "per hour", String.format(java.util.Locale.ROOT, "%.1f", shownKph), w, y += lh);
-		if (profitRows) {
-			// D2: Profit + Profit/h, alle 15 s mit aktuellen Preisen (Sell Offer / Lowest BIN) neu bewertet
-			double live = BlazeUtils.displayedProfit(); // inkl. Drops des laufenden Bosses
-			// Total: gespeicherter Profit aller Runs + Drops, die noch nicht ausgewertet sind
-			if (total) live = allT.profit + allT.importedProfit + (live - BlazeUtils.sessionProfit);
-			double profit = previewAll && live == 0 ? 6_400_000 : live;
-			double perHour = previewAll && live == 0 ? 12_800_000
-					: dev.blazeutils.core.loot.SessionProfit.perHour(live, total ? shownMs : se.activeMs());
-			// Hide: Profit läuft weiter, wird nur nicht gezeigt (Überraschung am Session-Ende)
-			row(g, font, "Profit", cfg.hideProfit ? "Hidden" : Fmt.shortNumber(profit, cfg.germanNumbers), w, y += lh);
-			profitRow = new int[]{at[0], at[1] + Math.round(y * s), at[0] + Math.round(w * s), at[1] + Math.round((y + lh) * s)};
-			row(g, font, "Profit/h", cfg.hideProfit ? "Hidden" : Double.isNaN(perHour) ? "–" : Fmt.shortNumber(perHour, cfg.germanNumbers), w, y += lh);
-		}
-		// D4: RNG-Meter „RNG Duplex I   62 % ~38“
-		if (rngRow) {
-			boolean demo = previewAll && rng.item().isEmpty();
-			String item = demo ? "Duplex I" : rng.item().replace("Enchanted Book (", "").replace(")", "");
-			double pr = demo ? 0.62 : rng.progress(0);
-			int left = demo ? 38 : BlazeUtils.rngBossesLeft();
-			String val = Math.round(pr * 100) + " %" + (left >= 0 ? " ~" + left : "");
-			String label = font.plainSubstrByWidth("RNG " + item, w - font.width(val) - 6);
-			y += lh;
-			Ui.text(g, font, label, 0, y, 1, Theme.TEXT_2, Ui.shadow);
-			Ui.textRight(g, font, val, w, y, 1, pr >= 1 ? Theme.GOOD : 0xFFE879F9);
-		}
-		if (rngValue) row(g, font, "RNG value/h", Fmt.shortNumber(rngPerHour, cfg.germanNumbers), w, y += lh); // K16
-		long gummy = BlazeUtils.GUMMY.remaining(BlazeUtils.now());
-		if (gummy > 0 && cfg.feature("E2")) {
-			Ui.text(g, font, "Gummy", 0, y + lh, 1, Theme.TEXT_2, Ui.shadow);
-			Ui.textRight(g, font, Fmt.timeShort(gummy), w, y + lh, 1, gummy < 5 * 60_000 ? Theme.WARN : main);
-			y += lh;
-		}
-		// L1: Level + Bosse bis zum Level-Up mit dem aktuellen Tier
-		if (lvl) {
-			int level = previewAll && BlazeUtils.records().slayerLevel < 0 ? 8 : BlazeUtils.records().slayerLevel;
-			long toNext = previewAll && BlazeUtils.records().slayerLevel < 0 ? 312_000 : BlazeUtils.records().xpToNext;
-			Run cur = BlazeUtils.TRACKER.current();
-			Tier tt = cur != null && cur.tier() != null ? cur.tier() : Tier.IV;
-			int bosses = dev.blazeutils.core.goals.SlayerLevel.bossesToNext(toNext, tt.slayerXp, cfg.slayerXpMultiplier);
-			y += lh;
-			Ui.text(g, font, "LVL " + level, 0, y, 1, Theme.TEXT_2, Ui.shadow);
-			Ui.textRight(g, font, bosses < 0 ? "max" : "" + bosses + "× T" + tt.number, w, y, 1, Theme.TEXT_3);
-		}
-		// L3: Session-Ziel – Zahl + dünner Balken + Restzeit
-		int goal = total ? 0 : cfg.sessionGoal > 0 ? cfg.sessionGoal : (previewAll ? 50 : 0);
-		if (goal > 0) {
-			int kills = previewAll && se.kills() == 0 ? 23 : se.kills();
-			double kph = previewAll && se.kills() == 0 ? 24.0 : se.killsPerHour();
-			long eta = dev.blazeutils.core.goals.SessionGoal.etaMs(kills, goal, kph);
-			y += lh + 2;
-			Ui.text(g, font, "Goal " + Math.min(kills, goal) + "/" + goal, 0, y, 1, Theme.TEXT_2, Ui.shadow);
-			Ui.textRight(g, font, kills >= goal ? "✔" : eta < 0 ? "–" : "" + Fmt.timeShort(eta), w, y, 1, kills >= goal ? Theme.GOOD : Theme.TEXT_3);
-			int bw = (int) Math.round(w * dev.blazeutils.core.goals.SessionGoal.progress(kills, goal));
-			g.fill(0, y + lh, w, y + lh + 1, Theme.HAIR);
-			g.fill(0, y + lh, bw, y + lh + 1, kills >= goal ? Theme.GOOD : main);
-		}
-		} // !collapsed
-		g.pose().popMatrix();
-		// 0.3.29: Hover über „Profit“ (nur im Inventar, dort gibt es eine Maus) → Top 5 Items
-		if (inventory && profitRow != null && !cfg.hideProfit && mouseX >= profitRow[0] && mouseX < profitRow[2] && mouseY >= profitRow[1] && mouseY < profitRow[3]) {
-			long nowT = System.currentTimeMillis();
-			// Liste nur alle 500 ms neu rechnen, nicht jedes Bild
-			if (topCache == null || topCacheTotal != total || nowT - topCacheAt > 500) {
-				topCache = total ? BlazeUtils.totalTopDrops(5) : BlazeUtils.sessionTopDrops(5);
-				topCacheTotal = total;
-				topCacheAt = nowT;
-			}
-			profitTooltip(g, font, cfg, topCache, total);
-		}
-		if (inventory) {
-			SESSION_BUTTONS.clear();
-			// Pfeil/Titelzeile klappt das Panel auf und zu (Aktion 4)
-			SESSION_BUTTONS.add(new int[]{at[0], at[1], at[0] + Math.round(w * s), at[1] + Math.round(lh * s), 4});
-			boolean stopped = se.stopped();
-			String[] labels = {stopped ? "Resume" : "Stop", "Reset", cfg.hideProfit ? "Show profit" : "Hide profit", total ? "Session" : "Total"};
-			int[] colors = {stopped ? 0xFF55FF55 : 0xFFFFAA00, 0xFFFF5555, 0xFF55FFFF, 0xFFFFFF55};
-			int bx = at[0], by = at[1] + Math.round(h * s) + 4;
-			if (by + 14 > Minecraft.getInstance().getWindow().getGuiScaledHeight()) by = at[1] - 18; // Panel unten am Rand → Knöpfe darüber
-			for (int i = 0; i < labels.length; i++) {
-				int bw = font.width(labels[i]) + 10;
-				g.fill(bx, by, bx + bw, by + 12, 0xFF1E1E1E);
-				g.fill(bx, by + 11, bx + bw, by + 12, colors[i]);
-				Ui.text(g, font, labels[i], bx + 5, by + 2, 1, colors[i], true);
-				SESSION_BUTTONS.add(new int[]{bx, by, bx + bw, by + 12, i});
-				bx += bw + 4;
-			}
-		}
-	}
-
 	/** 0.3.29: Mausposition im Inventar (setzt der Inventar-Hook vor dem Zeichnen). */
 	public static int mouseX = -1, mouseY = -1;
-	private static int[] profitRow;
-	private static List<dev.blazeutils.core.loot.TopDrops.Entry> topCache;
-	private static boolean topCacheTotal;
-	private static long topCacheAt;
 
-	private static void profitTooltip(GuiGraphicsExtractor g, Font font, BlazeConfig cfg, List<dev.blazeutils.core.loot.TopDrops.Entry> top, boolean total) {
-		List<String[]> lines = new java.util.ArrayList<>();
-		for (var e : top) lines.add(new String[]{e.amount() + "x " + e.name(), Fmt.shortNumber(e.value(), cfg.germanNumbers)});
-		String head = "Top items (" + (total ? "total" : "session") + ")";
-		int lw = font.width(head), lineH = 10;
-		for (String[] l : lines) lw = Math.max(lw, font.width(l[0]) + 12 + font.width(l[1]));
-		if (lines.isEmpty()) lw = Math.max(lw, font.width("No drops yet"));
-		int bw = lw + 8, bh = lineH * (1 + Math.max(1, lines.size())) + 6;
-		int sw = Minecraft.getInstance().getWindow().getGuiScaledWidth(), sh = Minecraft.getInstance().getWindow().getGuiScaledHeight();
-		int x = mouseX + 10, y = mouseY - 4;
-		if (x + bw > sw) x = mouseX - bw - 6;
-		if (y + bh > sh) y = sh - bh;
-		if (y < 0) y = 0;
-		g.fill(x, y, x + bw, y + bh, 0xF0101012);
-		g.fill(x, y, x + bw, y + 1, 0xFF3A3A40);
-		g.fill(x, y + bh - 1, x + bw, y + bh, 0xFF3A3A40);
-		Ui.text(g, font, head, x + 4, y + 4, 1, Theme.TEXT_3, true);
-		int yy = y + 4 + lineH + 1;
-		if (lines.isEmpty()) Ui.text(g, font, "No drops yet", x + 4, yy, 1, Theme.TEXT_2, true);
-		for (String[] l : lines) {
-			Ui.text(g, font, l[0], x + 4, yy, 1, Theme.TEXT_2, true);
-			Ui.textRight(g, font, l[1], x + bw - 4, yy, 1, Theme.GOOD);
-			yy += lineH;
-		}
-	}
-
-	private static void row(GuiGraphicsExtractor g, Font font, String label, String value, int w, int y) {
-		Ui.text(g, font, label, 0, y, 1, Theme.TEXT_2, Ui.shadow);
-		Ui.textRight(g, font, value, w, y, 1, main);
+	/** C3 Session-Panel; im Inventar immer sichtbar und mit Knöpfen darunter. */
+	public static void sessionPanel(GuiGraphicsExtractor g, Font font, BlazeConfig cfg, boolean inventory) {
+		SessionPanel.render(g, font, cfg, inventory);
 	}
 
 	// ------------------------------------------------------------------ I1 Alert (Mitte, groß)

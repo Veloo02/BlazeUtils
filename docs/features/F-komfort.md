@@ -10,13 +10,15 @@ Teil des Feature-Katalogs von BlazeUtils · Übersicht: `FEATURES.md` · Signale
 Taste (frei belegbar) oder automatisch im Bosskampf: blendet alle BlazeUtils-Panels außer Attunement, Pillar und Phase aus.
 
 ### F3 · Mayor-Badge 🟢 P3
-Wenn ein Slayer-XP-Perk aktiv ist (S36, Quelle S22 klären): kleines Badge „XP ×1,25“ im Session-Panel und in C6 eingerechnet.
+Wenn ein Slayer-XP-Perk aktiv ist (S36, S22): kleines Badge „×1.25“ im Session-Panel und in C6 eingerechnet. Seit 0.3.33 automatisch über die Mayor-API (`Mayor.slayerXp`, Mayor und Minister, `cfg.slayerXpAuto`), sonst fester Wert im Menü. Ohne Preise (D2 aus) wird der Mayor nicht geladen, dann gilt der feste Wert.
 
 ### F4 · Teilen per Zwischenablage 🟢 P3
 `/blazeutils share` legt z. B. `Inferno T4: 3:05.8 (PB) · 18 Bosse/h · 4,2M/h` in die Zwischenablage. **Der Mod schreibt nie selbst in den Chat.**
 
-### F5 · Update-Hinweis 🟢 P3
-Prüft beim Start die neueste GitHub-Release-Version und zeigt einen klickbaren Hinweis (Vorbild KS). Lädt nichts automatisch.
+### F5 · Update-Hinweis und Auto-Updater 🟢 P3 – gebaut 0.3.33
+- Prüft beim Start und alle 3 h `download/version.json` auf GitHub (`main`). Settings › General › Updates: „Ignore“, „Tell me in chat“ (Standard, Zeile mit [Download] und [What's new]) oder „Install automatically“ (Nutzerwunsch: wie SkyHanni). `/blazeutils update`, `/blazeutils update changes`.
+- Installieren: Jar laden (höchstens 20 MB), Größe, SHA-256, Mod-ID, Version und Abhängigkeiten prüfen, als `blazeutils-<Version>.jar` in den mods-Ordner legen. Aktiv nach dem Neustart: Fabric nimmt von mehreren Jars derselben Mod die höchste Version, die alte löscht die neue beim Start (nur Dateien, die der Updater selbst notiert hat: `config/blazeutils/updater.txt`).
+- Nur aktiv, wenn BlazeUtils als eigene Jar im mods-Ordner liegt – im Gesamt-Mod und im Entwicklerstart aus. `core/update/Release|JarInfo|JarInstaller`, `mc/Updater`, `tools/release.py`.
 
 ---
 

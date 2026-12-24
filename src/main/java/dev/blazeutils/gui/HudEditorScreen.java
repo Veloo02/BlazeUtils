@@ -29,6 +29,8 @@ public class HudEditorScreen extends Screen {
 	/** Farbauswahl für „Hauptfarbe“: 0 = Standard. */
 	private static final int LIST_W = 140;
 	private static final int ROW = 12;
+	/** Höhe des Kastens mit den Eigenschaften: Titel und sechs Zeilen. */
+	private static final int PROPS_H = 14 + 6 * ROW + 6;
 
 	private record Hit(int x1, int y1, int x2, int y2, Runnable action) {
 	}
@@ -39,6 +41,11 @@ public class HudEditorScreen extends Screen {
 	private String selected = "splits";
 	/** Tab wechselt die Seite der Liste, falls sie ein Element verdeckt. */
 	private boolean listLeft;
+	/** Erste gezeigte Zeile der Liste: in kleinen Fenstern passen nicht alle Elemente hinein (Mausrad über der Liste). */
+	private int firstRow;
+	private int visibleRows = 1;
+	/** Fläche von Liste und Eigenschaften: Klicks und Mausrad darin gelten nicht den Elementen dahinter. */
+	private int[] listArea = {0, 0, 0, 0};
 	private int grabX, grabY;
 
 	public HudEditorScreen(Screen parent) {
@@ -79,13 +86,20 @@ public class HudEditorScreen extends Screen {
 		// Liste: alle Elemente mit Schaltern, rechts daneben die Eigenschaften – vertikal mittig (frei von Splits/Session)
 		// Platz: rechts zwischen „Hinweise“ (oben) und „Session“ (unten); Tab setzt die Liste nach links
 		int rows = BlazeConfig.HUD_ELEMENTS.size();
-		int boxH = 14 + rows * ROW + 6;
+		int frame = 14 + 14 + PROPS_H + 6; // alles außer den Zeilen
 		int x1 = listLeft ? 12 : width - LIST_W - 10, x2 = x1 + LIST_W;
-		int y = 46;
-		Ui.pixelRect(g, x1 - 4, y - 4, x2 + 4, y + boxH, 0xE60A0A0B);
+		int y = Math.clamp(height - frame - rows * ROW, 8, 46);
+		visibleRows = Math.clamp((height - y - frame) / ROW, 1, rows);
+		firstRow = Math.clamp(firstRow, 0, rows - visibleRows);
+		listArea = new int[]{x1 - 4, y - 4, x2 + 4, y + 14 + visibleRows * ROW + 14 + PROPS_H};
+		Ui.pixelRect(g, x1 - 4, y - 4, x2 + 4, y + 14 + visibleRows * ROW + 4, 0xE60A0A0B);
 		Ui.text(g, font, "ELEMENTS", x1, y, 1, Theme.TEXT_3, false);
 		y += 14;
-		for (Map.Entry<String, String[]> e : BlazeConfig.HUD_ELEMENTS.entrySet()) {
+		if (visibleRows < rows) {
+			int h = visibleRows * ROW, from = y - 2 + h * firstRow / rows;
+			g.fill(x2 + 2, from, x2 + 3, from + h * visibleRows / rows, Theme.TEXT_3);
+		}
+		for (Map.Entry<String, String[]> e : List.copyOf(BlazeConfig.HUD_ELEMENTS.entrySet()).subList(firstRow, firstRow + visibleRows)) {
 			String name = e.getKey();
 			String id = e.getValue()[0];
 			boolean on = cfg.feature(id);
@@ -102,7 +116,7 @@ public class HudEditorScreen extends Screen {
 		y += 14;
 		HudPos p = cfg.pos(selected);
 		String[] meta = BlazeConfig.HUD_ELEMENTS.get(selected);
-		Ui.pixelRect(g, x1 - 4, y - 4, x2 + 4, y + 14 + 6 * ROW + 6, 0xE60A0A0B);
+		Ui.pixelRect(g, x1 - 4, y - 4, x2 + 4, y + PROPS_H, 0xE60A0A0B);
 		Ui.text(g, font, ((meta != null ? meta[1] : selected) + " customize").toUpperCase(java.util.Locale.ROOT), x1, y, 1, Theme.TEXT_3, false);
 		y += 14;
 		y = property(g, font, x1, x2, y, "Size", String.format(java.util.Locale.ROOT, "%.2f×", p.scale),
@@ -127,8 +141,27 @@ public class HudEditorScreen extends Screen {
 				}));
 		property(g, font, x1, x2, y, "Reset", "›", () -> cfg.hud.put(selected, BlazeConfig.defaults().pos(selected).copy()));
 
-		Ui.textCentered(g, font, "Drag · scroll = size · right-click = default · arrows = 1 px · Tab = list · ESC",
-				width / 2f, height - 46, 1, Theme.TEXT_2);
+		// Hilfe neben der Liste, bei wenig Platz in zwei Zeilen
+		int free = width - LIST_W - 24;
+		float middle = listLeft ? width - free / 2f : free / 2f;
+		String mouse = "Drag · scroll = size · right-click = default", keys = "arrows = 1 px · Tab = list · ESC";
+		if (font.width(mouse + " · " + keys) <= free) {
+			Ui.textCentered(g, font, mouse + " · " + keys, middle, height - 46, 1, Theme.TEXT_2);
+		} else {
+			Ui.textCentered(g, font, mouse, middle, height - 56, 1, Theme.TEXT_2);
+			Ui.textCentered(g, font, keys, middle, height - 46, 1, Theme.TEXT_2);
+		}
+	}
+
+	/** Ein Element wurde im Bild angeklickt: seine Zeile in der Liste zeigen. */
+	private void select(String name) {
+		selected = name;
+		int row = List.copyOf(BlazeConfig.HUD_ELEMENTS.keySet()).indexOf(name);
+		if (row >= 0) firstRow = Math.clamp(firstRow, row - visibleRows + 1, row);
+	}
+
+	private boolean overList(double mx, double my) {
+		return Ui.inside(mx, my, listArea[0], listArea[1], listArea[2], listArea[3]);
 	}
 
 	private int property(GuiGraphicsExtractor g, Font font, int x1, int x2, int y, String label, String value, Runnable next) {
@@ -139,7 +172,7 @@ public class HudEditorScreen extends Screen {
 		return y + ROW;
 	}
 
-	private static void toggle(GuiGraphicsExtractor g, int x, int y, boolean on) {
+	static void toggle(GuiGraphicsExtractor g, int x, int y, boolean on) {
 		g.fill(x, y, x + 16, y + 8, on ? Theme.ACCENT_DIM : Theme.LINE_STRONG);
 		g.fill(on ? x + 9 : x + 1, y + 1, on ? x + 15 : x + 7, y + 7, on ? Theme.ACCENT : Theme.TEXT_3);
 	}
@@ -175,9 +208,10 @@ public class HudEditorScreen extends Screen {
 				return true;
 			}
 		}
+		if (overList(mx, my)) return true;
 		String p = panelAt(mx, my);
 		if (p == null) return super.mouseClicked(event, doubleClick);
-		selected = p;
+		select(p);
 		BlazeConfig cfg = BlazeUtils.config();
 		if (event.button() == dev.blazeutils.mc.KeyCodes.MOUSE_RIGHT) {
 			cfg.hud.put(p, BlazeConfig.defaults().pos(p).copy());
@@ -222,9 +256,13 @@ public class HudEditorScreen extends Screen {
 
 	@Override
 	public boolean mouseScrolled(double x, double y, double h, double v) {
+		if (overList(x, y)) {
+			firstRow -= (int) Math.signum(v); // Grenzen beim Zeichnen
+			return true;
+		}
 		String p = panelAt(x, y);
 		if (p == null) return false;
-		selected = p;
+		select(p);
 		HudPos pos = BlazeUtils.config().pos(p);
 		HudPos copy = pos.copy();
 		copy.scale = Math.max(0.5f, Math.min(3f, pos.scale + (v > 0 ? 0.25f : -0.25f)));

@@ -63,3 +63,9 @@ Titel „MINIBOSS: Burningsoul Demon“ + optional Ton; Zähler pro Run/Session 
 
 ### E17 · XP-abholen-Erinnerung 🟢 P3
 - „Talk to Maddox …“ (S41) gesehen, aber nach 5 min keine neue Quest → dezenter Hinweis. Nichts wird automatisch angeklickt.
+
+### E18 · Loadout-Anzeige 🟢 P3 (neu, Standard aus) – gebaut 0.3.33
+- HUD-Element „loadout“: Nummer des zuletzt angelegten Loadouts, mit eigenem Namen („1 Boss, 6 Mobs“ im Menü eintippen). Quelle S52. **Kein** Hinweis auf ein falsches Loadout (Nutzer: „useless“). `core/prep/Loadout`.
+
+### E19 · Pet-Anzeige 🟢 P3 (neu, Standard aus) – gebaut 0.3.33
+- HUD-Element „pet“ mit drei Layouts: Card (Kopf, Name in Seltenheitsfarbe, Level, MAX, Zeit seit dem Wechsel, Fortschrittsbalken), One line, Icon only. Quelle S47: Chatzeilen und, falls eingeblendet, der Pet-Block der Tab-Liste (Fortschritt in %). Stand bleibt über Neustarts. `core/prep/PetCheck`, `hud/GearPanels`, `mc/Heads`, Kopf-Texturen in `assets/blazeutils/pets.json` (NotEnoughUpdates-REPO, MIT).

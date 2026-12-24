@@ -74,6 +74,9 @@ public final class FeatureRules {
 		green("D12", "suggestion from prices + XP goals, the player chooses");
 		green("B19", "vanilla crosshair target + its visible nametag, display only");
 		green("B9", "time left of the visible poison symbol on the boss nametag");
+		green("B42", "own clock from the visible flare and chat messages, display only");
+		green("E18", "reads the loadout message in chat, display only");
+		green("E19", "reads pet messages in chat and the tab list, display only");
 		green("E4", "reads the visible area in the sidebar");
 		green("E11", "reads your own inventory");
 		green("E12", "reads your own inventory");
@@ -115,6 +118,7 @@ public final class FeatureRules {
 		green("H5", "reads HP from the visible miniboss nametag, start from the chat message");
 		green("H13", "hint from sidebar progress");
 		// Oberfläche, Chat, Carry
+		green("F5", "only talks to GitHub, never to the game server – you choose if it installs");
 		green("F11", "extra button in your own Esc menu");
 		green("G0", "hides chat lines only for you – the server notices nothing");
 		green("I1", "big display of events the game reports");

@@ -23,6 +23,13 @@ public final class RecordStore {
 	public int schemaVersion = 1;
 	public Map<String, SplitRecords> records = new LinkedHashMap<>();
 	public List<RunEntry> history = new ArrayList<>();
+	/** E2: Restzeit des Gummys beim letzten Speichern, 0 = sicher abgelaufen, -1 = unbekannt. */
+	public long gummyLeftMs = -1;
+	/** E18/E19: zuletzt gesehenes Pet und Loadout, damit die Anzeige nach einem Neustart nicht leer ist. */
+	public String petName = "";
+	public int petLevel = -1;
+	public String petRarity = "";
+	public int loadout = -1;
 	/** L5: Runs in Folge ohne Fail. */
 	public int noFailStreak;
 	public boolean rareDropEver;
@@ -33,6 +40,9 @@ public final class RecordStore {
 	public dev.blazeutils.core.perf.SignalWatch signalWatch = new dev.blazeutils.core.perf.SignalWatch();
 	/** L11: Zähler seit Installation. */
 	public dev.blazeutils.core.stats.AllTime allTime = new dev.blazeutils.core.stats.AllTime();
+	/** C38: Zähler eines Tages (Ortszeit) – immer über {@link #today(java.time.LocalDate)} holen. */
+	public dev.blazeutils.core.stats.AllTime today;
+	public String todayDate = "";
 	/** L3: eigene Ziele. */
 	public dev.blazeutils.core.goals.Goals goals = new dev.blazeutils.core.goals.Goals();
 	/** F10: abgeschlossene Sessions. */
@@ -53,6 +63,8 @@ public final class RecordStore {
 		public List<String> drops = new ArrayList<>();
 		/** C26: Tode in diesem Run. */
 		public int deaths;
+		/** C37: Boss kam in den Kokon. */
+		public boolean cocoon;
 		/** F8: eigene Notiz zum Run. */
 		public String note = "";
 		/** C25: Grund fürs Ende („Zeitlimit“, „Lobbywechsel“ …), leer bei Kill. */
@@ -110,6 +122,7 @@ public final class RecordStore {
 		e.partial = run.partial;
 		e.reason = run.endReason() == null ? "" : run.endReason();
 		e.deaths = run.deaths();
+		e.cocoon = run.cocooned();
 		if (run.outcome() == Run.Outcome.FAILED && run.deaths() > 0) e.reason = "Death";
 		for (Run.Drop d : run.drops()) e.drops.add(d.amount() + "x " + d.item());
 		history.add(e);
@@ -176,26 +189,78 @@ public final class RecordStore {
 			allTime = new dev.blazeutils.core.stats.AllTime();
 			seedAllTime();
 		}
+		today = null; // C38: wird beim nächsten Zugriff aus der bereinigten Historie gefüllt
 		return removed;
 	}
 
 	/** L11: Nach dem Update auf diese Version die All-Time-Zähler einmal aus der vorhandenen Historie füllen. */
 	public void seedAllTime() {
-		if (allTime.totalKills() + allTime.totalFails() > 0 || history.isEmpty()) return;
-		for (RunEntry e : history) {
-			boolean killed = "KILLED".equals(e.outcome);
-			if (!killed && !"FAILED".equals(e.outcome)) continue;
-			long total = e.segmentEnds != null && e.segmentEnds.length > 0 ? e.segmentEnds[e.segmentEnds.length - 1] : 0;
-			int xp = 0;
-			for (dev.blazeutils.core.model.Tier t : dev.blazeutils.core.model.Tier.values()) if (t.name().equals(e.tier)) xp = t.slayerXp;
-			allTime.record(e.tier, killed, total, 0, e.profit == null ? Double.NaN : e.profit, xp, e.drops.size(), e.deaths,
-					0, 0, e.wrongHits, e.dateMillis);
-			for (String d : e.drops) {
-				int x = d.indexOf("x ");
-				boolean counted = x > 0 && d.substring(0, x).chars().allMatch(Character::isDigit);
-				allTime.recordDrop(counted ? d.substring(x + 2) : d, counted ? Long.parseLong(d.substring(0, x)) : 1);
-			}
+		if (allTime.totalKills() + allTime.totalFails() > 0) {
+			seedExtras();
+			return;
 		}
+		for (RunEntry e : history) addTo(allTime, e);
+		allTime.questCosts = usualQuestCosts(allTime);
+		allTime.extrasSeeded = true;
+	}
+
+	/** C37: Zusatzwerte für einen schon laufenden All-Time-Zähler nachtragen – Zeiten aus der Historie, Questkosten zum Normalpreis. */
+	private void seedExtras() {
+		if (allTime.extrasSeeded) return;
+		for (RunEntry e : history) addTimes(allTime, e);
+		allTime.questCosts = usualQuestCosts(allTime);
+		allTime.extrasSeeded = true;
+	}
+
+	/** So hat der Profit diese Quests damals auch gerechnet (Mayor-Rabatt gibt es erst seit 0.3.32). */
+	private static long usualQuestCosts(dev.blazeutils.core.stats.AllTime a) {
+		long sum = 0;
+		for (Tier t : Tier.values()) {
+			sum += (long) t.questCost * (a.kills.getOrDefault(t.name(), 0) + a.fails.getOrDefault(t.name(), 0));
+		}
+		return sum;
+	}
+
+	private static boolean finished(RunEntry e) {
+		return "KILLED".equals(e.outcome) || "FAILED".equals(e.outcome);
+	}
+
+	/** Einen Run aus der Historie in einen Zähler übernehmen (nur echte Ergebnisse). */
+	private static void addTo(dev.blazeutils.core.stats.AllTime a, RunEntry e) {
+		if (!finished(e)) return;
+		long total = e.segmentEnds != null && e.segmentEnds.length > 0 ? e.segmentEnds[e.segmentEnds.length - 1] : 0;
+		int xp = 0;
+		for (Tier t : Tier.values()) if (t.name().equals(e.tier)) xp = t.slayerXp;
+		a.record(e.tier, "KILLED".equals(e.outcome), total, 0, e.profit == null ? Double.NaN : e.profit, xp, e.drops.size(), e.deaths,
+				0, 0, e.wrongHits, e.dateMillis);
+		for (String d : e.drops) {
+			int x = d.indexOf("x ");
+			boolean counted = x > 0 && d.substring(0, x).chars().allMatch(Character::isDigit);
+			a.recordDrop(counted ? d.substring(x + 2) : d, counted ? Long.parseLong(d.substring(0, x)) : 1);
+		}
+		addTimes(a, e);
+	}
+
+	private static void addTimes(dev.blazeutils.core.stats.AllTime a, RunEntry e) {
+		if (!finished(e) || e.segmentEnds == null || e.segmentEnds.length == 0) return;
+		long spawn = e.segmentEnds[0], end = e.segmentEnds[e.segmentEnds.length - 1];
+		a.recordTimes(spawn, "KILLED".equals(e.outcome) && spawn >= 0 && end > spawn ? end - spawn : -1, e.reducedHits);
+		if (e.cocoon) a.cocoons++;
+	}
+
+	/** C38: Zähler dieses Tages. Ein neuer Tag beginnt leer bzw. mit den Runs, die heute schon in der Historie stehen. */
+	public dev.blazeutils.core.stats.AllTime today(java.time.LocalDate date) {
+		String d = date.toString();
+		if (today != null && d.equals(todayDate)) return today;
+		today = new dev.blazeutils.core.stats.AllTime();
+		todayDate = d;
+		for (RunEntry e : history) {
+			if (!date.equals(java.time.Instant.ofEpochMilli(e.dateMillis).atZone(java.time.ZoneId.systemDefault()).toLocalDate())) continue;
+			addTo(today, e);
+		}
+		today.questCosts = usualQuestCosts(today);
+		today.activeMillis = today.questMillis; // Pausen zwischen den Quests kennt die Historie nicht
+		return today;
 	}
 
 	/** F8: Notiz an den letzten Run hängen. @return false ohne Runs */

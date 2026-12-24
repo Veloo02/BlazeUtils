@@ -6,6 +6,7 @@ import dev.blazeutils.core.text.Text;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -23,6 +24,8 @@ public final class SidebarParser {
 	private static final Pattern KILLS = Pattern.compile("\\(?([0-9][0-9.,]*)/([0-9][0-9.,]*)\\)?\\s*Kills");
 	private static final Pattern PURSE = Pattern.compile("^(?:Purse|Piggy):\\s*([0-9][0-9,.]*)");
 	private static final Pattern SERVER = Pattern.compile("^\\d{2}/\\d{2}/\\d{2}\\s+(\\S+)");
+	/** SkyBlock-Uhrzeit „4:00pm“ – das Gebiet steht immer direkt darunter (alle Nutzer-Dumps). */
+	private static final Pattern CLOCK = Pattern.compile("^\\d{1,2}:\\d{2}\\s?[ap]m\\b");
 
 	private SidebarParser() {
 	}
@@ -64,7 +67,13 @@ public final class SidebarParser {
 			String line = Text.clean(rawLines.get(i));
 			Matcher pm = PURSE.matcher(line);
 			if (pm.find()) purse = Numbers.parseShortLong(pm.group(1), -1);
-			if (line.startsWith("⏣") || line.startsWith("ф")) area = Optional.of(line.substring(1).strip());
+			if (line.startsWith("⏣") || line.startsWith("ф")) {
+				area = Optional.of(line.substring(1).strip());
+			} else if (area.isEmpty() && CLOCK.matcher(line).find() && i + 1 < rawLines.size()) {
+				// 0.3.33: Hypixel zeichnet das ⏣ jetzt mit eigener Schrift (Private Use Area), das filtert SidebarReader weg
+				String next = Text.clean(rawLines.get(i + 1));
+				if (!next.isEmpty() && !next.startsWith("⏣") && !next.startsWith("ф") && Character.isLetter(next.codePointAt(0))) area = Optional.of(next);
+			}
 			Matcher sm = SERVER.matcher(line);
 			if (sm.find()) server = Optional.of(sm.group(1));
 
@@ -108,8 +117,30 @@ public final class SidebarParser {
 		return new SidebarInfo(boss, tier, state, cur, max, purse, area, server);
 	}
 
+	/** Die Höhle, in der die meisten ihre Blaze-Quest machen (B11). */
+	public static final String SMOLDERING_TOMB = "Smoldering Tomb";
+
 	/** Gebiete, in denen Blazes für die Quest zählen (S30). */
 	public static boolean isBlazeArea(String area) {
-		return area != null && (area.equals("Smoldering Tomb") || area.equals("Stronghold") || area.equals("The Wasteland"));
+		return area != null && (area.equals(SMOLDERING_TOMB) || area.equals("Stronghold") || area.equals("The Wasteland"));
+	}
+
+	/** Gebiete, in denen man Smoldering (Re-heated Gummy Polar Bear) braucht (S19) – im Stronghold nicht. */
+	public static boolean needsSmoldering(String area) {
+		return area != null && (area.equals(SMOLDERING_TOMB) || area.equals("The Wasteland"));
+	}
+
+	/** Übrige Gebiete der Crimson Isle: hier spawnen keine Blazes für die Quest. */
+	private static final Set<String> CRIMSON_WITHOUT_BLAZES = Set.of("Crimson Isle", "Crimson Fields", "Burning Desert", "Blazing Volcano",
+			"Mystic Marsh", "Magma Chamber", "Dragontail", "Scarleton", "Scarleton Plaza", "Barbarian Outpost", "Mage Outpost", "The Bastion",
+			"Cathedral", "Courtyard", "Dojo", "Ruins of Ashfang", "Forgotten Skull", "Belly of the Beast", "Matriarch's Lair",
+			"Plhlegblast Pool", "Odger's Hut", "Aura's Lab", "Igrupan's House", "Community Center", "Throne Room");
+
+	/**
+	 * E4: falsches Gebiet nur auf der Crimson Isle melden. Auf der eigenen Insel, im Hub oder im Garten läuft die Quest auch mal
+	 * weiter – da ist der Hinweis nur Lärm.
+	 */
+	public static boolean isCrimsonWithoutBlazes(String area) {
+		return area != null && CRIMSON_WITHOUT_BLAZES.contains(area);
 	}
 }

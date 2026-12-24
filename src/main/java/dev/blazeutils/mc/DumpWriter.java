@@ -1,13 +1,17 @@
 package dev.blazeutils.mc;
 
 import dev.blazeutils.BlazeUtils;
+import dev.blazeutils.BlazeUtilsClient;
 import dev.blazeutils.config.ConfigManager;
+import dev.blazeutils.core.state.Run;
 import dev.blazeutils.core.text.Text;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.ItemLore;
 
@@ -17,7 +21,9 @@ import java.nio.file.Path;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayDeque;
+import java.util.ArrayList;
 import java.util.Deque;
+import java.util.List;
 import java.util.Locale;
 
 /**
@@ -36,10 +42,57 @@ public final class DumpWriter {
 		while (CHAT.size() > CHAT_BUFFER) CHAT.removeFirst();
 	}
 
+	/**
+	 * Jeder Quest-Start mit allem, was in den Sekunden darum an der Purse passiert ist. Offene Frage: Kostet die Quest,
+	 * die Auto-Slayer nach einem Kokon startet, etwas?
+	 */
+	private static void questCosts(StringBuilder b) {
+		b.append("\n== Quest starts (purse changes 10 s before to 20 s after) ==\n");
+		List<Run> runs = new ArrayList<>(BlazeUtils.SESSION.runs());
+		if (BlazeUtils.TRACKER.current() != null) runs.add(BlazeUtils.TRACKER.current());
+		for (int i = Math.max(0, runs.size() - 40); i < runs.size(); i++) {
+			Run r = runs.get(i);
+			b.append(clock(r.acceptedAt)).append("  T").append(r.tier() == null ? "?" : r.tier().number)
+					.append(i == 0 ? "  first" : runs.get(i - 1).cocooned() ? "  AFTER COCOON" : "  after " + runs.get(i - 1).outcome())
+					.append("  bank=").append(r.questCost()).append(" purse=").append(r.purseCharge()).append(" counted=").append(BlazeUtils.questCost(r))
+					.append("  |");
+			for (var c : BlazeUtils.PURSE.between(r.acceptedAt - 10_000, r.acceptedAt + 20_000)) {
+				b.append(String.format(Locale.ROOT, "  %s %+,d", clock(c.at()), c.delta()));
+			}
+			b.append('\n');
+		}
+	}
+
+	/** Uhrzeit zu einem Wert der monotonen Uhr, passend zu den Chatzeilen. */
+	private static String clock(long at) {
+		return LocalDateTime.now().minusNanos((BlazeUtils.now() - at) * 1_000_000L).format(DateTimeFormatter.ofPattern("HH:mm:ss"));
+	}
+
+	/** B42/E18/E19: was die Mod von Flare, Pet und Loadout weiß, und die Kopf-Texturen in der Nähe (falls sich eine Flare ändert). */
+	private static void gear(StringBuilder b, Minecraft mc) {
+		b.append("\n== Gear ==\n");
+		long now = BlazeUtils.now();
+		var pets = BlazeUtils.PETS;
+		b.append("Pet: ").append(pets.pet()).append(" known=").append(pets.known()).append(" progress=").append(pets.progress())
+				.append(pets.since() < 0 ? "" : " swapped " + clock(pets.since())).append('\n');
+		b.append("Tab list pet block: ").append(GearReader.petBlock(mc)).append('\n');
+		b.append("Loadout: ").append(BlazeUtils.LOADOUT.active()).append(BlazeUtils.LOADOUT.since() < 0 ? "" : " since " + clock(BlazeUtils.LOADOUT.since())).append('\n');
+		b.append("Flare: ").append(BlazeUtils.FLARE.view(now)).append('\n');
+		if (mc.level == null || mc.player == null) return;
+		int n = 0;
+		for (Entity e : mc.level.entitiesForRendering()) {
+			if (!(e instanceof ArmorStand stand) || e.distanceTo(mc.player) > 60 || n >= 40) continue;
+			String texture = Heads.texture(stand.getItemBySlot(EquipmentSlot.HEAD));
+			if (texture.isEmpty()) continue;
+			n++;
+			b.append(String.format(Locale.ROOT, "Head #%d d=%.1f age=%ds %s%n", e.getId(), e.distanceTo(mc.player), e.tickCount / 20, texture));
+		}
+	}
+
 	/** @return Pfad der geschriebenen Datei oder null bei Fehler */
 	public static Path write(Minecraft mc) {
 		StringBuilder b = new StringBuilder();
-		b.append("BlazeUtils Dump ").append(LocalDateTime.now()).append("\n\n");
+		b.append("BlazeUtils ").append(BlazeUtilsClient.modVersion()).append(" Dump ").append(LocalDateTime.now()).append("\n\n");
 
 		b.append("== State ==\n");
 		b.append("Tracker: ").append(BlazeUtils.TRACKER.state()).append("  Run: ").append(BlazeUtils.TRACKER.current()).append('\n');
@@ -47,6 +100,7 @@ public final class DumpWriter {
 				.append(" att=").append(BlazeUtils.SCAN.attunement).append(' ').append(BlazeUtils.SCAN.hitsLeft)
 				.append(" demons=").append(BlazeUtils.SCAN.demonsVisible)
 				.append('\n');
+		b.append("Area: '").append(BlazeUtils.area).append("'\n");
 
 		// Profit-Diagnose (Nutzer: „Profit macht meistens nix“)
 		b.append("\n== Profit ==\n");
@@ -60,7 +114,8 @@ public final class DumpWriter {
 				.append("  BIN age: ").append(prices.lastBinsMillis() <= 0 ? "never" : (System.currentTimeMillis() - prices.lastBinsMillis()) / 1000 + " s").append('\n');
 		var mayor = prices.mayor();
 		b.append("Mayor: ").append(mayor.known() ? mayor.name() + " (minister " + (mayor.minister().isEmpty() ? "none" : mayor.minister()) + ") " + mayor.perks() : "unknown")
-				.append("  half price: ").append(BlazeUtils.halfPrice()).append("  purse: ").append(BlazeUtils.lastPurse).append('\n');
+				.append("  half price: ").append(BlazeUtils.halfPrice()).append("  slayer XP: x").append(BlazeUtils.slayerXpMultiplier())
+				.append("  purse: ").append(BlazeUtils.lastPurse).append('\n');
 		b.append("Session: kills=").append(BlazeUtils.SESSION.kills()).append(" fails=").append(BlazeUtils.SESSION.fails())
 				.append(" stopped=").append(BlazeUtils.SESSION.stopped()).append(" profit=").append(Math.round(BlazeUtils.sessionProfit))
 				.append(" profitKills=").append(BlazeUtils.SESSION_PROFIT.size()).append('\n');
@@ -68,7 +123,7 @@ public final class DumpWriter {
 		for (int i = Math.max(0, runs.size() - 20); i < runs.size(); i++) {
 			var r = runs.get(i);
 			b.append("Run ").append(i + 1).append(": ").append(r.outcome()).append(" T").append(r.tier() == null ? "?" : r.tier().number)
-					.append(" partial=").append(r.partial).append(" sim=").append(r.simulated).append(" bank=").append(r.questCost())
+					.append(" partial=").append(r.partial).append(" sim=").append(r.simulated).append(" cocoon=").append(r.cocooned()).append(" bank=").append(r.questCost())
 					.append(" purse=").append(r.purseCharge()).append('\n');
 			if (cfg != null) {
 				// Aufschlüsselung wie im Session-Panel: Drops (nach Gebühr) + Derelict-Schätzung − Questkosten
@@ -92,6 +147,9 @@ public final class DumpWriter {
 			var pr = prices.price(probe);
 			b.append("price '").append(probe).append("' = ").append(pr.isPresent() ? Math.round(pr.getAsDouble()) : "NO PRICE").append('\n');
 		}
+
+		questCosts(b);
+		gear(b, mc);
 
 		b.append("\n== Signals (newest first, seconds ago) ==\n");
 		long nowSig = BlazeUtils.now();

@@ -62,6 +62,7 @@ public class BlazeUtilsClient implements ClientModInitializer {
 	@Override
 	public void onInitializeClient() {
 		BlazeUtils.init();
+		dev.blazeutils.mc.Updater.init();
 
 		KeyMapping.Category category = KeyMapping.Category.register(id("main"));
 		menuKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
@@ -79,6 +80,7 @@ public class BlazeUtilsClient implements ClientModInitializer {
 				"key.blazeutils.focus", dev.blazeutils.mc.KeyCodes.keyboard(), InputConstants.UNKNOWN.getValue(), category));
 
 		HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, id("hud"), HudRenderer::render);
+		HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, id("chat"), (g, delta) -> ChatHook.beforeDraw());
 		ChatHook.register();
 		dev.blazeutils.mc.Tooltips.register();
 		dev.blazeutils.mc.PauseMenuButton.register();
@@ -102,6 +104,8 @@ public class BlazeUtilsClient implements ClientModInitializer {
 		SIDEBAR.clear();
 		BlazeUtils.SPAWN_ETA.reset();
 		BlazeUtils.LAG.reset();
+		BlazeUtils.FLARE.clear();
+		BlazeUtils.setArea("", BlazeUtils.now());
 		lastServerId = Optional.empty();
 		wasOnSkyBlock = false;
 		offSkyBlockChecks = 0;
@@ -144,6 +148,9 @@ public class BlazeUtilsClient implements ClientModInitializer {
 		guard("Delayed action", BlazeUtils::runLater);
 		guard("Inventory", () -> BlazeUtils.inventoryTick(mc));
 		guard("Target info", () -> dev.blazeutils.mc.TargetReader.tick(mc));
+		guard("Particles", () -> dev.blazeutils.mc.ParticleHider.tick(mc));
+		guard("Flare & pet", () -> dev.blazeutils.mc.GearReader.tick(mc));
+		guard("Updater", () -> dev.blazeutils.mc.Updater.tick(skyBlockGreeted));
 		dev.blazeutils.mc.ActionBarReader.tick(mc);
 		guard("Input", () -> trackInput(mc));
 		guard("Simulation", Simulation::tick);
@@ -184,8 +191,7 @@ public class BlazeUtilsClient implements ClientModInitializer {
 						}
 						if (BlazeUtils.config().seenChanges < dev.blazeutils.gui.SettingsScreen.CHANGES_ID) {
 							BlazeUtils.config().seenChanges = dev.blazeutils.gui.SettingsScreen.CHANGES_ID;
-							Messages.info("BlazeUtils was updated – " + dev.blazeutils.gui.SettingsScreen.CHANGES.size()
-									+ " What's new: key I › Settings › Rules & Help › \"What's new\".");
+							Messages.info("BlazeUtils was updated. What's new: key I › Settings › Rules & Help.");
 						}
 					}
 					int parsesBefore = SIDEBAR.parses();
@@ -196,22 +202,26 @@ public class BlazeUtilsClient implements ClientModInitializer {
 					long now = BlazeUtils.now();
 					if (info.serverId().isPresent() && lastServerId.isPresent() && !info.serverId().equals(lastServerId)) {
 						BlazeUtils.TRACKER.onLobbyChange(now); // A8
+						BlazeUtils.FLARE.clear();
 					}
 					if (info.serverId().isPresent()) lastServerId = info.serverId();
 					BlazeUtils.TRACKER.onSidebar(info, now);
-					// E15: Blaze-Gebiet ohne Smoldering
-					if (BlazeUtils.config().feature("E15") && info.area().map(SidebarParser::isBlazeArea).orElse(false)
-							&& !BlazeUtils.GUMMY.active(now) && BlazeUtils.TRACKER.current() != null && BlazeUtils.once("smoldering")) {
+					BlazeUtils.setArea(info.area().orElse(""), now);
+					// E15: Gebiet braucht Smoldering, der Gummy ist sicher abgelaufen (nicht nur „nie gesehen“) – höchstens alle 10 min
+					if (BlazeUtils.config().feature("E15") && SidebarParser.needsSmoldering(BlazeUtils.area)
+							&& BlazeUtils.TRACKER.current() != null && BlazeUtils.smolderingWarningDue(now)) {
 						BlazeUtils.alert("No Smoldering!", 0xFFFBBF24, 2_500);
 					}
 					if (info.purse() >= 0) BlazeUtils.lastPurse = info.purse(); // E13
-					// E4: Blaze-Quest läuft, aber das Gebiet ist kein Blaze-Gebiet (10 s am Stück)
+					BlazeUtils.PURSE.add(info.purse(), now);
+					// E4: Blaze-Quest läuft, aber man steht in einem Crimson-Isle-Gebiet ohne Blazes (10 s am Stück)
 					boolean wrongArea = BlazeUtils.TRACKER.current() != null && BlazeUtils.TRACKER.state() == dev.blazeutils.core.state.SlayerTracker.State.SPAWNING
-							&& info.area().isPresent() && !SidebarParser.isBlazeArea(info.area().get());
+							&& SidebarParser.isCrimsonWithoutBlazes(BlazeUtils.area);
 					if (BlazeUtils.WRONG_AREA.observe(now, wrongArea) && BlazeUtils.config().feature("E4")) {
 						BlazeUtils.flash("No Blazes for your quest spawn here", 4_000);
 					}
 					if (info.isBlazeQuest() && info.state() == SidebarParser.QuestState.SPAWNING) {
+						BlazeUtils.onQuestProgress(info.xpCurrent(), now); // C39
 						BlazeUtils.SPAWN_ETA.add(now, info.xpCurrent(), info.xpMax());
 						BlazeUtils.spawnXpMax = info.xpMax();
 						if (BlazeUtils.TRACKER.current() != null) BlazeUtils.SPAWN_SPLITS.onProgress(info.progress()); // H4

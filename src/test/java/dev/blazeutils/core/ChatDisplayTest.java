@@ -11,19 +11,62 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class ChatDisplayTest {
 	@Test
-	void stacksConsecutiveLines() {
+	void stacksForeverEvenWithOtherLinesBetween() {
 		var s = new ChatStacker();
-		assertEquals(1, s.observe("+5 Kill Combo +3% ✯ Magic Find", 0));
-		assertEquals(2, s.observe("+5 Kill Combo +3% ✯ Magic Find", 1_000));
-		assertEquals(0, s.observe("", 1_100)); // Leerzeile unterbricht nicht
-		assertEquals(3, s.observe("+5 Kill Combo +3% ✯ Magic Find", 2_000));
-		assertEquals(1, s.observe("andere Zeile", 3_000));
-		assertEquals(1, s.observe("+5 Kill Combo +3% ✯ Magic Find", 4_000));
-		assertEquals(1, s.observe("x", 0));
-		assertEquals(1, s.observe("x", 0 + ChatStacker.WINDOW_MS + 1)); // zu lange her
-		s.interrupt();
-		assertEquals(1, s.observe("x", ChatStacker.WINDOW_MS + 2));
-		assertEquals(" (×3)", ChatStacker.suffix(3));
+		String hallo = ChatStacker.key("§b[MVP§c+§b] Steve§f: hallo");
+		for (int i = 1; i <= 300; i++) {
+			assertEquals(i, s.count(hallo));
+			assertEquals(1, s.count(ChatStacker.key("andere Zeile " + i)));
+		}
+		assertEquals(301, s.count(hallo));
+		assertEquals(1, s.count(ChatStacker.key("[MVP+] Alex: hallo")), "anderer Spieler, eigener Stapel");
+		assertEquals(" (×300)", ChatStacker.suffix(300));
+	}
+
+	@Test
+	void separatorsAreNeverStacked() {
+		var s = new ChatStacker();
+		assertEquals("", ChatStacker.key("§9§m--------------------"));
+		assertEquals("", ChatStacker.key("§r"));
+		assertEquals(0, s.count(ChatStacker.key("▬▬▬▬▬▬▬▬")));
+	}
+
+	@Test
+	void timestampOfOtherModsDoesNotSplitTheStack() {
+		assertEquals("Steve: hallo", ChatStacker.key("[12:34] Steve: hallo"));
+		assertEquals("Steve: hallo", ChatStacker.key("§8[01:02:03 PM] §7Steve: hallo"));
+		assertEquals("[312] Steve: hallo", ChatStacker.key("[312] Steve: hallo"));
+	}
+
+	@Test
+	void forgetsOnlyTheLongestUnseenLine() {
+		var s = new ChatStacker();
+		s.count("alt");
+		s.count("oft");
+		for (int i = 0; i < ChatStacker.MAX_LINES - 1; i++) {
+			s.count("x" + i);
+			if (i % 1_000 == 0) s.count("oft");
+		}
+		assertTrue(s.count("oft") > 20);
+		assertEquals(1, s.count("alt"));
+	}
+
+	/** Chat von neu nach alt; Index = Stelle der entfernten Zeile. */
+	private static String frame(int at, String... newestFirst) {
+		int[] r = ChatStacker.emptyFrame(i -> newestFirst[i], newestFirst.length, at);
+		return r == null ? "-" : r[0] + ".." + r[1];
+	}
+
+	@Test
+	void emptyFramesDisappear() {
+		String sep = "§9§m-----------";
+		assertEquals("1..2", frame(2, "neu", sep, sep, "alt"));
+		assertEquals("0..3", frame(2, sep, "", "§r", sep, "alt"), "Leerzeilen im Rahmen gehen mit");
+		assertEquals("-", frame(1, sep, "noch Text", sep), "Rahmen hat noch Inhalt");
+		assertEquals("-", frame(1, sep, "▬▬▬▬▬▬", "alt"), "zwei verschiedene Linien gehören nicht zusammen");
+		assertEquals("2..2", frame(2, "neu", "", "", "alt"), "zwei Leerzeilen werden eine");
+		assertEquals("-", frame(1, "neu", "alt"));
+		assertEquals("-", frame(0, sep, "alt"));
 	}
 
 	@Test

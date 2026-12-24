@@ -65,7 +65,7 @@ public final class Messages {
 				}
 			}
 			case FAILED -> c.append(Component.literal("failed").withColor(0xF87171));
-			case CANCELLED -> c.append(Component.literal("abgebrochen").withStyle(ChatFormatting.GRAY));
+			case CANCELLED -> c.append(Component.literal("cancelled").withStyle(ChatFormatting.GRAY));
 			case ABORTED -> c.append(Component.literal("cancelled (" + run.endReason() + ")").withStyle(ChatFormatting.GRAY));
 			default -> {
 			}

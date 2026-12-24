@@ -30,7 +30,7 @@ public final class BlazeUtils {
 
 	public static final SlayerTracker TRACKER = new SlayerTracker();
 	public static final Session SESSION = new Session();
-	public static final ChatFilter CHAT_FILTER = new ChatFilter();
+	public static final ChatFilter CHAT_FILTER = new ChatFilter(e -> dropValue(e.name(), e.number()));
 	/** Letztes Ergebnis des Entity-Scanners (Attunement, Dämonen …) für die HUDs. */
 	public static final ScanState SCAN = new ScanState();
 	/** C4/H1: Spawn-Fortschritt und ETA. */
@@ -64,6 +64,9 @@ public final class BlazeUtils {
 	public static final dev.blazeutils.core.loot.RngMeter RNG = new dev.blazeutils.core.loot.RngMeter();
 	/** E8: aktives Pet aus dem Chat. */
 	public static final dev.blazeutils.core.prep.PetCheck PETS = new dev.blazeutils.core.prep.PetCheck();
+	/** B42: Restzeit der Flare, E18: aktives Loadout. */
+	public static final dev.blazeutils.core.prep.FlareTimer FLARE = new dev.blazeutils.core.prep.FlareTimer();
+	public static final dev.blazeutils.core.prep.Loadout LOADOUT = new dev.blazeutils.core.prep.Loadout();
 	/** B38: Zeitlimit-Warnung. */
 	public static final dev.blazeutils.core.stats.TimeLimitGuard TIME_GUARD = new dev.blazeutils.core.stats.TimeLimitGuard();
 	public static final dev.blazeutils.core.state.PoisonTimer POISON = new dev.blazeutils.core.state.PoisonTimer();
@@ -74,8 +77,30 @@ public final class BlazeUtils {
 	private static final dev.blazeutils.core.state.CombatCues.CountdownTick TICK_TIMER = new dev.blazeutils.core.state.CombatCues.CountdownTick();
 	/** E13: letzte Purse. */
 	public static long lastPurse = -1;
+	/** A1: Verlauf der Purse für den Dump. */
+	public static final dev.blazeutils.core.state.PurseLog PURSE = new dev.blazeutils.core.state.PurseLog();
+	/** C39: wann eine angehaltene Session von selbst weiterläuft. */
+	private static final dev.blazeutils.core.state.AutoResume AUTO_RESUME = new dev.blazeutils.core.state.AutoResume();
 	/** E4: Quest aktiv, falsches Gebiet. */
 	public static final dev.blazeutils.core.state.Debounce WRONG_AREA = new dev.blazeutils.core.state.Debounce(10_000);
+	/** Gebiet aus der Sidebar („Smoldering Tomb“), leer = unbekannt oder nicht auf SkyBlock. */
+	public static String area = "";
+	private static long lastSmolderingWarn = -1;
+	private static final long SMOLDERING_WARN_EVERY_MS = 10 * 60_000L;
+
+	/** Neues Gebiet merken; Wechsel stehen im Signal-Protokoll. */
+	static void setArea(String now, long at) {
+		if (now.equals(area)) return;
+		area = now;
+		if (!now.isEmpty()) SIGNALS.add(at, "Area", now);
+	}
+
+	/** E15: Gummy sicher abgelaufen und die letzte Warnung ist lange genug her. */
+	static boolean smolderingWarningDue(long now) {
+		if (!GUMMY.knownExpired(now) || (lastSmolderingWarn >= 0 && now - lastSmolderingWarn < SMOLDERING_WARN_EVERY_MS)) return false;
+		lastSmolderingWarn = now;
+		return true;
+	}
 
 	/** K4/K5: nach jedem Preis-Update (Haupt-Thread). */
 	public static void onPricesUpdated() {
@@ -208,6 +233,10 @@ public final class BlazeUtils {
 			}
 		}
 		RNG.restore(records.rngItem, records.rngStored);
+		if (records.petName != null) PETS.restore(new dev.blazeutils.core.prep.PetCheck.Pet(records.petName, records.petLevel, records.petRarity == null ? "" : records.petRarity));
+		LOADOUT.restore(records.loadout);
+		// E2: Gummy läuft nach einem Neustart weiter (Trank-Effekte pausieren, solange man nicht spielt)
+		GUMMY.restore(now(), records.gummyLeftMs);
 		if (records.signalWatch == null) records.signalWatch = new dev.blazeutils.core.perf.SignalWatch();
 		otherMods = dev.blazeutils.core.rules.ModCompat.installed(net.fabricmc.loader.api.FabricLoader.getInstance()::isModLoaded);
 		if (config.feature("D2")) PRICES.start();
@@ -215,6 +244,12 @@ public final class BlazeUtils {
 		SESSION.setAutoSplit(SESSION_SPLIT_MS, old -> {
 			archiveSession(old, true);
 			if (records != null && records.ownChecklist != null) records.ownChecklist.onSessionStart(); // E14
+		});
+		// C38: aktive Zeit und Leerlauf auch im Tageszähler, der einen Reset der Session überlebt
+		SESSION.setTimeListener(ms -> {
+			if (!dev.blazeutils.mc.Simulation.active()) today().activeMillis += ms;
+		}, ms -> {
+			if (!dev.blazeutils.mc.Simulation.active()) for (var a : counters()) a.recordIdle(ms);
 		});
 		TRACKER.addListener(SESSION);
 		TRACKER.addListener(new SlayerTracker.Listener() {
@@ -249,6 +284,7 @@ public final class BlazeUtils {
 			public void onBossSpawned(Run run) {
 				minibossDone(MINIBOSS.poll(now(), true));
 				MINIBOSS.reset();
+				if (!run.simulated && AUTO_RESUME.onBossSpawned(now())) resumeSession(); // C39
 				// I8: Fenster blinkt in der Taskleiste, wenn du gerade woanders bist
 				if (config.feature("I8")) dev.blazeutils.mc.WindowAttention.requestIfUnfocused();
 			}
@@ -265,31 +301,22 @@ public final class BlazeUtils {
 			@Override
 			public void onRunUpdated(Run run) {
 				// Drop-Zeile kam erst nach der Profit-Auswertung → Kill mit allen Drops neu bewerten
-				if (run == lastProfitRun && lastProfitIndex >= 0 && lastProfitIndex < SESSION_PROFIT.size()) {
-					var before = SESSION_PROFIT.kills().get(lastProfitIndex);
-					var after = profitKill(run);
-					SESSION_PROFIT.set(lastProfitIndex, after);
-					// Total: späte Drops mit dem Preis von jetzt (Drop-Zeitpunkt) dazuzählen, danach nie neu bewerten
-					if (records.allTime != null && PRICES.known() > 0) {
-						double d = dev.blazeutils.core.loot.SessionProfit.profit(after, PRICES::price, config.sellTaxPercent, config.includeDerelict)
-								- dev.blazeutils.core.loot.SessionProfit.profit(before, PRICES::price, config.sellTaxPercent, config.includeDerelict);
-						if (!Double.isNaN(d) && d != 0) records.allTime.profit += d;
-					}
-					// 0.3.30: späte Drops fehlten in Total-Stückzahlen und -Werten (Top 5) – Differenz nachtragen
-					if (records.allTime != null) {
-						java.util.Map<String, Long> diff = new java.util.LinkedHashMap<>();
-						for (var it : after.drops()) diff.merge(it.name(), Math.max(1, it.amount()), Long::sum);
-						for (var it : before.drops()) diff.merge(it.name(), -Math.max(1, it.amount()), Long::sum);
-						double f = 1 - Math.max(0, config.sellTaxPercent) / 100.0;
-						diff.forEach((item, n) -> {
-							if (n <= 0) return;
-							records.allTime.recordDrop(item, n);
-							var p = PRICES.price(item);
-							if (p.isPresent()) records.allTime.recordDropValue(item, p.getAsDouble() * n * f);
-						});
-					}
-					repriceSession();
+				if (run != lastProfitRun || lastProfitKill == null) return;
+				var before = lastProfitKill;
+				var after = profitKill(run);
+				lastProfitKill = after;
+				if (lastProfitIndex >= 0 && lastProfitIndex < SESSION_PROFIT.size()) SESSION_PROFIT.set(lastProfitIndex, after);
+				// Heute und gesamt: späte Drops mit dem Preis von jetzt (Drop-Zeitpunkt) dazuzählen, danach nie neu bewerten
+				double d = PRICES.known() == 0 ? 0 : profitOf(after) - profitOf(before);
+				var late = run.drops().subList(Math.min(before.drops().size(), run.drops().size()), run.drops().size());
+				var counters = counters();
+				for (var a : counters) {
+					if (!Double.isNaN(d)) a.profit += d;
+					a.drops += late.size();
+					recordDrops(a, late);
 				}
+				for (Run.Drop drop : late) noteDrop(drop, counters);
+				repriceSession();
 			}
 
 			@Override
@@ -353,6 +380,7 @@ public final class BlazeUtils {
 			flash("ᛤ Poison running out – reapply", 2_000);
 			dev.blazeutils.mc.Sounds.play("info");
 		}
+		AUTO_RESUME.track(SESSION.stopped(), now()); // C39
 		minibossDone(MINIBOSS.poll(now(), false));
 		String reminder = REMINDERS.check(now(), config.feature("E3"), config.feature("E17"));
 		if (reminder != null) Messages.info(reminder);
@@ -399,8 +427,9 @@ public final class BlazeUtils {
 			dev.blazeutils.mc.Sounds.play("info");
 		}
 		long g = GUMMY.remaining(now());
+		records.gummyLeftMs = GUMMY.save(now()); // nur merken, geschrieben wird mit dem nächsten Speichern
 		if (g == 0) {
-			GUMMY.clear();
+			GUMMY.expire();
 			flash("Smoldering expired – eat a new Gummy", 6_000);
 		}
 	}
@@ -415,7 +444,7 @@ public final class BlazeUtils {
 			}
 		}
 		if (run.outcome() == Run.Outcome.KILLED && run.tier() != null && records.xpToNext > 0) {
-			records.xpToNext = dev.blazeutils.core.goals.SlayerLevel.afterKill(records.xpToNext, run.tier().slayerXp, config.slayerXpMultiplier);
+			records.xpToNext = dev.blazeutils.core.goals.SlayerLevel.afterKill(records.xpToNext, run.tier().slayerXp, slayerXpMultiplier());
 		}
 		if (run.outcome() == Run.Outcome.KILLED
 				&& dev.blazeutils.core.goals.SessionGoal.justReached(SESSION.kills() - 1, SESSION.kills(), config.sessionGoal)) {
@@ -425,23 +454,52 @@ public final class BlazeUtils {
 		if (SESSION.kills() >= 5) records.bestKillsPerHour = Math.max(records.bestKillsPerHour, SESSION.killsPerHour());
 	}
 
+	/** Zuletzt ausgewerteter Run – späte Drops bewerten ihn neu. Index = Platz in {@link #SESSION_PROFIT}, -1 = zählt nicht zur Session. */
 	private static Run lastProfitRun;
+	private static dev.blazeutils.core.loot.SessionProfit.Kill lastProfitKill;
 	private static int lastProfitIndex = -1;
 
+	private static double profitOf(dev.blazeutils.core.loot.SessionProfit.Kill k) {
+		return dev.blazeutils.core.loot.SessionProfit.profit(k, PRICES::price, config.sellTaxPercent, config.includeDerelict);
+	}
+
 	/**
-	 * Profit für die Anzeige: ausgewertete Kills + Wert der Drops, die schon gefallen, aber noch nicht ausgewertet sind
-	 * (laufender Run und Runs in der 2,5-s-Warteschlange). Nutzerwunsch: Inferno Fragment sofort sehen, nicht erst nach dem Boss.
+	 * Profit für die Anzeige: ausgewertete Kills + Wert der Drops, die schon gefallen, aber noch nicht ausgewertet sind.
+	 * Nutzerwunsch: Inferno Fragment sofort sehen, nicht erst nach dem Boss.
 	 * Questkosten und Derelict-Schätzung kommen weiter erst mit dem Kill dazu.
 	 */
 	public static double displayedProfit() {
-		double p = sessionProfit;
-		if (config == null || !config.feature("D2") || SESSION.stopped()) return p;
-		Run cur = TRACKER.current();
-		if (cur != null && !cur.simulated) p += liveDropValue(cur);
-		for (Pending pd : PENDING) {
-			if (!pd.run().simulated && (pd.run().outcome() == Run.Outcome.KILLED || pd.run().outcome() == Run.Outcome.FAILED)) p += liveDropValue(pd.run());
-		}
+		return config == null || !config.feature("D2") || SESSION.stopped() ? sessionProfit : sessionProfit + liveProfit();
+	}
+
+	/** Wert der schon gefallenen, noch nicht ausgewerteten Drops. */
+	private static double liveProfit() {
+		double p = 0;
+		for (Run r : liveRuns()) p += liveDropValue(r);
 		return p;
+	}
+
+	/** Laufender Run und Runs in der 2,5-s-Warteschlange – ihre Drops stehen noch in keinem Zähler. */
+	private static java.util.List<Run> liveRuns() {
+		java.util.List<Run> live = new java.util.ArrayList<>();
+		Run cur = TRACKER.current();
+		if (cur != null && !cur.simulated) live.add(cur);
+		for (Pending pd : PENDING) if (!pd.run().simulated && ended(pd.run())) live.add(pd.run());
+		return live;
+	}
+
+	/** Echtes Ergebnis (Kill oder Fail), nicht abgebrochen. */
+	private static boolean ended(Run run) {
+		return run.outcome() == Run.Outcome.KILLED || run.outcome() == Run.Outcome.FAILED;
+	}
+
+	/** C38: Top-Items für das, was das Session-Panel gerade zeigt. */
+	public static java.util.List<dev.blazeutils.core.loot.TopDrops.Entry> topDrops(dev.blazeutils.core.stats.PanelStats.View view, int n) {
+		return switch (view) {
+			case SESSION -> sessionTopDrops(n);
+			case TODAY -> counterTopDrops(today(), n);
+			case TOTAL -> totalTopDrops(n);
+		};
 	}
 
 	/** 0.3.29: Top-Items der Session (ausgewertete Kills + laufende Drops), Preise von jetzt. */
@@ -449,35 +507,182 @@ public final class BlazeUtils {
 		java.util.Map<String, Long> amounts = new java.util.LinkedHashMap<>();
 		for (var k : SESSION_PROFIT.kills()) for (var it : k.drops()) amounts.merge(it.name(), Math.max(1, it.amount()), Long::sum);
 		if (config.feature("D2") && !SESSION.stopped()) {
-			java.util.List<Run> live = new java.util.ArrayList<>();
-			Run cur = TRACKER.current();
-			if (cur != null && !cur.simulated) live.add(cur);
-			for (Pending pd : PENDING) {
-				if (!pd.run().simulated && (pd.run().outcome() == Run.Outcome.KILLED || pd.run().outcome() == Run.Outcome.FAILED)) live.add(pd.run());
-			}
-			for (Run r : live) for (Run.Drop d : r.drops()) amounts.merge(d.item(), Math.max(1, d.amount()), Long::sum);
+			for (Run r : liveRuns()) for (Run.Drop d : r.drops()) amounts.merge(d.item(), Math.max(1, d.amount()), Long::sum);
 		}
 		return dev.blazeutils.core.loot.TopDrops.top(amounts, null, PRICES::price, config.sellTaxPercent, n);
 	}
 
 	/** 0.3.29: Top-Items seit Installation (+ SkyHanni-Import), Werte zum Drop-Zeitpunkt. */
 	public static java.util.List<dev.blazeutils.core.loot.TopDrops.Entry> totalTopDrops(int n) {
-		var at = records.allTime == null ? new dev.blazeutils.core.stats.AllTime() : records.allTime;
+		return counterTopDrops(records.allTime == null ? new dev.blazeutils.core.stats.AllTime() : records.allTime, n);
+	}
+
+	private static java.util.List<dev.blazeutils.core.loot.TopDrops.Entry> counterTopDrops(dev.blazeutils.core.stats.AllTime at, int n) {
+		double factor = 1 - Math.max(0, config.sellTaxPercent) / 100.0;
 		java.util.Map<String, Long> amounts = new java.util.LinkedHashMap<>();
 		java.util.Map<String, Double> values = new java.util.LinkedHashMap<>();
 		if (at.dropAmounts != null) amounts.putAll(at.dropAmounts);
 		// alte Drops (vor 0.3.29) haben keinen gespeicherten Wert → TopDrops schätzt mit dem Preis von jetzt
 		if (at.dropValues != null) values.putAll(at.dropValues);
+		if (config.feature("D2")) {
+			// Drops vom laufenden Boss stehen schon im Profit, also auch in der Liste
+			for (Run r : liveRuns()) for (Run.Drop d : r.drops()) {
+				long amount = Math.max(1, d.amount());
+				amounts.merge(d.item(), amount, Long::sum);
+				values.computeIfPresent(d.item(), (k, v) -> v + PRICES.price(k).orElse(0) * amount * factor);
+			}
+		}
 		if (at.importedItems != null) {
 			for (var e : at.importedItems.entrySet()) {
 				String key = amounts.keySet().stream().filter(k -> k.equalsIgnoreCase(e.getKey())).findFirst().orElse(e.getKey());
 				double own = values.containsKey(key) ? values.get(key)
-						: PRICES.price(key).orElse(0) * amounts.getOrDefault(key, 0L) * (1 - Math.max(0, config.sellTaxPercent) / 100.0);
+						: PRICES.price(key).orElse(0) * amounts.getOrDefault(key, 0L) * factor;
 				amounts.merge(key, e.getValue(), Long::sum);
 				values.put(key, own + (at.importedItemValues == null ? 0 : at.importedItemValues.getOrDefault(e.getKey(), 0.0)));
 			}
 		}
 		return dev.blazeutils.core.loot.TopDrops.top(amounts, values, PRICES::price, config.sellTaxPercent, n);
+	}
+
+	private static dev.blazeutils.core.stats.AllTime todayCache;
+	private static long nextDayCheck;
+
+	/** C38: Zähler des heutigen Tages (Ortszeit). */
+	public static dev.blazeutils.core.stats.AllTime today() {
+		long t = System.currentTimeMillis();
+		if (todayCache == null || todayCache != records.today || t >= nextDayCheck || t < nextDayCheck - 1_000) {
+			todayCache = records.today(java.time.LocalDate.now());
+			nextDayCheck = t + 1_000;
+		}
+		return todayCache;
+	}
+
+	/** L11/C38: Zähler, in die jedes Ergebnis eingeht – seit Installation und heute. */
+	private static java.util.List<dev.blazeutils.core.stats.AllTime> counters() {
+		if (records.allTime == null) records.allTime = new dev.blazeutils.core.stats.AllTime();
+		return java.util.List.of(records.allTime, today());
+	}
+
+	/** Stückzahlen und Wert zum Drop-Zeitpunkt festhalten. */
+	private static void recordDrops(dev.blazeutils.core.stats.AllTime a, java.util.List<Run.Drop> drops) {
+		double factor = 1 - Math.max(0, config.sellTaxPercent) / 100.0;
+		for (Run.Drop d : drops) {
+			a.recordDrop(d.item(), d.amount());
+			var p = PRICES.price(d.item());
+			if (p.isPresent()) a.recordDropValue(d.item(), p.getAsDouble() * Math.max(1, d.amount()) * factor);
+		}
+	}
+
+	/** Magic Find und wertvollster Drop für Session, heute und gesamt; D11: Hinweis bei ungewöhnlich wenig Magic Find. */
+	private static void noteDrop(Run.Drop d, java.util.List<dev.blazeutils.core.stats.AllTime> counters) {
+		if (d.magicFind() > 0) {
+			sessionMfSum += d.magicFind();
+			sessionMfCount++;
+			for (var a : counters) a.recordMagicFind(d.magicFind());
+			double usual = dev.blazeutils.core.stats.SessionSummary.usualMagicFind(records.sessions, 10);
+			if (config.feature("D11") && !mfWarned && dev.blazeutils.core.stats.SessionSummary.lowMagicFind(d.magicFind(), usual)) {
+				mfWarned = true;
+				Messages.info("Magic Find only " + Math.round(d.magicFind()) + " % (usually ~" + Math.round(usual) + " %) – forgot your pet or gear?");
+			}
+		}
+		var price = PRICES.price(d.item());
+		double v = price.isPresent() ? price.getAsDouble() * d.amount() : 0;
+		String label = (d.amount() > 1 ? d.amount() + "x " : "") + d.item();
+		for (var a : counters) a.offerBestDrop(label, v, System.currentTimeMillis());
+		if (sessionBestDrop.isEmpty() || v > sessionBestDropValue) {
+			sessionBestDrop = label;
+			sessionBestDropValue = v;
+		}
+	}
+
+	/** C39: angehaltene Session weiterlaufen lassen, weil du wieder Bosse machst. */
+	private static void resumeSession() {
+		if (!SESSION.stopped() || !config.sessionAutoResume) return;
+		SESSION.resume(true, now());
+		Messages.info("Session continues.");
+	}
+
+	/** C39: Quest-Fortschritt aus der Sidebar. */
+	static void onQuestProgress(long xp, long now) {
+		Run run = TRACKER.current();
+		if ((run == null || !run.simulated) && AUTO_RESUME.onProgress(run, xp, now)) resumeSession();
+	}
+
+	/** C37/C38: alle Zahlen für das Session-Panel in der gewählten Ansicht. */
+	public static dev.blazeutils.core.stats.PanelStats panelStats(dev.blazeutils.core.stats.PanelStats.View view) {
+		long now = now();
+		boolean session = view == dev.blazeutils.core.stats.PanelStats.View.SESSION;
+		boolean total = view == dev.blazeutils.core.stats.PanelStats.View.TOTAL;
+		boolean profitOn = config.feature("D2") && PRICES.known() > 0;
+		double xpFactor = slayerXpMultiplier();
+		dev.blazeutils.core.stats.PanelStats s;
+		if (session) {
+			s = dev.blazeutils.core.stats.PanelStats.of(SESSION, now);
+			s.profit = profitOn ? displayedProfit() : Double.NaN;
+			s.profitPerHour = dev.blazeutils.core.loot.SessionProfit.perHour(s.profit, SESSION.activeMs());
+			for (var k : SESSION_PROFIT.kills()) s.questCosts += Math.max(0, k.questCost());
+			s.newPbs = sessionPbs;
+			s.bestDrop = sessionBestDrop;
+			s.bestDropValue = sessionBestDropValue;
+			s.magicFind = sessionMfCount == 0 ? Double.NaN : sessionMfSum / sessionMfCount;
+			s.slayerXp = Math.round(s.slayerXp * xpFactor);
+			s.goal = config.sessionGoal;
+			s.goalKills = SESSION.kills();
+			s.goalEtaMs = dev.blazeutils.core.goals.SessionGoal.etaMs(s.goalKills, s.goal, s.killsPerHour);
+		} else {
+			var a = total ? records.allTime == null ? new dev.blazeutils.core.stats.AllTime() : records.allTime : today();
+			s = dev.blazeutils.core.stats.PanelStats.of(a, viewTimeMs(view));
+			if (total) {
+				s.kills = (int) Math.max(0, s.kills + a.importedKills);
+				s.profit += a.importedProfit;
+			}
+			// Runs, die gerade erst zu Ende sind und noch auf ihre Drops warten
+			for (Pending pd : PENDING) {
+				Run r = pd.run();
+				if (r.simulated || !ended(r)) continue;
+				if (r.outcome() == Run.Outcome.KILLED) s.kills++;
+				else s.fails++;
+				s.add(r, false);
+			}
+			s.profit = profitOn ? s.profit + liveProfit() : Double.NaN;
+			s.profitPerHour = dev.blazeutils.core.loot.SessionProfit.perHour(s.profit, s.timeMs);
+			s.killsPerHour = s.timeMs < 60_000 ? 0 : s.kills * 3_600_000.0 / s.timeMs;
+		}
+		Run cur = TRACKER.current(), last = TRACKER.lastFinished();
+		if (cur != null && !cur.simulated && cur.blazeConfirmed() && !(session && SESSION.stopped())) s.addCounts(cur, session);
+		var tier = cur != null && cur.tier() != null ? cur.tier() : last != null && last.tier() != null ? last.tier() : dev.blazeutils.core.model.Tier.IV;
+		s.tier = tier.number;
+		s.pbMs = records.forTier(tier).pbTotal();
+		s.lastRunMs = lastRunMs(last);
+		s.streak = records.noFailStreak;
+		s.gummyMs = config.feature("E2") ? GUMMY.remaining(now) : -1;
+		s.level = records.slayerLevel;
+		s.bossesToLevel = dev.blazeutils.core.goals.SlayerLevel.bossesToNext(records.xpToNext, tier.slayerXp, xpFactor);
+		s.rngItem = RNG.item();
+		s.rngProgress = RNG.progress(0);
+		s.rngBossesLeft = rngBossesLeft();
+		s.rngValuePerHour = RNG.item().isEmpty() ? -1 : RNG.valuePerHour(PRICES.price(RNG.item()).orElse(Double.NaN), s.killsPerHour, 0);
+		return s;
+	}
+
+	/** Uhr des Session-Panels: Session und heute zählen aktive Zeit, gesamt die Summe aller Quests. */
+	public static long viewTimeMs(dev.blazeutils.core.stats.PanelStats.View view) {
+		long now = now();
+		return switch (view) {
+			case SESSION -> SESSION.activeMs(now);
+			case TODAY -> today().activeMillis + SESSION.activeMs(now) - SESSION.activeMs();
+			case TOTAL -> records.allTime == null ? 0 : Math.max(0, records.allTime.questMillis + records.allTime.importedMillis);
+		};
+	}
+
+	/** Gesamtzeit des letzten getöteten Bosses, nach einem Neustart aus der Historie. */
+	private static long lastRunMs(Run last) {
+		if (last != null && last.outcome() == Run.Outcome.KILLED) return last.totalMs();
+		for (int i = records.history.size() - 1; i >= 0; i--) {
+			var e = records.history.get(i);
+			if ("KILLED".equals(e.outcome) && e.segmentEnds != null && e.segmentEnds.length > 0) return e.segmentEnds[e.segmentEnds.length - 1];
+		}
+		return -1;
 	}
 
 	private static double liveDropValue(Run run) {
@@ -490,8 +695,14 @@ public final class BlazeUtils {
 		return v;
 	}
 
-	/** Ab diesem Wert bekommt ein Drop eine eigene Chatzeile mit Preis. */
+	/** Ab diesem Wert bekommt ein Drop eine eigene Chatzeile mit Preis (G15: oder erst ab dem Mindestwert für Drops). */
 	static final double DROP_VALUE_MIN = 100_000;
+
+	/** Wert eines Drops nach Verkaufsgebühr, leer = kein Preis bekannt. */
+	public static java.util.OptionalDouble dropValue(String item, long amount) {
+		var price = PRICES.price(item);
+		return price.isEmpty() ? price : java.util.OptionalDouble.of(price.getAsDouble() * Math.max(1, amount) * (1 - Math.max(0, config.sellTaxPercent) / 100.0));
+	}
 
 	/** Zuletzt gesehenes Magic Find – für Kills ohne Drop-Zeile (Dump 16.12.: Boss ohne Drops → Derelict ohne MF, +3.5k). */
 	private static double lastMagicFind = -1;
@@ -514,25 +725,26 @@ public final class BlazeUtils {
 
 	/** Run auswerten und speichern (verzögert nach dem Kill, damit Drops/Level-Zeile mit drin sind). */
 	private static void finishRun(Run run) {
+		// Vor records.add holen: ein neuer Tag füllt sich aus der Historie, sonst zählte dieser Run doppelt
+		var counters = counters();
 		double profit = Double.NaN;
 		// Kill immer merken; ohne Preise wird er neu bewertet, sobald Preise da sind (repriceSession)
 		// 0.3.24: gescheiterte Quests zählen auch – Questkosten + Drops vor dem Tod, ohne Derelict (kein Boss-Kill)
-		boolean failedRun = run.outcome() == Run.Outcome.FAILED;
-		if (config.feature("D2") && (run.outcome() == Run.Outcome.KILLED || failedRun) && !SESSION.stopped()) {
-			var items = run.drops().stream().map(d -> new dev.blazeutils.core.loot.ProfitCalc.Item(d.item(), d.amount())).toList();
-			double mf = runMagicFind(run);
-			var r = dev.blazeutils.core.loot.ProfitCalc.run(run.tier(), items, PRICES::price, config.sellTaxPercent,
-					questCost(run), mf, config.includeDerelict && !failedRun);
-			profit = r.profit();
-			boolean rareKill = !failedRun && run.drops().stream().anyMatch(d -> dev.blazeutils.core.loot.DropTable.find(d.item())
-					.map(x -> x.chancePercentT4() > 0 && x.chancePercentT4() <= 1.0).orElse(false));
-			SESSION_PROFIT.add(new dev.blazeutils.core.loot.SessionProfit.Kill(run.tier(), items, questCost(run), mf, rareKill, failedRun));
+		if (config.feature("D2") && ended(run)) {
+			var kill = profitKill(run);
+			profit = profitOf(kill);
 			lastProfitRun = run;
-			lastProfitIndex = SESSION_PROFIT.size() - 1;
-			sessionProfit += profit;
-			// K13: Profit-Verlauf, seltene Drops markieren
-			PROFIT_CURVE.add(sessionProfit);
-			if (rareKill) PROFIT_RARE.add(PROFIT_CURVE.size() - 1);
+			lastProfitKill = kill;
+			lastProfitIndex = -1;
+			// Angehaltene Session: nur heute und gesamt zählen weiter, dort passen Kills und Profit sonst nicht zusammen
+			if (!SESSION.stopped()) {
+				SESSION_PROFIT.add(kill);
+				lastProfitIndex = SESSION_PROFIT.size() - 1;
+				sessionProfit += profit;
+				// K13: Profit-Verlauf, seltene Drops markieren
+				PROFIT_CURVE.add(sessionProfit);
+				if (kill.rare()) PROFIT_RARE.add(PROFIT_CURVE.size() - 1);
+			}
 		}
 		// C5: Ø falsche Treffer der bisherigen Kills (vor dem Einrechnen dieses Runs)
 		double avgWrong = run.tier() == null ? Double.NaN : records.meanWrongHits(run.tier().name(), 20);
@@ -541,18 +753,18 @@ public final class BlazeUtils {
 		if (run.outcome() == Run.Outcome.FAILED && run.deaths() == 0 && pendingTimerLeft >= 0 && pendingTimerLeft <= 3 && !records.history.isEmpty()) {
 			records.history.get(records.history.size() - 1).reason = "Time limit";
 		}
-		// L11: Zähler seit Installation (nur echte Ergebnisse)
-		if (run.outcome() == Run.Outcome.KILLED || run.outcome() == Run.Outcome.FAILED) {
-			if (records.allTime == null) records.allTime = new dev.blazeutils.core.stats.AllTime();
-			int xp = run.tier() == null ? 0 : (int) Math.round(run.tier().slayerXp * Math.max(1.0, config.slayerXpMultiplier));
-			records.allTime.record(run.tier() == null ? "?" : run.tier().name(), run.outcome() == Run.Outcome.KILLED,
-					run.totalMs(), run.spawnAt() < 0 ? 0 : run.endAt() - run.spawnAt(), profit, xp, run.drops().size(), run.deaths(),
-					0, 0, run.wrongHits(), System.currentTimeMillis());
-			double dvFactor = 1 - Math.max(0, config.sellTaxPercent) / 100.0;
-			for (Run.Drop d : run.drops()) {
-				records.allTime.recordDrop(d.item(), d.amount());
-				var dp = PRICES.price(d.item()); // Wert zum Drop-Zeitpunkt, danach fest (Total)
-				if (dp.isPresent()) records.allTime.recordDropValue(d.item(), dp.getAsDouble() * Math.max(1, d.amount()) * dvFactor);
+		// L11/C38: Zähler seit Installation und heute (nur echte Ergebnisse)
+		if (ended(run)) {
+			int xp = run.tier() == null ? 0 : (int) Math.round(run.tier().slayerXp * slayerXpMultiplier());
+			for (var a : counters) {
+				a.record(run.tier() == null ? "?" : run.tier().name(), run.outcome() == Run.Outcome.KILLED,
+						run.totalMs(), run.spawnAt() < 0 ? 0 : run.endAt() - run.spawnAt(), profit, xp, run.drops().size(), run.deaths(),
+						0, 0, run.wrongHits(), System.currentTimeMillis());
+				a.recordTimes(run.partial ? -1 : run.spawnMs(), run.killMs(), run.reducedHits());
+				a.questCosts += Math.max(0, questCost(run));
+				if (run.cocooned()) a.cocoons++;
+				if (pb) a.newPbs++;
+				recordDrops(a, run.drops()); // Wert zum Drop-Zeitpunkt, danach fest
 			}
 		}
 		checkGoals();
@@ -572,24 +784,7 @@ public final class BlazeUtils {
 			else if (rec.lastNewSpawnPb) flash("New spawn PB T" + run.tier().number + ": " + dev.blazeutils.core.text.Fmt.time(rec.pbSpawn), 4_000);
 		}
 		if (pb) sessionPbs++;
-		for (Run.Drop d : run.drops()) {
-			if (d.magicFind() > 0) {
-				sessionMfSum += d.magicFind();
-				sessionMfCount++;
-				double usual = dev.blazeutils.core.stats.SessionSummary.usualMagicFind(records.sessions, 10);
-				if (config.feature("D11") && !mfWarned && dev.blazeutils.core.stats.SessionSummary.lowMagicFind(d.magicFind(), usual)) {
-					mfWarned = true;
-					Messages.info("Magic Find only " + Math.round(d.magicFind()) + " % (usually ~" + Math.round(usual) + " %) – forgot your pet or gear?");
-				}
-			}
-			var price = PRICES.price(d.item());
-			double v = price.isPresent() ? price.getAsDouble() * d.amount() : 0;
-			if (records.allTime != null) records.allTime.offerBestDrop((d.amount() > 1 ? d.amount() + "x " : "") + d.item(), v, System.currentTimeMillis());
-			if (sessionBestDrop.isEmpty() || v > sessionBestDropValue) {
-				sessionBestDrop = (d.amount() > 1 ? d.amount() + "x " : "") + d.item();
-				sessionBestDropValue = v;
-			}
-		}
+		for (Run.Drop d : run.drops()) noteDrop(d, counters);
 		if (pb && config.feature("C15")) alert("NEW PB!", 0xFFFACC15, 2_500); // C15: PB-Feier (gold, mit Ton)
 		// C14: Zielzeit erreicht → Hinweis + Vorschlag fürs nächste Ziel
 		if (config.feature("C14") && run.tier() != null && run.outcome() == Run.Outcome.KILLED) {
@@ -609,19 +804,35 @@ public final class BlazeUtils {
 		}
 	}
 
+	/** E8/E18/E19/B42: Pet, Loadout und Flare. Kommt auch direkt nach einem Serverwechsel, bevor die Sidebar SkyBlock zeigt. */
+	public static void onGearLine(String text, java.util.function.Supplier<String> colored, long now) {
+		if (dev.blazeutils.core.prep.PetCheck.isPetLine(text)) {
+			PETS.onChat(colored.get(), now);
+			var pet = PETS.pet();
+			records.petName = pet.name();
+			records.petLevel = pet.level();
+			records.petRarity = pet.rarity();
+		} else if (LOADOUT.onChat(text, now)) {
+			records.loadout = LOADOUT.active();
+		} else {
+			FLARE.onChat(text, now);
+		}
+	}
+
 	/** Zusätzliche Auswertung einzelner Chat-Ereignisse außerhalb des Trackers. */
 	public static void onChatEvent(ChatParser.ChatEvent e, long now) {
 		// D2: Wert eines wertvollen Drops sofort zeigen – damit klar ist, warum der Profit springt
 		if (e.type() == ChatParser.Type.DROP && config.feature("D2") && config.dropValueLine && !config.hideProfit
 				&& !SESSION.stopped() && (TRACKER.current() != null || TRACKER.blazeContext(now))) {
-			var pr = PRICES.price(e.name());
-			if (pr.isPresent()) {
-				double v = pr.getAsDouble() * Math.max(1, e.number()) * (1 - Math.max(0, config.sellTaxPercent) / 100.0);
-				if (v >= DROP_VALUE_MIN) Messages.info((e.number() > 1 ? e.number() + "x " : "") + e.name() + " +"
-						+ dev.blazeutils.core.text.Fmt.shortNumber(v, config.germanNumbers) + " (added to session profit)");
-			}
+			double v = dropValue(e.name(), e.number()).orElse(0);
+			if (v >= Math.max(DROP_VALUE_MIN, config.chat.dropMinCoins)) Messages.info((e.number() > 1 ? e.number() + "x " : "") + e.name() + " +"
+					+ dev.blazeutils.core.text.Fmt.shortNumber(v, config.germanNumbers) + " (added to session profit)");
 		}
-		if (e.type() == ChatParser.Type.GUMMY_EATEN) GUMMY.add(now, GUMMY_MS);
+		if (e.type() == ChatParser.Type.GUMMY_EATEN) {
+			GUMMY.add(now, GUMMY_MS);
+			records.gummyLeftMs = GUMMY.save(now);
+			records.save();
+		}
 		// L1: Slayer-Level aus „Blaze Slayer LVL 7 - Next LVL in … XP!“
 		if (e.type() == ChatParser.Type.SLAYER_LEVEL && e.name().startsWith("Blaze:")) {
 			try {
@@ -630,8 +841,6 @@ public final class BlazeUtils {
 			} catch (NumberFormatException ignored) {
 			}
 		}
-		// E8: Pet-Wechsel (Beschwören, Wegschicken, Autopet)
-		if (e.type() == ChatParser.Type.OTHER || e.type() == ChatParser.Type.AUTOPET) PETS.onChat(e.text());
 		// D4: RNG-Meter (Zeile kommt nach jedem Slayer-Kill – nur im Blaze-Kontext übernehmen)
 		if (e.type() == ChatParser.Type.RNG_METER && TRACKER.blazeContext(now)) {
 			RNG.onStored(e.number());
@@ -651,7 +860,7 @@ public final class BlazeUtils {
 			minibossDone(MINIBOSS.poll(now, true));
 			MINIBOSS.onSpawned(e.name(), now);
 			SPAWN_SPLITS.onMiniboss();
-			if (records.allTime != null) records.allTime.recordMiniboss(e.name()); // H6
+			if (!TRACKER.current().simulated) for (var a : counters()) a.recordMiniboss(e.name()); // H6
 		}
 		if (e.type() == ChatParser.Type.MINIBOSS_SPAWNED && config.feature("E5") && TRACKER.current() != null) {
 			alert("MINIBOSS", 0xFFFBBF24, 1_500);
@@ -698,6 +907,11 @@ public final class BlazeUtils {
 
 	public static long questCost(dev.blazeutils.core.model.Tier tier) {
 		return halfPrice() ? tier.questCost / 2 : tier.questCost;
+	}
+
+	/** F3: Faktor auf Slayer-XP – laut Mayor-API oder von Hand. */
+	public static double slayerXpMultiplier() {
+		return config.slayerXpAuto && PRICES.mayor().known() ? PRICES.mayor().slayerXp() : Math.max(1.0, config.slayerXpMultiplier);
 	}
 
 	/** K6: Kosten Slayer-Quests gerade die Hälfte (Mayor-API oder von Hand)? */
@@ -907,8 +1121,7 @@ public final class BlazeUtils {
 		}
 		sessionProfit = 0;
 		SESSION_PROFIT.clear();
-		lastProfitRun = null;
-		lastProfitIndex = -1;
+		lastProfitIndex = -1; // späte Drops des letzten Bosses gehören weiter zu heute und gesamt
 		PROFIT_CURVE.clear();
 		PROFIT_RARE.clear();
 		sessionPbs = 0;

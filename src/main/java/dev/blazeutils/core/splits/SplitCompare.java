@@ -6,7 +6,7 @@ import java.util.List;
 /** C9: Wogegen die Splits verglichen werden. Liefert kumulierte Ziel-Enden (wie {@code Run#segmentEnds()}), -1 = unbekannt. */
 public final class SplitCompare {
 	public enum Mode {
-		PB("PB"), SUM_OF_BEST("SoB"), AVERAGE_10("Ø10");
+		PB("PB"), SUM_OF_BEST("SoB"), AVERAGE_10("Avg10");
 
 		public final String label;
 

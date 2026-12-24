@@ -16,6 +16,8 @@ public final class ChatFilterSettings {
 	public boolean dropsOnlyInBlazeContext = true;
 	/** Leer-/Trennzeilen direkt nach einer ausgeblendeten Meldung mit ausblenden. */
 	public boolean hideAdjacentSeparators = true;
+	/** G15: nur Drops ab diesem Wert (Preis × Menge) anzeigen, 0 = aus. Ohne bekannten Preis gilt {@link #showDrop}. */
+	public long dropMinCoins = 0;
 	/** Unbekannte Drops (nicht in der Drop-Tabelle) anzeigen? */
 	public boolean showUnknownDrops = true;
 	/** Gruppen-Schalter, siehe {@link #defaults()}. */

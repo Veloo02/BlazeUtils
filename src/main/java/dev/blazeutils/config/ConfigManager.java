@@ -61,6 +61,7 @@ public final class ConfigManager {
 		if (cfg.soundPitch == null) cfg.soundPitch = new java.util.LinkedHashMap<>();
 		if (cfg.soundVolumes == null) cfg.soundVolumes = new java.util.LinkedHashMap<>();
 		if (cfg.soundPreset == null) cfg.soundPreset = "Standard";
+		if (cfg.sessionRows == null) cfg.sessionRows = new java.util.LinkedHashMap<>();
 		// 0.2.7: Fire-Pillar-Features entfernt (Nutzerwunsch)
 		if (cfg.hud != null) {
 			cfg.hud.remove("pillar");
@@ -127,6 +128,9 @@ public final class ConfigManager {
 		}
 		if (cfg.schemaVersion < 10 && cfg.chat != null && cfg.chat.hide != null) {
 			cfg.chat.hide.put(ChatFilterSettings.Keys.HOPPITY, true); // 10: Nutzerwunsch 0.3.25
+		}
+		if (cfg.schemaVersion < 11 && cfg.features != null) {
+			cfg.features.put("G8", true); // 11: Nutzerwunsch 0.3.33 – jede wiederholte Chatzeile stapeln
 		}
 		// 0.3.5: Inventarwert (K2) und Profit-Tracker (K22) entfernt – Session-Panel zeigt Profit, auch im Inventar
 		if (cfg.hud != null) {

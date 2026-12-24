@@ -38,6 +38,29 @@ public final class Numbers {
 		return d.isPresent() ? Math.round(d.getAsDouble()) : fallback;
 	}
 
+	/**
+	 * Vom Spieler getippter Betrag: „250k“, „1.5M“, „1,5m“, „250.000“, „250,000“. Mit Buchstabe trennt Punkt oder Komma
+	 * die Nachkommastellen, ohne Buchstabe die Tausender.
+	 */
+	public static OptionalDouble parseInput(String text) {
+		if (text == null) return OptionalDouble.empty();
+		String s = text.replace(" ", "");
+		if (s.matches("\\d{1,3}(?:[.,]\\d{3})+")) return parseShort(s.replaceAll("[.,]", ""));
+		return parseShort(s.matches("\\d+,\\d+[kKmMbB]") ? s.replace(',', '.') : s);
+	}
+
+	/** Betrag so kurz wie möglich, aber ohne zu runden: 1_500_000 → „1.5M“, 1_234_567 → „1234567“. Gegenstück zu {@link #parseInput}. */
+	public static String exact(long v) {
+		long[] unit = {1_000_000_000L, 1_000_000L, 1_000L};
+		String[] name = {"B", "M", "k"};
+		for (int i = 0; i < unit.length; i++) {
+			if (v < unit[i] || v >= unit[i] * 1_000 || v % (unit[i] / 1_000) != 0) continue;
+			long rest = v % unit[i] / (unit[i] / 1_000);
+			return v / unit[i] + (rest == 0 ? "" : ("." + String.format(Locale.ROOT, "%03d", rest)).replaceAll("0+$", "")) + name[i];
+		}
+		return Long.toString(v);
+	}
+
 	/** Römische Zahl I–X → 1–10, sonst -1. */
 	public static int roman(String text) {
 		if (text == null) return -1;

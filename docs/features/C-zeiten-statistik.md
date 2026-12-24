@@ -157,3 +157,14 @@ Beim Session-Ende (manuell oder nach Pause) eine schöne Zusammenfassung im Chat
 
 ### C36 · Konstanz 🟢 P3 (neu)
 - Unter der Kill-Zeit-Verteilung (C33): „Konstanz: ±4,2 s (konstant) · mittlere 50 % zwischen 0:48 und 0:55“. Standardabweichung, Einordnung über Variationskoeffizient (< 5 % sehr konstant, < 10 % konstant, < 20 % schwankend). Ab 5 Kills. `KillHistogram.spreadMs/consistency`.
+
+### C37 · Zeilen im Session-Panel wählen 🟢 P2 (neu) – gebaut 0.3.33
+- „Panel Rows“ öffnet eine Liste mit 31 Zeilen (alles, was getrackt wird): an/aus und Reihenfolge per Ziehen. Standard wie bisher (6 Zeilen), der Kokon-Zähler ist eine der neuen Zeilen zum Einschalten. Slayer-XP/h, RNG, RNG-Wert/h und LVL gibt es nur als Auswahl (Standard aus, Nutzerwunsch 0.2.5).
+- `core/stats/PanelRow` (Zeilen), `PanelStats` (Zahlen je Ansicht), `hud/SessionPanel` (Zeichnen), `gui/PanelRowsScreen`, Config `sessionRows` (Name → an/aus, Reihenfolge = Anzeige).
+- Kokons zählen erst ab dieser Version (Zeile „YOU COCOONED YOUR SLAYER BOSS“, gehört zum laufenden Run: `Run.cocooned()`, `RunEntry.cocoon`).
+
+### C38 · Ansicht „Today“ 🟢 P3 (neu) – gebaut 0.3.33
+- Session-Panel umschaltbar Session → Today → Total (Knopf im Inventar oder „Panel Shows“). Today überlebt Reset und Neustart, beginnt um Mitternacht (Ortszeit) neu und wird wie Total nie neu bewertet. `RecordStore.today` (`AllTime`), `BlazeConfig.sessionView()`.
+
+### C39 · Session läuft von selbst weiter 🟢 P3 (neu) – gebaut 0.3.33
+- Eine mit „Stop“ angehaltene Session läuft weiter, sobald der Quest-Fortschritt steigt oder ein Boss erscheint; „Quest started“ allein reicht nicht (Auto-Slayer). 10 s Schonzeit nach „Stop“. Schalter „Resume session automatically“ (Standard an). `core/state/AutoResume`, `Session.resume`.

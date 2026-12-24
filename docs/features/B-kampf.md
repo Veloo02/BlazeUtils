@@ -70,8 +70,8 @@ Kleines Symbol im Boss-Panel mit Restzeit (ca. 20 s) – damit man weiß, wann m
 
 ### B10 · → siehe G3
 
-### B11 · Clear View 🟡 P3 (Standard aus)
-Partikel und Feuerbälle nahe dem eigenen Boss ausblenden, Blaze-Sounds leiser. Andere Mods machen das; gelb, weil es die Sicht verändert.
+### B11 · Partikel ausblenden 🟡 P3 (Standard aus) – gebaut 0.3.33
+Alle Partikel im Smoldering Tomb ausblenden (Nutzerwunsch), sobald die Sidebar dieses Gebiet zeigt. Option „Particles in Boss Fight“ zeigt sie, solange der eigene Boss lebt. Andere Mods machen das; gelb, weil es die Sicht verändert. `core/prep/ParticleRule` (wann), `mc/ParticleHider` (leert nur die eigene Partikel-Anzeige, keine Pakete). Feuerbälle und Sounds bleiben, wie sie sind.
 
 ### B12 · Boss einfärben 🟡 P3 (Standard aus)
 Boss/Dämonen in Attunement-Farbe tönen – **nur wenn sichtbar, niemals durch Wände** (kein Glow-Umriss durch Blöcke). Wenn unklar, ob erlaubt: weglassen.
@@ -172,3 +172,7 @@ Boss/Dämonen in Attunement-Farbe tönen – **nur wenn sichtbar, niemals durch 
 
 ### B41 · Dämonen-Countdown 🟢 P3 (neu)
 - Boss-Panel: „Dämonen bei 100M (4s)“ – Sekunden bis zur nächsten Dämonen-Schwelle aus Rest-HP und aktuellen DPS (B14). Über 99 s oder ohne DPS wird nichts gezeigt.
+
+### B42 · Flare-Timer 🟢 P2 (neu, Standard aus) – gebaut 0.3.33
+- HUD-Element „flare“: Typ und Restzeit der stärksten Flare in Reichweite (3 min, 40 Blöcke), „out of range“ bei mehr Abstand, „expired“/„too far away“ für 8 s nach dem Ende.
+- **Quelle:** S51 – Kopf-Textur des Rüstungsständers (die Uhr startet, wenn er auftaucht) und zwei Chatzeilen. Fremde Flares zählen mit, ihr Buff gilt für alle in Reichweite. Bleibt ein Ständer liegen, verschwindet die Anzeige 30 s nach Ablauf. `core/prep/FlareTimer`, `mc/GearReader`.

@@ -187,6 +187,11 @@ public final class SlayerTracker {
 					current.deaths++;
 				}
 			}
+			case COCOONED -> {
+				// Zeile kommt vor „QUEST COMPLETE“ (Dump 21:19:53 → 21:20:00); andersherum gehört sie zum gerade beendeten Run
+				if (current != null) current.cocooned = true;
+				else if (lastFinished != null && now - lastFinished.endAt <= DROP_WINDOW_MS) lastFinished.cocooned = true;
+			}
 			case AUTO_SLAYER_COST -> {
 				if (current != null && e.number() > 0) current.questCost = e.number();
 			}
@@ -388,8 +393,12 @@ public final class SlayerTracker {
 		return java.util.Optional.empty();
 	}
 
+	/** R3: Solange true, sind neu begonnene Runs simuliert – schon bevor ein Listener sie sieht. */
+	public boolean simulating;
+
 	private void start(long now, boolean partial) {
 		current = new Run(now, partial);
+		current.simulated = simulating;
 		state = State.SPAWNING;
 		noQuestSince = -1;
 		listeners.forEach(l -> l.onQuestStarted(current));

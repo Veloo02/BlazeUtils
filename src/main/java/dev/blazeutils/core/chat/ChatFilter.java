@@ -8,6 +8,8 @@ import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.List;
 import java.util.Optional;
+import java.util.OptionalDouble;
+import java.util.function.Function;
 
 /**
  * Entscheidet, ob eine Chatzeile ausgeblendet wird (G0–G4, G11). Verändert nichts am Netzwerk –
@@ -24,6 +26,22 @@ public final class ChatFilter {
 
 	/** Eintrag im Verlauf ausgeblendeter Meldungen (G11). */
 	public record Hidden(long at, String text, String reason) {
+	}
+
+	/** G15: Wert eines Drops in Coins, leer = kein Preis bekannt. */
+	private final Function<ChatEvent, OptionalDouble> dropValue;
+
+	public ChatFilter() {
+		this(e -> OptionalDouble.empty());
+	}
+
+	public ChatFilter(Function<ChatEvent, OptionalDouble> dropValue) {
+		this.dropValue = dropValue;
+	}
+
+	/** Leerer Filter mit denselben Preisen – für Vorschau und Muster-Tester, die nichts mitzählen sollen. */
+	public ChatFilter fresh() {
+		return new ChatFilter(dropValue);
 	}
 
 	private final Deque<Hidden> log = new ArrayDeque<>();
@@ -117,20 +135,35 @@ public final class ChatFilter {
 		return inScope && s.isHidden(key) ? new Decision(true, key) : Decision.SHOW;
 	}
 
-	private static Decision dropRule(ChatEvent e, ChatFilterSettings s, boolean blazeContext) {
+	private Decision dropRule(ChatEvent e, ChatFilterSettings s, boolean blazeContext) {
 		if (!s.isHidden(Keys.DROPS)) return Decision.SHOW;
 		// Bekannte Blaze-Drops (Kelvin Inverter …) immer nach Drop-Liste filtern – auch wenn die Quest-Erkennung
 		// gerade nichts weiß (Nutzer-Meldung 0.3.1). Nur unbekannte Items brauchen den Blaze-Kontext.
 		if (s.dropsOnlyInBlazeContext && !blazeContext && DropTable.find(e.name()).isEmpty()) return Decision.SHOW;
-		return visible(e.name(), s) ? Decision.SHOW : new Decision(true, "Drop: " + e.name());
+		OptionalDouble value = s.dropMinCoins > 0 ? dropValue.apply(e) : OptionalDouble.empty();
+		if (visible(e.name(), value, s)) return Decision.SHOW;
+		boolean cheap = value.isPresent() && value.getAsDouble() < s.dropMinCoins;
+		return new Decision(true, (cheap ? "Cheap drop: " : "Drop: ") + e.name());
 	}
 
-	/** Ist ein Drop laut Einstellungen sichtbar? (Für Menü-Vorschau G10 auch öffentlich.) */
+	/** Ist ein Drop laut Drop-Liste sichtbar (ohne Mindestwert)? */
 	public static boolean visible(String itemName, ChatFilterSettings s) {
+		return visible(itemName, OptionalDouble.empty(), s);
+	}
+
+	/**
+	 * Ist ein Drop sichtbar? Mit Mindestwert (G15) entscheidet der Preis statt der Standard-Liste, damit „ab 250k“ auch
+	 * häufige, aber wertvolle Drops zeigt. Ausgeschaltete Items bleiben immer aus; ohne bekannten Preis gilt die Liste.
+	 *
+	 * @param value Preis × Menge, leer = unbekannt
+	 */
+	public static boolean visible(String itemName, OptionalDouble value, ChatFilterSettings s) {
 		Optional<DropTable.BlazeDrop> drop = DropTable.find(itemName);
+		Boolean explicit = drop.map(d -> s.showDrop.get(d.name())).orElse(null);
+		if (Boolean.FALSE.equals(explicit)) return false;
+		if (s.dropMinCoins > 0 && value.isPresent()) return value.getAsDouble() >= s.dropMinCoins;
 		if (drop.isEmpty()) return s.showUnknownDrops;
-		Boolean explicit = s.showDrop.get(drop.get().name());
-		return explicit != null ? explicit : drop.get().defaultVisible();
+		return explicit != null || drop.get().defaultVisible();
 	}
 
 	/** Schnellwahl (G2): alle Drops mit Chance ≤ {@code percent} anzeigen, den Rest ausblenden. */

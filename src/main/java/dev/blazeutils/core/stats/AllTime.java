@@ -51,6 +51,66 @@ public final class AllTime {
 		return n == 0 ? -1 : minibossMs.getOrDefault(name, 0L) / n;
 	}
 
+	/** Minibosse über alle Typen. */
+	public int totalMinibosses() {
+		int n = 0;
+		if (minibosses != null) for (int v : minibosses.values()) n += v;
+		return n;
+	}
+
+	// C37/C38 (0.3.33): Werte für die wählbaren Zeilen des Session-Panels
+	/** Aktive Zeit wie in der Session (nur der Tageszähler; Total rechnet weiter mit {@link #questMillis}). */
+	public long activeMillis;
+	public int cocoons;
+	public int newPbs;
+	public long reducedHits;
+	public long questCosts;
+	/** Boss-Spawn bis Kill, nur getötete Bosse mit bekanntem Spawn. */
+	public long killMillis;
+	public int killSamples;
+	public long bestKillMs = -1;
+	/** Quest-Start bis Boss-Spawn. */
+	public long spawnMillis;
+	public int spawnSamples;
+	/** Kill bis zur nächsten Quest. */
+	public long idleMillis;
+	public int idleSamples;
+	public double magicFindSum;
+	public int magicFindSamples;
+	/** Zusatzwerte schon einmal aus der Historie gefüllt (alte runs.json). */
+	public boolean extrasSeeded;
+
+	/**
+	 * C37: Zusatzwerte eines ausgewerteten Runs.
+	 *
+	 * @param spawnMs Quest-Start bis Spawn, -1 = unbekannt
+	 * @param killMs  Spawn bis Kill, -1 = unbekannt oder nicht getötet
+	 */
+	public void recordTimes(long spawnMs, long killMs, int reducedHits) {
+		if (spawnMs >= 0) {
+			spawnMillis += spawnMs;
+			spawnSamples++;
+		}
+		if (killMs > 0) {
+			killMillis += killMs;
+			killSamples++;
+			if (bestKillMs < 0 || killMs < bestKillMs) bestKillMs = killMs;
+		}
+		this.reducedHits += Math.max(0, reducedHits);
+	}
+
+	public void recordIdle(long ms) {
+		if (ms < 0) return;
+		idleMillis += ms;
+		idleSamples++;
+	}
+
+	public void recordMagicFind(double mf) {
+		if (!(mf > 0)) return;
+		magicFindSum += mf;
+		magicFindSamples++;
+	}
+
 	/** K14: wertvollster Drop aller Zeiten (Wert zum Zeitpunkt des Drops). */
 	public String bestDrop = "";
 	public double bestDropValue;

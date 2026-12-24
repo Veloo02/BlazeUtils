@@ -90,8 +90,8 @@ Hover über die Zeile zeigt die ausgeblendeten Original-Meldungen. Damit verlier
 ### G7 · Drop-Zeilen verschönern ⭐ 🟢 P2 (Standard aus)
 - Originale Drop-Meldung durch kompakte Zeile ersetzen: `◆ VERY RARE · Kelvin Inverter · 1,2M · nach 38 Bossen` (Hover: Original-Text). Ausgeblendete Drops (G2) bleiben ausgeblendet.
 
-### G8 · Gleiche Meldungen stapeln 🟢 P3
-- Identische Folgemeldungen (z. B. Kill-Combo) werden zu einer Zeile mit `×3` zusammengefasst.
+### G8 · Gleiche Meldungen stapeln 🟢 P3 (Standard an seit 0.3.33)
+- Jede wiederholte Chatzeile wird zu einer Zeile mit `(×300)` zusammengefasst (Nutzerwunsch: alle Zeilen, ohne Limit, auch wenn andere dazwischen stehen, auch über einen Serverwechsel). Die Zeile rutscht dabei nach unten. Geändert wird nur die Anzeige, andere Mods lesen jede Zeile.
 
 ### G9 · Schlüsselwörter hervorheben 🟢 P3
 - Eigener Name, „Inferno“, Carry-Kunden (J1) in Akzentfarbe hervorheben; Liste editierbar.
@@ -111,8 +111,10 @@ Hover über die Zeile zeigt die ausgeblendeten Original-Meldungen. Damit verlier
 ### G14 · Ruhiger Chat im Bosskampf ⭐ 🟢 P3 (Standard aus)
 - Während `BOSS` werden öffentliche Chatzeilen (nicht Party/Gilde/Privat) zurückgehalten und nach dem Kill gesammelt angezeigt. Nur Anzeige, nichts geht verloren (G11).
 
+### G15 · Drops erst ab X Coins 🟢 P3 (neu) – gebaut 0.3.33
+- Chat › Drops › „Minimum Drop Value“ (Eingabe wie `250k`, `1.5M`, leer = aus). Mit Mindestwert entscheidet Preis × Menge statt der Standard-Liste; einzeln ausgeschaltete Items bleiben aus, ohne Preis gilt die Liste. Config `ChatFilterSettings.dropMinCoins`.
 
 ## Umsetzung 0.2.3
-- G7, G8, G9 gebaut, Standard aus (Chat › Filter › „Chat-Anzeige“). Ausgeblendete Zeilen (Filter) werden nie umgestaltet.
+- G7, G8, G9 gebaut, damals Standard aus (Chat › Filter › „Chat-Anzeige“). Ausgeblendete Zeilen (Filter) werden nie umgestaltet.
 - G8 ersetzt die vorherige Zeile; klappt die Reflection nicht, bleiben die Zeilen einfach stehen (einmal geloggt).
 - Test ohne Hypixel: `/blazeutils chatprobe <Zeile>`.

@@ -16,6 +16,18 @@ public final class DropRarity {
 	private DropRarity() {
 	}
 
+	/** Farbe zu einem Farbcode aus dem Spiel („6“ = Legendary), aufgehellt wie oben; unbekannt → Common. */
+	public static int forCode(String code) {
+		return switch (code) {
+			case "a" -> UNCOMMON;
+			case "9" -> RARE;
+			case "5" -> EPIC;
+			case "6" -> LEGENDARY;
+			case "d" -> MYTHIC;
+			default -> COMMON;
+		};
+	}
+
 	/** Farbe zur Drop-Chance in Prozent (≤ 0 = unbekannt/garantiert → Common). */
 	public static int forChance(double percent) {
 		if (percent <= 0 || percent >= 5) return COMMON;

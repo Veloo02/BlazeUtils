@@ -48,6 +48,8 @@ public final class Run {
 	int reducedHits;
 	int minibosses;
 	int deaths;
+	/** C37: „YOU COCOONED YOUR SLAYER BOSS“ kam in diesem Run. */
+	boolean cocooned;
 	/** Auto-Slayer-Betrag von der Bank (Chat) oder -1. */
 	long questCost = -1;
 	/** K6: was beim Quest-Start von der Purse abging (Sidebar), 0 = nichts gesehen. */
@@ -130,6 +132,11 @@ public final class Run {
 
 	public int minibosses() {
 		return minibosses;
+	}
+
+	/** C37: Boss dieses Runs im Kokon. */
+	public boolean cocooned() {
+		return cocooned;
 	}
 
 	public long questCost() {

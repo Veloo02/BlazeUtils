@@ -45,6 +45,15 @@ public final class BlazeCommand {
 							.then(ClientCommands.argument("tier", IntegerArgumentType.integer(1, 4))
 									.executes(ctx -> sim(IntegerArgumentType.getInteger(ctx, "tier")))))
 					.then(ClientCommands.literal("help").executes(ctx -> help()))
+					.then(ClientCommands.literal("update")
+							.executes(ctx -> {
+								dev.blazeutils.mc.Updater.next();
+								return Command.SINGLE_SUCCESS;
+							})
+							.then(ClientCommands.literal("changes").executes(ctx -> {
+								dev.blazeutils.mc.Updater.tellChanges();
+								return Command.SINGLE_SUCCESS;
+							})))
 					.then(ClientCommands.literal("import")
 							.then(ClientCommands.literal("skyhanni").executes(ctx -> {
 								dev.blazeutils.Messages.info(dev.blazeutils.mc.SkyHanniImporter.run());
@@ -147,7 +156,7 @@ public final class BlazeCommand {
 										// R2: welches Muster/welche Filterregel greift
 										String text = com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "text");
 										if (text.length() >= 2 && text.startsWith("\"") && text.endsWith("\"")) text = text.substring(1, text.length() - 1);
-										for (String line : dev.blazeutils.core.parse.PatternTester.test(text, BlazeUtils.config().chat)) Messages.info(line);
+										for (String line : dev.blazeutils.core.parse.PatternTester.test(text, BlazeUtils.config().chat, BlazeUtils.CHAT_FILTER.fresh())) Messages.info(line);
 										return Command.SINGLE_SUCCESS;
 									})))
 					.then(ClientCommands.literal("chatprobe")
@@ -204,6 +213,7 @@ public final class BlazeCommand {
 				{"/blazeutils wiki <term>", "link to the Hypixel wiki (opens only when clicked)"},
 				{"/blazeutils runs", "open the menu on the Runs page"},
 				{"/blazeutils undo", "undo the last reset (session/PB) – within 30 s"},
+				{"/blazeutils update", "check for a new version and download it"},
 				{"/blazeutils diag", "copy diagnostics report (versions, features, errors) to clipboard"},
 				{"/blazeutils dump", "write a debug file for bug reports"},
 				{"/blazeutils regex <text>", "test which pattern matches a line"},

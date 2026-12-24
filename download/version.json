@@ -1,0 +1,21 @@
+{
+  "version": "0.3.33",
+  "minecraft": ">=26.2 <26.4",
+  "sha256": "e29b0605af9f720568ed49d94e20d6d99cf9ef50d4007b0366b38d2d7ab0a5c8",
+  "size": 695950,
+  "changes": [
+    "Updates: get a chat message when a new version is out, or install it automatically (Settings › General › Updates)",
+    "Chat: repeated messages stack without a limit, e.g. \"hallo (×300)\" (Chat › Messages)",
+    "Session panel: pick and sort 31 rows, new cocoon counter (Stats › Splits & Session › Panel Rows)",
+    "Session panel: new view \"Today\" next to Session and Total",
+    "Session: a stopped session continues by itself on your next quest",
+    "New displays: flare timer, pet and loadout, each with its own switch (Fight › Flare, Pet & Loadout)",
+    "New: hide all particles in the Smoldering Tomb (Fight › Smoldering Tomb)",
+    "Drops: only show drops worth X coins or more (Chat › Drops › Minimum Drop Value)",
+    "Mayor: the Slayer XP bonus is detected automatically",
+    "Fixed: your area is detected again, so \"No Smoldering\" and \"Wrong Area\" warnings work",
+    "Fixed: nine Boss Panel switches were missing in the menu (Fight › Boss Panel)",
+    "Fixed: a simulated fight no longer counts as a boss in your session",
+    "HUD editor: the element list scrolls on small screens"
+  ]
+}

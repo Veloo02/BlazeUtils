@@ -20,6 +20,10 @@ public final class PatternTester {
 	 * @return lesbare Ergebniszeilen, mindestens eine
 	 */
 	public static List<String> test(String line, ChatFilterSettings settings) {
+		return test(line, settings, new ChatFilter());
+	}
+
+	public static List<String> test(String line, ChatFilterSettings settings, ChatFilter filter) {
 		List<String> out = new ArrayList<>();
 		String clean = Text.clean(line).strip();
 		out.add("Cleaned: \"" + clean + "\"");
@@ -33,8 +37,8 @@ public final class PatternTester {
 			if (e.magicFind() >= 0) b.append(" · Magic Find ").append(e.magicFind()).append(" %");
 			e.attunement().ifPresent(a -> b.append(" · Attunement ").append(a));
 			out.add(b.toString());
-			// Filter so prüfen, als liefe gerade eine Blaze-Quest (frische Instanz, zählt nichts mit)
-			ChatFilter.Decision d = new ChatFilter().decide(e, settings, true, 0);
+			// Filter so prüfen, als liefe gerade eine Blaze-Quest
+			ChatFilter.Decision d = filter.decide(e, settings, true, 0);
 			out.add(d.hide() ? "Filter: hidden (rule " + d.reason() + ")" : "Filter: shown");
 		}
 
@@ -69,10 +73,14 @@ public final class PatternTester {
 
 	/** G10: zeigt sofort, was der Filter mit {@link #PREVIEW_LINES} macht (als liefe eine Blaze-Quest). */
 	public static List<Preview> preview(ChatFilterSettings settings) {
+		return preview(settings, new ChatFilter());
+	}
+
+	public static List<Preview> preview(ChatFilterSettings settings, ChatFilter filter) {
 		List<Preview> out = new ArrayList<>();
 		for (String line : PREVIEW_LINES) {
 			ChatParser.ChatEvent e = ChatParser.parse(line);
-			boolean hide = e.type() != ChatParser.Type.OTHER && new ChatFilter().decide(e, settings, true, 0).hide();
+			boolean hide = e.type() != ChatParser.Type.OTHER && filter.decide(e, settings, true, 0).hide();
 			out.add(new Preview(line, !hide));
 		}
 		return out;

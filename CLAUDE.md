@@ -3,7 +3,7 @@
 Ein clientseitiger Fabric-Mod für **Hypixel SkyBlock**, komplett auf den **Blaze Slayer (Inferno Demonlord)** ausgelegt.
 
 ## Stand des Codes (14.12.2026, Nacht) – ZUERST LESEN
-- **Build grün gegen echtes MC 26.2** (Fabric Loader 0.20.1, Fabric API 0.161.2+26.2), **260 JUnit-Tests grün** (Stand 0.3.32).
+- **Build grün gegen echtes MC 26.2** (Fabric Loader 0.20.1, Fabric API 0.161.2+26.2), **322 JUnit-Tests grün** (Stand 0.3.33).
 - 26.2-Abweichungen, die schon korrigiert sind: `mc.options.hideGui` → `mc.gui.hud.isHidden()`, `mc.screen` → `mc.gui.screen()`, Fabric `Screens.getButtons` → `Screens.getWidgets`. Weitere Namen bei Bedarf per `javap` im Loom-Cache nachsehen (`~/.gradle/caches/fabric-loom/minecraftMaven/.../minecraft-merged-deobf-26.2.jar`).
 - **Im Spiel noch nicht getestet** – Nutzer testet mit `/blazeutils sim 4` und `/blazeutils test` (Checkliste in UEBERGABE.md Schritt 2).
 - Preis-IDs für Bücher/Runen (`PriceService.ID_OVERRIDES`) weiter ❓.
@@ -64,11 +64,21 @@ Ein clientseitiger Fabric-Mod für **Hypixel SkyBlock**, komplett auf den **Blaz
 - **0.3.29 (Nutzerwunsch):** (1) SkyHanni-Import für Total: liest `config/skyhanni/storage.json` direkt (nur lesen), alle Profile, Tracker „Inferno Demonlord …“ (`core/loot/SkyHanniImport`, `mc/SkyHanniImporter`, Menü-Knöpfe Import/Remove bei C3, `/blazeutils import skyhanni`). **Nur einmal** importierbar, erneut erst nach Remove. Getrennt gespeichert in `AllTime.imported*`. Hat SkyHanni ≥ so viele Kills wie BlazeUtils → Überlappung angenommen, nur Differenz addiert (Total = SkyHanni-Stand), sonst alles addiert. Bewertung einmal mit Preisen von jetzt (`PriceService.priceById`, NEU-IDs inkl. „X;N“-Bücher, Runen 1), danach fest. (2) Hover über „Profit“ im Inventar → Top 5 Items mit Menge und Wert (`core/loot/TopDrops`, Session = Preise jetzt, Total = `AllTime.dropValues` zum Drop-Zeitpunkt, ältere Drops ohne gespeicherten Wert mit Preis von jetzt geschätzt).
 - **0.3.30 (Nutzerwunsch „Performance/FPS“):** `SidebarReader.onSkyBlock` 250 ms gecacht (wurde pro Bild mehrfach gefragt: HUD, Inventar, Chat), `removeJunk` ohne Stream/Lambda, EntityScanner Abstand per `distanceToSqr`, Top-5-Hover nur alle 500 ms neu berechnet. Profit-Check: späte Drops (nach der Auswertung) fehlten in `AllTime.dropAmounts`/`dropValues` (Top 5 Total) → Differenz in `onRunUpdated` nachgetragen. Profit-Summen selbst waren korrekt.
 - **0.3.31 (Nutzerwunsch, Abgleich mit Gesamt-Mod Veloo02/SkyBlockUtils, holt `main` per git subtree):** läuft auf **MC 26.2 und 26.3** (eine Jar, `fabric.mod.json` `>=26.2 <26.4`). **Keine festen Tasten-/Mauscodes mehr** – immer `mc/KeyCodes` (zur Laufzeit über `InputConstants.getKey`, 26.3 = SDL), Tastatur-Typ `KeyCodes.keyboard()`, Strg = `event.hasControlDown()`. **Kein direkter GLFW-/SDL-Zugriff** (`WindowAttention` per Reflection). Eigene Textfelder in `SettingsScreen`/`ColorPickerScreen` melden sich per `onTextInputFocusChange` an (sonst kein Text in 26.3). Bauen auch mit `-Pminecraft_version=26.3 -Pfabric_api_version=0.170.0+26.3`, Klassen müssen in beiden Builds gleich sein. Namen nicht ändern (sonst Konflikte beim Subtree-Holen).
-- **0.3.32 (Nutzerwunsch „Aatrox-Erkennung“):** K6 erkennt den halben Questpreis selbst (`cfg.slashedAuto`, Standard an; Menü Auto/On/Off): `core/loot/Mayor` (öffentliche Election-API, alle 10 min, Mayor **und** Minister, `PriceService.mayor()`) und `core/loot/QuestPrice` (gesehene Abbuchung geht vor – `Run.purseCharge` aus der Sidebar, deckt Jerry und den Mayor-Wechsel ab; Bank-Zeile kann nur der fehlende Rest sein). API hier nicht erreichbar → im Testclient mit nachgebautem API-Server und nachgestellter Hypixel-Sidebar durchgespielt (Aatrox, 74.960 von der Purse → 75.000 gerechnet), gegen die echte API noch nicht. **Sidebar-Fehler behoben:** `Text.clean` entfernte nur echte Farbcodes, Hypixel setzt aber Codes wie `§j` mitten in jede Zeile → Slayer-Block wurde beim Nutzer **nie** erkannt (0 Sidebar-Signale in allen Dumps), Purse 1000-fach zu klein. Jetzt laufen Spawn-Fortschritt, H13 und E13 zum ersten Mal mit echten Daten; Tracker gegen nachhinkende Sidebar gesichert (Tests mit Zeiten aus den Dumps, auch Kokon). **Offen:** Gebiet wird weiter nicht erkannt (eigenes Symbol statt ⏣) → E15 „No Smoldering!“ und E4 „Wrong Area“ lösen nie aus; reparieren erst nach Rückfrage (dann melden sie sich plötzlich). Kostet die Kokon-Quest etwas? Purse vom 16.12. spricht für „nein“ – Dump zeigt `purse=` je Run.
+- **0.3.32 (Nutzerwunsch „Aatrox-Erkennung“):** K6 erkennt den halben Questpreis selbst (`cfg.slashedAuto`, Standard an; Menü Auto/On/Off): `core/loot/Mayor` (öffentliche Election-API, alle 10 min, Mayor **und** Minister, `PriceService.mayor()`) und `core/loot/QuestPrice` (gesehene Abbuchung geht vor – `Run.purseCharge` aus der Sidebar, deckt Jerry und den Mayor-Wechsel ab; Bank-Zeile kann nur der fehlende Rest sein). API hier nicht erreichbar → im Testclient mit nachgebautem API-Server und nachgestellter Hypixel-Sidebar durchgespielt (Aatrox, 74.960 von der Purse → 75.000 gerechnet), gegen die echte API noch nicht. **Sidebar-Fehler behoben:** `Text.clean` entfernte nur echte Farbcodes, Hypixel setzt aber Codes wie `§j` mitten in jede Zeile → Slayer-Block wurde beim Nutzer **nie** erkannt (0 Sidebar-Signale in allen Dumps), Purse 1000-fach zu klein. Jetzt laufen Spawn-Fortschritt, H13 und E13 zum ersten Mal mit echten Daten; Tracker gegen nachhinkende Sidebar gesichert (Tests mit Zeiten aus den Dumps, auch Kokon). Gebiet wurde bis 0.3.32 nicht erkannt (repariert in 0.3.33). **Offen:** Kostet die Kokon-Quest etwas? (siehe 0.3.33)
+- **0.3.33 (Nutzerwunsch, Antworten auf 17 Ideen):**
+  - **Gebiet repariert** (Zeile unter der Uhr, egal welches Symbol) → E15 „No Smoldering!“ und E4 „Wrong Area“ melden sich jetzt wirklich.
+  - **B11** Partikel im Smoldering Tomb aus (`core/prep/ParticleRule`, `mc/ParticleHider`, Standard aus, Option „Particles in Boss Fight“). **B42** Flare-Timer, **E19** Pet, **E18** Loadout: drei eigene HUD-Elemente (`core/prep/FlareTimer|PetCheck|Loadout`, `mc/GearReader|Heads`, `hud/GearPanels`), Standard aus. Pet-Layouts Card/One line/Icon only.
+  - **C37** Zeilen im Session-Panel wählen und sortieren (31, `core/stats/PanelRow|PanelStats`, `hud/SessionPanel`, `gui/PanelRowsScreen`), Kokon-Zähler (`Run.cocooned()`). **C38** Ansicht „Today“ (`cfg.sessionView()`; `cfg.sessionTotal` bleibt daneben bestehen, der Gesamt-Mod benutzt es). **C39** angehaltene Session läuft bei Quest-Fortschritt oder Boss weiter (`core/state/AutoResume`).
+  - **G8** stapelt jede wiederholte Chatzeile ohne Limit, Standard an (Schema 11). Zeilen werden dafür nicht mehr abgefangen, sondern erst nach der Ankunft in der Anzeige ersetzt → andere Mods lesen sie weiter. **G15** Mindestwert für Drop-Zeilen (`dropMinCoins`): Preis entscheidet statt der Standard-Liste, einzeln ausgeschaltete Items bleiben aus.
+  - **F3** Slayer-XP-Bonus aus der Mayor-API (`Mayor.slayerXp`, `cfg.slayerXpAuto`). **F5** Update-Hinweis und Auto-Updater (`mc/Updater`, `core/update/*`), liest `download/version.json`. Nur aktiv mit eigener Jar im mods-Ordner – im Gesamt-Mod und bei `runClient` aus, testen also nur im echten Fabric-Start.
+  - Dump: Abschnitte `== Quest starts ==` (Purse-Verlauf je Quest, `core/state/PurseLog`) und `== Gear ==`. **Kokon-Kosten:** Nutzer hat widersprüchlich geantwortet und will, dass wir es aus dem nächsten Dump lesen („AFTER COCOON“) – nicht raten, bis dahin wird der normale Preis gerechnet.
+  - Nebenbei behoben: 9 Schalter unter „Boss Panel“ waren im Menü nicht erreichbar, simulierte Bosse zählten in der Session, HUD-Editor-Liste scrollt, Inventar-Knöpfe springen nicht mehr, letzte deutsche Wörter in Spielertexten.
+  - Geprüft in echten Clients 26.2 **und** 26.3 (Einzelspieler, nachgestellte Hypixel-Sidebar, nachgebaute API), gegen Hypixel selbst noch nicht.
+  - **Abgelehnt, nicht bauen und nicht wieder vorschlagen:** Loadout-Erinnerung, Hotkeys für die Session, Panel im Bosskampf zuklappen, eigene Töne. **Nur erklärt, wartet auf Antwort:** [Hide]-Knopf an Chatzeilen, eigene Item-Preise, neue Drops von selbst in der Liste, ruhiger Chat im Bosskampf (G14).
 - **Bewusst offen:** A9 (Signal-Bus – größerer Umbau, erst mit Nutzer absprechen), D10 (Sack-Meldungen – braucht Dump)
 Alles andere aus FEATURES.md ist offen – Reihenfolge laut Meilensteinen.
 
-**Tests:** `src/test/java/dev/blazeutils/core/**` (JUnit 5, 260 Tests).
+**Tests:** `src/test/java/dev/blazeutils/core/**` (JUnit 5, 322 Tests).
 
 **Ungeprüft im Spiel (❓) – mit `/blazeutils dump` klären:**
 - Carry-Kill-Erkennung (fremder Boss-Tag 0❤ oder Verschwinden bei < 5 % HP)
@@ -84,12 +94,13 @@ Neue Logik immer zuerst in `core/` mit Test, dann anbinden, dann Schalter im GUI
 | Datei | Inhalt |
 |---|---|
 | `FEATURES.md` | **Was** gebaut wird: alle Features mit Priorität, Ampel, Abnahmekriterien, Meilensteinen |
-| `docs/HYPIXEL-SIGNALS.md` | **Woran** der Mod etwas erkennt: Chat-, Sidebar-, Nametag-, Titel- und Item-Texte (Kürzel S1…S40) mit Beleg |
+| `docs/HYPIXEL-SIGNALS.md` | **Woran** der Mod etwas erkennt: Chat-, Sidebar-, Nametag-, Titel- und Item-Texte (Kürzel S1…S52) mit Beleg |
 | `docs/BLAZE-MECHANIKEN.md` | Spielfakten: HP, Phasen, Fähigkeiten, Dolche, Drops, Minibosses |
 | `docs/REFERENZ-MODS.md` | Andere Mods als Nachschlagewerk: wo welches Problem schon gelöst ist, bestätigte 26.2-APIs, Lizenzen |
 
 ## Über den Nutzer
 - **Nach jedem Update den Download-Link nennen** (Nutzerwunsch): https://github.com/Veloo02/BlazeUtils/raw/main/download/blazeutils.jar – Jar vorher nach `download/blazeutils.jar` kopieren (alte `blazeutils-0.1.0.jar` vorerst mit aktualisieren, alter Link) und pushen. Zusätzlich Link mit Commit-Hash statt `main` nennen (GitHub-Cache liefert sonst kurz die alte Datei). Version in `gradle.properties` bei jedem Update erhöhen – Nutzer sieht sie in der Start-Meldung.
+- **Release-Ablauf (seit 0.3.33):** Version erhöhen, neue Zeilen oben in `SettingsScreen.CHANGES` (je ein String pro Zeile) und `CHANGES_ID` +1, `./gradlew build`, dann `python3 tools/release.py <Zahl der neuen Zeilen>`: kopiert die Jar nach `download/` und schreibt `download/version.json`. **Immer zusammen committen** – der Updater in der Mod vergleicht Version, Größe und SHA-256 und installiert nur, was genau passt.
 - Azubi Fachinformatiker für Systemintegration, spielt Hypixel SkyBlock auf **Minecraft Java 26.2**.
 - Kommunikation auf **Deutsch**, kurz und praktisch.
 - Er testet im Spiel und liefert Dumps (`/blazeutils dump`) – bei Unklarheiten ihn fragen statt raten.
@@ -142,16 +153,18 @@ dev.blazeutils
 │   ├── text/          Text (Formatcodes), Numbers (61.2M), Fmt (Anzeigeformate)
 │   ├── model/         Attunement, DaggerLine (+ Dolch-Check), Tier
 │   ├── parse/         ChatParser, SidebarParser, NameplateParser
-│   ├── state/         SlayerTracker (Automat), Run, Session, SpawnEta, Countdown
+│   ├── state/         SlayerTracker (Automat), Run, Session, AutoResume, SpawnEta, Countdown, PurseLog
+│   ├── prep/          FlareTimer, PetCheck, Loadout, ParticleRule, GearRule
+│   ├── update/        Release (version.json), JarInfo, JarInstaller
 │   ├── splits/        SplitRecords (PB, Gold, Sum of Best, Live-Delta)
 │   ├── chat/          ChatFilter, ChatFilterSettings
 │   ├── loot/          DropTable, DropStats, LuckMath
 │   ├── stats/         Stats, Dashboard, DaggerDiscipline, …
 │   ├── perf/          ScanBudget (P1), SignalWatch (P8), SignalLog (R1)
 │   └── rules/         FeatureRules (N15), ModCompat (P7)
-├── mc/                Minecraft lesen: SidebarReader, EntityScanner, ChatHook, DumpWriter, Simulation, ScanState
-├── hud/               Theme, Ui, HudRenderer, HeldItem
-├── gui/               SettingsScreen (Menü), HudEditorScreen
+├── mc/                Minecraft lesen: SidebarReader, EntityScanner, GearReader, ChatHook, ChatDisplay, DumpWriter, Simulation, ScanState; Updater
+├── hud/               Theme, Ui, HudRenderer, SessionPanel, GearPanels, HeldItem
+├── gui/               SettingsScreen (Menü), HudEditorScreen, PanelRowsScreen
 ├── config/            BlazeConfig, ConfigManager (Gson, atomar), RecordStore (runs.json)
 └── command/           BlazeCommand (/blazeutils, /bu)
 ```

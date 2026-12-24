@@ -90,7 +90,7 @@ public final class SessionSummary {
 		l.add(kills + " bosses" + (fails > 0 ? " (" + fails + " not killed)" : "") + " · "
 				+ String.format(Locale.ROOT, "%.1f", killsPerHour()).replace('.', german ? ',' : '.') + "/h"
 				+ (bestKillMs > 0 ? " · best " + dev.blazeutils.core.text.Fmt.time(bestKillMs) : "")
-				+ (avgKillMs > 0 ? " · Ø " + dev.blazeutils.core.text.Fmt.time(avgKillMs) : ""));
+				+ (avgKillMs > 0 ? " · avg " + dev.blazeutils.core.text.Fmt.time(avgKillMs) : ""));
 		StringBuilder b = new StringBuilder();
 		if (!Double.isNaN(profit) && profit != 0) b.append("Profit ").append(dev.blazeutils.core.text.Fmt.shortNumber(profit, german));
 		if (newPbs > 0) sep(b).append(newPbs == 1 ? "1 new PB" : newPbs + " new PBs");
