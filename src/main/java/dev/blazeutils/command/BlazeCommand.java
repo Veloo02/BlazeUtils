@@ -176,6 +176,10 @@ public final class BlazeCommand {
 						Messages.info("State: " + BlazeUtils.TRACKER.state() + " · Run: " + BlazeUtils.TRACKER.current());
 						return Command.SINGLE_SUCCESS;
 					}))
+					.then(ClientCommands.literal("hide").executes(ctx -> {
+						BlazeUtilsClient.open(new dev.blazeutils.gui.ChatHideScreen(null)); // G16
+						return Command.SINGLE_SUCCESS;
+					}))
 					.then(ClientCommands.literal("chatlog").executes(ctx -> {
 						var log = BlazeUtils.CHAT_FILTER.hiddenLog();
 						Messages.info("Recently hidden (" + log.size() + "):");
@@ -217,6 +221,7 @@ public final class BlazeCommand {
 				{"/blazeutils diag", "copy diagnostics report (versions, features, errors) to clipboard"},
 				{"/blazeutils dump", "write a debug file for bug reports"},
 				{"/blazeutils regex <text>", "test which pattern matches a line"},
+				{"/blazeutils hide", "pick chat lines you never want to see again"},
 				{"/blazeutils chatlog", "recently hidden chat lines"},
 				{"/blazeutils state", "current state (for debugging)"}};
 		for (String[] c : cmds) Messages.info("  " + c[0] + "  –  " + c[1]);

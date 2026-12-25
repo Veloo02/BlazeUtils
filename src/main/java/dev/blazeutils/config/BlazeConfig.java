@@ -152,6 +152,8 @@ public final class BlazeConfig {
 		c.features.put("G7", false);  // kompakte Drop-Zeilen (Nutzerwunsch: Standard aus)
 		c.features.put("G8", true);   // gleiche Chatzeilen stapeln
 		c.features.put("G9", false);  // Schlüsselwörter markieren
+		c.features.put("G14", false); // ruhiger Chat im Bosskampf
+		c.features.put("G16", true);  // im Chatfenster gewählte Zeilen ausblenden
 		c.features.put("B1", true);   // Attunement XL + Vorschau
 		c.features.put("B3", true);   // Boss-HP & Phase
 		c.features.put("C1", true);   // Inferno Splits

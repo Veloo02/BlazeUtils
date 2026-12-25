@@ -31,3 +31,6 @@ Teil des Feature-Katalogs von BlazeUtils · Übersicht: `FEATURES.md` · Signale
 
 ### P10 · Aufräumen beim Verlassen 🟢 P1
 - Verlässt man SkyBlock/den Server: Scans aus, Zustände zurücksetzen, offene Runs als abgebrochen speichern.
+- Die Session läuft dabei weiter; ins Archiv kommt sie erst beim Beenden, beim Reset oder nach langer Pause.
+- Kill und Spielende innerhalb der 2,5 s Wartezeit auf späte Drop-Zeilen: `BlazeUtils.saveAll` wertet wartende Runs sofort aus, sonst fehlte der letzte Boss in „Total“.
+- Umsetzung (0.3.34): Das Trennen wird nur gemerkt und verarbeitet, sobald der Spieler weg ist (vorher begänne aus der alten Sidebar gleich ein neuer Run). Eine Aufgabe über `client.execute` ging bis 0.3.33 verloren, weil Minecraft beim Trennen über das Pausenmenü alle wartenden Aufgaben wegwirft.

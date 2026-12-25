@@ -108,13 +108,29 @@ Hover über die Zeile zeigt die ausgeblendeten Original-Meldungen. Damit verlier
 ### G13 · Andere Slayer mitfiltern 🟢 P3
 - Option: Quest-Meldungen auch bei Revenant, Tarantula, Sven, Voidgloom, Vampire ausblenden (die Texte sind identisch). Standard: nur Blaze-Quests.
 
-### G14 · Ruhiger Chat im Bosskampf ⭐ 🟢 P3 (Standard aus)
-- Während `BOSS` werden öffentliche Chatzeilen (nicht Party/Gilde/Privat) zurückgehalten und nach dem Kill gesammelt angezeigt. Nur Anzeige, nichts geht verloren (G11).
+### G14 · Ruhiger Chat im Bosskampf ⭐ 🟢 P3 (Standard aus) – gebaut 0.3.34
+- Chat › Messages › Chat Display › „Quiet Boss Fight“. Vom Spawn bis zum Kill (oder Tod, Abbruch, Serverwechsel, spätestens 4 min) stehen nur Boss-Zeilen, Drops, Schaden/Cooldown/„You …“, Neustart-Warnungen, Einladungen und private Nachrichten im Chat. Alles andere wartet und erscheint danach direkt über den Kill- und Drop-Zeilen, gestapelt wie sonst auch (G8).
+- Option „Party & Guild in Boss Fight“ (`ChatFilterSettings.quietFriends`, Standard aus) lässt Party, Gilde und Co-op sofort durch.
+- Chat öffnen zeigt sofort alles; bis 3 s nach dem Schließen wird nichts zurückgehalten (Antwort auf die eigene Zeile oder einen Befehl).
+- Welche Zeile wichtig ist, entscheidet `core/chat/QuietChat.important` – geprüft gegen 17 echte Kämpfe aus den Nutzer-Logs. Unbekannte Zeilen warten.
 
 ### G15 · Drops erst ab X Coins 🟢 P3 (neu) – gebaut 0.3.33
 - Chat › Drops › „Minimum Drop Value“ (Eingabe wie `250k`, `1.5M`, leer = aus). Mit Mindestwert entscheidet Preis × Menge statt der Standard-Liste; einzeln ausgeschaltete Items bleiben aus, ohne Preis gilt die Liste. Config `ChatFilterSettings.dropMinCoins`.
+
+### G16 · Chatfenster zum Ausblenden 🟢 P2 (neu) – gebaut 0.3.34
+- `/blazeutils hide` (`/bu hide`) oder Chat › Messages › Chat Display › „Hide Chat Lines“ öffnet ein eigenes Fenster mit den letzten 200 verschiedenen Zeilen und [Hide] dahinter. **Kein Knopf hinter normalen Chatzeilen** (Nutzerwunsch).
+- Zahlen dürfen immer abweichen. Wörter, die wechseln (Spielername …), klickt man in der ausgeblendeten Zeile an; ein Rang davor geht mit. Reiter „Hidden“: alle Regeln mit Zähler und [Show].
+- Geklickte Zeilen bleiben im Fenster an ihrem Platz und neue kommen erst per Knopf dazu, damit unter der Maus nichts springt. Undo setzt die Zeile auch im Chat an ihre alte Stelle zurück.
+- `core/chat/HideRule|RecentLines`, `gui/ChatHideScreen`, Config `ChatFilterSettings.hideLines`. Ausgeblendetes steht im Verlauf (G11) als „Hidden by you“.
 
 ## Umsetzung 0.2.3
 - G7, G8, G9 gebaut, damals Standard aus (Chat › Filter › „Chat-Anzeige“). Ausgeblendete Zeilen (Filter) werden nie umgestaltet.
 - G8 ersetzt die vorherige Zeile; klappt die Reflection nicht, bleiben die Zeilen einfach stehen (einmal geloggt).
 - Test ohne Hypixel: `/blazeutils chatprobe <Zeile>`.
+
+## Umsetzung 0.3.34
+- G8, G14 und G16 laufen in einem Durchgang in `mc/ChatDisplay.update` (vor jedem Bild und jeden Tick): neue Zeile → G16 ausblenden → G14 zurückhalten → G8 stapeln. Die Zeile ist da schon im Chat angekommen, andere Mods haben sie also gelesen.
+- Zurückgehaltene Zeilen kommen wie neu angekommene zurück (neue Uhrzeit, sonst wären sie schon verblasst). Rahmen, deren Inhalt schon im Kampf zu sehen war, fallen weg.
+- Nach einer einzelnen ausgeblendeten Zeile (Sacks, Loadout, Autopet …) bleibt eine Trennlinie stehen: Sie gehört zum Rahmen der nächsten Meldung (`ChatFilter.SINGLE_LINES`).
+- Beim Verlassen des Servers werden zurückgehaltene Zeilen vergessen, Minecraft leert den Chat dann auch.
+- Abgelehnt vom Nutzer: [Hide] hinter normalen Chatzeilen, eigener Preis je Item, neue Items von selbst in der Drop-Liste.

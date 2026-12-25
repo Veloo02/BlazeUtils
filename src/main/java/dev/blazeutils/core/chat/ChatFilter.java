@@ -3,12 +3,15 @@ package dev.blazeutils.core.chat;
 import dev.blazeutils.core.chat.ChatFilterSettings.Keys;
 import dev.blazeutils.core.loot.DropTable;
 import dev.blazeutils.core.parse.ChatParser.ChatEvent;
+import dev.blazeutils.core.parse.ChatParser.Type;
 
 import java.util.ArrayDeque;
 import java.util.Deque;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.OptionalDouble;
+import java.util.Set;
 import java.util.function.Function;
 
 /**
@@ -19,6 +22,11 @@ import java.util.function.Function;
 public final class ChatFilter {
 	public static final long SEPARATOR_WINDOW_MS = 150;
 	public static final int LOG_SIZE = 200;
+
+	/** Haben nie einen Rahmen: Eine Trennlinie direkt danach gehört schon zur nächsten Meldung und bleibt stehen. */
+	private static final Set<Type> SINGLE_LINES = EnumSet.of(Type.SACKS, Type.AUTOPET, Type.LOADOUT, Type.RADIO, Type.EVENT_EXP,
+			Type.IMMUNE_MAGIC, Type.MOB_COCOONED, Type.FLARE, Type.SLAYER_HEAL, Type.KILL_COMBO, Type.COMBO_EXPIRED, Type.DROP,
+			Type.WRONG_ATTUNEMENT, Type.HELLION_REDUCED);
 
 	public record Decision(boolean hide, String reason) {
 		static final Decision SHOW = new Decision(false, "");
@@ -80,12 +88,17 @@ public final class ChatFilter {
 	public Decision decide(ChatEvent e, ChatFilterSettings s, boolean blazeContext, long now) {
 		Decision d = evaluate(e, s, blazeContext, now);
 		if (d.hide()) {
-			lastHiddenAt = now;
-			hiddenCount++;
-			log.addFirst(new Hidden(now, e.text(), d.reason()));
-			while (log.size() > LOG_SIZE) log.removeLast();
+			if (!SINGLE_LINES.contains(e.type())) lastHiddenAt = now;
+			remember(e.text(), d.reason(), now);
 		}
 		return d;
+	}
+
+	/** Ausgeblendete Zeile in den Verlauf (G11) – auch für Zeilen, die erst in der Anzeige verschwinden (G16). */
+	public void remember(String text, String reason, long now) {
+		hiddenCount++;
+		log.addFirst(new Hidden(now, text, reason));
+		while (log.size() > LOG_SIZE) log.removeLast();
 	}
 
 	private Decision evaluate(ChatEvent e, ChatFilterSettings s, boolean blazeContext, long now) {

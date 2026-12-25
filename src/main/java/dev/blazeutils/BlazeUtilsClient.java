@@ -88,14 +88,15 @@ public class BlazeUtilsClient implements ClientModInitializer {
 
 		ClientTickEvents.END_CLIENT_TICK.register(BlazeUtilsClient::onTick);
 		ClientCommandRegistrationCallback.EVENT.register((dispatcher, buildContext) -> BlazeCommand.register(dispatcher));
-		// DISCONNECT kommt aus dem Netzwerk-Thread – Zustand nur im Spiel-Thread anfassen
-		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> client.execute(() -> {
-			guard("Left", () -> leave("left server"));
-			guard("Saving", BlazeUtils::saveAll);
-		}));
+		// Nur merken: Es kommt aus dem Netzwerk-Thread, und eine Aufgabe über client.execute ginge verloren – beim Trennen über
+		// das Pausenmenü wirft Minecraft alle wartenden Aufgaben weg (dropAllTasks)
+		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> disconnected = true);
 		ClientLifecycleEvents.CLIENT_STOPPING.register(client -> BlazeUtils.saveAll());
 		BlazeUtils.LOG.info("BlazeUtils geladen ({})", modVersion());
 	}
+
+	/** Verbindung ist beendet. Aufgeräumt wird, sobald der Spieler weg ist – vorher begänne aus der alten Sidebar gleich ein neuer Run. */
+	private static volatile boolean disconnected;
 
 	/** P10: Scans aus, Zustände zurücksetzen, offenen Run als abgebrochen speichern. */
 	private static void leave(String reason) {
@@ -112,6 +113,12 @@ public class BlazeUtilsClient implements ClientModInitializer {
 	}
 
 	private static void onTick(Minecraft mc) {
+		if (disconnected && mc.player == null) {
+			disconnected = false;
+			guard("Left", () -> leave("left server"));
+			guard("Chat", dev.blazeutils.mc.ChatDisplay::onLeave);
+			guard("Saving", BlazeUtils::save);
+		}
 		try {
 			dev.blazeutils.mc.ChatHook.tick();
 		} catch (Exception e) {

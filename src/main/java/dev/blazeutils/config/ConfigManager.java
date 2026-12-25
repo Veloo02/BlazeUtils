@@ -51,6 +51,8 @@ public final class ConfigManager {
 		migrate(cfg);
 		if (cfg.chat == null) cfg.chat = dev.blazeutils.core.chat.ChatFilterSettings.defaults();
 		if (cfg.chat.customHide == null) cfg.chat.customHide = new java.util.ArrayList<>();
+		if (cfg.chat.hideLines == null) cfg.chat.hideLines = new java.util.ArrayList<>();
+		cfg.chat.hideLines.removeIf(r -> r == null || r.text == null || r.text.isBlank());
 		// Neue Chat-Gruppen aus Updates ergänzen, ohne Nutzer-Einstellungen zu überschreiben
 		dev.blazeutils.core.chat.ChatFilterSettings.defaults().hide.forEach(cfg.chat.hide::putIfAbsent);
 		if (cfg.splitCompare == null) cfg.splitCompare = dev.blazeutils.core.splits.SplitCompare.Mode.PB;

@@ -26,6 +26,10 @@ public final class ChatFilterSettings {
 	public Map<String, Boolean> showDrop = new LinkedHashMap<>();
 	/** G12: eigene Regeln (regulärer Ausdruck, Teiltreffer) – passende Zeilen werden ausgeblendet. */
 	public java.util.List<String> customHide = new java.util.ArrayList<>();
+	/** G16: Zeilen, die der Spieler im Chatfenster ausgeblendet hat. */
+	public java.util.List<HideRule> hideLines = new java.util.ArrayList<>();
+	/** G14: Party-, Gilden- und Co-op-Chat auch im Bosskampf sofort zeigen. */
+	public boolean quietFriends = false;
 
 	public static ChatFilterSettings defaults() {
 		ChatFilterSettings s = new ChatFilterSettings();
@@ -58,6 +62,14 @@ public final class ChatFilterSettings {
 		s.hide.put(Keys.RNG_RESELECT, true);
 		s.hide.put(Keys.FLARE, true);
 		s.hide.put(Keys.HOPPITY, true);
+		return s;
+	}
+
+	/** Standard für alle Schalter; was der Spieler selbst angelegt hat (G12, G16), bleibt. */
+	public ChatFilterSettings reset() {
+		ChatFilterSettings s = defaults();
+		s.customHide = customHide;
+		s.hideLines = hideLines;
 		return s;
 	}
 

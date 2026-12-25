@@ -34,6 +34,15 @@ class ProfilesTest {
 	}
 
 	@Test
+	void ownChatChoicesStay() {
+		BlazeConfig c = BlazeConfig.defaults();
+		Profiles.apply(c, "Everything");
+		assertFalse(c.feature("G14"), "ruhiger Chat nur, wenn man ihn selbst einschaltet");
+		Profiles.apply(c, "Minimal");
+		assertTrue(c.feature("G16"), "ausgeblendete Zeilen kommen nicht von selbst zurück");
+	}
+
+	@Test
 	void streamerScalesAndResetsAfterwards() {
 		BlazeConfig c = BlazeConfig.defaults();
 		Profiles.apply(c, "Streamer");

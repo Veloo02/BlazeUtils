@@ -180,6 +180,11 @@ public final class DumpWriter {
 		b.append("\n== Last chat lines (raw) ==\n");
 		for (String c : CHAT) b.append(c).append('\n');
 
+		b.append("\n== Hidden chat lines ==\n");
+		b.append("Hiding: ").append(ChatDisplay.hides()).append("  quiet boss fight: ").append(BlazeUtils.config().feature("G14"))
+				.append("  waiting: ").append(ChatDisplay.waiting()).append('\n');
+		for (var r : BlazeUtils.config().chat.hideLines) b.append(r.hidden).append("x  ").append(r.text).append("  any=").append(r.any).append('\n');
+
 		b.append("\n== Hotbar ==\n");
 		if (mc.player != null) {
 			for (int i = 0; i < 9; i++) {

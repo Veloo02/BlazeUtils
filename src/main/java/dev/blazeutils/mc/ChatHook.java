@@ -56,7 +56,7 @@ public final class ChatHook {
 		long now = BlazeUtils.now();
 		ChatEvent event = ChatParser.parse(text);
 		ChatFilter.Decision d = BlazeUtils.CHAT_FILTER.decide(event, BlazeUtils.config().chat, true, now);
-		if (d.hide()) {
+		if (d.hide() || ChatDisplay.hiddenBy(dev.blazeutils.core.chat.ChatStacker.key(text)) != null) {
 			dev.blazeutils.Messages.info("Would be hidden: " + text);
 			return;
 		}
@@ -66,16 +66,16 @@ public final class ChatHook {
 	/** Offene „weiche“ Ausblendungen (Sack-Zeilen): Zähler = Versuche in Ticks. */
 	private static final java.util.ArrayDeque<long[]> SOFT_REMOVE = new java.util.ArrayDeque<>();
 
-	/** Jeden Client-Tick: weich ausgeblendete Zeilen entfernen (max. 10 Ticks Versuch), Wiederholungen stapeln (G8). */
+	/** Jeden Client-Tick: weich ausgeblendete Zeilen entfernen (max. 10 Ticks Versuch), neue Zeilen in der Anzeige bearbeiten (G8, G14, G16). */
 	public static void tick() {
 		softRemove(true);
-		ChatDisplay.stack();
+		ChatDisplay.update();
 	}
 
 	/** Dasselbe direkt vor jedem Bild, damit eine Zeile nicht erst kurz doppelt aufblitzt. */
 	public static void beforeDraw() {
 		softRemove(false);
-		ChatDisplay.stack();
+		ChatDisplay.update();
 	}
 
 	private static void softRemove(boolean countTry) {

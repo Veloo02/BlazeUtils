@@ -185,6 +185,7 @@ public final class SlayerTracker {
 			case DEATH -> {
 				if (current != null) {
 					current.deaths++;
+					current.lastDeathAt = now;
 				}
 			}
 			case COCOONED -> {

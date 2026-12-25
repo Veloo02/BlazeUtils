@@ -111,6 +111,18 @@ class LogicTest {
 	}
 
 	@Test
+	void frameAfterASingleHiddenLineStays() {
+		ChatFilter f = new ChatFilter();
+		ChatFilterSettings s = ChatFilterSettings.defaults();
+		var separator = ChatParser.parse("§3§l▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬");
+		// Nutzer-Log: „You equipped Loadout 6!“ kam im selben Moment wie ein Level-up mit Rahmen
+		assertTrue(f.decide(ChatParser.parse("You equipped Loadout 6!"), s, true, 1_000).hide());
+		assertFalse(f.decide(separator, s, true, 1_000).hide(), "Rahmen der nächsten Meldung");
+		assertTrue(f.decide(ChatParser.parse("SLAYER QUEST COMPLETE!"), s, true, 2_000).hide());
+		assertTrue(f.decide(separator, s, true, 2_050).hide(), "Rahmen der Slayer-Meldung");
+	}
+
+	@Test
 	void chatFilterAllToggleSeparatorsAndLog() {
 		ChatFilter f = new ChatFilter();
 		ChatFilterSettings s = ChatFilterSettings.defaults();

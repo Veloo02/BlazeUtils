@@ -398,20 +398,7 @@ public final class BlazeUtils {
 			Messages.info("Self-test: " + selfTestFailures.size() + " patterns don't match their example line ("
 					+ String.join(", ", selfTestFailures) + "). Detection may be incomplete.");
 		}
-		while (!PENDING.isEmpty() && now() >= PENDING.peek().at()) {
-			Pending p = PENDING.poll();
-			Run run = p.run();
-			SIGNALS.add(now(), "Run", "evaluated " + run.outcome() + " T" + (run.tier() == null ? "? (no tier → no summary)" : run.tier().number)
-					+ " drops=" + run.drops().size());
-			pendingGhost = p.ghost();
-			pendingTimerLeft = p.timerLeft();
-			// R3: Simulierte Runs zählen nirgends (keine PB, Historie, Erfolge, Profit)
-			if (run.simulated) {
-				Messages.info("Simulation finished (" + dev.blazeutils.core.text.Fmt.time(run.totalMs()) + ") – doesn't count for PBs or stats.");
-			} else {
-				finishRun(run);
-			}
-		}
+		evaluateRuns(now());
 		Run run = TRACKER.current();
 		if (run != null && run.spawnAt() >= 0 && run.lastHp() > 0 && run.maxHp() > 0 && now() - lastGhostSample >= 1_000) {
 			lastGhostSample = now();
@@ -721,6 +708,24 @@ public final class BlazeUtils {
 				.map(x -> x.chancePercentT4() > 0 && x.chancePercentT4() <= 1.0).orElse(false));
 		boolean failed = run.outcome() == Run.Outcome.FAILED;
 		return new dev.blazeutils.core.loot.SessionProfit.Kill(run.tier(), items, questCost(run), mf, rare && !failed, failed);
+	}
+
+	/** Beendete Runs auswerten, deren Wartezeit (späte Drop-Zeilen) bis {@code until} vorbei ist. */
+	private static void evaluateRuns(long until) {
+		while (!PENDING.isEmpty() && until >= PENDING.peek().at()) {
+			Pending p = PENDING.poll();
+			Run run = p.run();
+			SIGNALS.add(now(), "Run", "evaluated " + run.outcome() + " T" + (run.tier() == null ? "? (no tier → no summary)" : run.tier().number)
+					+ " drops=" + run.drops().size());
+			pendingGhost = p.ghost();
+			pendingTimerLeft = p.timerLeft();
+			// R3: Simulierte Runs zählen nirgends (keine PB, Historie, Erfolge, Profit)
+			if (run.simulated) {
+				Messages.info("Simulation finished (" + dev.blazeutils.core.text.Fmt.time(run.totalMs()) + ") – doesn't count for PBs or stats.");
+			} else {
+				finishRun(run);
+			}
+		}
 	}
 
 	/** Run auswerten und speichern (verzögert nach dem Kill, damit Drops/Level-Zeile mit drin sind). */
@@ -1191,13 +1196,24 @@ public final class BlazeUtils {
 		saveAll();
 	}
 
-	public static void saveAll() {
+	/** Einstellungen und Daten schreiben. Die Session läuft weiter, auch wenn man den Server verlässt. */
+	public static void save() {
 		if (config != null) ConfigManager.saveConfig(config);
+		if (records != null) records.save();
+	}
+
+	/** Spielende oder Import: vorher noch den letzten Kill auswerten und die Session ins Archiv legen (F10). */
+	public static void saveAll() {
+		try {
+			evaluateRuns(Long.MAX_VALUE);
+		} catch (RuntimeException e) {
+			LOG.warn("Letzter Run nicht ausgewertet", e);
+		}
 		if (records != null && SESSION.hasRuns()) {
-			archiveSession(SESSION, false); // F10: beim Beenden die Session sichern
+			archiveSession(SESSION, false);
 			SESSION.reset();
 		}
-		if (records != null) records.save();
+		save();
 	}
 
 	private static long lastLowHpAlert;

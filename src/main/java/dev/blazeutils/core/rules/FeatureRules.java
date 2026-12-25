@@ -66,6 +66,8 @@ public final class FeatureRules {
 		green("G8", "only merges repeated lines in your own chat");
 		green("G9", "only locally marks lines with keywords");
 		green("G12", "only hides chat lines locally, like the rest of the chat filter");
+		green("G14", "only shows other chat lines later, in your own chat window");
+		green("G16", "only hides chat lines locally, like the rest of the chat filter");
 		green("E7", "reads item names in your own inventory");
 		green("E8", "reads pet messages in chat, hint only");
 		green("D16", "local screenshot like F2, no input to the game");

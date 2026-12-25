@@ -48,6 +48,7 @@ public final class Run {
 	int reducedHits;
 	int minibosses;
 	int deaths;
+	long lastDeathAt = -1;
 	/** C37: „YOU COCOONED YOUR SLAYER BOSS“ kam in diesem Run. */
 	boolean cocooned;
 	/** Auto-Slayer-Betrag von der Bank (Chat) oder -1. */
@@ -128,6 +129,11 @@ public final class Run {
 	/** C26: Tode während der Quest. */
 	public int deaths() {
 		return deaths;
+	}
+
+	/** G14: Der Boss dieses Runs lebt und du auch. Nach {@link SlayerTracker#BOSS_TIMEOUT_MS} gilt der Kampf als vorbei. */
+	public boolean fighting(long now) {
+		return spawnAt >= 0 && killAt < 0 && endAt < 0 && lastDeathAt < spawnAt && now - spawnAt < SlayerTracker.BOSS_TIMEOUT_MS;
 	}
 
 	public int minibosses() {

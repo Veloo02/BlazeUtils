@@ -316,8 +316,12 @@ public class SettingsScreen extends Screen {
 
 	/** Farbfeld rechts neben einer Zeile (Farb-Einstellungen). */
 	/** Neuigkeiten mit Fundort (Einstellungen › Regeln & Hilfe). Bei neuen Punkten {@link #CHANGES_ID} erhöhen. */
-	public static final int CHANGES_ID = 38;
+	public static final int CHANGES_ID = 39;
 	public static final List<String> CHANGES = List.of(
+			"Chat window: type /bu hide and click the lines you never want to see again (Chat › Messages › Chat Display)",
+			"Quiet boss fights: other chat waits until the boss is dead, nothing gets lost (Chat › Messages › Chat Display)",
+			"Fixed: leaving the server ends the open boss run, your session stays",
+			"Fixed: a boss killed right before you close the game counts in Total",
 			"Updates: get a chat message when a new version is out, or install it automatically (Settings › General › Updates)",
 			"Chat: repeated messages stack without a limit, e.g. \"hallo (×300)\" (Chat › Messages)",
 			"Session panel: pick and sort 31 rows, new cocoon counter (Stats › Splits & Session › Panel Rows)",
@@ -978,7 +982,7 @@ public class SettingsScreen extends Screen {
 						() -> chat.enabled, v -> chat.enabled = v));
 				l.add(button("Hide all", "Hide all Slayer messages and all drops.", () -> chat.setAll(true)));
 				l.add(button("Show all", "Show all messages.", () -> chat.setAll(false)));
-				l.add(button("Standard", "Hide Slayer messages, only show rare drops.", () -> cfg.chat = ChatFilterSettings.defaults()));
+				l.add(button("Standard", "Hide Slayer messages, only show rare drops.", () -> cfg.chat = chat.reset()));
 				// G10: Vorschau reagiert sofort auf die Schalter
 				l.add(header("Preview"));
 				for (var pv : dev.blazeutils.core.parse.PatternTester.preview(chat, BlazeUtils.CHAT_FILTER.fresh())) {
@@ -1019,6 +1023,13 @@ public class SettingsScreen extends Screen {
 				l.add(text("Hidden today: " + BlazeUtils.CHAT_FILTER.hiddenCount() + " messages"));
 				// G7/G8/G9: Anzeige umgestalten (nur lokal)
 				l.add(header("Chat Display"));
+				l.add(new Item(Kind.BUTTON, "Hide Chat Lines", "Pick lines you never want to see (/blazeutils hide).", null, null,
+						() -> BlazeUtilsClient.open(new ChatHideScreen(this)), () -> chat.hideLines.size() + " hidden  ›"));
+				l.add(feature("G16", "Hidden Chat Lines", "Keep the lines you picked hidden."));
+				l.add(feature("G14", "Quiet Boss Fight", "Hold back other chat until the boss dies."));
+				if (cfg.feature("G14")) {
+					l.add(toggle("Party & Guild in Boss Fight", "Still show party, guild and co-op chat.", () -> chat.quietFriends, v -> chat.quietFriends = v));
+				}
 				l.add(feature("G8", "Stack Repeated Lines", "Stack every repeated chat message, no limit."));
 				l.add(feature("G7", "Compact Drop Lines", "Compact drop messages."));
 				l.add(feature("G9", "Highlight Keywords", "Highlight messages with your keywords."));

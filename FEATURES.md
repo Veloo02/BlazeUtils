@@ -5,7 +5,7 @@
 > **Umsetzungsstand (14.12.2026 Nacht):** rund 155 Features sind schon im Code – Liste in `CLAUDE.md` → „Schon umgesetzte Features“. Alles andere ist offen.
 
 Fabric-Mod für **Minecraft 26.2**, komplett auf den **Blaze Slayer (Inferno Demonlord)** auf Hypixel SkyBlock ausgerichtet.
-**291 Features** in 18 Bereichen, davon **40 mit Priorität P1** und **81 ⭐ neue Ideen**, die es so in keinem untersuchten Mod gibt.
+**292 Features** in 18 Bereichen, davon **40 mit Priorität P1** und **81 ⭐ neue Ideen**, die es so in keinem untersuchten Mod gibt.
 
 Die Details stehen je Bereich in `docs/features/`. Spielfakten: `docs/BLAZE-MECHANIKEN.md` · Erkennungstexte (S1…S52): `docs/HYPIXEL-SIGNALS.md` · Design: `docs/DESIGN.md` + `docs/mockups/` · Vorbilder: `docs/REFERENZ-MODS.md`
 
@@ -38,7 +38,7 @@ Die Details stehen je Bereich in `docs/features/`. Spielfakten: `docs/BLAZE-MECH
 | **D** | [Loot & Drops](docs/features/D-loot-drops.md) | 20 | 1 | 7 | Drop-Log, Trockenphasen, Glücks-Index, RNG-Meter |
 | **E** | [Vorbereitung](docs/features/E-vorbereitung.md) | 19 | 0 | 5 | Checkliste, Smoldering/Gummy, Pet, Loadout, Effekte |
 | **F** | [Komfort](docs/features/F-komfort.md) | 12 | 1 | 1 | Tasten, Fokus-Modus, Updater, Notizen |
-| **G** | [Chat-Filter](docs/features/G-chat.md) | 16 | 6 | 5 | Slayer-Meldungen, Drop-Filter pro Item und Preis, Stapeln |
+| **G** | [Chat-Filter](docs/features/G-chat.md) | 17 | 6 | 5 | Slayer-Meldungen, Drop-Filter pro Item und Preis, Stapeln, Ausblende-Fenster, ruhiger Bosskampf |
 | **H** | [Spawnphase & Minibosses](docs/features/H-spawnphase.md) | 14 | 0 | 4 | Spawn-Panel, ETA, Miniboss-Infos, Gebietsvergleich |
 | **I** | [Alerts & Sounds](docs/features/I-alerts-sounds.md) | 12 | 1 | 1 | Alert-System, Sounds, Taskleisten-Blinken |
 | **J** | [Party & Carry](docs/features/J-party-carry.md) | 14 | 0 | 1 | Kundenliste, Carry-Zähler, Quittungen |
@@ -50,7 +50,7 @@ Die Details stehen je Bereich in `docs/features/`. Spielfakten: `docs/BLAZE-MECH
 | **P** | [Stabilität](docs/features/P-stabilitaet.md) | 10 | 7 | 4 | Scan-Budget, Fehler-Isolierung, Selbsttest |
 | **Q** | [Integrationen & Export](docs/features/Q-integrationen.md) | 10 | 0 | 4 | CSV/HTML, Discord, OBS, LiveSplit |
 | **R** | [Entwickler-Tools](docs/features/R-entwickler.md) | 8 | 1 | 2 | Simulation, Muster-Tester, Game-Tests |
-| | **Summe** | **291** | **40** | **81** | |
+| | **Summe** | **292** | **40** | **81** | |
 
 ## Die Highlights
 | Feature | Warum |

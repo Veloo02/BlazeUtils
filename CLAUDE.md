@@ -3,7 +3,7 @@
 Ein clientseitiger Fabric-Mod für **Hypixel SkyBlock**, komplett auf den **Blaze Slayer (Inferno Demonlord)** ausgelegt.
 
 ## Stand des Codes (14.12.2026, Nacht) – ZUERST LESEN
-- **Build grün gegen echtes MC 26.2** (Fabric Loader 0.20.1, Fabric API 0.161.2+26.2), **322 JUnit-Tests grün** (Stand 0.3.33).
+- **Build grün gegen echtes MC 26.2** (Fabric Loader 0.20.1, Fabric API 0.161.2+26.2), **343 JUnit-Tests grün** (Stand 0.3.34).
 - 26.2-Abweichungen, die schon korrigiert sind: `mc.options.hideGui` → `mc.gui.hud.isHidden()`, `mc.screen` → `mc.gui.screen()`, Fabric `Screens.getButtons` → `Screens.getWidgets`. Weitere Namen bei Bedarf per `javap` im Loom-Cache nachsehen (`~/.gradle/caches/fabric-loom/minecraftMaven/.../minecraft-merged-deobf-26.2.jar`).
 - **Im Spiel noch nicht getestet** – Nutzer testet mit `/blazeutils sim 4` und `/blazeutils test` (Checkliste in UEBERGABE.md Schritt 2).
 - Preis-IDs für Bücher/Runen (`PriceService.ID_OVERRIDES`) weiter ❓.
@@ -74,11 +74,18 @@ Ein clientseitiger Fabric-Mod für **Hypixel SkyBlock**, komplett auf den **Blaz
   - Dump: Abschnitte `== Quest starts ==` (Purse-Verlauf je Quest, `core/state/PurseLog`) und `== Gear ==`. **Kokon-Kosten:** Nutzer hat widersprüchlich geantwortet und will, dass wir es aus dem nächsten Dump lesen („AFTER COCOON“) – nicht raten, bis dahin wird der normale Preis gerechnet.
   - Nebenbei behoben: 9 Schalter unter „Boss Panel“ waren im Menü nicht erreichbar, simulierte Bosse zählten in der Session, HUD-Editor-Liste scrollt, Inventar-Knöpfe springen nicht mehr, letzte deutsche Wörter in Spielertexten.
   - Geprüft in echten Clients 26.2 **und** 26.3 (Einzelspieler, nachgestellte Hypixel-Sidebar, nachgebaute API), gegen Hypixel selbst noch nicht.
-  - **Abgelehnt, nicht bauen und nicht wieder vorschlagen:** Loadout-Erinnerung, Hotkeys für die Session, Panel im Bosskampf zuklappen, eigene Töne. **Nur erklärt, wartet auf Antwort:** [Hide]-Knopf an Chatzeilen, eigene Item-Preise, neue Drops von selbst in der Liste, ruhiger Chat im Bosskampf (G14).
+  - **Abgelehnt, nicht bauen und nicht wieder vorschlagen:** Loadout-Erinnerung, Hotkeys für die Session, Panel im Bosskampf zuklappen, eigene Töne. Antworten auf die vier erklärten Ideen: siehe 0.3.34.
+- **0.3.34 (Nutzerwunsch, Antworten auf die vier erklärten Ideen):**
+  - **G16** eigenes Chatfenster zum Ausblenden (`gui/ChatHideScreen`, `/bu hide` oder Chat › Messages › Chat Display): Reiter „Chat“ (letzte Zeilen mit [Hide]) und „Hidden“ (Regeln mit Zähler). Regel = ganze Zeile, Zahlen dürfen immer abweichen, angeklickte Wörter auch (`core/chat/HideRule`, der Rang geht mit dem Namen mit). Normaler Chat bekommt **keine** Knöpfe.
+  - **G14** ruhiger Chat im Bosskampf, Standard aus (`core/chat/QuietChat`): Vom Spawn bis zum Kill nur Boss-Zeilen, Warnungen und private Nachrichten, Option „Party & Guild in Boss Fight“. Der Rest erscheint nach dem Kill oder sobald man den Chat öffnet.
+  - G8, G14 und G16 laufen zusammen in `ChatDisplay.update()` (vor jedem Bild und jeden Tick): ausblenden → zurückhalten → stapeln. Zeilen werden nie abgefangen, andere Mods lesen sie weiter.
+  - Behoben: Nach einer einzelnen ausgeblendeten Zeile (Sacks, Loadout …) verlor die nächste Meldung ihre Trennlinien (`ChatFilter.SINGLE_LINES`). Aufräumen beim Verlassen (P10) lief beim Klick auf „Disconnect“ nie, weil Minecraft dabei wartende Aufgaben wegwirft → jetzt Flag, verarbeitet im Tick, sobald `mc.player == null` ist; **die Session bleibt dabei erhalten**. Merke: `client.execute` in DISCONNECT nie benutzen. Beim Spielende wertet `saveAll` wartende Kills (2,5 s) noch aus, vorher fehlte ein Boss direkt vor dem Schließen in „Total“.
+  - Dump: Abschnitt `== Hidden chat lines ==`. Geprüft in echten Clients 26.2 und 26.3, gegen Hypixel selbst noch nicht.
+  - **Abgelehnt, nicht bauen und nicht wieder vorschlagen:** [Hide] hinter normalen Chatzeilen, eigener Preis je Item, brandneue Items von selbst in der Drop-Liste.
 - **Bewusst offen:** A9 (Signal-Bus – größerer Umbau, erst mit Nutzer absprechen), D10 (Sack-Meldungen – braucht Dump)
 Alles andere aus FEATURES.md ist offen – Reihenfolge laut Meilensteinen.
 
-**Tests:** `src/test/java/dev/blazeutils/core/**` (JUnit 5, 322 Tests).
+**Tests:** `src/test/java/dev/blazeutils/core/**` (JUnit 5, 343 Tests).
 
 **Ungeprüft im Spiel (❓) – mit `/blazeutils dump` klären:**
 - Carry-Kill-Erkennung (fremder Boss-Tag 0❤ oder Verschwinden bei < 5 % HP)
@@ -157,14 +164,14 @@ dev.blazeutils
 │   ├── prep/          FlareTimer, PetCheck, Loadout, ParticleRule, GearRule
 │   ├── update/        Release (version.json), JarInfo, JarInstaller
 │   ├── splits/        SplitRecords (PB, Gold, Sum of Best, Live-Delta)
-│   ├── chat/          ChatFilter, ChatFilterSettings
+│   ├── chat/          ChatFilter, ChatFilterSettings, ChatStacker (G8), QuietChat (G14), HideRule + RecentLines (G16)
 │   ├── loot/          DropTable, DropStats, LuckMath
 │   ├── stats/         Stats, Dashboard, DaggerDiscipline, …
 │   ├── perf/          ScanBudget (P1), SignalWatch (P8), SignalLog (R1)
 │   └── rules/         FeatureRules (N15), ModCompat (P7)
 ├── mc/                Minecraft lesen: SidebarReader, EntityScanner, GearReader, ChatHook, ChatDisplay, DumpWriter, Simulation, ScanState; Updater
 ├── hud/               Theme, Ui, HudRenderer, SessionPanel, GearPanels, HeldItem
-├── gui/               SettingsScreen (Menü), HudEditorScreen, PanelRowsScreen
+├── gui/               SettingsScreen (Menü), HudEditorScreen, PanelRowsScreen, ChatHideScreen
 ├── config/            BlazeConfig, ConfigManager (Gson, atomar), RecordStore (runs.json)
 └── command/           BlazeCommand (/blazeutils, /bu)
 ```
