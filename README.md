@@ -1,7 +1,12 @@
-# BlazeUtils – Blaze-Slayer-Mod (in Arbeit)
+# BlazeUtils – Blaze-Slayer-Mod
 
-Fabric-Mod für **Minecraft 26.2**, komplett auf den **Blaze Slayer (Inferno Demonlord)** auf Hypixel SkyBlock ausgerichtet.
-Enthält: kompletten Bauplan (284 Features), Design + Mockups und einen ersten Code-Stand (getestete Logik + Minecraft-Teil, der noch einmal echt gebaut werden muss).
+Fabric-Mod für **Minecraft 26.2 und 26.3** (eine Jar für beide), komplett auf den **Blaze Slayer (Inferno Demonlord)** auf Hypixel SkyBlock ausgerichtet.
+Hier liegen die fertige Mod (`download/`), der Code und der Bauplan aller Features.
+
+## Installieren
+1. **Fabric Loader** 0.20.1 oder neuer für Minecraft 26.2 oder 26.3
+2. **Fabric API** passend zur Minecraft-Version in den `mods`-Ordner
+3. **[blazeutils.jar](https://github.com/Veloo02/BlazeUtils/raw/main/download/blazeutils.jar)** dazu, im Spiel öffnet Taste I das Menü
 
 **➜ Für Claude Code: zuerst `UEBERGABE.md` lesen.**
 
@@ -11,7 +16,7 @@ Enthält: kompletten Bauplan (284 Features), Design + Mockups und einen ersten C
 | `UEBERGABE.md` | Claude Code + dich | Startpunkt: was fertig ist, Aufgaben der Reihe nach, erste Nachricht an Claude Code |
 | `FEATURES.md` + `docs/features/` | **dich** + Claude Code | 284 Features in 18 Bereichen, mit Priorität, Regel-Ampel und Meilensteinen |
 | `docs/DESIGN.md` + `docs/mockups/` | beide | Schwarzes Minimal-Design, Bilder von HUD und Menü |
-| `src/` | Claude Code | Code: Logik in `core/` (46 Tests grün), HUD, Menü, HUD-Editor, Chat-Filter |
+| `src/` | Claude Code | Code: Logik in `core/` (343 Tests grün), HUD, Menü, HUD-Editor, Chat-Filter |
 | `CLAUDE.md` | Claude Code | Versionen, Hypixel-Regeln, Aufbau, Arbeitsweise – Claude Code liest die Datei automatisch |
 | `docs/HYPIXEL-SIGNALS.md` | Claude Code | Welche Chat-/Sidebar-/Nametag-Texte Hypixel schickt, belegt aus dem Quellcode anderer Mods |
 | `docs/BLAZE-MECHANIKEN.md` | beide | Spielfakten: HP, Phasen, Pillar, Dolche, Drops, Minibosses |
@@ -22,7 +27,7 @@ Enthält: kompletten Bauplan (284 Features), Design + Mockups und einen ersten C
 - **Zeitverlust-Analyse:** zeigt, in welcher Phase du am meisten Zeit liegen lässt
 - **Dolch-Disziplin:** zählt falsche Attunement-Treffer pro Run
 - **Attunement-Vorschau:** zeigt das nächste Attunement, bevor es wechselt
-- **Zeitlimit-, Fire-Pits-Vorwarnung, Level-Prognose, Trockenphasen bei Drops, Checkliste**
+- **Zeitlimit-Vorwarnung, Level-Prognose, Trockenphasen bei Drops, Checkliste**
 
 ## So übergibst du das an Claude Code
 1. Repo klonen und JDK 25 installieren.

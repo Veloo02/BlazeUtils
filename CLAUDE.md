@@ -108,7 +108,7 @@ Neue Logik immer zuerst in `core/` mit Test, dann anbinden, dann Schalter im GUI
 ## Über den Nutzer
 - **Nach jedem Update den Download-Link nennen** (Nutzerwunsch): https://github.com/Veloo02/BlazeUtils/raw/main/download/blazeutils.jar – Jar vorher nach `download/blazeutils.jar` kopieren (alte `blazeutils-0.1.0.jar` vorerst mit aktualisieren, alter Link) und pushen. Zusätzlich Link mit Commit-Hash statt `main` nennen (GitHub-Cache liefert sonst kurz die alte Datei). Version in `gradle.properties` bei jedem Update erhöhen – Nutzer sieht sie in der Start-Meldung.
 - **Release-Ablauf (seit 0.3.33):** Version erhöhen, neue Zeilen oben in `SettingsScreen.CHANGES` (je ein String pro Zeile) und `CHANGES_ID` +1, `./gradlew build`, dann `python3 tools/release.py <Zahl der neuen Zeilen>`: kopiert die Jar nach `download/` und schreibt `download/version.json`. **Immer zusammen committen** – der Updater in der Mod vergleicht Version, Größe und SHA-256 und installiert nur, was genau passt.
-- Azubi Fachinformatiker für Systemintegration, spielt Hypixel SkyBlock auf **Minecraft Java 26.2**.
+- Azubi Fachinformatiker für Systemintegration, spielt Hypixel SkyBlock auf **Minecraft Java 26.2**, will auch **26.3** nutzen (31.12.2026; eine Jar für beide, Download-Jar in 26.3 geprüft).
 - Kommunikation auf **Deutsch**, kurz und praktisch.
 - Er testet im Spiel und liefert Dumps (`/blazeutils dump`) – bei Unklarheiten ihn fragen statt raten.
 
