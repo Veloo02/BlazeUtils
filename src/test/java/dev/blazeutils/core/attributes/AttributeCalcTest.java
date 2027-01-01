@@ -52,18 +52,26 @@ class AttributeCalcTest {
 				state.status(301_000, true));
 	}
 
+	/** Jeder Ausschnitt hat seine eigenen Summen. */
 	@Test
 	void filters() {
 		var state = new AttributeState();
-		state.put(attribute("C1", "Alpha", 0, 96));
-		state.put(attribute("E1", "Delta", 9, 7));
-		state.put(attribute("U1", "Beta", 0, 64));
-		var rows = calc(state, Map.of("C1", 1, "U1", 5, "E1", 100)).rows();
-		assertEquals(rows, AttributeCalc.Show.ALL.apply(rows, null));
-		assertEquals(List.of("U1", "C1"), ids(AttributeCalc.Show.LOCKED.apply(rows, null)));
-		assertEquals(List.of("E1"), ids(AttributeCalc.Show.STARTED.apply(rows, null)));
-		assertEquals(List.of("C1"), ids(AttributeCalc.Show.ALL.apply(rows, ShardRarity.COMMON)));
-		assertEquals(List.of(), ids(AttributeCalc.Show.STARTED.apply(rows, ShardRarity.COMMON)));
+		state.put(attribute("C1", "Alpha", 0, 96)); // 96
+		state.put(attribute("E1", "Delta", 9, 7));  // 700
+		state.put(attribute("U1", "Beta", 0, 64));  // 320
+		state.put(attribute("L1", "Epsilon", 9, 5));
+		var calc = calc(state, Map.of("C1", 1, "U1", 5, "E1", 100));
+		assertEquals(calc, calc.only(AttributeCalc.Show.ALL, null));
+		var locked = calc.only(AttributeCalc.Show.LOCKED, null);
+		assertEquals(List.of("U1", "C1"), ids(locked.rows()));
+		assertEquals(416, locked.total());
+		assertEquals(160, locked.shards());
+		assertEquals(0, locked.unpriced());
+		var started = calc.only(AttributeCalc.Show.STARTED, null);
+		assertEquals(List.of("E1", "L1"), ids(started.rows()));
+		assertEquals(1, started.unpriced());
+		assertEquals(List.of("C1"), ids(calc.only(AttributeCalc.Show.ALL, ShardRarity.COMMON).rows()));
+		assertEquals(new AttributeCalc(List.of(), 0, 0, 0, 0), calc.only(AttributeCalc.Show.STARTED, ShardRarity.COMMON));
 	}
 
 	@Test
@@ -146,7 +154,6 @@ class AttributeCalcTest {
 		var rows = calc(state, Map.of("C1", 10, "U1", 5, "R1", 5, "E1", 100)).rows();
 		assertEquals(List.of("C1", "E1", "L1"), ids(AttributeCalc.Sort.COST.apply(rows)));
 		assertEquals(List.of("E1", "C1", "L1"), ids(AttributeCalc.Sort.SAVED.apply(rows)));
-		assertEquals(List.of("L1", "E1", "C1"), ids(AttributeCalc.Sort.RARITY.apply(rows)));
 		assertEquals(List.of("C1", "E1", "L1"), ids(AttributeCalc.Sort.NAME.apply(rows)));
 	}
 

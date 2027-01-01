@@ -188,6 +188,11 @@ public final class BlazeCommand {
 						return Command.SINGLE_SUCCESS;
 					})));
 		}
+		// U2, U3
+		dispatcher.register(ClientCommands.literal("attributecalc").executes(ctx -> {
+			BlazeUtilsClient.open(new dev.blazeutils.gui.AttributeCalcScreen(null));
+			return Command.SINGLE_SUCCESS;
+		}));
 		// U1
 		dispatcher.register(ClientCommands.literal("dumpattributes")
 				.executes(ctx -> usage("Save your attributes: /dumpattributes start, open all pages, /dumpattributes stop"))
@@ -236,6 +241,7 @@ public final class BlazeCommand {
 				{"/blazeutils hide", "pick chat lines you never want to see again"},
 				{"/blazeutils chatlog", "recently hidden chat lines"},
 				{"/blazeutils state", "current state (for debugging)"},
+				{"/attributecalc", "missing attribute shards, and if buying or fusing is cheaper"},
 				{"/dumpattributes start", "save every attribute page you open to a text file"},
 				{"/dumpattributes stop", "finish the file and show where it is"}};
 		for (String[] c : cmds) Messages.info("  " + c[0] + "  –  " + c[1]);

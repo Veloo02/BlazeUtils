@@ -1,10 +1,11 @@
 {
-  "version": "0.3.38",
+  "version": "0.3.39",
   "minecraft": ">=26.3 <26.4",
-  "sha256": "c72ede55873206b6b3d6b3ed2674b0f333d770d2981a2772c35adbfefd3f2eb3",
-  "size": 835324,
+  "sha256": "da1baaa5205a4a8ca9890483c9254d34809332e94b39875857017c1f501ce8ee",
+  "size": 864896,
   "changes": [
-    "Attributes: new switch \"Shard Prices\", pick Insta-Buy or Buy Order",
-    "Attributes: new fusion recipes load by themselves, at most once a day"
+    "New window /attributecalc: all your missing attributes by rarity, with the cheapest way to max them and the fusion recipe",
+    "Calculator: click a shard you need, then press Enter to open it on the Bazaar",
+    "Prices refresh right after you join SkyBlock, no more waiting up to 5 minutes"
   ]
 }

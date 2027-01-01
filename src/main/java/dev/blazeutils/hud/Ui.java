@@ -45,6 +45,36 @@ public final class Ui {
 		g.fill(x2 - 1, y1 + 1, x2, y2 - 1, color);
 	}
 
+	/** Kasten mit Haarlinie, Eckpixel ausgespart. */
+	public static void box(GuiGraphicsExtractor g, int x1, int y1, int x2, int y2, int fill, int line) {
+		g.fill(x1 + 1, y1 + 1, x2 - 1, y2 - 1, fill);
+		g.fill(x1 + 1, y1, x2 - 1, y1 + 1, line);
+		g.fill(x1 + 1, y2 - 1, x2 - 1, y2, line);
+		g.fill(x1, y1 + 1, x1 + 1, y2 - 1, line);
+		g.fill(x2 - 1, y1 + 1, x2, y2 - 1, line);
+	}
+
+	/** Nur der Rahmen, mit Ecken. */
+	public static void frame(GuiGraphicsExtractor g, int x1, int y1, int x2, int y2, int color) {
+		g.fill(x1, y1, x2, y1 + 1, color);
+		g.fill(x1, y2 - 1, x2, y2, color);
+		g.fill(x1, y1 + 1, x1 + 1, y2 - 1, color);
+		g.fill(x2 - 1, y1 + 1, x2, y2 - 1, color);
+	}
+
+	private static final int[] HALO = {0x48, 0x2A, 0x16, 0x0A};
+
+	/** Leuchtender Rahmen. Der Schein liegt {@code reach} Pixel weit außen herum (höchstens 4). */
+	public static void neon(GuiGraphicsExtractor g, int x1, int y1, int x2, int y2, int color, int reach) {
+		for (int i = 0; i < reach; i++) frame(g, x1 - 1 - i, y1 - 1 - i, x2 + 1 + i, y2 + 1 + i, Theme.alpha(color, HALO[i]));
+		frame(g, x1, y1, x2, y2, Theme.light(color, .4f));
+	}
+
+	/** Text, der in diese Breite passt, notfalls mit „…“ am Ende. */
+	public static String cut(Font font, String s, int width) {
+		return font.width(s) <= width ? s : font.plainSubstrByWidth(s, Math.max(0, width - font.width("…"))) + "…";
+	}
+
 	/** Haarlinien-Balken (Minimal-Stil): Spur + Füllung, optionale Marker (Anteile 0..1). */
 	public static void hairBar(GuiGraphicsExtractor g, int x, int y, int width, double fraction, int fill, double... markers) {
 		g.fill(x, y, x + width, y + 1, Theme.HAIR_TRACK);

@@ -12,6 +12,8 @@ public final class Theme {
 	public static final int BG_INPUT = 0xFF0C0C0E;
 	public static final int LINE = 0xFF222226;
 	public static final int LINE_STRONG = 0xFF2F2F35;
+	public static final int TOOLTIP_BG = 0xFF101012;
+	public static final int TOOLTIP_LINE = 0xFF3A3A40;
 	/** Haarlinie im Minimal-HUD (Weiß 14 %). */
 	public static final int HAIR = 0x24FFFFFF;
 	public static final int HAIR_TRACK = 0x2EFFFFFF;
@@ -152,6 +154,21 @@ public final class Theme {
 			}
 		}
 		ACCENT_DIM = dev.blazeutils.core.color.ColorMath.darken(ACCENT, 0.23f);
+	}
+
+	/** Dieselbe Farbe mit dieser Deckkraft (0 bis 255). */
+	public static int alpha(int color, int alpha) {
+		return color & 0xFFFFFF | alpha << 24;
+	}
+
+	/** Heller Richtung Weiß, 0 = unverändert, 1 = weiß. Die Deckkraft bleibt. */
+	public static int light(int color, float by) {
+		int out = color & 0xFF000000;
+		for (int shift = 0; shift <= 16; shift += 8) {
+			int c = color >> shift & 0xFF;
+			out |= Math.round(c + (255 - c) * by) << shift;
+		}
+		return out;
 	}
 
 	public static int withAlpha(int argb, float alpha) {

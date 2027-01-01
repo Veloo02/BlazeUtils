@@ -37,6 +37,11 @@ class FusionCostsTest {
 				+ s.result().name()).toList();
 	}
 
+	private static List<String> tree(FusionPlan p) {
+		return p.tree().stream().map(l -> "  ".repeat(l.depth()) + l.amount() + " " + l.shard().name()
+				+ (l.below() ? " below" : l.step() == null ? "" : " = " + l.step().crafts() + "x")).toList();
+	}
+
 	/** Beispiel des Nutzers mit echtem Rezept: 5 Jormung + 5 Etherdrake geben 2 Molthorn, Etherdrake ist selbst gemacht billiger. */
 	@Test
 	void molthorn() {
@@ -51,6 +56,9 @@ class FusionCostsTest {
 		assertEquals(33_600_000, p.steps().getFirst().cost(), 1);
 		assertEquals(59_400_000, p.steps().getLast().cost(), 1);
 		assertEquals(59_400_000, p.buy().stream().mapToDouble(FusionPlan.Buy::cost).sum(), 1, "Einkauf ergibt die Gesamtkosten");
+		assertEquals(List.of("24 Molthorn = 12x", "  60 Jormung", "  60 Etherdrake = 30x", "    150 Kraken", "    150 Apex Dragon"),
+				tree(p).stream().sorted(java.util.Comparator.comparing("    150 Apex Dragon"::equals)).toList());
+		assertEquals(List.of(59_400_000d, 25_800_000d, 33_600_000d), p.tree().stream().limit(3).map(l -> (double) Math.round(l.cost())).toList());
 	}
 
 	@Test
@@ -94,8 +102,10 @@ class FusionCostsTest {
 		FusionPlan rest = plan(book, Map.of("C1", 7, "C2", 1, "C3", 1), "C1", 3);
 		assertEquals(List.of("5 C2", "5 C3", "1 C1"), buy(rest).stream().sorted(java.util.Comparator.comparing(s -> s.endsWith("C1"))).toList());
 		assertEquals(17, rest.cost());
+		assertEquals(List.of("3 C1 = 1x", "  5 C2", "  5 C3", "  1 C1"), tree(rest));
 		FusionPlan oneMore = plan(book, Map.of("C1", 12, "C2", 1, "C3", 1), "C1", 3);
 		assertEquals(List.of("2x C2+C3 = 4 C1"), steps(oneMore));
+		assertEquals(List.of("3 C1 = 2x", "  10 C2", "  10 C3"), tree(oneMore));
 		assertEquals(20, oneMore.cost());
 	}
 
@@ -107,6 +117,8 @@ class FusionCostsTest {
 		assertEquals(List.of("50x C7+C8 = 50 C4", "5x C4+C5 = 5 C2", "5x C4+C6 = 5 C3", "1x C2+C3 = 1 C1"), steps(p));
 		assertEquals(List.of("250 C7", "250 C8", "25 C5", "25 C6"), buy(p));
 		assertEquals(550, p.cost(), 1e-9);
+		assertEquals(List.of("1 C1 = 1x", "  5 C2 = 5x", "    25 C5", "    25 C4 below", "  5 C3 = 5x", "    25 C6", "    50 C4 = 50x", "      250 C7",
+				"      250 C8"), tree(p), "C4 steht unten mit der Menge für beide");
 	}
 
 	@Test
@@ -115,6 +127,7 @@ class FusionCostsTest {
 		FusionPlan p = plan(book, Map.of("C2", 3), "C1", 4);
 		assertEquals(List.of("20 C2"), buy(p));
 		assertEquals(60, p.cost());
+		assertEquals(List.of("4 C1 = 2x", "  20 C2"), tree(p));
 	}
 
 	@Test
@@ -156,6 +169,7 @@ class FusionCostsTest {
 			assertEquals(p.cost(), p.buy().stream().mapToDouble(FusionPlan.Buy::cost).sum(), p.cost() * 1e-9, s.name());
 			assertEquals(s, p.steps().getLast().result());
 			consistent(p);
+			treeMatches(p);
 		}
 		assertEquals(4_104_960, costs.plan(book.shard("L11"), 24).cost(), 1, "Naga, sieben Schritte");
 		assertEquals(1_355_520, costs.plan(book.shard("R58"), 48).cost(), 1, "Falcon");
@@ -174,6 +188,33 @@ class FusionCostsTest {
 		assertTrue(stock.get(p.shard()) >= p.need(), p.shard().name());
 		assertEquals(Stream.concat(p.buy().stream().map(FusionPlan.Buy::shard), Stream.of(p.shard())).distinct().count(),
 				p.buy().size() + (p.buy().stream().anyMatch(b -> b.shard() == p.shard()) ? 0 : 1), "jeder Shard steht einmal im Einkauf");
+	}
+
+	/** Im Baum steht dasselbe wie in Einkauf und Schritten, und von unten nach oben gelesen ist immer alles schon da. */
+	private static void treeMatches(FusionPlan p) {
+		String name = p.shard().name();
+		Map<Shard, Integer> bought = new java.util.HashMap<>(), stock = new java.util.HashMap<>();
+		List<FusionPlan.Step> done = new ArrayList<>();
+		for (var l : p.tree().reversed()) {
+			if (l.step() == null) {
+				bought.merge(l.shard(), l.amount(), Integer::sum);
+				stock.merge(l.shard(), l.amount(), Integer::sum);
+			} else if (l.below()) {
+				assertTrue(done.contains(l.step()), name);
+			} else {
+				for (Shard in : List.of(l.step().recipe().first(), l.step().recipe().second())) stock.merge(in, -l.step().crafts() * in.fuseAmount(), Integer::sum);
+				assertTrue(stock.values().stream().allMatch(n -> n >= 0), name);
+				stock.merge(l.shard(), l.step().made(), Integer::sum);
+				done.add(l.step());
+			}
+		}
+		assertEquals(p.buy().stream().collect(java.util.stream.Collectors.toMap(FusionPlan.Buy::shard, FusionPlan.Buy::amount)), bought, name);
+		assertEquals(java.util.Set.copyOf(p.steps()), java.util.Set.copyOf(done), name);
+		assertEquals(p.steps().size(), done.size(), name);
+		var top = p.tree().getFirst();
+		assertEquals(List.of(p.shard(), p.need(), 0), List.of(top.shard(), top.amount(), top.depth()));
+		assertEquals(p.cost(), top.cost(), p.cost() * 1e-9, name);
+		for (int i = 1; i < p.tree().size(); i++) assertTrue(p.tree().get(i).depth() >= 1 && p.tree().get(i).depth() <= p.tree().get(i - 1).depth() + 1, name);
 	}
 
 	/** Erfundene, aber feste Preise: je Seltenheit eine Größenordnung, dazu etwas Streuung aus der Nummer. */

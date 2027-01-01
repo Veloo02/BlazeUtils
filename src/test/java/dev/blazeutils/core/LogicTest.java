@@ -187,5 +187,14 @@ class LogicTest {
 		assertEquals("61,2 Mio.", Fmt.shortNumber(61_200_000, true));
 		assertEquals("150M", Fmt.shortNumber(150_000_000, false));
 		assertEquals("48.912.330", Fmt.grouped(48_912_330, true));
+		assertEquals("just now", Fmt.ago(59_999));
+		assertEquals("5 min ago", Fmt.ago(301_000));
+	}
+
+	@Test
+	void tinyNumbers() {
+		assertEquals(java.util.List.of("0", "950", "1k", "9.9k", "10k", "906k", "1M", "7.8M", "7M", "10M", "79M", "1.3B"), java.util.stream.DoubleStream.of(
+				0, 950, 999.6, 9_940, 9_960, 906_400, 999_600, 7_800_000, 7_000_000, 9_960_000, 78_900_000, 1_250_000_001).mapToObj(v -> Fmt.tiny(v, false)).toList());
+		assertEquals("7,8M", Fmt.tiny(7_800_000, true));
 	}
 }

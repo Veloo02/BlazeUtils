@@ -32,6 +32,7 @@ public final class AttributeCosts {
 	private static int version = -1;
 	private static boolean buyOrders;
 	private static Map<String, double[]> prices = Map.of();
+	/** Von wann diese Preise sind. */
 	private static long pricesAt;
 	/** Alle Rezepte. Erst geladen, wenn sie jemand braucht. */
 	private static volatile FusionBook book;
@@ -58,7 +59,7 @@ public final class AttributeCosts {
 		buyOrders = orders;
 		if (newPrices) {
 			prices = fresh;
-			pricesAt = System.currentTimeMillis();
+			pricesAt = BlazeUtils.PRICES.shardsAt();
 		}
 		AttributeState state = AttributeReader.state().copy();
 		Map<String, double[]> now = prices;
@@ -72,6 +73,11 @@ public final class AttributeCosts {
 			return null;
 		});
 		return result;
+	}
+
+	/** Von wann die Preise sind, mit denen gerechnet wurde (ms). */
+	public static long pricesAt() {
+		return pricesAt;
 	}
 
 	/** Einmal am Tag neue Rezepte holen. Klappt es nicht, rechnen wir mit den alten weiter. */

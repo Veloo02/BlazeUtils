@@ -104,6 +104,7 @@ public final class PriceService {
 	private volatile Map<String, dev.blazeutils.core.loot.SellAdvice.Quote> quotes = Map.of();
 	/** U2: Bazaar-Preise der Attribut-Shards, ID → [sofort kaufen, Kaufauftrag]. */
 	private volatile Map<String, double[]> shards = Map.of();
+	private volatile long shardsAt;
 	private volatile long lastUpdate = -1;
 	private volatile String lastError = "";
 	/** P9: Fehler nur einmal loggen, bis wieder ein Abruf klappt. */
@@ -132,6 +133,7 @@ public final class PriceService {
 				if (c.quotes != null) quotes = fromArrays(c.quotes);
 				if (c.shards != null) {
 					c.shards.values().removeIf(p -> p == null || p.length < 2);
+					shardsAt = c.savedAt;
 					shards = c.shards;
 				}
 			}
@@ -166,19 +168,23 @@ public final class PriceService {
 		});
 	}
 
+	/** Sieht alle 5 s nach, ob wieder Preise fällig sind. Wer SkyBlock betritt, wartet so nicht erst die lange Pause von draußen ab. */
 	private void loop() {
 		try {
-			refreshMayor();
-			refreshNow();
-		} finally {
-			long sec = 300;
-			try {
-				var cfg = BlazeUtils.config();
-				if (cfg != null && onSkyBlock) sec = Math.max(10, cfg.priceRefreshSeconds);
-			} catch (Exception ignored) {
+			if (lastAttempt < 0 || Math.abs(System.currentTimeMillis() - lastAttempt) >= pauseSeconds() * 1000L) {
+				refreshMayor();
+				refreshNow();
 			}
-			if (scheduler != null) scheduler.schedule(this::loop, sec, TimeUnit.SECONDS);
+		} finally {
+			if (scheduler != null) scheduler.schedule(this::loop, 5, TimeUnit.SECONDS);
 		}
+	}
+
+	/** Pause zwischen zwei Abrufen: auf SkyBlock wie eingestellt, sonst 5 Minuten. Solange wir gar keine Preise haben, nur 30 s. */
+	private int pauseSeconds() {
+		var cfg = BlazeUtils.config();
+		if (cfg != null && onSkyBlock) return Math.max(10, cfg.priceRefreshSeconds);
+		return byName.isEmpty() ? 30 : 300;
 	}
 
 	/** Preis pro Stück für einen Anzeigenamen (z. B. „Kelvin Inverter“). */
@@ -206,6 +212,11 @@ public final class PriceService {
 	/** U2: alle Attribut-Shards, die im Bazaar stehen: ID („SHARD_MOLTHORN“) → [sofort kaufen, Kaufauftrag], 0 = kein Angebot. */
 	public Map<String, double[]> shards() {
 		return shards;
+	}
+
+	/** Von wann {@link #shards()} ist (ms), 0 = noch keine Preise. */
+	public long shardsAt() {
+		return shardsAt;
 	}
 
 	/** 0.3.29: Preis für eine NEU-/SkyHanni-ID („HIGH_CLASS_ARCHFIEND_DICE“, „ULTIMATE_REITERATE;1“, „LAVATEARS_RUNE;1“). */
@@ -311,6 +322,7 @@ public final class PriceService {
 				idQuote.put(e.getKey(), new double[]{instant, offer,
 						qs.has("sellMovingWeek") ? qs.get("sellMovingWeek").getAsDouble() : Double.NaN, Double.NaN, Double.NaN});
 			}
+			shardsAt = System.currentTimeMillis();
 			shards = shardPrices;
 			if (items != null) {
 				Map<String, String> names = new HashMap<>();

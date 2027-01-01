@@ -50,7 +50,7 @@ Die Details stehen je Bereich in `docs/features/`. Spielfakten: `docs/BLAZE-MECH
 | **P** | [Stabilität](docs/features/P-stabilitaet.md) | 10 | 7 | 4 | Scan-Budget, Fehler-Isolierung, Selbsttest |
 | **Q** | [Integrationen & Export](docs/features/Q-integrationen.md) | 10 | 0 | 4 | CSV/HTML, Discord, OBS, LiveSplit |
 | **R** | [Entwickler-Tools](docs/features/R-entwickler.md) | 8 | 1 | 2 | Simulation, Muster-Tester, Game-Tests |
-| **U** | [Attribute](docs/features/U-attribute.md) | 3 | 0 | 0 | Attribut-Seiten als Textdatei, fehlende Shards, Fusion-Helfer |
+| **U** | [Attribute](docs/features/U-attribute.md) | 3 | 0 | 0 | Attribut-Seiten als Textdatei, Rechner `/attributecalc`: fehlende Shards, kaufen oder fusionieren |
 | | **Summe** | **296** | **40** | **81** | |
 
 ## Die Highlights

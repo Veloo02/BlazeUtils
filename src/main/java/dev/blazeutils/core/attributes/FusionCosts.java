@@ -124,6 +124,7 @@ public final class FusionCosts {
 		double[][] each = new double[DEPTH + 1][n];
 		int[] bought = amount[0].clone();
 		List<FusionPlan.Step> steps = new ArrayList<>();
+		FusionPlan.Step[][] made = new FusionPlan.Step[DEPTH + 1][n];
 		each[0] = price;
 		for (int k = 1; k <= DEPTH; k++) {
 			for (Shard s : book.shards()) {
@@ -135,12 +136,44 @@ public final class FusionCosts {
 				int rest = Math.max(0, amount[k][i] - crafts[k][i] * r.amount());
 				bought[i] += rest;
 				each[k][i] = (used + (rest > 0 ? rest * price[i] : 0)) / amount[k][i];
-				if (crafts[k][i] > 0) steps.add(new FusionPlan.Step(s, r, crafts[k][i], used));
+				if (crafts[k][i] > 0) steps.add(made[k][i] = new FusionPlan.Step(s, r, crafts[k][i], used));
 			}
 		}
 		List<FusionPlan.Buy> buy = new ArrayList<>();
 		for (Shard s : book.shards()) if (bought[s.index()] > 0) buy.add(new FusionPlan.Buy(s, bought[s.index()], bought[s.index()] * price(s)));
 		buy.sort(Comparator.comparingDouble(FusionPlan.Buy::cost).reversed());
-		return new FusionPlan(target, need, buy, steps, each[DEPTH][target.index()] * need);
+		Tree tree = new Tree(this, amount, made, each, new ArrayList<>());
+		tree.add(0, target, DEPTH, need);
+		return new FusionPlan(target, need, buy, steps, tree.lines.reversed(), each[DEPTH][target.index()] * need);
+	}
+
+	/**
+	 * Baut den Rezeptbaum von unten nach oben auf. Eine Fusion, die man an mehreren Stellen braucht, steht so ganz an der untersten,
+	 * also unter allem, wofür man sie braucht.
+	 *
+	 * @param amount Stufe → Shard → benötigte Menge
+	 * @param made   Stufe → Shard → Fusion, null = wird gekauft
+	 * @param each   Stufe → Shard → Stückpreis
+	 */
+	private record Tree(FusionCosts costs, int[][] amount, FusionPlan.Step[][] made, double[][] each, List<FusionPlan.Line> lines) {
+		void add(int depth, Shard s, int level, int need) {
+			FusionPlan.Step step = made[level][s.index()];
+			boolean below = step != null && lines.stream().anyMatch(l -> l.step() == step);
+			if (step != null && !below) {
+				need = amount[level][s.index()];
+				Recipe r = step.recipe();
+				boolean twice = r.first() == r.second();
+				// Im fertigen Baum oben, was man kauft, darunter die nächsten Fusionen
+				for (boolean bought : new boolean[]{false, true}) {
+					int rest = need - step.made();
+					if (bought && rest > 0) lines.add(new FusionPlan.Line(depth + 1, s, rest, rest * costs.price(s), null, false));
+					for (Shard in : twice ? List.of(r.first()) : List.of(r.second(), r.first())) {
+						int from = costs.lowest(in, level - 1);
+						if ((made[from][in.index()] == null) == bought) add(depth + 1, in, from, step.crafts() * in.fuseAmount() * (twice ? 2 : 1));
+					}
+				}
+			}
+			lines.add(new FusionPlan.Line(depth, s, need, need * each[level][s.index()], step, below));
+		}
 	}
 }

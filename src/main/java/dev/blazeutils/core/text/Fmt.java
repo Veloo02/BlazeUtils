@@ -40,7 +40,6 @@ public final class Fmt {
 		return (ms < 0 ? "-" : "+") + body;
 	}
 
-	/** 61_200_000 → „61.2M“ (Hypixel-Stil) bzw. „61,2 Mio.“ (deutsch). */
 	/** Lange Dauer: „45 min“, „3 h 05 min“, „2 d 4 h“. */
 	public static String duration(long ms) {
 		long min = Math.max(0, ms) / 60_000;
@@ -50,11 +49,17 @@ public final class Fmt {
 		return (h / 24) + " d " + (h % 24) + " h";
 	}
 
+	/** So lange her: „just now“, „5 min ago“. */
+	public static String ago(long ms) {
+		return ms < 60_000 ? "just now" : duration(ms) + " ago";
+	}
+
 	/** Prozentwert ohne überflüssige Nullen, deutsches Komma: 0.25 → „0,25“, 2.0 → „2“. */
 	public static String percent(double v) {
 		return new java.math.BigDecimal(Double.toString(v)).stripTrailingZeros().toPlainString();
 	}
 
+	/** 61_200_000 → „61.2M“ (Hypixel-Stil) bzw. „61,2 Mio.“ (deutsch). */
 	public static String shortNumber(double v, boolean german) {
 		double a = Math.abs(v);
 		String suffix;
@@ -75,6 +80,19 @@ public final class Fmt {
 		if (num.endsWith(".0")) num = num.substring(0, num.length() - 2);
 		if (german) num = num.replace('.', ',');
 		return num + suffix;
+	}
+
+	/** Für schmale Plätze, höchstens vier Zeichen: 61_200_000 → „61M“, 7_800_000 → „7.8M“ (deutsch „7,8M“). */
+	public static String tiny(double v, boolean german) {
+		String unit = "";
+		for (String u : new String[]{"k", "M", "B"}) {
+			if (v < 999.5) break;
+			v /= 1000;
+			unit = u;
+		}
+		String num = String.format(Locale.ROOT, unit.isEmpty() || v >= 9.95 ? "%.0f" : "%.1f", v);
+		if (num.endsWith(".0")) num = num.substring(0, num.length() - 2);
+		return (german ? num.replace('.', ',') : num) + unit;
 	}
 
 	/** Ganze Zahl mit Tausenderpunkten (deutsch) bzw. Kommas (Hypixel). */

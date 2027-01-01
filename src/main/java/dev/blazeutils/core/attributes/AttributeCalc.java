@@ -45,7 +45,6 @@ public record AttributeCalc(List<Row> rows, double total, double saved, int shar
 	public enum Sort {
 		COST("Cost", Comparator.comparingDouble(r -> r.cheapest() == Double.POSITIVE_INFINITY ? 1 : -r.cheapest())),
 		SAVED("Saved", Comparator.comparingDouble(r -> -r.saved())),
-		RARITY("Rarity", Comparator.comparing(r -> r.attribute().rarity(), Comparator.reverseOrder())),
 		NAME("Name", Comparator.comparing(r -> r.attribute().name()));
 
 		public final String label;
@@ -70,30 +69,39 @@ public record AttributeCalc(List<Row> rows, double total, double saved, int shar
 		Show(String label) {
 			this.label = label;
 		}
-
-		/** @param rarity nur diese Seltenheit, null = alle */
-		public List<Row> apply(List<Row> rows, ShardRarity rarity) {
-			return rows.stream().filter(r -> this == ALL || r.attribute().locked() == (this == LOCKED))
-					.filter(r -> rarity == null || r.attribute().rarity() == rarity).toList();
-		}
 	}
 
 	public static AttributeCalc of(AttributeState state, FusionBook book, FusionCosts costs) {
 		List<Row> rows = new ArrayList<>();
-		double total = 0, saved = 0;
-		int shards = 0, unpriced = 0;
 		for (Attribute a : state.open()) {
 			Shard s = book.shard(a.id());
 			int need = state.need(a);
 			double buy = need == 0 ? 0 : s == null ? Double.POSITIVE_INFINITY : need * costs.price(s);
-			Row r = new Row(a, s, need, buy, s == null ? null : costs.plan(s, need));
-			rows.add(r);
-			shards += need;
+			rows.add(new Row(a, s, need, buy, s == null ? null : costs.plan(s, need)));
+		}
+		return sum(Sort.COST.apply(rows));
+	}
+
+	private static AttributeCalc sum(List<Row> rows) {
+		double total = 0, saved = 0;
+		int shards = 0, unpriced = 0;
+		for (Row r : rows) {
+			shards += r.need();
 			saved += r.saved();
 			if (r.cheapest() == Double.POSITIVE_INFINITY) unpriced++;
 			else total += r.cheapest();
 		}
-		return new AttributeCalc(Sort.COST.apply(rows), total, saved, shards, unpriced);
+		return new AttributeCalc(rows, total, saved, shards, unpriced);
+	}
+
+	/**
+	 * Ausschnitt mit eigenen Summen.
+	 *
+	 * @param rarity nur diese Seltenheit, null = alle
+	 */
+	public AttributeCalc only(Show show, ShardRarity rarity) {
+		return sum(rows.stream().filter(r -> show == Show.ALL || r.attribute().locked() == (show == Show.LOCKED))
+				.filter(r -> rarity == null || r.attribute().rarity() == rarity).toList());
 	}
 
 	/** Ergebnis in Worten. */

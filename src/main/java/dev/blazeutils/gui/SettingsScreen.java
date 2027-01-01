@@ -325,8 +325,11 @@ public class SettingsScreen extends Screen {
 
 	/** Farbfeld rechts neben einer Zeile (Farb-Einstellungen). */
 	/** Neuigkeiten mit Fundort (Einstellungen › Regeln & Hilfe). Bei neuen Punkten {@link #CHANGES_ID} erhöhen. */
-	public static final int CHANGES_ID = 43;
+	public static final int CHANGES_ID = 44;
 	public static final List<String> CHANGES = List.of(
+			"New window /attributecalc: all your missing attributes by rarity, with the cheapest way to max them and the fusion recipe",
+			"Calculator: click a shard you need, then press Enter to open it on the Bazaar",
+			"Prices refresh right after you join SkyBlock, no more waiting up to 5 minutes",
 			"Attributes: new switch \"Shard Prices\", pick Insta-Buy or Buy Order",
 			"Attributes: new fusion recipes load by themselves, at most once a day",
 			"Tab Attributes: open your Attribute Menu and flip through all pages to see how many shards you still need",
@@ -1684,8 +1687,9 @@ public class SettingsScreen extends Screen {
 	}
 
 	/** U2: gelesener Attribut-Stand. U1: Attribut-Dump. */
-	private static void addAttributes(List<Item> l) {
+	private void addAttributes(List<Item> l) {
 		l.add(header("Your Attributes"));
+		l.add(button("Open Calculator", "See what to buy or fuse (or type /attributecalc).", () -> BlazeUtilsClient.open(new AttributeCalcScreen(this))));
 		l.add(feature("U2", "Read Attribute Menu", "Track your missing shards while you flip pages."));
 		BlazeConfig cfg = BlazeUtils.config();
 		l.add(cycle("Shard Prices", "Buy shards instantly or with buy orders.", () -> cfg.shardBuyOrders ? "Buy Order" : "Insta-Buy",

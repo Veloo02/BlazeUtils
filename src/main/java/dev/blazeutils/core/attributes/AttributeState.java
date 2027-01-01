@@ -84,13 +84,16 @@ public final class AttributeState {
 		int missing = open.stream().mapToInt(Attribute::missing).sum();
 		List<String> out = new ArrayList<>();
 		out.add(maxed() + " maxed  ·  " + open.size() + " open  ·  " + Fmt.grouped(missing, germanNumbers) + " shards missing");
-		if (totals != null && attributes.size() < totals.total()) {
-			out.add("Read " + attributes.size() + " of " + totals.total() + " attributes. Flip through the other pages too.");
-		} else if (totals != null && totals.maxed() != maxed()) {
-			out.add("The menu says " + totals.maxed() + " maxed. Flip through all pages again.");
-		}
-		out.add("Last read " + (now - menuAt < 60_000 ? "just now" : Fmt.duration(now - menuAt) + " ago") + ".");
+		if (warning() != null) out.add(warning());
+		out.add("Last read " + Fmt.ago(now - menuAt) + ".");
 		return out;
+	}
+
+	/** Warum die Zahlen noch nicht stimmen können, null = alles gelesen. */
+	public String warning() {
+		if (totals == null) return null;
+		if (attributes.size() < totals.total()) return "Read " + attributes.size() + " of " + totals.total() + " attributes. Flip through the other pages too.";
+		return totals.maxed() == maxed() ? null : "The menu says " + totals.maxed() + " maxed. Flip through all pages again.";
 	}
 
 	/** Wann das Attribute Menu zuletzt gelesen wurde (ms), 0 = noch nie. */

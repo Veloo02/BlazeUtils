@@ -50,6 +50,15 @@ class FusionBookTest {
 	}
 
 	@Test
+	void bazaarCommand() {
+		FusionBook book = bundled();
+		assertEquals("/bz Loch Emperor Shard", book.shard("E20").bazaarCommand());
+		for (var s : book.shards()) assertEquals("/bz " + s.name() + " Shard", s.bazaarCommand());
+		var strange = new FusionBook.Shard(0, "C1", "A§c/B\n;C", 2, "SHARD_A");
+		assertEquals("/bz AcBC Shard", strange.bazaarCommand());
+	}
+
+	@Test
 	void textAndJsonSayTheSame() {
 		FusionBook text = FusionBook.parseText(List.of("# Kommentar", "", "C1 2 SHARD_GROVE Grove", "C2 2 SHARD_MIST Mist", "C3 5 SHARD_BIG_ONE Big One",
 				"C1 2 C2-3 + C3", "C1 1 C2 + C1 C3"));

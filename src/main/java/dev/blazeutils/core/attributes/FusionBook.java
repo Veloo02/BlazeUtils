@@ -23,6 +23,11 @@ public final class FusionBook {
 		public ShardRarity rarity() {
 			return ShardRarity.ofId(id);
 		}
+
+		/** Öffnet die Bazaar-Seite dieses Shards. Der Name kommt aus dem Netz, deshalb nur harmlose Zeichen. */
+		public String bazaarCommand() {
+			return "/bz " + name.replaceAll("[^A-Za-z0-9 '.-]", "") + " Shard";
+		}
 	}
 
 	/**

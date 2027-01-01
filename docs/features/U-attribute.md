@@ -4,7 +4,7 @@ Teil des Feature-Katalogs von BlazeUtils · Übersicht: `FEATURES.md` · Signale
 (S und T sind als Kürzel schon vergeben: S = Signale, T = Tier.)
 
 **Ziel des Nutzers (31.12.2026):** wissen, wie viele Shards bis Level 10 fehlen. Am Ende soll die Mod sagen, was man wie fusen kann. Er will es schrittweise: **erst auslesen**, dann rechnen.
-**Auftrag vom 01.01.2027:** Attribute-Rechner `/attributecalc` (U2 und U3 unten). Reihenfolge: Dumps für Hunting Box und Fusion-Menü → 5 Designs als Bilder zeigen → Parser, Rechnung, Menü.
+**Auftrag vom 01.01.2027:** Attribute-Rechner `/attributecalc` (U2 und U3 unten). Reihenfolge: Dumps für Hunting Box und Fusion-Menü → Designs als Bilder zeigen → Parser, Rechnung, Menü. Gewählt: **Design 13**.
 
 ### U1 · Attribute-Dump 🟢 P2 – gebaut (0.3.35)
 - Tab „Attributes“ (Schalter „Record Attribute Pages“, „Open Folder“) oder `/dumpattributes start` und `/dumpattributes stop`.
@@ -19,7 +19,7 @@ Teil des Feature-Katalogs von BlazeUtils · Übersicht: `FEATURES.md` · Signale
 **Noch offen:** Lore von Hunting Box und Fusion-Menüs aus einem echten Dump (Attribute Menu ist bestätigt, siehe U2).
 
 ### U2 · Attribute-Rechner `/attributecalc` 🟢 P2 – in Arbeit
-**Fertig (0.3.37):** Attribute Menu mitlesen, Bedarf, Preise, billigster Weg, Zusammenfassung im Tab „Attributes“. **0.3.38:** Insta-Buy/Buy Order umschaltbar, Filter, Shard-Köpfe in jeder Größe, Rezepte frischen sich täglich auf. **Offen:** Fenster (Design wählt der Nutzer), Hunting Box (wartet auf den Dump).
+**Fertig (0.3.37):** Attribute Menu mitlesen, Bedarf, Preise, billigster Weg, Zusammenfassung im Tab „Attributes“. **0.3.38:** Insta-Buy/Buy Order umschaltbar, Filter, Shard-Köpfe in jeder Größe, Rezepte frischen sich täglich auf. **0.3.39:** Fenster in Design 13. **Offen:** Hunting Box (wartet auf den Dump).
 
 Liest den Attribut-Stand mit, holt Bazaar-Preise und zeigt in einem eigenen Fenster, was bis Level 10 fehlt und ob Kaufen oder Fusionieren billiger ist. Nur lesen: kein Klick, kein Paket.
 
@@ -48,22 +48,25 @@ Liest den Attribut-Stand mit, holt Bazaar-Preise und zeigt in einem eigenen Fens
 | Legendary | 1, 1, 1, 2, 2, 2, 3, 3, 4, 5 | 24 |
 
 **Preise**
-- Bazaar `https://api.hypixel.net/v2/skyblock/bazaar`, alle 5 min, gecacht. Insta-Buy = `quick_status.buyPrice` (Standard), Buy Order = `quick_status.sellPrice`, umschaltbar im Tab „Attributes“ („Shard Prices“), später auch im Fenster. **Kein API-Key in der Mod.**
+- Bazaar `https://api.hypixel.net/v2/skyblock/bazaar`, alle 5 min, gecacht. Insta-Buy = `quick_status.buyPrice` (Standard), Buy Order = `quick_status.sellPrice`, umschaltbar im Fenster und im Tab „Attributes“ („Shard Prices“). **Kein API-Key in der Mod.**
 - Shard → Bazaar-ID nicht raten: Sie steht bei jedem Shard in den Daten von SkyShards (`internal_id`). Geplant war `https://api.hypixel.net/v2/resources/skyblock/items`, dort steht aber nur ein allgemeiner `ATTRIBUTE_SHARD`. Geprüft: Alle 325 `SHARD_…`-Produkte im Bazaar passen, auch Loch Emperor → `SHARD_SEA_EMPEROR` und Seashine → `SHARD_SEA_SHINE`. Nur Rainbug (L49) steht nicht im Bazaar.
 - Kein Angebot im Bazaar = kein Preis (Hypixel liefert dann 0), der Shard zählt als nicht kaufbar.
 
-**Fenster (Design wählt der Nutzer, Vorbild `/dungeonprofit drops`)**
-- Bilder 1–5 geschickt, Antwort 01.01.2027: „noch nicht endgültig, 2 und 3 gehen in die richtige Richtung, mach 10“. 2 = Liste + Rezept, 3 = Kachel-Wand. Darauf 6–15 geschickt: 6 Kacheln + Rezept (Empfehlung), 7 Liste + großes Rezept, 8 Kacheln mit Namen, 9 Große Liste mit Balken, 10 Wand oben, Rezept unten, 11 Groß = teuer, 12 Aufklapp-Wand, 13 Nach Seltenheit, 14 Fusionieren | Kaufen, 15 Truhe.
-- Oben: Gesamtkosten (billigster Weg), Ersparnis gegenüber „alles kaufen“, Shards gesamt, `x/325 maxed`, Alter der Daten (Attribute Menu, Hunting Box, Bazaar).
-- Liste aller offenen Attribute, sortiert nach Kosten (umschaltbar: Name, Seltenheit, Ersparnis): Attribut, Shard, Level, fehlt, Kaufen, Fusion, billiger (farbig).
-- Filter: nur gesperrte, nur angefangene, Seltenheit. Warnung, wenn ein Preis fehlt oder das Attribute Menu noch nie gelesen wurde.
-- Klick auf eine Zeile → Details (U3). Klick auf Zutaten → Bazaar-Seite dieses Shards (❓ Nutzer bestätigt noch: ein Klick = ein `/bz`-Befehl, Ausnahme von Regel 1 „keine Befehle senden“).
+**Fenster `/attributecalc` (gebaut in 0.3.39, Design 13 „Nach Seltenheit“, Vorbild `/dungeonprofit drops`)**
+- Bilder 1–5 geschickt, Antwort 01.01.2027: „noch nicht endgültig, 2 und 3 gehen in die richtige Richtung, mach 10“. 2 = Liste + Rezept, 3 = Kachel-Wand. Darauf 6–15 geschickt: 6 Kacheln + Rezept (Empfehlung), 7 Liste + großes Rezept, 8 Kacheln mit Namen, 9 Große Liste mit Balken, 10 Wand oben, Rezept unten, 11 Groß = teuer, 12 Aufklapp-Wand, 13 Nach Seltenheit, 14 Fusionieren | Kaufen, 15 Truhe. Antwort 01.01.2027: **„Design 13“**.
+- Öffnen mit `/attributecalc` oder „Open Calculator“ im Tab „Attributes“ (Escape führt dann zurück ins Menü).
+- Links eine Reihe je Seltenheit, Legendary bis Common, mit Anzahl und Summe. Jede Kachel zeigt den Kopf des Shards und die Kosten bis Level 10: blau = kaufen, grün = fusionieren (Farbenblind-Palette: gelb und blau). Die Kacheln sind so groß, wie es gerade passt (`TileGrid`), sonst wird gescrollt. Zeigen auf eine Kachel nennt Attribut, Level, Kaufen und Fusion.
+- Rechts das gewählte Attribut: Name, Shard, Level, wie viele fehlen, Ersparnis, Rezeptbaum (U3), Balken „Buy“ und „Fuse“. Klick auf einen Balken zeigt den anderen Weg.
+- Darunter: Gesamtkosten (billigster Weg), Ersparnis gegenüber „alles kaufen“, Shards gesamt, `x / 325` maxed, Alter der Daten (beim Zeigen einzeln: Attribute Menu, Hunting Box, Bazaar). Die Summen gelten immer für den Filter.
+- Reiter: alle, nur gesperrte, nur angefangene. Klick auf eine Überschrift zeigt nur diese Seltenheit. Sortierung Kosten, Ersparnis oder Name, Preisart Insta-Buy oder Buy Order.
+- Warnungen: Attribute Menu noch nie oder nur teilweise gelesen, Shards ohne Preis („no price“), keine Verbindung zu Hypixel, unbekannter neuer Shard.
+- **Klick auf eine Zutat** öffnet den Chat mit dem fertigen Befehl `/bz Jormung Shard`. Gesendet wird er erst, wenn der Spieler Enter drückt (Regel 1). ❓ Ob der Klick ihn selbst senden darf, hat der Nutzer noch nicht beantwortet.
 - Gespeichert in `config/blazeutils/attributes.json` (Stand je ID und Zeitstempel), Preise in `prices.json`.
-- Code: `core/attributes/AttributeParser|AttributeState|AttributeCalc` (mit Tests), `mc/AttributeReader` (liest bei jeder Änderung eines Slots), `mc/AttributeCosts` (rechnet im Hintergrund), `mc/PriceService.shards()`, `hud/ShardIcon` (Köpfe, Bilddaten in `assets/blazeutils/shards.json`).
+- Code: `core/attributes/AttributeParser|AttributeState|AttributeCalc` (mit Tests), `mc/AttributeReader` (liest bei jeder Änderung eines Slots), `mc/AttributeCosts` (rechnet im Hintergrund), `mc/PriceService.shards()`, `hud/ShardIcon` (Köpfe, Bilddaten in `assets/blazeutils/shards.json`), `gui/AttributeCalcScreen` und `core/attributes/TileGrid` (Fenster).
 
-**Abnahme:** Dump vom 01.01.2027 ergibt 45 offene Attribute und 2.120 fehlende Shards (ohne Hunting Box). Mit nachgebauten Menüs erfüllt, mit dem echten Menü vergleicht der Nutzer die Zahlen im Tab „Attributes“.
+**Abnahme:** Dump vom 01.01.2027 ergibt 45 offene Attribute und 2.120 fehlende Shards (ohne Hunting Box). Mit nachgebauten Menüs erfüllt, mit dem echten Menü vergleicht der Nutzer die Zahlen im Fenster oder im Tab „Attributes“.
 
-### U3 · Fusion: billigster Weg und Anleitung 🟢 P2 – in Arbeit
+### U3 · Fusion: billigster Weg und Anleitung 🟢 P2 – gebaut (0.3.39)
 - Rezepte aus [SkyShards](https://github.com/Campionnn/SkyShards) (MIT, Copyright (c) 2026 Campion, Stand 30.12.2026): 326 Shards, 132.314 Rezepte für 314 Shards, dazu wie viele Stück jede Zutat kostet. Kompakt in `assets/blazeutils/fusions.txt`, neu erzeugen mit `python3 tools/fusion_data.py <fusion-data.json>`. Seit 0.3.38 holt sich die Mod höchstens einmal am Tag den neuesten Stand (`config/blazeutils/fusion-recipes.json`), wenn jemand den Rechner ansieht. **Nie Rezepte erfinden.**
 - Es gibt normale ID-Fusion (1 Shard), Chameleon-Fusion (1) und Special Fusions (2). Molthorn = **5 Jormung + 5 Etherdrake → 2 Molthorn**, 24 Molthorn brauchen also 12 Fusionen, zusammen 60 Jormung und 60 Etherdrake.
 - Oft sind für ein Paar bis zu drei Ergebnisse möglich, das Spiel lässt den Spieler wählen.
@@ -72,5 +75,6 @@ Liest den Attribut-Stand mit, holt Bazaar-Preise und zeigt in einem eigenen Fens
 - Das zusätzliche Glück durch „PURE REPTILE“ zählt nicht mit, das Ergebnis ist also eher zu teuer als zu billig.
 - Gerechnet wird in ganzen Fusionen. Bleibt ein Rest, wird er gekauft, wenn das billiger ist als eine Fusion mehr.
 - `cost(s) = min(Bazaar(s), min über alle Rezepte (Σ Menge × cost(Zutat) + Fusionskosten) / Ergebnismenge)`, jedes Ergebnis merken, Kreise abfangen, höchstens 4 Ebenen tief. Gegenprobe mit einer zweiten, unabhängigen Rechnung für alle 314 Shards: gleich bis auf Flash, weil „Flash kaufen, um Flash zu machen“ ausgeschlossen ist.
-- Details je Attribut: Rezeptbaum Schritt für Schritt („Kaufe 60× Etherdrake, 60× Jormung → fusioniere 12× → 24× Molthorn“), Einkaufsliste, Kosten je Schritt.
+- Im Fenster steht das Rezept als Baum (`FusionPlan.tree`): oben das Ergebnis, darunter eingerückt die Zutaten. Dunkle Zeilen kauft man (mit Kosten), die anderen fusioniert man („fuse 12×“), von unten nach oben. Zeigen auf eine Zeile nennt Stückpreis oder Rezept.
+- Braucht man dieselbe Fusion an mehreren Stellen, steht sie einmal ganz unten mit der ganzen Menge, weiter oben nur „see below“.
 - Nur Anzeige: im Fusion-Menü wird nie geklickt.
