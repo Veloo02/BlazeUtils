@@ -91,7 +91,10 @@ public class BlazeUtilsClient implements ClientModInitializer {
 		// Nur merken: Es kommt aus dem Netzwerk-Thread, und eine Aufgabe über client.execute ginge verloren – beim Trennen über
 		// das Pausenmenü wirft Minecraft alle wartenden Aufgaben weg (dropAllTasks)
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> disconnected = true);
-		ClientLifecycleEvents.CLIENT_STOPPING.register(client -> BlazeUtils.saveAll());
+		ClientLifecycleEvents.CLIENT_STOPPING.register(client -> {
+			BlazeUtils.saveAll();
+			dev.blazeutils.mc.AttributeRecorder.close();
+		});
 		BlazeUtils.LOG.info("BlazeUtils geladen ({})", modVersion());
 	}
 
@@ -157,6 +160,7 @@ public class BlazeUtilsClient implements ClientModInitializer {
 		guard("Target info", () -> dev.blazeutils.mc.TargetReader.tick(mc));
 		guard("Particles", () -> dev.blazeutils.mc.ParticleHider.tick(mc));
 		guard("Flare & pet", () -> dev.blazeutils.mc.GearReader.tick(mc));
+		guard("Attribute dump", () -> dev.blazeutils.mc.AttributeRecorder.tick(mc));
 		guard("Updater", () -> dev.blazeutils.mc.Updater.tick(skyBlockGreeted));
 		dev.blazeutils.mc.ActionBarReader.tick(mc);
 		guard("Input", () -> trackInput(mc));

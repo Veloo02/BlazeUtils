@@ -78,7 +78,7 @@ public final class QuietChat {
 	private static boolean importantLine(String raw, boolean friends) {
 		String t = Text.clean(raw);
 		if (Text.isSeparator(t)) return false;
-		if (t.startsWith("◆ ") || t.startsWith("▌ ")) return true; // eigene Meldung, eigenes Schlüsselwort (G9)
+		if (t.startsWith("◆ ") || t.startsWith("[Dump] ") || t.startsWith("▌ ")) return true; // eigene Meldung, eigenes Schlüsselwort (G9)
 		if (PRIVATE.matcher(t).find()) return true;
 		if (FRIENDS.matcher(t).find()) return friends;
 		switch (ChatParser.parse(raw).type()) {

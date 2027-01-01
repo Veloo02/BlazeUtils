@@ -3,8 +3,8 @@
 Ein clientseitiger Fabric-Mod für **Hypixel SkyBlock**, komplett auf den **Blaze Slayer (Inferno Demonlord)** ausgelegt.
 
 ## Stand des Codes (14.12.2026, Nacht) – ZUERST LESEN
-- **Build grün gegen echtes MC 26.2** (Fabric Loader 0.20.1, Fabric API 0.161.2+26.2), **343 JUnit-Tests grün** (Stand 0.3.34).
-- 26.2-Abweichungen, die schon korrigiert sind: `mc.options.hideGui` → `mc.gui.hud.isHidden()`, `mc.screen` → `mc.gui.screen()`, Fabric `Screens.getButtons` → `Screens.getWidgets`. Weitere Namen bei Bedarf per `javap` im Loom-Cache nachsehen (`~/.gradle/caches/fabric-loom/minecraftMaven/.../minecraft-merged-deobf-26.2.jar`).
+- **Nur noch Minecraft 26.3** (Nutzerwunsch 31.12.2026). Build grün gegen echtes MC 26.3 (Fabric Loader 0.20.1, Fabric API 0.170.0+26.3), **352 JUnit-Tests grün** (Stand 0.3.35). Letzte Version für 26.2: 0.3.34.
+- Abweichungen in 26.x, die schon korrigiert sind: `mc.options.hideGui` → `mc.gui.hud.isHidden()`, `mc.screen` → `mc.gui.screen()`, Fabric `Screens.getButtons` → `Screens.getWidgets`. Weitere Namen bei Bedarf per `javap` im Loom-Cache nachsehen (`~/.gradle/caches/fabric-loom/minecraftMaven/.../minecraft-merged-deobf-26.3.jar`).
 - **Im Spiel noch nicht getestet** – Nutzer testet mit `/blazeutils sim 4` und `/blazeutils test` (Checkliste in UEBERGABE.md Schritt 2).
 - Preis-IDs für Bücher/Runen (`PriceService.ID_OVERRIDES`) weiter ❓.
 
@@ -63,7 +63,7 @@ Ein clientseitiger Fabric-Mod für **Hypixel SkyBlock**, komplett auf den **Blaz
 - **0.3.28 (Nutzerwunsch):** Session-Panel zuklappbar mit Pfeil ▼/▶ vor dem Titel (`cfg.sessionCollapsed`): zugeklappt nur Titel + Zeit. Im Inventar ist die Titelzeile ein Knopf (Aktion 4), Schalter auch im Menü bei C3.
 - **0.3.29 (Nutzerwunsch):** (1) SkyHanni-Import für Total: liest `config/skyhanni/storage.json` direkt (nur lesen), alle Profile, Tracker „Inferno Demonlord …“ (`core/loot/SkyHanniImport`, `mc/SkyHanniImporter`, Menü-Knöpfe Import/Remove bei C3, `/blazeutils import skyhanni`). **Nur einmal** importierbar, erneut erst nach Remove. Getrennt gespeichert in `AllTime.imported*`. Hat SkyHanni ≥ so viele Kills wie BlazeUtils → Überlappung angenommen, nur Differenz addiert (Total = SkyHanni-Stand), sonst alles addiert. Bewertung einmal mit Preisen von jetzt (`PriceService.priceById`, NEU-IDs inkl. „X;N“-Bücher, Runen 1), danach fest. (2) Hover über „Profit“ im Inventar → Top 5 Items mit Menge und Wert (`core/loot/TopDrops`, Session = Preise jetzt, Total = `AllTime.dropValues` zum Drop-Zeitpunkt, ältere Drops ohne gespeicherten Wert mit Preis von jetzt geschätzt).
 - **0.3.30 (Nutzerwunsch „Performance/FPS“):** `SidebarReader.onSkyBlock` 250 ms gecacht (wurde pro Bild mehrfach gefragt: HUD, Inventar, Chat), `removeJunk` ohne Stream/Lambda, EntityScanner Abstand per `distanceToSqr`, Top-5-Hover nur alle 500 ms neu berechnet. Profit-Check: späte Drops (nach der Auswertung) fehlten in `AllTime.dropAmounts`/`dropValues` (Top 5 Total) → Differenz in `onRunUpdated` nachgetragen. Profit-Summen selbst waren korrekt.
-- **0.3.31 (Nutzerwunsch, Abgleich mit Gesamt-Mod Veloo02/SkyBlockUtils, holt `main` per git subtree):** läuft auf **MC 26.2 und 26.3** (eine Jar, `fabric.mod.json` `>=26.2 <26.4`). **Keine festen Tasten-/Mauscodes mehr** – immer `mc/KeyCodes` (zur Laufzeit über `InputConstants.getKey`, 26.3 = SDL), Tastatur-Typ `KeyCodes.keyboard()`, Strg = `event.hasControlDown()`. **Kein direkter GLFW-/SDL-Zugriff** (`WindowAttention` per Reflection). Eigene Textfelder in `SettingsScreen`/`ColorPickerScreen` melden sich per `onTextInputFocusChange` an (sonst kein Text in 26.3). Bauen auch mit `-Pminecraft_version=26.3 -Pfabric_api_version=0.170.0+26.3`, Klassen müssen in beiden Builds gleich sein. Namen nicht ändern (sonst Konflikte beim Subtree-Holen).
+- **0.3.31 (Nutzerwunsch, Abgleich mit Gesamt-Mod Veloo02/SkyBlockUtils, holt `main` per git subtree):** läuft auf **MC 26.2 und 26.3** (eine Jar, `fabric.mod.json` `>=26.2 <26.4`; **seit 0.3.35 nur noch 26.3, kein zweiter Build mehr**). **Keine festen Tasten-/Mauscodes mehr** – immer `mc/KeyCodes` (zur Laufzeit über `InputConstants.getKey`, 26.3 = SDL), Tastatur-Typ `KeyCodes.keyboard()`, Strg = `event.hasControlDown()`. **Kein direkter GLFW-/SDL-Zugriff** (`WindowAttention` per Reflection). Eigene Textfelder in `SettingsScreen`/`ColorPickerScreen` melden sich per `onTextInputFocusChange` an (sonst kein Text in 26.3). Bauen auch mit `-Pminecraft_version=26.3 -Pfabric_api_version=0.170.0+26.3`, Klassen müssen in beiden Builds gleich sein. Namen nicht ändern (sonst Konflikte beim Subtree-Holen).
 - **0.3.32 (Nutzerwunsch „Aatrox-Erkennung“):** K6 erkennt den halben Questpreis selbst (`cfg.slashedAuto`, Standard an; Menü Auto/On/Off): `core/loot/Mayor` (öffentliche Election-API, alle 10 min, Mayor **und** Minister, `PriceService.mayor()`) und `core/loot/QuestPrice` (gesehene Abbuchung geht vor – `Run.purseCharge` aus der Sidebar, deckt Jerry und den Mayor-Wechsel ab; Bank-Zeile kann nur der fehlende Rest sein). API hier nicht erreichbar → im Testclient mit nachgebautem API-Server und nachgestellter Hypixel-Sidebar durchgespielt (Aatrox, 74.960 von der Purse → 75.000 gerechnet), gegen die echte API noch nicht. **Sidebar-Fehler behoben:** `Text.clean` entfernte nur echte Farbcodes, Hypixel setzt aber Codes wie `§j` mitten in jede Zeile → Slayer-Block wurde beim Nutzer **nie** erkannt (0 Sidebar-Signale in allen Dumps), Purse 1000-fach zu klein. Jetzt laufen Spawn-Fortschritt, H13 und E13 zum ersten Mal mit echten Daten; Tracker gegen nachhinkende Sidebar gesichert (Tests mit Zeiten aus den Dumps, auch Kokon). Gebiet wurde bis 0.3.32 nicht erkannt (repariert in 0.3.33). **Offen:** Kostet die Kokon-Quest etwas? (siehe 0.3.33)
 - **0.3.33 (Nutzerwunsch, Antworten auf 17 Ideen):**
   - **Gebiet repariert** (Zeile unter der Uhr, egal welches Symbol) → E15 „No Smoldering!“ und E4 „Wrong Area“ melden sich jetzt wirklich.
@@ -82,10 +82,16 @@ Ein clientseitiger Fabric-Mod für **Hypixel SkyBlock**, komplett auf den **Blaz
   - Behoben: Nach einer einzelnen ausgeblendeten Zeile (Sacks, Loadout …) verlor die nächste Meldung ihre Trennlinien (`ChatFilter.SINGLE_LINES`). Aufräumen beim Verlassen (P10) lief beim Klick auf „Disconnect“ nie, weil Minecraft dabei wartende Aufgaben wegwirft → jetzt Flag, verarbeitet im Tick, sobald `mc.player == null` ist; **die Session bleibt dabei erhalten**. Merke: `client.execute` in DISCONNECT nie benutzen. Beim Spielende wertet `saveAll` wartende Kills (2,5 s) noch aus, vorher fehlte ein Boss direkt vor dem Schließen in „Total“.
   - Dump: Abschnitt `== Hidden chat lines ==`. Geprüft in echten Clients 26.2 und 26.3, gegen Hypixel selbst noch nicht.
   - **Abgelehnt, nicht bauen und nicht wieder vorschlagen:** [Hide] hinter normalen Chatzeilen, eigener Preis je Item, brandneue Items von selbst in der Drop-Liste.
+- **0.3.35 (Nutzerwunsch):**
+  - **U1** Attribute-Dump (`docs/features/U-attribute.md`): neuer Tab „Attributes“ (`PAGE_ATTRIBUTES`) und `/dumpattributes start|stop`. Schreibt jede selbst geöffnete Seite von „Attribute Menu“ und „Hunting Box“ in `config/blazeutils/dumps/attributes-….txt` (`core/attributes/*`, `mc/AttributeRecorder`). Nur lesen, kein Klick, kein Paket. Die `[Dump]`-Zeilen und die Datei sind **deutsch**, weil der Nutzer das Format so vorgegeben hat.
+  - Angeklickte Items nimmt Minecraft sofort aus dem Slot, bevor der Server antwortet. Beim Blättern sah die alte Seite deshalb „geändert“ aus und wurde doppelt gespeichert → solange etwas am Mauszeiger hängt, zählt der Inhalt von vorher (Test `clickedItemDoesNotWriteThePageAgain`).
+  - **Nur noch 26.3.** Ordner und Dateien öffnen: `Blaze3D.openPath` (26.2 hieß das anders). Der Updater installiert auf 26.2 nichts mehr, er meldet nur, dass die neue Version 26.3 braucht.
+  - **Als Nächstes, wenn die Datei vom Nutzer da ist:** U2 (fehlende Shards bis Level 10), später U3 (sagt, was man wie fust). Nicht ohne echte Datei raten.
+  - Geprüft im echten 26.3-Client mit nachgebauten Menüs (Datei stimmt Zeichen für Zeichen), gegen Hypixel selbst noch nicht.
 - **Bewusst offen:** A9 (Signal-Bus – größerer Umbau, erst mit Nutzer absprechen), D10 (Sack-Meldungen – braucht Dump)
 Alles andere aus FEATURES.md ist offen – Reihenfolge laut Meilensteinen.
 
-**Tests:** `src/test/java/dev/blazeutils/core/**` (JUnit 5, 343 Tests).
+**Tests:** `src/test/java/dev/blazeutils/core/**` (JUnit 5, 352 Tests).
 
 **Ungeprüft im Spiel (❓) – mit `/blazeutils dump` klären:**
 - Carry-Kill-Erkennung (fremder Boss-Tag 0❤ oder Verschwinden bei < 5 % HP)
@@ -101,14 +107,14 @@ Neue Logik immer zuerst in `core/` mit Test, dann anbinden, dann Schalter im GUI
 | Datei | Inhalt |
 |---|---|
 | `FEATURES.md` | **Was** gebaut wird: alle Features mit Priorität, Ampel, Abnahmekriterien, Meilensteinen |
-| `docs/HYPIXEL-SIGNALS.md` | **Woran** der Mod etwas erkennt: Chat-, Sidebar-, Nametag-, Titel- und Item-Texte (Kürzel S1…S52) mit Beleg |
+| `docs/HYPIXEL-SIGNALS.md` | **Woran** der Mod etwas erkennt: Chat-, Sidebar-, Nametag-, Titel- und Item-Texte (Kürzel S1…S53) mit Beleg |
 | `docs/BLAZE-MECHANIKEN.md` | Spielfakten: HP, Phasen, Fähigkeiten, Dolche, Drops, Minibosses |
 | `docs/REFERENZ-MODS.md` | Andere Mods als Nachschlagewerk: wo welches Problem schon gelöst ist, bestätigte 26.2-APIs, Lizenzen |
 
 ## Über den Nutzer
 - **Nach jedem Update den Download-Link nennen** (Nutzerwunsch): https://github.com/Veloo02/BlazeUtils/raw/main/download/blazeutils.jar – Jar vorher nach `download/blazeutils.jar` kopieren (alte `blazeutils-0.1.0.jar` vorerst mit aktualisieren, alter Link) und pushen. Zusätzlich Link mit Commit-Hash statt `main` nennen (GitHub-Cache liefert sonst kurz die alte Datei). Version in `gradle.properties` bei jedem Update erhöhen – Nutzer sieht sie in der Start-Meldung.
 - **Release-Ablauf (seit 0.3.33):** Version erhöhen, neue Zeilen oben in `SettingsScreen.CHANGES` (je ein String pro Zeile) und `CHANGES_ID` +1, `./gradlew build`, dann `python3 tools/release.py <Zahl der neuen Zeilen>`: kopiert die Jar nach `download/` und schreibt `download/version.json`. **Immer zusammen committen** – der Updater in der Mod vergleicht Version, Größe und SHA-256 und installiert nur, was genau passt.
-- Azubi Fachinformatiker für Systemintegration, spielt Hypixel SkyBlock auf **Minecraft Java 26.2**, will auch **26.3** nutzen (31.12.2026; eine Jar für beide, Download-Jar in 26.3 geprüft).
+- Azubi Fachinformatiker für Systemintegration, spielt Hypixel SkyBlock auf **Minecraft Java 26.3** (seit 31.12.2026 nur noch 26.3).
 - Kommunikation auf **Deutsch**, kurz und praktisch.
 - Er testet im Spiel und liefert Dumps (`/blazeutils dump`) – bei Unklarheiten ihn fragen statt raten.
 
@@ -119,11 +125,11 @@ Neue Logik immer zuerst in `core/` mit Test, dann anbinden, dann Schalter im GUI
 ## Technik
 | Was | Version | Beleg |
 |---|---|---|
-| Minecraft | **26.2** | – |
+| Minecraft | **26.3** | Nutzerwunsch 31.12.2026 |
 | Java | **25** | Pflicht seit MC 26.1 |
 | Fabric Loader | 0.20.1 | so in Kaiser's Slayers (26.2) |
 | Fabric Loom | 1.19-SNAPSHOT, Plugin-ID **`net.fabricmc.fabric-loom`** | Kaiser's Slayers, Fabric-Template |
-| Fabric API | 0.161.2+26.2 (neueste für 26.2, Stand 14.12.2026) | Fabric-API-Git-Tags |
+| Fabric API | 0.170.0+26.3 (neueste für 26.3, Stand 31.12.2026) | Fabric-API-Git-Tags |
 | Gradle | 9.8.2 (Wrapper) | Kaiser's Slayers, Fabric-Template |
 
 **Projekt:** liegt bereits vor (Gradle-Wrapper 9.8.2, `build.gradle`, `fabric.mod.json`, Mod-ID `blazeutils`, `"environment": "client"`).
@@ -166,14 +172,15 @@ dev.blazeutils
 │   ├── splits/        SplitRecords (PB, Gold, Sum of Best, Live-Delta)
 │   ├── chat/          ChatFilter, ChatFilterSettings, ChatStacker (G8), QuietChat (G14), HideRule + RecentLines (G16)
 │   ├── loot/          DropTable, DropStats, LuckMath
+│   ├── attributes/    AttributeDump, MenuItem, MenuTitle (U1)
 │   ├── stats/         Stats, Dashboard, DaggerDiscipline, …
 │   ├── perf/          ScanBudget (P1), SignalWatch (P8), SignalLog (R1)
 │   └── rules/         FeatureRules (N15), ModCompat (P7)
-├── mc/                Minecraft lesen: SidebarReader, EntityScanner, GearReader, ChatHook, ChatDisplay, DumpWriter, Simulation, ScanState; Updater
+├── mc/                Minecraft lesen: SidebarReader, EntityScanner, GearReader, ChatHook, ChatDisplay, DumpWriter, Simulation, ScanState; Updater; AttributeRecorder
 ├── hud/               Theme, Ui, HudRenderer, SessionPanel, GearPanels, HeldItem
 ├── gui/               SettingsScreen (Menü), HudEditorScreen, PanelRowsScreen, ChatHideScreen
 ├── config/            BlazeConfig, ConfigManager (Gson, atomar), RecordStore (runs.json)
-└── command/           BlazeCommand (/blazeutils, /bu)
+└── command/           BlazeCommand (/blazeutils, /bu, /dumpattributes)
 ```
 **Regeln:**
 - Alles, was Text zerlegt, in `parse/` mit Beispielzeilen aus `HYPIXEL-SIGNALS.md` als JUnit-Test (Vorbild KS `ParserTest`).
@@ -193,6 +200,6 @@ dev.blazeutils
 5. Code aus GPL/LGPL-Mods (NoFrills, SkyHanni, Skyblocker) nur lesen, nicht kopieren; aus MIT-Mods (Kaiser's Slayers, BlazeOverlay) nur mit Namensnennung.
 
 ## Bauen
-- `./gradlew build` (Windows `gradlew.bat build`) → Jar in `build/libs/`, zusammen mit Fabric API (26.2) in den `mods`-Ordner.
+- `./gradlew build` (Windows `gradlew.bat build`) → Jar in `build/libs/`, zusammen mit Fabric API (26.3) in den `mods`-Ordner.
 - `./gradlew runClient` – Testspiel; Hypixel-Tests macht der Nutzer selbst.
 - Ohne lokales JDK 25: auf GitHub pushen, Actions baut die Jar als Artefakt.

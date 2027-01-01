@@ -125,6 +125,7 @@ Titel-Empfang braucht einen Hook (Fabric hat kein fertiges Event) → kleiner Mi
 | S50 | Party-Liste | Antwort auf `/p list`: `Party Members (3)` + Zeilen mit Namen | ❓ | – |
 | S51 | Flare (B42) | Rüstungsständer mit Flare-Kopf, erkannt am Textur-Hash (`FlareTimer.Type`: Warning `22e2bf6c…`, Alert `9d2bf986…`, SOS `c0062cc9…`). Chat: `Your previous SOS Flare was removed!` (kommt beim Aufstellen einer neuen), `Your flare disappeared because you were too far away!`. Laut Item 3 min, 40 Blöcke | 🟨 Chat ✅ (Nutzer-Log), Texturen ❓ | Nutzer-Log, NEU |
 | S52 | Loadout (E18) | `You equipped Loadout 6!`, `Loadout 6 is already equipped!` | ✅ | Nutzer-Log |
+| S53 | Attribut-Menüs (U1) | Titel `Attribute Menu` · `(1/3) Attribute Menu` · `(11/13) Attribute Menu` · `Hunting Box` · `(10/13) Hunting Box`, daneben `Fusion Box`, `Shard Fusion`, `Confirm Fusion`. Jede Seite ist ein neues Menü, die Slots kommen einzeln. Namen `Nature Elemental` (Level 0), `Berry Eater IX`. Lore `Enabled: Yes/No`, `Syphon 1 shard to unlock!`, `Syphon 3 shards to level up!`, `Owned: 1,729 Shards`, `Required to fuse: 5`, Suche `Query: …` | 🟨 im Spiel noch ungeprüft | SH Regex-Tests (`AttributeShardsData`) |
 
 ## Noch komplett offen (❓) – per Dump klären
 - S16 Drop-Regex ist nur aus BO abgeleitet → mit echten Drop-Zeilen bestätigen

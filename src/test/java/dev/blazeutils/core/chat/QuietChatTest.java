@@ -37,6 +37,7 @@ class QuietChatTest {
 				"RARE DROP! Inferno Fragment (3.5% Chance)",
 				"VERY RARE DROP! (Kelvin Inverter) (+175✯ Magic Find)",
 				"◆ T4 0:42.7  · +306k",
+				"[Dump] Seite 3 gespeichert (28 Items)",
 				"▌ [119] ᛝ [MVP+] Alex: Steve?");
 	}
 

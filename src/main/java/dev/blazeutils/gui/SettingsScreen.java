@@ -14,6 +14,7 @@ import dev.blazeutils.core.text.Fmt;
 import dev.blazeutils.core.text.Numbers;
 import dev.blazeutils.hud.Theme;
 import dev.blazeutils.hud.Ui;
+import dev.blazeutils.mc.AttributeRecorder;
 import dev.blazeutils.mc.DumpWriter;
 import dev.blazeutils.mc.Simulation;
 import net.minecraft.client.Minecraft;
@@ -63,8 +64,8 @@ public class SettingsScreen extends Screen {
 			OLD_PROFIT = 7, OLD_RUNS = 8, OLD_HELP = 10;
 
 	/** Hauptseiten links, je Seite optionale Unter-Tabs oben. */
-	private static final String[] PAGES = {"Fight", "Spawn", "Chat", "Stats", "Settings", "Extras"};
-	private static final String[] PAGE_ICONS = {"⚔", "⌛", "✉", "☰", "⚙", "★"};
+	private static final String[] PAGES = {"Fight", "Spawn", "Chat", "Stats", "Settings", "Extras", "Attributes"};
+	private static final String[] PAGE_ICONS = {"⚔", "⌛", "✉", "☰", "⚙", "★", "◆"};
 	private static final String[][] TABS = {
 			{},
 			{},
@@ -72,8 +73,10 @@ public class SettingsScreen extends Screen {
 			{"Overview", "Splits & Session", "Profit", "Runs"},
 			{"General", "Sounds", "HUD", "Diagnostics", "Rules & Help"},
 			{},
+			{},
 	};
-	public static final int PAGE_KAMPF = 0, PAGE_SPAWN = 1, PAGE_CHAT = 2, PAGE_STATS = 3, PAGE_SETTINGS = 4, PAGE_EXTRAS = 5;
+	public static final int PAGE_KAMPF = 0, PAGE_SPAWN = 1, PAGE_CHAT = 2, PAGE_STATS = 3, PAGE_SETTINGS = 4, PAGE_EXTRAS = 5,
+			PAGE_ATTRIBUTES = 6;
 
 	private int category;
 	private int tab;
@@ -306,6 +309,10 @@ public class SettingsScreen extends Screen {
 					}
 				}
 			}
+			case PAGE_ATTRIBUTES -> {
+				addAttributes(l);
+				return l;
+			}
 			default -> {
 				List<Item> h = legacy(OLD_HELP);
 				for (String s : new String[]{"Wiki", "Mechanics Guide", "Tier Guide", "Glossary"}) l.addAll(section(h, s));
@@ -316,8 +323,10 @@ public class SettingsScreen extends Screen {
 
 	/** Farbfeld rechts neben einer Zeile (Farb-Einstellungen). */
 	/** Neuigkeiten mit Fundort (Einstellungen › Regeln & Hilfe). Bei neuen Punkten {@link #CHANGES_ID} erhöhen. */
-	public static final int CHANGES_ID = 39;
+	public static final int CHANGES_ID = 40;
 	public static final List<String> CHANGES = List.of(
+			"New tab Attributes: save all your attribute pages to a text file (or type /dumpattributes start and stop)",
+			"BlazeUtils needs Minecraft 26.3 now, 0.3.34 was the last version for 26.2",
 			"Chat window: type /bu hide and click the lines you never want to see again (Chat › Messages › Chat Display)",
 			"Quiet boss fights: other chat waits until the boss is dead, nothing gets lost (Chat › Messages › Chat Display)",
 			"Fixed: leaving the server ends the open boss run, your session stays",
@@ -1661,6 +1670,22 @@ public class SettingsScreen extends Screen {
 			default -> l.add(button("Check for Updates", have, dev.blazeutils.mc.Updater::next));
 		}
 		if (!dev.blazeutils.mc.Updater.note().isEmpty()) l.add(text(dev.blazeutils.mc.Updater.note()));
+	}
+
+	/** U1: Attribut-Dump. */
+	private static void addAttributes(List<Item> l) {
+		l.add(header("Attribute Dump"));
+		l.add(toggle("Record Attribute Pages", "Save every page you open to a text file.", AttributeRecorder::recording,
+				on -> {
+					if (on) AttributeRecorder.start();
+					else AttributeRecorder.stop();
+				}));
+		for (String line : AttributeRecorder.status()) l.add(text(line));
+		l.add(button("Open Folder", "Show your saved files.", AttributeRecorder::openFolder));
+		l.add(header("How It Works"));
+		l.add(text("1. Turn on recording (or type /dumpattributes start)."));
+		l.add(text("2. Open your Attribute Menu and your Hunting Box. Flip through all pages yourself."));
+		l.add(text("3. Turn it off (or type /dumpattributes stop). The file lists every shard with its amount and lore."));
 	}
 
 	/** E18: Namen für Loadouts. Wirkt sofort beim Tippen; die Zeile darunter zeigt, was verstanden wurde. */

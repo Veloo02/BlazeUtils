@@ -10,6 +10,7 @@ import dev.blazeutils.core.chat.ChatFilter;
 import dev.blazeutils.core.model.Tier;
 import dev.blazeutils.gui.HudEditorScreen;
 import dev.blazeutils.gui.SettingsScreen;
+import dev.blazeutils.mc.AttributeRecorder;
 import dev.blazeutils.mc.DumpWriter;
 import dev.blazeutils.mc.Simulation;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommands;
@@ -187,6 +188,17 @@ public final class BlazeCommand {
 						return Command.SINGLE_SUCCESS;
 					})));
 		}
+		// U1
+		dispatcher.register(ClientCommands.literal("dumpattributes")
+				.executes(ctx -> usage("Save your attributes: /dumpattributes start, open all pages, /dumpattributes stop"))
+				.then(ClientCommands.literal("start").executes(ctx -> {
+					AttributeRecorder.start();
+					return Command.SINGLE_SUCCESS;
+				}))
+				.then(ClientCommands.literal("stop").executes(ctx -> {
+					AttributeRecorder.stop();
+					return Command.SINGLE_SUCCESS;
+				})));
 	}
 
 	/** A13: alle Befehle, gruppiert. Alles läuft lokal. */
@@ -223,7 +235,9 @@ public final class BlazeCommand {
 				{"/blazeutils regex <text>", "test which pattern matches a line"},
 				{"/blazeutils hide", "pick chat lines you never want to see again"},
 				{"/blazeutils chatlog", "recently hidden chat lines"},
-				{"/blazeutils state", "current state (for debugging)"}};
+				{"/blazeutils state", "current state (for debugging)"},
+				{"/dumpattributes start", "save every attribute page you open to a text file"},
+				{"/dumpattributes stop", "finish the file and show where it is"}};
 		for (String[] c : cmds) Messages.info("  " + c[0] + "  –  " + c[1]);
 		return Command.SINGLE_SUCCESS;
 	}

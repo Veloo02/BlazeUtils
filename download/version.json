@@ -1,12 +1,10 @@
 {
-  "version": "0.3.34",
-  "minecraft": ">=26.2 <26.4",
-  "sha256": "eff0512b73c740f2f22c96a12e8e30044013275ca020ab1f76abaa3362d0b5c3",
-  "size": 723410,
+  "version": "0.3.35",
+  "minecraft": ">=26.3 <26.4",
+  "sha256": "2331b0913fe270297822531f74ad262d36fee9c783b8630bb683ce400b357cf7",
+  "size": 742677,
   "changes": [
-    "Chat window: type /bu hide and click the lines you never want to see again (Chat › Messages › Chat Display)",
-    "Quiet boss fights: other chat waits until the boss is dead, nothing gets lost (Chat › Messages › Chat Display)",
-    "Fixed: leaving the server ends the open boss run, your session stays",
-    "Fixed: a boss killed right before you close the game counts in Total"
+    "New tab Attributes: save all your attribute pages to a text file (or type /dumpattributes start and stop)",
+    "BlazeUtils needs Minecraft 26.3 now, 0.3.34 was the last version for 26.2"
   ]
 }

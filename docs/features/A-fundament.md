@@ -25,7 +25,7 @@ Das Herz – alle anderen Features lesen nur hieraus.
 - Jede Option mit Beschreibung (Tooltip), Standardwert, „Zurücksetzen“-Knopf; Farben mit Farbwähler und Standard.
 - Suchfeld (wie SH/FoxxzSky).
 - Gespeichert in `config/blazeutils.json`; alle Erkennungsmuster (Regex) dort überschreibbar, mit Knopf „Muster auf Standard“.
-- Optional: Mod-Menu-Eintrag, falls es Mod Menu für 26.2 gibt.
+- Optional: Mod-Menu-Eintrag, falls es Mod Menu für 26.3 gibt.
 
 ### A4 · HUD-System & HUD-Editor 🟢 P1
 - Jedes Panel ist ein eigenes Element mit Position (relativ zur Bildschirmgröße), Skalierung, Hintergrund-Deckkraft.

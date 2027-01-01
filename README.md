@@ -1,12 +1,14 @@
 # BlazeUtils – Blaze-Slayer-Mod
 
-Fabric-Mod für **Minecraft 26.2 und 26.3** (eine Jar für beide), komplett auf den **Blaze Slayer (Inferno Demonlord)** auf Hypixel SkyBlock ausgerichtet.
+Fabric-Mod für **Minecraft 26.3**, komplett auf den **Blaze Slayer (Inferno Demonlord)** auf Hypixel SkyBlock ausgerichtet.
 Hier liegen die fertige Mod (`download/`), der Code und der Bauplan aller Features.
 
 ## Installieren
-1. **Fabric Loader** 0.20.1 oder neuer für Minecraft 26.2 oder 26.3
-2. **Fabric API** passend zur Minecraft-Version in den `mods`-Ordner
+1. **Fabric Loader** 0.20.1 oder neuer für Minecraft 26.3
+2. **Fabric API** für 26.3 in den `mods`-Ordner
 3. **[blazeutils.jar](https://github.com/Veloo02/BlazeUtils/raw/main/download/blazeutils.jar)** dazu, im Spiel öffnet Taste I das Menü
+
+Noch auf 26.2? Dort läuft die letzte Version davor: [BlazeUtils 0.3.34](https://github.com/Veloo02/BlazeUtils/raw/4d475cf848784e8707327b161884b4bfd242181c/download/blazeutils.jar).
 
 **➜ Für Claude Code: zuerst `UEBERGABE.md` lesen.**
 
@@ -14,9 +16,9 @@ Hier liegen die fertige Mod (`download/`), der Code und der Bauplan aller Featur
 | Datei | Für wen | Inhalt |
 |---|---|---|
 | `UEBERGABE.md` | Claude Code + dich | Startpunkt: was fertig ist, Aufgaben der Reihe nach, erste Nachricht an Claude Code |
-| `FEATURES.md` + `docs/features/` | **dich** + Claude Code | 284 Features in 18 Bereichen, mit Priorität, Regel-Ampel und Meilensteinen |
+| `FEATURES.md` + `docs/features/` | **dich** + Claude Code | 295 Features in 19 Bereichen, mit Priorität, Regel-Ampel und Meilensteinen |
 | `docs/DESIGN.md` + `docs/mockups/` | beide | Schwarzes Minimal-Design, Bilder von HUD und Menü |
-| `src/` | Claude Code | Code: Logik in `core/` (343 Tests grün), HUD, Menü, HUD-Editor, Chat-Filter |
+| `src/` | Claude Code | Code: Logik in `core/` (352 Tests grün), HUD, Menü, HUD-Editor, Chat-Filter |
 | `CLAUDE.md` | Claude Code | Versionen, Hypixel-Regeln, Aufbau, Arbeitsweise – Claude Code liest die Datei automatisch |
 | `docs/HYPIXEL-SIGNALS.md` | Claude Code | Welche Chat-/Sidebar-/Nametag-Texte Hypixel schickt, belegt aus dem Quellcode anderer Mods |
 | `docs/BLAZE-MECHANIKEN.md` | beide | Spielfakten: HP, Phasen, Pillar, Dolche, Drops, Minibosses |
