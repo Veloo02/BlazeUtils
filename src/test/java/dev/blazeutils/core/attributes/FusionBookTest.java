@@ -64,6 +64,18 @@ class FusionBookTest {
 		assertEquals("Big One", text.shard("C3").name());
 	}
 
+	/** Heruntergeladene Rezepte dürfen mehr werden, aber nicht plötzlich fehlen. */
+	@Test
+	void halfEmptyDownloadsAreRefused() {
+		List<String> lines = List.of("C1 2 SHARD_A A", "C2 2 SHARD_B B", "C3 2 SHARD_C C", "C4 2 SHARD_D D", "C1 2 C2-4 + C2-4", "C2 1 C4 + C4");
+		FusionBook old = FusionBook.parseText(lines);
+		assertEquals(10, old.recipeCount());
+		assertTrue(old.canReplace(old));
+		assertTrue(FusionBook.parseText(lines.subList(0, 5)).canReplace(old), "ein Rezept abgeschafft");
+		assertFalse(FusionBook.parseText(lines.subList(0, 4)).canReplace(old), "keine Rezepte");
+		assertFalse(FusionBook.parseText(List.of("C2 2 SHARD_B B", "C3 2 SHARD_C C", "C4 2 SHARD_D D", "C2 1 C2-4 + C2-4", "C3 1 C2-4 + C2-4")).canReplace(old), "ein Shard fehlt");
+	}
+
 	@Test
 	void brokenDataIsRefused() {
 		String shard = "\"shards\": {\"C1\": {\"name\":\"Grove\",\"fuse_amount\":2,\"internal_id\":\"SHARD_GROVE\"}}";

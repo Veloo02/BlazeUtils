@@ -1,6 +1,7 @@
 package dev.blazeutils.mc;
 
 import dev.blazeutils.BlazeUtils;
+import dev.blazeutils.config.ConfigManager;
 import dev.blazeutils.core.attributes.AttributeCalc;
 import dev.blazeutils.core.attributes.AttributeState;
 import dev.blazeutils.core.attributes.FusionBook;
@@ -10,6 +11,8 @@ import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.CompletableFuture;
@@ -19,16 +22,22 @@ import java.util.concurrent.CompletableFuture;
  * Ergebnis ansieht: wenn sich der Stand geändert hat, und mit neuen Preisen höchstens alle 5 Minuten, damit die Zahlen nicht flackern.
  */
 public final class AttributeCosts {
-	private static final long NEW_PRICES_MS = 5 * 60_000;
+	private static final long NEW_PRICES_MS = 5 * 60_000, NEW_RECIPES_MS = 24 * 3_600_000;
+	/** Immer der neueste Stand von SkyShards (MIT). Hypixel ändert Rezepte, dann soll nicht erst ein Mod-Update nötig sein. */
+	private static final String RECIPES = "https://raw.githubusercontent.com/Campionnn/SkyShards/master/public/fusion-data.json";
 	private static final double[] NO_OFFER = {0, 0};
 
 	private static CompletableFuture<AttributeCalc> running;
 	private static AttributeCalc result;
 	private static int version = -1;
+	private static boolean buyOrders;
 	private static Map<String, double[]> prices = Map.of();
 	private static long pricesAt;
 	/** Alle Rezepte. Erst geladen, wenn sie jemand braucht. */
 	private static volatile FusionBook book;
+	private static CompletableFuture<FusionBook> download;
+	/** Von wann die Rezepte sind oder wann wir zuletzt neue holen wollten, 0 = nur die aus der Jar. */
+	private static volatile long recipesAt;
 
 	private AttributeCosts() {
 	}
@@ -39,11 +48,14 @@ public final class AttributeCosts {
 			if (!running.isCompletedExceptionally()) result = running.join();
 			running = null;
 		}
+		refreshRecipes();
 		BlazeUtils.PRICES.start();
 		Map<String, double[]> fresh = BlazeUtils.PRICES.shards();
 		boolean newPrices = fresh != prices && (prices.isEmpty() || System.currentTimeMillis() - pricesAt >= NEW_PRICES_MS);
-		if (running != null || fresh.isEmpty() || version == AttributeReader.version() && !newPrices) return result;
+		boolean orders = BlazeUtils.config().shardBuyOrders;
+		if (running != null || fresh.isEmpty() || version == AttributeReader.version() && !newPrices && orders == buyOrders) return result;
 		version = AttributeReader.version();
+		buyOrders = orders;
 		if (newPrices) {
 			prices = fresh;
 			pricesAt = System.currentTimeMillis();
@@ -52,7 +64,7 @@ public final class AttributeCosts {
 		Map<String, double[]> now = prices;
 		running = CompletableFuture.supplyAsync(() -> {
 			FusionBook b = book();
-			return AttributeCalc.of(state, b, new FusionCosts(b, s -> now.getOrDefault(s.bazaarId(), NO_OFFER)[0], 0));
+			return AttributeCalc.of(state, b, new FusionCosts(b, s -> now.getOrDefault(s.bazaarId(), NO_OFFER)[orders ? 1 : 0], 0));
 		});
 		running.exceptionally(e -> {
 			BlazeUtils.LOG.warn("Attribute costs failed", e);
@@ -62,15 +74,59 @@ public final class AttributeCosts {
 		return result;
 	}
 
+	/** Einmal am Tag neue Rezepte holen. Klappt es nicht, rechnen wir mit den alten weiter. */
+	private static void refreshRecipes() {
+		if (download != null && download.isDone()) {
+			if (!download.isCompletedExceptionally()) {
+				book = download.join();
+				version = -1;
+			}
+			download = null;
+		}
+		FusionBook old = book;
+		if (old == null || download != null || System.currentTimeMillis() - recipesAt < NEW_RECIPES_MS) return;
+		recipesAt = System.currentTimeMillis();
+		download = BlazeUtils.PRICES.get(RECIPES).thenApplyAsync(json -> {
+			FusionBook b = FusionBook.parseJson(json);
+			if (!b.canReplace(old)) throw new IllegalArgumentException("only " + b.shards().size() + " shards and " + b.recipeCount() + " recipes");
+			ConfigManager.write(recipeFile(), json);
+			return b;
+		});
+		download.exceptionally(e -> {
+			BlazeUtils.LOG.info("No new fusion recipes: {}", e.toString());
+			return null;
+		});
+	}
+
+	private static Path recipeFile() {
+		return ConfigManager.dataDir().resolve("fusion-recipes.json");
+	}
+
 	private static FusionBook book() {
 		if (book == null) {
+			FusionBook bundled;
 			try (var in = new BufferedReader(new InputStreamReader(Objects.requireNonNull(
 					AttributeCosts.class.getResourceAsStream("/assets/blazeutils/fusions.txt")), StandardCharsets.UTF_8))) {
-				book = FusionBook.parseText(in.lines().toList());
+				bundled = FusionBook.parseText(in.lines().toList());
 			} catch (IOException e) {
 				throw new java.io.UncheckedIOException(e);
 			}
+			book = Objects.requireNonNullElse(saved(bundled), bundled);
 		}
 		return book;
+	}
+
+	/** Zuletzt heruntergeladene Rezepte, null = keine oder unbrauchbar. */
+	private static FusionBook saved(FusionBook bundled) {
+		try {
+			if (!Files.exists(recipeFile())) return null;
+			FusionBook b = FusionBook.parseJson(Files.readString(recipeFile()));
+			if (!b.canReplace(bundled)) return null;
+			recipesAt = Files.getLastModifiedTime(recipeFile()).toMillis();
+			return b;
+		} catch (IOException | IllegalArgumentException e) {
+			BlazeUtils.LOG.warn("Saved fusion recipes are not readable", e);
+			return null;
+		}
 	}
 }

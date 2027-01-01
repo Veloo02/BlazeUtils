@@ -61,6 +61,23 @@ public record AttributeCalc(List<Row> rows, double total, double saved, int shar
 		}
 	}
 
+	/** Welche Zeilen man sehen will. */
+	public enum Show {
+		ALL("All"), LOCKED("Locked"), STARTED("Started");
+
+		public final String label;
+
+		Show(String label) {
+			this.label = label;
+		}
+
+		/** @param rarity nur diese Seltenheit, null = alle */
+		public List<Row> apply(List<Row> rows, ShardRarity rarity) {
+			return rows.stream().filter(r -> this == ALL || r.attribute().locked() == (this == LOCKED))
+					.filter(r -> rarity == null || r.attribute().rarity() == rarity).toList();
+		}
+	}
+
 	public static AttributeCalc of(AttributeState state, FusionBook book, FusionCosts costs) {
 		List<Row> rows = new ArrayList<>();
 		double total = 0, saved = 0;

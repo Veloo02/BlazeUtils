@@ -325,8 +325,10 @@ public class SettingsScreen extends Screen {
 
 	/** Farbfeld rechts neben einer Zeile (Farb-Einstellungen). */
 	/** Neuigkeiten mit Fundort (Einstellungen › Regeln & Hilfe). Bei neuen Punkten {@link #CHANGES_ID} erhöhen. */
-	public static final int CHANGES_ID = 42;
+	public static final int CHANGES_ID = 43;
 	public static final List<String> CHANGES = List.of(
+			"Attributes: new switch \"Shard Prices\", pick Insta-Buy or Buy Order",
+			"Attributes: new fusion recipes load by themselves, at most once a day",
 			"Tab Attributes: open your Attribute Menu and flip through all pages to see how many shards you still need",
 			"Attributes also shows the cheapest way to max them, bought or fused, with live Bazaar prices",
 			"Chat: cheap drops are hidden at every other slayer too, only items worth 25M or more each stay (Chat › Drops › Other Slayers)",
@@ -1685,7 +1687,10 @@ public class SettingsScreen extends Screen {
 	private static void addAttributes(List<Item> l) {
 		l.add(header("Your Attributes"));
 		l.add(feature("U2", "Read Attribute Menu", "Track your missing shards while you flip pages."));
-		boolean german = BlazeUtils.config().germanNumbers;
+		BlazeConfig cfg = BlazeUtils.config();
+		l.add(cycle("Shard Prices", "Buy shards instantly or with buy orders.", () -> cfg.shardBuyOrders ? "Buy Order" : "Insta-Buy",
+				() -> cfg.shardBuyOrders = !cfg.shardBuyOrders));
+		boolean german = cfg.germanNumbers;
 		for (String line : AttributeReader.state().status(System.currentTimeMillis(), german)) l.add(text(line));
 		if (!AttributeReader.state().open().isEmpty()) {
 			AttributeCalc calc = AttributeCosts.get();

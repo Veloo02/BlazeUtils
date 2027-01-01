@@ -19,7 +19,7 @@ Teil des Feature-Katalogs von BlazeUtils · Übersicht: `FEATURES.md` · Signale
 **Noch offen:** Lore von Hunting Box und Fusion-Menüs aus einem echten Dump (Attribute Menu ist bestätigt, siehe U2).
 
 ### U2 · Attribute-Rechner `/attributecalc` 🟢 P2 – in Arbeit
-**Fertig (0.3.37):** Attribute Menu mitlesen, Bedarf, Preise, billigster Weg, Zusammenfassung im Tab „Attributes“. **Offen:** Fenster (Design wählt der Nutzer), Hunting Box (wartet auf den Dump).
+**Fertig (0.3.37):** Attribute Menu mitlesen, Bedarf, Preise, billigster Weg, Zusammenfassung im Tab „Attributes“. **0.3.38:** Insta-Buy/Buy Order umschaltbar, Filter, Shard-Köpfe in jeder Größe, Rezepte frischen sich täglich auf. **Offen:** Fenster (Design wählt der Nutzer), Hunting Box (wartet auf den Dump).
 
 Liest den Attribut-Stand mit, holt Bazaar-Preise und zeigt in einem eigenen Fenster, was bis Level 10 fehlt und ob Kaufen oder Fusionieren billiger ist. Nur lesen: kein Klick, kein Paket.
 
@@ -48,22 +48,23 @@ Liest den Attribut-Stand mit, holt Bazaar-Preise und zeigt in einem eigenen Fens
 | Legendary | 1, 1, 1, 2, 2, 2, 3, 3, 4, 5 | 24 |
 
 **Preise**
-- Bazaar `https://api.hypixel.net/v2/skyblock/bazaar`, alle 5 min, gecacht. Insta-Buy = `quick_status.buyPrice` (Standard), Buy Order = `quick_status.sellPrice`, im Fenster umschaltbar. **Kein API-Key in der Mod.**
+- Bazaar `https://api.hypixel.net/v2/skyblock/bazaar`, alle 5 min, gecacht. Insta-Buy = `quick_status.buyPrice` (Standard), Buy Order = `quick_status.sellPrice`, umschaltbar im Tab „Attributes“ („Shard Prices“), später auch im Fenster. **Kein API-Key in der Mod.**
 - Shard → Bazaar-ID nicht raten: Sie steht bei jedem Shard in den Daten von SkyShards (`internal_id`). Geplant war `https://api.hypixel.net/v2/resources/skyblock/items`, dort steht aber nur ein allgemeiner `ATTRIBUTE_SHARD`. Geprüft: Alle 325 `SHARD_…`-Produkte im Bazaar passen, auch Loch Emperor → `SHARD_SEA_EMPEROR` und Seashine → `SHARD_SEA_SHINE`. Nur Rainbug (L49) steht nicht im Bazaar.
 - Kein Angebot im Bazaar = kein Preis (Hypixel liefert dann 0), der Shard zählt als nicht kaufbar.
 
-**Fenster (Design wählt der Nutzer aus 5 Bildern, Vorbild `/dungeonprofit drops`)**
+**Fenster (Design wählt der Nutzer, Vorbild `/dungeonprofit drops`)**
+- Bilder 1–5 geschickt, Antwort 01.01.2027: „noch nicht endgültig, 2 und 3 gehen in die richtige Richtung, mach 10“. 2 = Liste + Rezept, 3 = Kachel-Wand. Darauf 6–15 geschickt: 6 Kacheln + Rezept (Empfehlung), 7 Liste + großes Rezept, 8 Kacheln mit Namen, 9 Große Liste mit Balken, 10 Wand oben, Rezept unten, 11 Groß = teuer, 12 Aufklapp-Wand, 13 Nach Seltenheit, 14 Fusionieren | Kaufen, 15 Truhe.
 - Oben: Gesamtkosten (billigster Weg), Ersparnis gegenüber „alles kaufen“, Shards gesamt, `x/325 maxed`, Alter der Daten (Attribute Menu, Hunting Box, Bazaar).
 - Liste aller offenen Attribute, sortiert nach Kosten (umschaltbar: Name, Seltenheit, Ersparnis): Attribut, Shard, Level, fehlt, Kaufen, Fusion, billiger (farbig).
 - Filter: nur gesperrte, nur angefangene, Seltenheit. Warnung, wenn ein Preis fehlt oder das Attribute Menu noch nie gelesen wurde.
 - Klick auf eine Zeile → Details (U3). Klick auf Zutaten → Bazaar-Seite dieses Shards (❓ Nutzer bestätigt noch: ein Klick = ein `/bz`-Befehl, Ausnahme von Regel 1 „keine Befehle senden“).
 - Gespeichert in `config/blazeutils/attributes.json` (Stand je ID und Zeitstempel), Preise in `prices.json`.
-- Code: `core/attributes/AttributeParser|AttributeState|AttributeCalc` (mit Tests), `mc/AttributeReader` (liest bei jeder Änderung eines Slots), `mc/AttributeCosts` (rechnet im Hintergrund), `mc/PriceService.shards()`.
+- Code: `core/attributes/AttributeParser|AttributeState|AttributeCalc` (mit Tests), `mc/AttributeReader` (liest bei jeder Änderung eines Slots), `mc/AttributeCosts` (rechnet im Hintergrund), `mc/PriceService.shards()`, `hud/ShardIcon` (Köpfe, Bilddaten in `assets/blazeutils/shards.json`).
 
 **Abnahme:** Dump vom 01.01.2027 ergibt 45 offene Attribute und 2.120 fehlende Shards (ohne Hunting Box). Mit nachgebauten Menüs erfüllt, mit dem echten Menü vergleicht der Nutzer die Zahlen im Tab „Attributes“.
 
 ### U3 · Fusion: billigster Weg und Anleitung 🟢 P2 – in Arbeit
-- Rezepte aus [SkyShards](https://github.com/Campionnn/SkyShards) (MIT, Copyright (c) 2026 Campion, Stand 30.12.2026): 326 Shards, 132.314 Rezepte für 314 Shards, dazu wie viele Stück jede Zutat kostet. Kompakt in `assets/blazeutils/fusions.txt`, neu erzeugen mit `python3 tools/fusion_data.py <fusion-data.json>`. **Nie Rezepte erfinden.**
+- Rezepte aus [SkyShards](https://github.com/Campionnn/SkyShards) (MIT, Copyright (c) 2026 Campion, Stand 30.12.2026): 326 Shards, 132.314 Rezepte für 314 Shards, dazu wie viele Stück jede Zutat kostet. Kompakt in `assets/blazeutils/fusions.txt`, neu erzeugen mit `python3 tools/fusion_data.py <fusion-data.json>`. Seit 0.3.38 holt sich die Mod höchstens einmal am Tag den neuesten Stand (`config/blazeutils/fusion-recipes.json`), wenn jemand den Rechner ansieht. **Nie Rezepte erfinden.**
 - Es gibt normale ID-Fusion (1 Shard), Chameleon-Fusion (1) und Special Fusions (2). Molthorn = **5 Jormung + 5 Etherdrake → 2 Molthorn**, 24 Molthorn brauchen also 12 Fusionen, zusammen 60 Jormung und 60 Etherdrake.
 - Oft sind für ein Paar bis zu drei Ergebnisse möglich, das Spiel lässt den Spieler wählen.
 - Keine Münzgebühr bekannt. Falls das Menü eine zeigt (Dump), in `FusionCosts` eintragen (`fee`).

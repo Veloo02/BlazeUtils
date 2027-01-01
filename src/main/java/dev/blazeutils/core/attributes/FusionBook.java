@@ -59,6 +59,11 @@ public final class FusionBook {
 		return recipeCount;
 	}
 
+	/** Prüfung für heruntergeladene Rezepte: Shards kommen nur dazu, und Rezepte fallen höchstens einzeln weg. Sonst ist die Datei kaputt. */
+	public boolean canReplace(FusionBook old) {
+		return shards.size() >= old.shards.size() && recipeCount >= old.recipeCount * 9 / 10;
+	}
+
 	private void addShard(String id, int fuseAmount, String bazaarId, String name) {
 		if (fuseAmount < 1 || name == null || bazaarId == null) throw new IllegalArgumentException("odd shard " + id);
 		Shard s = new Shard(shards.size(), id, name, fuseAmount, bazaarId);

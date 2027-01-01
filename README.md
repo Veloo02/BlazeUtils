@@ -18,7 +18,7 @@ Noch auf 26.2? Dort läuft die letzte Version davor: [BlazeUtils 0.3.34](https:/
 | `UEBERGABE.md` | Claude Code + dich | Startpunkt: was fertig ist, Aufgaben der Reihe nach, erste Nachricht an Claude Code |
 | `FEATURES.md` + `docs/features/` | **dich** + Claude Code | 296 Features in 19 Bereichen, mit Priorität, Regel-Ampel und Meilensteinen |
 | `docs/DESIGN.md` + `docs/mockups/` | beide | Schwarzes Minimal-Design, Bilder von HUD und Menü |
-| `src/` | Claude Code | Code: Logik in `core/` (401 Tests grün), HUD, Menü, HUD-Editor, Chat-Filter |
+| `src/` | Claude Code | Code: Logik in `core/` (404 Tests grün), HUD, Menü, HUD-Editor, Chat-Filter |
 | `CLAUDE.md` | Claude Code | Versionen, Hypixel-Regeln, Aufbau, Arbeitsweise – Claude Code liest die Datei automatisch |
 | `docs/HYPIXEL-SIGNALS.md` | Claude Code | Welche Chat-/Sidebar-/Nametag-Texte Hypixel schickt, belegt aus dem Quellcode anderer Mods |
 | `docs/BLAZE-MECHANIKEN.md` | beide | Spielfakten: HP, Phasen, Pillar, Dolche, Drops, Minibosses |

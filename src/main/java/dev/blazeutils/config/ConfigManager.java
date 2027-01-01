@@ -174,10 +174,14 @@ public final class ConfigManager {
 	}
 
 	public static void save(Path file, Object data) {
+		write(file, GSON.toJson(data));
+	}
+
+	public static void write(Path file, String text) {
 		try {
 			Files.createDirectories(file.getParent());
 			Path tmp = file.resolveSibling(file.getFileName() + ".tmp");
-			Files.writeString(tmp, GSON.toJson(data), StandardCharsets.UTF_8);
+			Files.writeString(tmp, text, StandardCharsets.UTF_8);
 			try {
 				Files.move(tmp, file, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
 			} catch (AtomicMoveNotSupportedException e) {

@@ -382,7 +382,7 @@ public final class PriceService {
 	/** Vom Tick gesetzt: auf SkyBlock schneller abrufen. */
 	public static volatile boolean onSkyBlock;
 
-	private CompletableFuture<String> get(String url) {
+	CompletableFuture<String> get(String url) {
 		HttpRequest req = HttpRequest.newBuilder(URI.create(url)).timeout(Duration.ofSeconds(10))
 				.header("User-Agent", "BlazeUtils (Minecraft mod)").GET().build();
 		return http.sendAsync(req, HttpResponse.BodyHandlers.ofString()).thenApply(r -> {

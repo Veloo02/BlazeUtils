@@ -127,6 +127,8 @@ public final class BlazeConfig {
 	public double sellTaxPercent = 1.25;
 	/** D2: Preisabruf (Bazaar + Lowest BIN) alle so viele Sekunden, solange man auf SkyBlock ist. */
 	public int priceRefreshSeconds = 15;
+	/** U2: Shard-Preise im Attribut-Rechner, false = Insta-Buy, true = Buy Order. */
+	public boolean shardBuyOrders = false;
 	/** G9: Schlüsselwörter, die im Chat markiert werden. */
 	public java.util.List<String> highlightWords = new java.util.ArrayList<>(java.util.List.of("Inferno"));
 	/** G9: eigenen Namen mit markieren. */

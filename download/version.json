@@ -1,10 +1,10 @@
 {
-  "version": "0.3.37",
+  "version": "0.3.38",
   "minecraft": ">=26.3 <26.4",
-  "sha256": "22a7780a2b1aacddf95ec607739f7e338c8f1d302d57b185f9503d6983cf92f5",
-  "size": 812104,
+  "sha256": "c72ede55873206b6b3d6b3ed2674b0f333d770d2981a2772c35adbfefd3f2eb3",
+  "size": 835324,
   "changes": [
-    "Tab Attributes: open your Attribute Menu and flip through all pages to see how many shards you still need",
-    "Attributes also shows the cheapest way to max them, bought or fused, with live Bazaar prices"
+    "Attributes: new switch \"Shard Prices\", pick Insta-Buy or Buy Order",
+    "Attributes: new fusion recipes load by themselves, at most once a day"
   ]
 }

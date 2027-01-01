@@ -3,7 +3,7 @@
 Ein clientseitiger Fabric-Mod für **Hypixel SkyBlock**, komplett auf den **Blaze Slayer (Inferno Demonlord)** ausgelegt.
 
 ## Stand des Codes (14.12.2026, Nacht) – ZUERST LESEN
-- **Nur noch Minecraft 26.3** (Nutzerwunsch 31.12.2026). Build grün gegen echtes MC 26.3 (Fabric Loader 0.20.1, Fabric API 0.170.0+26.3), **401 JUnit-Tests grün** (Stand 0.3.37). Letzte Version für 26.2: 0.3.34.
+- **Nur noch Minecraft 26.3** (Nutzerwunsch 31.12.2026). Build grün gegen echtes MC 26.3 (Fabric Loader 0.20.1, Fabric API 0.170.0+26.3), **404 JUnit-Tests grün** (Stand 0.3.38). Letzte Version für 26.2: 0.3.34.
 - Abweichungen in 26.x, die schon korrigiert sind: `mc.options.hideGui` → `mc.gui.hud.isHidden()`, `mc.screen` → `mc.gui.screen()`, Fabric `Screens.getButtons` → `Screens.getWidgets`. Weitere Namen bei Bedarf per `javap` im Loom-Cache nachsehen (`~/.gradle/caches/fabric-loom/minecraftMaven/.../minecraft-merged-deobf-26.3.jar`).
 - **Im Spiel noch nicht getestet** – Nutzer testet mit `/blazeutils sim 4` und `/blazeutils test` (Checkliste in UEBERGABE.md Schritt 2).
 - Preis-IDs für Bücher/Runen (`PriceService.ID_OVERRIDES`) weiter ❓.
@@ -98,12 +98,18 @@ Ein clientseitiger Fabric-Mod für **Hypixel SkyBlock**, komplett auf den **Blaz
   - **U2** liest den Attribut-Stand mit, sobald der Spieler das „Attribute Menu“ öffnet oder umblättert (`mc/AttributeReader` → `config/blazeutils/attributes.json`, Schalter „Read Attribute Menu“, Standard an). Der Tab „Attributes“ zeigt fertig/offen/fehlende Shards und den billigsten Weg.
   - Kern in `core/attributes/`: `AttributeParser`, `AttributeState`, `FusionBook` (132.314 Rezepte), `FusionCosts` (Stufen statt Rekursion, max. 4 Fusionen hintereinander), `FusionPlan` (Einkaufsliste und Schritte), `AttributeCalc`. Gerechnet wird im Hintergrund (`mc/AttributeCosts`), nur solange es jemand ansieht, neue Preise höchstens alle 5 min.
   - **Rezepte und Bazaar-IDs aus SkyShards** (MIT, Namensnennung in `assets/blazeutils/fusions-license.txt`), erzeugt mit `tools/fusion_data.py`. In Hypixels Items-API stehen die Shards **nicht**, von dort geht die Zuordnung also nicht. Alle 325 Bazaar-Shards passen, nur Rainbug (L49) gibt es dort nicht.
-  - **Wartet auf den Nutzer:** (1) Design für `/attributecalc` (5 Bilder geschickt), vorher kein Fenster bauen. (2) Dump von Hunting Box und Fusion-Menüs, vorher keinen Parser dafür. (3) Darf ein Klick auf eine Zutat einen `/bz`-Befehl senden (Ausnahme von Regel 1)?
+  - **Wartet auf den Nutzer:** (1) Design für `/attributecalc` (Bilder 1–5, dann 6–15 in Richtung 2 und 3 geschickt), vorher kein Fenster bauen. (2) Dump von Hunting Box und Fusion-Menüs, vorher keinen Parser dafür. (3) Darf ein Klick auf eine Zutat einen `/bz`-Befehl senden (Ausnahme von Regel 1)?
   - Geprüft im echten 26.3-Client mit nachgebautem Attribute Menu (12 Seiten, 45 offen, 2.120 fehlend) und nachgebauten Preisen, gegen Hypixel selbst noch nicht.
+- **0.3.38 (Vorarbeit für das Fenster `/attributecalc`, braucht jedes Design):**
+  - Schalter „Shard Prices“ im Tab „Attributes“: Insta-Buy (Standard) oder Buy Order (`BlazeConfig.shardBuyOrders`).
+  - **Rezepte frischen sich selbst auf:** höchstens einmal am Tag und nur, wenn jemand den Rechner ansieht (`AttributeCosts.refreshRecipes`, von SkyShards auf GitHub, gespeichert als `config/blazeutils/fusion-recipes.json`). `FusionBook.canReplace` lehnt halbe oder kaputte Dateien ab, dann gelten die alten weiter, ohne Datei die aus der Jar.
+  - **Shard-Köpfe:** `assets/blazeutils/shards.json` (alle 326, aus NotEnoughUpdates-REPO, MIT, erzeugt mit `tools/shard_heads.py`) und `hud/ShardIcon.draw` für jede Größe. Gezeichnet werden die drei sichtbaren Würfelseiten direkt aus der Textur. Ein vergrößertes `fakeItem` wird dagegen grob, weil das Spiel Items nur in 16 Pixeln ausrechnet.
+  - Filter für die Liste: `AttributeCalc.Show` (alle, gesperrt, angefangen) und Seltenheit.
+  - Testclient 26.3: Köpfe lädt das Spiel erst, wenn sein Verzeichnisdienst antwortet (`-Dminecraft.api.discovery.host=…`, Antwort mit `profiles/getTexture`).
 - **Bewusst offen:** A9 (Signal-Bus – größerer Umbau, erst mit Nutzer absprechen), D10 (Sack-Meldungen – braucht Dump)
 Alles andere aus FEATURES.md ist offen – Reihenfolge laut Meilensteinen.
 
-**Tests:** `src/test/java/dev/blazeutils/core/**` (JUnit 5, 401 Tests).
+**Tests:** `src/test/java/dev/blazeutils/core/**` (JUnit 5, 404 Tests).
 
 **Ungeprüft im Spiel (❓) – mit `/blazeutils dump` klären:**
 - Carry-Kill-Erkennung (fremder Boss-Tag 0❤ oder Verschwinden bei < 5 % HP)

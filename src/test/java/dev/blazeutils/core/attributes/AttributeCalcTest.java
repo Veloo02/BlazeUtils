@@ -53,6 +53,20 @@ class AttributeCalcTest {
 	}
 
 	@Test
+	void filters() {
+		var state = new AttributeState();
+		state.put(attribute("C1", "Alpha", 0, 96));
+		state.put(attribute("E1", "Delta", 9, 7));
+		state.put(attribute("U1", "Beta", 0, 64));
+		var rows = calc(state, Map.of("C1", 1, "U1", 5, "E1", 100)).rows();
+		assertEquals(rows, AttributeCalc.Show.ALL.apply(rows, null));
+		assertEquals(List.of("U1", "C1"), ids(AttributeCalc.Show.LOCKED.apply(rows, null)));
+		assertEquals(List.of("E1"), ids(AttributeCalc.Show.STARTED.apply(rows, null)));
+		assertEquals(List.of("C1"), ids(AttributeCalc.Show.ALL.apply(rows, ShardRarity.COMMON)));
+		assertEquals(List.of(), ids(AttributeCalc.Show.STARTED.apply(rows, ShardRarity.COMMON)));
+	}
+
+	@Test
 	void huntingBoxLowersTheNeed() {
 		var state = new AttributeState();
 		Attribute a = attribute("C1", "Alpha", 0, 96);
