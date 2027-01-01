@@ -4,6 +4,7 @@ import dev.blazeutils.BlazeUtils;
 import dev.blazeutils.BlazeUtilsClient;
 import dev.blazeutils.config.ConfigManager;
 import dev.blazeutils.config.BlazeConfig;
+import dev.blazeutils.core.attributes.AttributeCalc;
 import dev.blazeutils.core.chat.ChatFilter;
 import dev.blazeutils.core.chat.ChatFilterSettings;
 import dev.blazeutils.core.chat.ChatFilterSettings.Keys;
@@ -14,6 +15,8 @@ import dev.blazeutils.core.text.Fmt;
 import dev.blazeutils.core.text.Numbers;
 import dev.blazeutils.hud.Theme;
 import dev.blazeutils.hud.Ui;
+import dev.blazeutils.mc.AttributeCosts;
+import dev.blazeutils.mc.AttributeReader;
 import dev.blazeutils.mc.AttributeRecorder;
 import dev.blazeutils.mc.DumpWriter;
 import dev.blazeutils.mc.Simulation;
@@ -322,8 +325,10 @@ public class SettingsScreen extends Screen {
 
 	/** Farbfeld rechts neben einer Zeile (Farb-Einstellungen). */
 	/** Neuigkeiten mit Fundort (Einstellungen › Regeln & Hilfe). Bei neuen Punkten {@link #CHANGES_ID} erhöhen. */
-	public static final int CHANGES_ID = 41;
+	public static final int CHANGES_ID = 42;
 	public static final List<String> CHANGES = List.of(
+			"Tab Attributes: open your Attribute Menu and flip through all pages to see how many shards you still need",
+			"Attributes also shows the cheapest way to max them, bought or fused, with live Bazaar prices",
 			"Chat: cheap drops are hidden at every other slayer too, only items worth 25M or more each stay (Chat › Drops › Other Slayers)",
 			"Hidden: the RNG meter line at every slayer and \"This enemy is currently immune to magic damage!\"",
 			"Hidden slayer lines still reach other mods, so SkyHanni keeps counting bosses and RNG meter XP",
@@ -1676,8 +1681,18 @@ public class SettingsScreen extends Screen {
 		if (!dev.blazeutils.mc.Updater.note().isEmpty()) l.add(text(dev.blazeutils.mc.Updater.note()));
 	}
 
-	/** U1: Attribut-Dump. */
+	/** U2: gelesener Attribut-Stand. U1: Attribut-Dump. */
 	private static void addAttributes(List<Item> l) {
+		l.add(header("Your Attributes"));
+		l.add(feature("U2", "Read Attribute Menu", "Track your missing shards while you flip pages."));
+		boolean german = BlazeUtils.config().germanNumbers;
+		for (String line : AttributeReader.state().status(System.currentTimeMillis(), german)) l.add(text(line));
+		if (!AttributeReader.state().open().isEmpty()) {
+			AttributeCalc calc = AttributeCosts.get();
+			if (calc == null) l.add(text("Waiting for Bazaar prices …"));
+			else for (String line : calc.summary(german)) l.add(text(line));
+			l.add(text("Shards in your Hunting Box aren't counted yet."));
+		}
 		l.add(header("Attribute Dump"));
 		l.add(toggle("Record Attribute Pages", "Save every attribute and fusion page you open.", AttributeRecorder::recording,
 				on -> {

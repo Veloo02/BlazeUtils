@@ -39,6 +39,20 @@ class AttributeCalcTest {
 	}
 
 	@Test
+	void statusTellsWhatToDo() {
+		var state = new AttributeState();
+		assertTrue(state.status(0, false).getFirst().startsWith("Nothing read yet."));
+		state.put(new Attribute("C1", "Alpha", "Alpha", 10, 0, 1_000));
+		state.put(new Attribute("U1", "Beta", "Beta", 0, 2_064, 1_000));
+		assertEquals(List.of("1 maxed  ·  1 open  ·  2,064 shards missing", "Last read just now."), state.status(60_999, false));
+		state.totals(new AttributeParser.Totals(3, 1, 3));
+		assertEquals("Read 2 of 3 attributes. Flip through the other pages too.", state.status(61_000, false).get(1));
+		state.put(new Attribute("R1", "Gamma", "Gamma", 10, 0, 1_000));
+		assertEquals(List.of("2 maxed  ·  1 open  ·  2.064 shards missing", "The menu says 1 maxed. Flip through all pages again.", "Last read 5 min ago."),
+				state.status(301_000, true));
+	}
+
+	@Test
 	void huntingBoxLowersTheNeed() {
 		var state = new AttributeState();
 		Attribute a = attribute("C1", "Alpha", 0, 96);
@@ -72,6 +86,30 @@ class AttributeCalcTest {
 		assertEquals(500, calc.saved());
 		assertEquals(96 + 7 + 5 + 12, calc.shards());
 		assertEquals(2, calc.unpriced());
+		assertEquals(List.of("Cheapest way to max them: 296 coins  ·  fusing saves 500", "2 of them can't be bought or fused right now."), calc.summary(false));
+	}
+
+	@Test
+	void summaryWithoutPrices() {
+		var state = new AttributeState();
+		assertEquals(List.of(), calc(state, Map.of()).summary(false));
+		state.put(attribute("L1", "Epsilon", 9, 5));
+		assertEquals(List.of("1 of them can't be bought or fused right now."), calc(state, Map.of()).summary(false));
+		assertEquals(List.of("Cheapest way to max them: 7,5 Mio. coins"), calc(state, Map.of("L1", 1_500_000)).summary(true));
+	}
+
+	/** Gerechnet wird im Hintergrund mit einer Kopie, neue Seiten dürfen sie nicht mehr ändern. */
+	@Test
+	void copyIsIndependent() {
+		var state = new AttributeState();
+		state.put(attribute("C1", "Alpha", 3, 87));
+		state.owned("C1", 7, 9);
+		var copy = state.copy();
+		state.put(attribute("C1", "Alpha", 10, 0));
+		state.owned("C1", 0, 10);
+		assertEquals(80, copy.need(copy.open().getFirst()));
+		assertEquals(9, copy.boxAt());
+		assertEquals(1, copy.menuAt());
 	}
 
 	/** Liegt schon alles in der Hunting Box, kostet es nichts mehr – auch ohne Bazaar-Preis. */

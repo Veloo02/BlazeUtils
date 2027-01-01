@@ -32,6 +32,7 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 /**
  * U1: schreibt jede Seite von „Attribute Menu“, „Hunting Box“ und den Fusion-Menüs, die der Spieler öffnet, in eine Textdatei, solange
@@ -130,19 +131,19 @@ public final class AttributeRecorder {
 		save(dump.tick(open));
 	}
 
-	/** Oberes Inventar, so wie der Spieler es sieht: ohne Items, die gar keinen Tooltip zeigen. */
+	/** Oberes Inventar, so wie der Spieler es sieht. */
 	private static List<MenuItem> read(AbstractContainerMenu menu) {
-		List<MenuItem> items = new ArrayList<>();
-		for (Slot slot : menu.slots) {
-			if (slot.container instanceof Inventory || !slot.hasItem()) continue;
-			ItemStack stack = slot.getItem();
-			TooltipDisplay tooltip = stack.getOrDefault(DataComponents.TOOLTIP_DISPLAY, TooltipDisplay.DEFAULT);
-			if (tooltip.hideTooltip()) continue;
-			var lore = tooltip.shows(DataComponents.LORE) ? stack.get(DataComponents.LORE) : null;
-			items.add(MenuItem.of(slot.index, stack.getHoverName().getString(), stack.getCount(),
-					lore == null ? List.of() : lore.lines().stream().map(Component::getString).toList()));
-		}
-		return items;
+		return menu.slots.stream().filter(s -> !(s.container instanceof Inventory)).map(AttributeRecorder::read).filter(Objects::nonNull).toList();
+	}
+
+	/** @return null = leerer Platz oder ein Item ohne Tooltip */
+	static MenuItem read(Slot slot) {
+		ItemStack stack = slot.getItem();
+		TooltipDisplay tooltip = stack.getOrDefault(DataComponents.TOOLTIP_DISPLAY, TooltipDisplay.DEFAULT);
+		if (stack.isEmpty() || tooltip.hideTooltip()) return null;
+		var lore = tooltip.shows(DataComponents.LORE) ? stack.get(DataComponents.LORE) : null;
+		return MenuItem.of(slot.index, stack.getHoverName().getString(), stack.getCount(),
+				lore == null ? List.of() : lore.lines().stream().map(Component::getString).toList());
 	}
 
 	private static void save(AttributeDump.Page page) {

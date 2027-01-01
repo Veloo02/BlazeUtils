@@ -1,12 +1,10 @@
 {
-  "version": "0.3.36",
+  "version": "0.3.37",
   "minecraft": ">=26.3 <26.4",
-  "sha256": "73d173ca7f96472e7a7c7c7f00acdbd7a6caf17b95e245bd72950e07aada27bd",
-  "size": 751047,
+  "sha256": "22a7780a2b1aacddf95ec607739f7e338c8f1d302d57b185f9503d6983cf92f5",
+  "size": 812104,
   "changes": [
-    "Chat: cheap drops are hidden at every other slayer too, only items worth 25M or more each stay (Chat › Drops › Other Slayers)",
-    "Hidden: the RNG meter line at every slayer and \"This enemy is currently immune to magic damage!\"",
-    "Hidden slayer lines still reach other mods, so SkyHanni keeps counting bosses and RNG meter XP",
-    "Attribute dump: also saves the Fusion Box and both fusion menus"
+    "Tab Attributes: open your Attribute Menu and flip through all pages to see how many shards you still need",
+    "Attributes also shows the cheapest way to max them, bought or fused, with live Bazaar prices"
   ]
 }

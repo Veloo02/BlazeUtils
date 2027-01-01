@@ -94,6 +94,7 @@ public class BlazeUtilsClient implements ClientModInitializer {
 		ClientLifecycleEvents.CLIENT_STOPPING.register(client -> {
 			BlazeUtils.saveAll();
 			dev.blazeutils.mc.AttributeRecorder.close();
+			dev.blazeutils.mc.AttributeReader.save();
 		});
 		BlazeUtils.LOG.info("BlazeUtils geladen ({})", modVersion());
 	}
@@ -162,6 +163,7 @@ public class BlazeUtilsClient implements ClientModInitializer {
 		guard("Particles", () -> dev.blazeutils.mc.ParticleHider.tick(mc));
 		guard("Flare & pet", () -> dev.blazeutils.mc.GearReader.tick(mc));
 		guard("Attribute dump", () -> dev.blazeutils.mc.AttributeRecorder.tick(mc));
+		guard("Attributes", () -> dev.blazeutils.mc.AttributeReader.tick(mc));
 		guard("Updater", () -> dev.blazeutils.mc.Updater.tick(skyBlockGreeted));
 		dev.blazeutils.mc.ActionBarReader.tick(mc);
 		guard("Input", () -> trackInput(mc));

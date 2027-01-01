@@ -11,8 +11,9 @@ Alle Repos sind öffentlich auf GitHub. Claude Code kann sie klonen (`git clone 
 | **BO** | `catxna/BlazeOverlay` | 26.3 | MIT | Reiner Blaze-Mod: Attunement am Fadenkreuz, Twilight-Poison, Gummy-Timer, Profit mit Magic Find + Steuern |
 | **SH** | `hannibal002/SkyHanni` | 1.21.x (Kotlin) | LGPL-2.1 | Größter Funktionsumfang, Regex-Muster mit `REGEX-TEST`-Kommentaren = echte Beispieltexte |
 | **SB** | `SkyblockerMod/Skyblocker` | 26.3 | LGPL-3.0 | Java + Mojang-Namen, Slayer-Manager, Boss-Erkennung, Personal Best |
+| **SS** | `Campionnn/SkyShards` | Webseite | MIT | Alle Attribut-Shards mit Bazaar-ID und alle Fusion-Rezepte (`public/fusion-data.json`). Übernommen in `assets/blazeutils/fusions.txt` (U3) |
 
-**Lizenz-Hinweis für Claude Code:** Nur nachschlagen und eigene Lösung schreiben. Code aus **MIT**-Projekten (KS, BO) darf mit Namensnennung übernommen werden. Code aus **GPL/LGPL**-Projekten (NF, SH, SB) nicht 1:1 kopieren, sonst muss unser Mod unter dieselbe Lizenz.
+**Lizenz-Hinweis für Claude Code:** Nur nachschlagen und eigene Lösung schreiben. Code und Daten aus **MIT**-Projekten (KS, BO, SS) dürfen mit Namensnennung übernommen werden. Code aus **GPL/LGPL**-Projekten (NF, SH, SB) nicht 1:1 kopieren, sonst muss unser Mod unter dieselbe Lizenz.
 
 ## Wo genau nachschauen
 

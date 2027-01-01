@@ -1,6 +1,7 @@
 package dev.blazeutils.core.attributes;
 
 import dev.blazeutils.core.attributes.FusionBook.Shard;
+import dev.blazeutils.core.text.Fmt;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -76,5 +77,15 @@ public record AttributeCalc(List<Row> rows, double total, double saved, int shar
 			else total += r.cheapest();
 		}
 		return new AttributeCalc(Sort.COST.apply(rows), total, saved, shards, unpriced);
+	}
+
+	/** Ergebnis in Worten. */
+	public List<String> summary(boolean germanNumbers) {
+		if (rows.isEmpty()) return List.of();
+		List<String> out = new ArrayList<>();
+		if (unpriced < rows.size()) out.add("Cheapest way to max them: " + Fmt.shortNumber(total, germanNumbers) + " coins"
+				+ (saved > 0 ? "  ·  fusing saves " + Fmt.shortNumber(saved, germanNumbers) : ""));
+		if (unpriced > 0) out.add(unpriced + " of them can't be bought or fused right now.");
+		return out;
 	}
 }

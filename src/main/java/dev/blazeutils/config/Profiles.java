@@ -6,15 +6,15 @@ import java.util.Map;
 
 /**
  * A16 Einstellungs-Profile: Vorlagen für die Feature-Schalter (und bei „Streamer“ die Größe der Splits).
- * Fadenkreuz-Markierung (B17), Partikel (B11) und selbst ausgeblendeter bzw. ruhiger Chat (G16, G14) bleiben, wie der Nutzer
- * sie eingestellt hat.
+ * Fadenkreuz-Markierung (B17), Partikel (B11), selbst ausgeblendeter bzw. ruhiger Chat (G16, G14) und der Attribut-Stand (U2)
+ * bleiben, wie der Nutzer sie eingestellt hat.
  * Zusätzlich ein eigenes Profil, das man speichern und wieder laden kann.
  */
 public final class Profiles {
 	public static final List<String> BUILT_IN = List.of("Standard", "Minimal", "Everything", "Streamer");
 	public static final String CUSTOM = "Custom";
 	/** Werden von Profilen nie verändert (Wunsch des Nutzers bzw. Geschmackssache). */
-	static final List<String> KEEP = List.of("B17", "B11", "G14", "G16");
+	static final List<String> KEEP = List.of("B17", "B11", "G14", "G16", "U2");
 	/** Minimal: nur Attunement, Phase (Boss-Panel) und große Warnungen. */
 	/** Empfohlene Panels für „Standard“: Attunement, Boss, Dämonen, Splits, Spawn, Session. */
 	public static final List<String> RECOMMENDED = List.of("B1", "B3", "B4", "C1", "H1", "C3");

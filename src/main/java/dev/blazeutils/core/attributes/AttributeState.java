@@ -1,5 +1,8 @@
 package dev.blazeutils.core.attributes;
 
+import dev.blazeutils.core.text.Fmt;
+
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -24,6 +27,17 @@ public final class AttributeState {
 		attributes.values().removeIf(a -> a == null || a.id() == null || a.rarity() == null);
 		owned.values().removeIf(n -> n == null);
 		return this;
+	}
+
+	/** Zum Rechnen im Hintergrund, während hier weiter mitgelesen wird. */
+	public AttributeState copy() {
+		AttributeState c = new AttributeState();
+		c.attributes.putAll(attributes);
+		c.owned.putAll(owned);
+		c.totals = totals;
+		c.menuAt = menuAt;
+		c.boxAt = boxAt;
+		return c;
 	}
 
 	public void put(Attribute a) {
@@ -61,6 +75,22 @@ public final class AttributeState {
 	/** So viele Shards fehlen noch, die in der Hunting Box zählen schon mit. */
 	public int need(Attribute a) {
 		return Math.max(0, a.missing() - owned.getOrDefault(a.id(), 0));
+	}
+
+	/** Stand in Worten, dazu was zu tun ist, wenn etwas fehlt. */
+	public List<String> status(long now, boolean germanNumbers) {
+		if (attributes.isEmpty()) return List.of("Nothing read yet. Open your Attribute Menu with Advanced Mode on and flip through all pages.");
+		List<Attribute> open = open();
+		int missing = open.stream().mapToInt(Attribute::missing).sum();
+		List<String> out = new ArrayList<>();
+		out.add(maxed() + " maxed  ·  " + open.size() + " open  ·  " + Fmt.grouped(missing, germanNumbers) + " shards missing");
+		if (totals != null && attributes.size() < totals.total()) {
+			out.add("Read " + attributes.size() + " of " + totals.total() + " attributes. Flip through the other pages too.");
+		} else if (totals != null && totals.maxed() != maxed()) {
+			out.add("The menu says " + totals.maxed() + " maxed. Flip through all pages again.");
+		}
+		out.add("Last read " + (now - menuAt < 60_000 ? "just now" : Fmt.duration(now - menuAt) + " ago") + ".");
+		return out;
 	}
 
 	/** Wann das Attribute Menu zuletzt gelesen wurde (ms), 0 = noch nie. */

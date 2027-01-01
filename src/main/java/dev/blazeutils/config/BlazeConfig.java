@@ -260,6 +260,7 @@ public final class BlazeConfig {
 		c.features.put("B42", false); // Flare-Timer
 		c.features.put("E18", false); // Loadout
 		c.features.put("E19", false); // Pet
+		c.features.put("U2", true);   // Attribut-Stand mitlesen
 		// untereinander direkt über dem Chat (der reicht höchstens bis 130 px über den unteren Rand)
 		c.hud.put("flare", new HudPos(Anchor.BOTTOM_LEFT, 6, -177, 1.0f));
 		c.hud.put("pet", new HudPos(Anchor.BOTTOM_LEFT, 6, -151, 1.0f));
