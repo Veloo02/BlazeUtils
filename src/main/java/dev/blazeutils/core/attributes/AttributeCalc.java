@@ -21,20 +21,31 @@ import java.util.Map;
  * @param unpriced  so viele Attribute kann man weder kaufen noch fusionieren
  */
 public record AttributeCalc(List<Row> rows, List<Material> materials, double total, double saved, int shards, int unpriced, FusionCosts costs) {
+	/** Preise schwanken immer ein bisschen. Erst ab so viel Unterschied lohnt es sich, den Einkauf noch einmal zu überdenken. */
+	private static final double MUCH_BETTER = 1.1;
+
 	/**
-	 * @param shard null = Shard ist neuer als unsere Daten
-	 * @param need  fehlende Shards ohne die in der Hunting Box
-	 * @param buy   Kosten, wenn man alle kauft, unendlich = kein Bazaar-Preis
-	 * @param fuse  Anleitung zum Selbermachen, null = geht nicht
-	 * @param kept  dafür kauft der Spieler schon ein, deshalb bleibt es dabei: true = fusionieren, false = kaufen. Null = das Billigere.
+	 * @param shard  null = Shard ist neuer als unsere Daten
+	 * @param need   fehlende Shards ohne die in der Hunting Box
+	 * @param buy    Kosten, wenn man alle kauft, unendlich = kein Bazaar-Preis
+	 * @param fuse   Anleitung zum Selbermachen, null = geht nicht
+	 * @param effort mehr als das muss Fusionieren sparen, sonst ist es die Mühe nicht wert ({@link FusionCosts.Limit})
+	 * @param kept   dafür kauft der Spieler schon ein, deshalb bleibt es dabei: true = fusionieren, false = kaufen. Null = was sich lohnt.
+	 * @param old    er kauft für ein Rezept ein, aber inzwischen gibt es einen viel besseren Weg
 	 */
-	public record Row(Attribute attribute, Shard shard, int need, double buy, FusionPlan fuse, Boolean kept) {
+	public record Row(Attribute attribute, Shard shard, int need, double buy, FusionPlan fuse, double effort, Boolean kept, boolean old) {
 		public double fuseCost() {
 			return fuse == null ? Double.POSITIVE_INFINITY : fuse.cost();
 		}
 
+		/** Lohnt sich Fusionieren? Billiger allein reicht nicht, es muss auch genug sparen. */
 		public boolean fuseWins() {
-			return fuseCost() < buy;
+			return buy - fuseCost() > effort;
+		}
+
+		/** Fusionieren wäre billiger, spart aber zu wenig. */
+		public boolean tooLittle() {
+			return fuseCost() < buy && !fuseWins();
 		}
 
 		/** Fusionieren (true) oder kaufen? */
@@ -123,12 +134,16 @@ public record AttributeCalc(List<Row> rows, List<Material> materials, double tot
 			Shard s = book.shard(a.id());
 			int need = state.need(a);
 			if (s == null || need == 0) {
-				rows.add(new Row(a, s, need, need == 0 ? 0 : Double.POSITIVE_INFINITY, null, null));
+				rows.add(new Row(a, s, need, need == 0 ? 0 : Double.POSITIVE_INFINITY, null, 0, null, false));
 				continue;
 			}
 			FusionWay way = state.shopping().way(a.id(), book);
-			rows.add(new Row(a, s, need, costs.cost(s, need), way == null ? costs.plan(s, need) : costs.plan(way, need),
-					way != null ? Boolean.TRUE : state.shopping().buys(a.id()) ? Boolean.FALSE : null));
+			FusionPlan best = costs.plan(s, need), fuse = way == null ? best : costs.plan(way, need);
+			// Auch auf fertige Shards wartet man. Was das Fusionieren nicht länger macht, zählt nicht dagegen.
+			double effort = fuse == null ? 0 : Math.max(0, costs.effort(fuse) - costs.effort(s, need));
+			boolean old = way != null && Math.min(costs.total(best), costs.cost(s, need) + costs.effort(s, need)) * MUCH_BETTER < costs.total(fuse);
+			Boolean kept = way != null ? Boolean.TRUE : state.shopping().buys(a.id()) ? Boolean.FALSE : null;
+			rows.add(new Row(a, s, need, costs.cost(s, need), fuse, effort, kept, old));
 		}
 		return sum(Sort.COST.apply(rows), costs);
 	}
@@ -172,7 +187,7 @@ public record AttributeCalc(List<Row> rows, List<Material> materials, double tot
 	public List<String> summary(boolean germanNumbers) {
 		if (rows.isEmpty()) return List.of();
 		List<String> out = new ArrayList<>();
-		if (unpriced < rows.size()) out.add("Cheapest way to max them: " + Fmt.shortNumber(total, germanNumbers) + " coins"
+		if (unpriced < rows.size()) out.add("Best way to max them: " + Fmt.shortNumber(total, germanNumbers) + " coins"
 				+ (saved > 0 ? "  ·  fusing saves " + Fmt.shortNumber(saved, germanNumbers) : ""));
 		if (unpriced > 0) out.add(unpriced + " of them can't be bought or fused right now.");
 		return out;

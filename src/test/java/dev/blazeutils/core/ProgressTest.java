@@ -61,6 +61,12 @@ class ProgressTest {
 	}
 
 	@Test
+	void shortestWaitingTime() {
+		assertEquals(java.util.List.of("<1 hour", "<1 hour", "1+ hours", "6+ hours", "47+ hours", "2+ days", "18+ days", "135+ days"),
+				java.util.stream.DoubleStream.of(0, .04, .06, .25, 1.99, 2, 18.6, 135.8).mapToObj(dev.blazeutils.core.text.Fmt::atLeast).toList());
+	}
+
+	@Test
 	void longDuration() {
 		assertEquals("45 min", dev.blazeutils.core.text.Fmt.duration(45 * 60_000L));
 		assertEquals("3 h 05 min", dev.blazeutils.core.text.Fmt.duration(185 * 60_000L));

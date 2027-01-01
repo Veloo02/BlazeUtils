@@ -26,6 +26,8 @@ public final class Shopping {
 	private Map<String, List<Kept>> ways = new HashMap<>();
 	/** Attribut → Shard → für so viele Stück war der Spieler schon im Bazaar, egal ob aus der gemeinsamen Liste oder der des Attributs. */
 	private Map<String, Map<String, Integer>> opened = new HashMap<>();
+	/** Mit diesem Limit hat der Spieler zuletzt gerechnet. Null = noch ohne (vor 0.3.41). */
+	private FusionCosts.Limit limit;
 
 	Shopping repaired() {
 		if (ways == null) ways = new HashMap<>();
@@ -55,7 +57,20 @@ public final class Shopping {
 				.map(f -> new Kept(f.result().id(), f.recipe().first().id(), f.recipe().second().id(), f.buyRest())).toList());
 	}
 
-	/** Wieder frei: Beim nächsten Rechnen zählt nur, was am billigsten ist. */
+	/**
+	 * Ein neues Limit gilt sofort. Der erste Klick in der gemeinsamen Liste hält alle Wege fest, und ohne das hier bliebe es dabei. Fest
+	 * bleibt nur, wofür der Spieler schon im Bazaar war.
+	 *
+	 * @return true = es ist neu
+	 */
+	public boolean limit(FusionCosts.Limit now) {
+		if (now.equals(limit)) return false;
+		limit = now;
+		ways.keySet().retainAll(opened.keySet());
+		return true;
+	}
+
+	/** Wieder frei: Beim nächsten Rechnen zählt nur, was sich lohnt. */
 	public void forget(String attribute) {
 		ways.remove(attribute);
 		opened.remove(attribute);

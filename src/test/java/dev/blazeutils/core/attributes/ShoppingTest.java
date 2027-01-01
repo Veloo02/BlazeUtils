@@ -28,7 +28,7 @@ class ShoppingTest {
 	}
 
 	private static AttributeCalc calc(AttributeState state, int... prices) {
-		return AttributeCalc.of(state, BOOK, new FusionCosts(BOOK, (s, n) -> (double) n * prices[s.index()], 0));
+		return AttributeCalc.of(state, BOOK, new FusionCosts(BOOK, (s, n) -> (double) n * prices[s.index()], 0, FusionCosts.Limit.NONE));
 	}
 
 	private static String shopping(AttributeCalc.Row r) {
@@ -92,6 +92,51 @@ class ShoppingTest {
 		assertTrue(shop.buys("C1"));
 		assertNull(shop.way("C1", BOOK));
 		assertEquals(0, shop.opened(some(state, "C2", 50)));
+	}
+
+	/** Ein Klick in der gemeinsamen Liste hält alle Wege fest. Ein neues Limit soll trotzdem sofort wirken, nur nicht bei dem, was schon bestellt ist. */
+	@Test
+	void newLimitAppliesAtOnce() {
+		var state = state(20);
+		state.shopping().keep("C1", row(state, 90, 1, 9, 30, 30).fuse().way());
+		state.put(new Attribute("C2", "Beta", "Beta", 5, 30, 1));
+		state.put(new Attribute("C4", "Delta", "Delta", 5, 30, 1));
+		state.shopping().keep("C2", null);
+		state.shopping().keep("C4", null);
+		state.shopping().open(some(state, "C3", 50)); // nur C1
+		var before041 = new Gson().toJson(state);
+		assertFalse(before041.contains("limit"), before041);
+		var s = new Gson().fromJson(before041, AttributeState.class).repaired();
+		var limit = new FusionCosts.Limit(3_000, 1_000_000);
+		assertTrue(s.shopping().limit(limit));
+		assertNotNull(s.shopping().way("C1", BOOK), "dafür war er schon im Bazaar");
+		assertEquals(50, s.shopping().opened(some(s, "C3", 50)));
+		assertFalse(s.shopping().buys("C2") || s.shopping().buys("C4"));
+		s.shopping().keep("C2", null);
+		assertFalse(s.shopping().limit(limit));
+		assertFalse(reloaded(s).shopping().limit(new FusionCosts.Limit(3_000, 1_000_000)), "gespeichert");
+		assertTrue(s.shopping().buys("C2"), "dasselbe Limit ändert nichts");
+		assertTrue(s.shopping().limit(FusionCosts.Limit.NONE));
+		assertFalse(s.shopping().buys("C2"));
+	}
+
+	/** Preise schwanken. Auffallen soll nur, wenn es inzwischen mehr als 10 % besser ginge. */
+	@Test
+	void muchBetterWay() {
+		var state = state(20);
+		assertFalse(row(state, 900, 50, 50, 1, 1).old(), "noch nichts gekauft");
+		state.shopping().keep("C1", row(state, 900, 50, 50, 90, 90).fuse().way());
+		assertFalse(row(state, 900, 50, 50, 50, 41).old());
+		assertTrue(row(state, 900, 50, 50, 50, 40).old(), "4.500 statt 5.000");
+		assertFalse(row(state, 228, 50, 50, 90, 90).old());
+		assertTrue(row(state, 227, 50, 50, 90, 90).old(), "kaufen für 4.540");
+		// 10 Fusionen, kaufen kostet 18.000
+		for (int perFusion : new int[]{1_000, 2_000}) {
+			var costs = new FusionCosts(BOOK, (s, n) -> n * Map.of("C1", 900.0, "C2", 50.0, "C3", 50.0).getOrDefault(s.id(), 90.0), 0, new FusionCosts.Limit(perFusion, 0));
+			assertEquals(perFusion == 2_000, AttributeCalc.of(state, BOOK, costs).rows().getFirst().old());
+		}
+		state.shopping().keep("C1", null);
+		assertFalse(row(state, 900, 1, 1, 1, 1).old(), "die fertigen Shards sind schon bestellt");
 	}
 
 	@Test
@@ -199,8 +244,9 @@ class ShoppingTest {
 	void togetherItCostsMore() {
 		var state = state(20);
 		state.put(new Attribute("C2", "Beta", "Beta", 5, 30, 1));
-		var offers = new ShardOffers(0, List.of(new ShardOffers.Offer(50, 1), new ShardOffers.Offer(1_000, 3)));
-		var costs = new FusionCosts(BOOK, (s, n) -> s.id().equals("C2") ? offers.cost(n, false) : n * Map.of("C1", 90.0, "C3", 9.0, "C4", 30.0, "C5", 30.0).get(s.id()), 0);
+		var offers = new ShardOffers(0, List.of(new ShardOffers.Offer(50, 1), new ShardOffers.Offer(1_000, 3)), -1);
+		var costs = new FusionCosts(BOOK, (s, n) -> s.id().equals("C2") ? offers.cost(n, false) : n * Map.of("C1", 90.0, "C3", 9.0, "C4", 30.0, "C5", 30.0).get(s.id()),
+				0, FusionCosts.Limit.NONE);
 		var calc = AttributeCalc.of(state, BOOK, costs);
 		assertEquals(500, calc.rows().getFirst().cost(), "allein: 50 × 1 + 50 × 9");
 		assertEquals(30, calc.rows().getLast().cost());

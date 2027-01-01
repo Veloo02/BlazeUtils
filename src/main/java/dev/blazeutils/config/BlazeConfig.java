@@ -129,6 +129,10 @@ public final class BlazeConfig {
 	public int priceRefreshSeconds = 15;
 	/** U2: Shard-Preise im Attribut-Rechner, false = Insta-Buy, true = Buy Order. */
 	public boolean shardBuyOrders = false;
+	/** U3: So viele Coins muss jede Fusion mindestens sparen, 0 = egal. */
+	public long shardMinPerFusion = 3_000;
+	/** U3: So viele Coins muss jeder Tag sparen, den man auf eine Buy Order für Shards wartet, 0 = egal. */
+	public long shardMinPerDay = 1_000_000;
 	/** G9: Schlüsselwörter, die im Chat markiert werden. */
 	public java.util.List<String> highlightWords = new java.util.ArrayList<>(java.util.List.of("Inferno"));
 	/** G9: eigenen Namen mit markieren. */

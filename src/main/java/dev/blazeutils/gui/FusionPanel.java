@@ -70,7 +70,7 @@ public final class FusionPanel {
 					.sorted(Comparator.comparing(r -> r.kept() == null)).toList(); // wofür man schon einkauft, zuerst
 			if (rows.isEmpty()) note(screen, AttributeReader.state().all().isEmpty() ? "Open your Attribute Menu once, then your recipes show up here."
 					: AttributeReader.state().open().isEmpty() ? "All your attributes are maxed."
-					: calc == null ? "Waiting for Bazaar prices …" : "Nothing to fuse. Buying is cheaper right now.");
+					: calc == null ? "Waiting for Bazaar prices …" : "Nothing worth fusing right now.");
 			else recipes(screen, rows);
 			c.end();
 		} catch (RuntimeException e) {

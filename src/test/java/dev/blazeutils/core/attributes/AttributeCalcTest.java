@@ -18,7 +18,7 @@ class AttributeCalcTest {
 	}
 
 	private static AttributeCalc calc(AttributeState state, Map<String, Integer> prices) {
-		return AttributeCalc.of(state, BOOK, new FusionCosts(BOOK, (s, n) -> (double) n * prices.getOrDefault(s.id(), 0), 0));
+		return AttributeCalc.of(state, BOOK, new FusionCosts(BOOK, (s, n) -> (double) n * prices.getOrDefault(s.id(), 0), 0, FusionCosts.Limit.NONE));
 	}
 
 	private static List<String> ids(List<AttributeCalc.Row> rows) {
@@ -108,7 +108,61 @@ class AttributeCalcTest {
 		assertEquals(500, calc.saved());
 		assertEquals(96 + 7 + 5 + 12, calc.shards());
 		assertEquals(2, calc.unpriced());
-		assertEquals(List.of("Cheapest way to max them: 296 coins  ·  fusing saves 500", "2 of them can't be bought or fused right now."), calc.summary(false));
+		assertEquals(List.of("Best way to max them: 296 coins  ·  fusing saves 500", "2 of them can't be bought or fused right now."), calc.summary(false));
+	}
+
+	/** 3 Fusionen und einer dazugekauft kosten 250, alle sieben kaufen 700. Das spart 150 je Fusion. */
+	@Test
+	void notWorthTheEffort() {
+		var state = new AttributeState();
+		state.put(attribute("E1", "Delta", 9, 7));
+		var worth = limited(state, 100, new FusionCosts.Limit(149, 0));
+		assertTrue(worth.fuseWins());
+		assertFalse(worth.tooLittle());
+		assertEquals(450, worth.saved());
+		var not = limited(state, 100, new FusionCosts.Limit(150, 0));
+		assertFalse(not.fuseWins());
+		assertFalse(not.fuses());
+		assertTrue(not.tooLittle());
+		assertEquals(700, not.cost());
+		assertEquals(250, not.fuseCost(), "gezeigt wird, was es wirklich kostet");
+		assertEquals(0, not.saved());
+		var expensive = limited(state, 1, new FusionCosts.Limit(150, 0));
+		assertFalse(expensive.fuseWins());
+		assertFalse(expensive.tooLittle(), "Kaufen ist sowieso billiger");
+		state.shopping().keep("E1", not.fuse().way());
+		assertTrue(limited(state, 100, new FusionCosts.Limit(150, 0)).fuses(), "wofür man schon einkauft, das bleibt");
+	}
+
+	/** Alle sieben zu kaufen dauert 0,7 Tage. 15 Beta und einen Delta zu kaufen dauert 1,6 und spart 450, also 500 für jeden Tag mehr. */
+	@Test
+	void notWorthTheWait() {
+		var state = new AttributeState();
+		state.put(attribute("E1", "Delta", 9, 7));
+		assertTrue(limited(state, 100, new FusionCosts.Limit(0, 499)).fuseWins());
+		assertTrue(limited(state, 100, new FusionCosts.Limit(0, 501)).tooLittle());
+		// Dauert es fertig gekauft noch länger, spricht nichts mehr gegen das Fusionieren. Billiger sein muss es trotzdem.
+		var slow = limited(state, 26, new FusionCosts.Limit(0, 1_000));
+		assertEquals(List.of(0.0, 182.0, 176.0), List.of(slow.effort(), slow.buy(), slow.fuseCost()));
+		assertTrue(slow.fuseWins());
+		var cheap = limited(state, 24, new FusionCosts.Limit(0, 1_000));
+		assertEquals(List.of(0.0, 168.0, 174.0), List.of(cheap.effort(), cheap.buy(), cheap.fuseCost()));
+		assertFalse(cheap.fuseWins() || cheap.tooLittle());
+	}
+
+	/** Eine Fusion kostet 50 und gibt zwei Delta. Von Beta bekommt man zehn am Tag, von Delta auch, und wenn er billig ist, nur zwei. */
+	private static AttributeCalc.Row limited(AttributeState state, int delta, FusionCosts.Limit limit) {
+		return AttributeCalc.of(state, BOOK, new FusionCosts(BOOK, new FusionCosts.Market() {
+			@Override
+			public double cost(FusionBook.Shard s, int amount) {
+				return (double) amount * Map.of("U1", 5, "R1", 5, "E1", delta).getOrDefault(s.id(), 0);
+			}
+
+			@Override
+			public double days(FusionBook.Shard s, int amount) {
+				return s.id().equals("U1") ? amount / 10.0 : s.id().equals("E1") ? amount / (delta < 50 ? 2.0 : 10) : 0;
+			}
+		}, 0, limit)).rows().getFirst();
 	}
 
 	@Test
@@ -117,7 +171,7 @@ class AttributeCalcTest {
 		assertEquals(List.of(), calc(state, Map.of()).summary(false));
 		state.put(attribute("L1", "Epsilon", 9, 5));
 		assertEquals(List.of("1 of them can't be bought or fused right now."), calc(state, Map.of()).summary(false));
-		assertEquals(List.of("Cheapest way to max them: 7,5 Mio. coins"), calc(state, Map.of("L1", 1_500_000)).summary(true));
+		assertEquals(List.of("Best way to max them: 7,5 Mio. coins"), calc(state, Map.of("L1", 1_500_000)).summary(true));
 	}
 
 	/** Gerechnet wird im Hintergrund mit einer Kopie, neue Seiten dürfen sie nicht mehr ändern. */

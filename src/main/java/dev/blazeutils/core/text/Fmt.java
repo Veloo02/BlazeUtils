@@ -49,6 +49,11 @@ public final class Fmt {
 		return (h / 24) + " d " + (h % 24) + " h";
 	}
 
+	/** Wartezeit, die es mindestens dauert: „<1 hour“, „5+ hours“, „19+ days“. */
+	public static String atLeast(double days) {
+		return days * 24 < 1 ? "<1 hour" : days < 2 ? (int) (days * 24) + "+ hours" : (int) days + "+ days";
+	}
+
 	/** So lange her: „just now“, „5 min ago“. */
 	public static String ago(long ms) {
 		return ms < 60_000 ? "just now" : duration(ms) + " ago";

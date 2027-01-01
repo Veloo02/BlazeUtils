@@ -14,8 +14,9 @@ import java.util.List;
  *
  * @param topOrder höchster Kaufauftrag, 0 = keiner
  * @param offers   Verkaufsangebote, das billigste zuerst
+ * @param sold     so viele haben Spieler in den letzten sieben Tagen sofort verkauft, also an Kaufaufträge. Unter 0 = unbekannt.
  */
-public record ShardOffers(double topOrder, List<Offer> offers) {
+public record ShardOffers(double topOrder, List<Offer> offers, double sold) {
 	public record Offer(double amount, double price) {
 	}
 
@@ -25,7 +26,8 @@ public record ShardOffers(double topOrder, List<Offer> offers) {
 	/** @param product ein Eintrag aus {@code products}. Achtung: In {@code sell_summary} stehen die Kaufaufträge, in {@code buy_summary} die Angebote. */
 	public static ShardOffers parse(JsonObject product) {
 		return new ShardOffers(read(product, "sell_summary").stream().mapToDouble(Offer::price).max().orElse(0),
-				read(product, "buy_summary").stream().sorted(Comparator.comparingDouble(Offer::price)).toList());
+				read(product, "buy_summary").stream().sorted(Comparator.comparingDouble(Offer::price)).toList(),
+				product.get("quick_status") instanceof JsonObject o && o.has("sellMovingWeek") ? o.get("sellMovingWeek").getAsDouble() : -1);
 	}
 
 	private static List<Offer> read(JsonObject product, String list) {
@@ -54,5 +56,13 @@ public record ShardOffers(double topOrder, List<Offer> offers) {
 			last = o.price;
 		}
 		return left > 0 ? sum + left * last : sum; // Hypixel nennt nur die billigsten Angebote, der Rest kostet mindestens so viel wie das letzte
+	}
+
+	/**
+	 * So viele Tage dauert es mindestens, bis eine Buy Order voll ist: wenn sie die ganze Zeit ganz oben steht und so viel verkauft wird wie
+	 * zuletzt. Sofort gekauft = 0, unbekannt auch.
+	 */
+	public double days(int amount, boolean order) {
+		return order && topOrder > 0 && sold >= 0 ? amount * 7 / Math.max(1, sold) : 0;
 	}
 }

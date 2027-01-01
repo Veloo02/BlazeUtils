@@ -15,6 +15,11 @@ import java.util.List;
  * @param way   dieselben Rezepte ohne Mengen
  */
 public record FusionPlan(Shard shard, int need, List<Buy> buy, List<Step> steps, List<Line> tree, double cost, FusionWay way) {
+	/** So oft muss man dafür insgesamt fusionieren. */
+	public int fusions() {
+		return steps.stream().mapToInt(Step::crafts).sum();
+	}
+
 	/** @param cost für alle zusammen, unendlich = gibt es gerade nicht */
 	public record Buy(Shard shard, int amount, double cost) {
 		/** Das Teuerste zuerst, ohne Preis ans Ende. */

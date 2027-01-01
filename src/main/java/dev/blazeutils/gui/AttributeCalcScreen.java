@@ -338,6 +338,15 @@ public class AttributeCalcScreen extends Screen {
 		c.tip("Missing", Theme.TEXT_3, Fmt.grouped(r.need(), german()), Theme.TEXT);
 		c.tip("Buy", Theme.TEXT_3, number(r.buy()), r.priced() && !r.fuseWins() ? buying() : Theme.TEXT_2);
 		c.tip("Fuse", Theme.TEXT_3, r.fuse() == null ? "not possible" : number(r.fuseCost()), r.fuseWins() ? Theme.GOOD : Theme.TEXT_2);
+		if (r.tooLittle()) c.tip(tooLittle(r), Theme.TEXT_2);
+	}
+
+	/** Warum wir zum Kaufen raten, obwohl Fusionieren billiger wäre. */
+	private String tooLittle(Row r) {
+		int fusions = r.fuse().fusions();
+		double days = all.costs().days(r.fuse().buy());
+		return "Fusing saves only " + number(r.buy() - r.fuseCost()) + " for " + Fmt.grouped(fusions, german()) + (fusions == 1 ? " fusion" : " fusions")
+				+ (days >= 1 ? " and " + Fmt.atLeast(days) + " of waiting." : ".");
 	}
 
 	// ------------------------------------------------------------------ Rechts: Karte zu einem Attribut
@@ -371,8 +380,9 @@ public class AttributeCalcScreen extends Screen {
 
 	/** Ein Satz neben dem Preis: was der andere Weg kosten würde. */
 	private static String compare(Row r) {
+		if (r.tooLittle() && !r.fuses()) return "fusing saves only " + number(r.buy() - r.fuseCost());
 		if (!r.fuses()) return r.fuse() == null ? "can't be fused" : "fusing costs " + number(r.fuseCost());
-		return r.buy() == Double.POSITIVE_INFINITY ? "only by fusing" : r.fuseWins() ? "saves " + number(r.saved()) : "buying costs " + number(r.buy());
+		return r.buy() == Double.POSITIVE_INFINITY ? "only by fusing" : r.saved() > 0 ? "saves " + number(r.saved()) : "buying costs " + number(r.buy());
 	}
 
 	/** Summen über alles, was links zu sehen ist. Antwort: Oberkante. */
@@ -404,17 +414,18 @@ public class AttributeCalcScreen extends Screen {
 		c.tip("Bazaar prices", Theme.TEXT_3, Fmt.ago(now - AttributeCosts.pricesAt()), Theme.TEXT);
 	}
 
-	/** Kaufen gegen Fusionieren als Balken, der billigere farbig. Ein Klick zeigt diesen Weg. Antwort: Oberkante. */
+	/** Kaufen gegen Fusionieren als Balken, farbig ist, was sich lohnt. Ein Klick zeigt diesen Weg. Antwort: Oberkante. */
 	private int bars(Row r, boolean fuse, int x, int right, int bottom) {
 		int y = bottom - 21, numbers = 34;
 		for (double v : new double[]{r.buy(), r.fuseCost()}) if (v < Double.POSITIVE_INFINITY) numbers = Math.max(numbers, font.width(number(v)) + 6);
 		double most = Math.max(r.buy() < Double.POSITIVE_INFINITY ? r.buy() : 0, r.fuseCost() < Double.POSITIVE_INFINITY ? r.fuseCost() : 0);
 		bar("Buy", r.buy(), "no price", most, !fuse, r.fuseWins() ? 0 : buying(), x, y, right, right - numbers, false);
+		if (r.tooLittle() && c.hover(x, y + 11, right, y + 23)) c.tip(tooLittle(r), Theme.TEXT_2);
 		bar("Fuse", r.fuseCost(), r.fuse() == null ? "can't be fused" : "no price", most, fuse, r.fuseWins() ? Theme.GOOD : 0, x, y + 13, right, right - numbers, true);
 		return y;
 	}
 
-	/** @param color Farbe des billigeren Wegs, 0 = der andere ist billiger */
+	/** @param color Farbe des Wegs, der sich lohnt, 0 = es ist der andere */
 	private void bar(String label, double value, String missing, double most, boolean on, int color, int x, int y, int right, int end, boolean way) {
 		boolean possible = value < Double.POSITIVE_INFINITY;
 		boolean hover = possible && !on && c.hit(x, y - 2, right, y + 10, () -> {
@@ -442,8 +453,10 @@ public class AttributeCalcScreen extends Screen {
 	private void way(Row r, boolean fuse, int x, int y, int right, int bottom) {
 		List<Buy> buys = r.shopping(fuse);
 		boolean priced = (fuse ? r.fuseCost() : r.buy()) < Double.POSITIVE_INFINITY;
-		shopping(priced ? (fuse ? "1. Click to buy" : "Click to buy") : fuse ? "Some of it isn't for sale right now." : "Nobody sells it right now.", priced,
-				r.kept() != null && r.kept() == fuse ? List.of(r) : List.of(), x, y, right);
+		double days = all.costs().days(buys);
+		String todo = (fuse ? "1. Click to buy" : "Click to buy") + (days > 0 ? " · " + Fmt.atLeast(days) : "");
+		if (!priced) todo = fuse ? "Some of it isn't for sale right now." : "Nobody sells it right now.";
+		shopping(todo, priced, r.kept() != null && r.kept() == fuse ? List.of(r) : List.of(), x, y, right);
 		y += 12;
 		// Je mehr drinsteht, desto schmaler die Zeilen. Passt es dann noch nicht, kann man scrollen.
 		int less = 0, fusions = fuse ? r.fuse().tree().size() : 0, heading = fuse ? 16 : 0;
@@ -481,7 +494,11 @@ public class AttributeCalcScreen extends Screen {
 		if (only != null && c.hit(x, y - 2, x + font.width(title) + 4, y + 10, () -> only = null)) c.tip("Click to show every rarity.", Theme.TEXT_2);
 		c.text(title, x + 2, y, Theme.TEXT);
 		c.textRight(sum, right - 2, y, Theme.TEXT);
-		c.textRight(Fmt.grouped(list.stream().mapToInt(m -> m.buy().amount()).sum(), german()) + " shards", right - 10 - font.width(sum), y, Theme.TEXT_3);
+		String count = Fmt.grouped(list.stream().mapToInt(m -> m.buy().amount()).sum(), german()) + " shards";
+		double days = all.costs().days(list.stream().map(Material::buy).toList());
+		String longest = days > 0 ? "longest order " + Fmt.atLeast(days) + " · " + count : count;
+		if (font.width(title + longest + sum) + 30 < right - x) count = longest;
+		c.textRight(count, right - 10 - font.width(sum), y, Theme.TEXT_3);
 		if (c.hover(right - 130, y - 2, right, y + 10)) ages(state);
 		if (list.isEmpty()) {
 			c.text("No attribute matches this filter.", x + 2, y + 14, Theme.TEXT_2);
@@ -508,7 +525,7 @@ public class AttributeCalcScreen extends Screen {
 	/**
 	 * Zeile über der Einkaufsliste. Nach einem Klick steht dort, was passiert ist.
 	 *
-	 * @param kept dafür kauft der Spieler schon ein. „Recalculate“ gibt sie wieder frei.
+	 * @param kept dafür kauft der Spieler schon ein. „Recalculate“ gibt sie wieder frei, zuerst nur die, für die es einen viel besseren Weg gibt.
 	 */
 	private void shopping(String todo, boolean priced, List<Row> kept, int x, int y, int right) {
 		if (bazaar.waiting(now())) {
@@ -521,18 +538,21 @@ public class AttributeCalcScreen extends Screen {
 		}
 		c.text(todo, x, y, priced ? Theme.TEXT_2 : Theme.WARN);
 		if (kept.isEmpty()) return;
+		List<Row> old = kept.stream().filter(Row::old).toList();
 		int left = right - font.width("Recalculate");
 		boolean hover = c.hit(left - 3, y - 2, right + 3, y + 10, () -> {
-			kept.forEach(r -> AttributeReader.state().shopping().forget(r.attribute().id()));
+			(old.isEmpty() ? kept : old).forEach(r -> AttributeReader.state().shopping().forget(r.attribute().id()));
 			AttributeReader.changed();
 			fusing = null;
 		});
-		int color = hover ? Theme.ACCENT : Theme.TEXT_2;
+		int color = hover ? Theme.ACCENT : old.isEmpty() ? Theme.TEXT_2 : Theme.WARN;
 		c.text("Recalculate", left, y, color);
 		g.fill(left, y + 9, right, y + 10, Theme.alpha(color, 0x80));
 		if (!hover) return;
 		c.tip("You started buying, so the recipe stays the same.", Theme.TEXT_2);
-		c.tip("Click to go for the cheapest one again.", Theme.TEXT_2);
+		if (old.isEmpty()) c.tip("Click to go for the best one again.", Theme.TEXT_2);
+		else c.tip(kept.size() == 1 ? "There is a much better one now. Click to use it."
+				: old.size() + " of " + kept.size() + (old.size() == 1 ? " has" : " have") + " a much better one now. Click to use it.", Theme.WARN);
 	}
 
 	/**
@@ -557,6 +577,8 @@ public class AttributeCalcScreen extends Screen {
 		if (!hover) return;
 		c.tip(FusionTree.amount(b.amount(), s, german()) + " Shard", Theme.light(color, .4f));
 		if (b.priced()) c.tip("Price each", Theme.TEXT_3, Fmt.price(b.cost() / b.amount(), german()), Theme.TEXT);
+		double days = all.costs().days(s, b.amount());
+		if (days > 0) c.tip("Order fills in", Theme.TEXT_3, Fmt.atLeast(days), days >= 1 ? Theme.WARN : Theme.TEXT);
 		if (raw) usedFor(m);
 		if (opened > 0) c.tip("Bazaar already opened for " + (done ? "it." : Fmt.grouped(opened, german()) + " of them."), done ? Theme.GOOD : Theme.WARN);
 		String amount = (opened > 0 && !done ? "the other " : "") + Fmt.grouped(AttributeReader.state().shopping().next(m), german());

@@ -120,6 +120,7 @@ public class SettingsScreen extends Screen {
 	private final TextInput customRuleInput = new TextInput(120, "[^§]");
 	/** G15: getippter Mindestwert und der Wert, den das Feld gerade darstellt. */
 	private final AmountInput dropMinInput = new AmountInput(), otherDropMinInput = new AmountInput();
+	private final AmountInput perFusionInput = new AmountInput(), perDayInput = new AmountInput();
 	/** E18: eigene Loadout-Namen und der Stand, den das Feld gerade darstellt. */
 	private final TextInput loadoutNamesInput = new TextInput(80, "[^§]");
 	private String loadoutNamesShown = "";
@@ -325,8 +326,11 @@ public class SettingsScreen extends Screen {
 
 	/** Farbfeld rechts neben einer Zeile (Farb-Einstellungen). */
 	/** Neuigkeiten mit Fundort (Einstellungen › Regeln & Hilfe). Bei neuen Punkten {@link #CHANGES_ID} erhöhen. */
-	public static final int CHANGES_ID = 45;
+	public static final int CHANGES_ID = 46;
 	public static final List<String> CHANGES = List.of(
+			"Calculator: skips fusions that save too little, at least 3k coins per fusion (Attributes tab, 0 = off)",
+			"Calculator: skips buy orders that take too long, at least 1M coins saved per day of waiting (Attributes tab, 0 = off)",
+			"Calculator: shows how long your buy orders take at least",
 			"Calculator: click a shard to open it on the Bazaar right away, the amount you need is copied for you",
 			"Fixed: Buy Order prices were far too low for some shards, the calculator now uses the real orders and offers",
 			"Calculator: each shard you have to buy is listed once with the full amount, a check mark shows what you already opened",
@@ -1701,6 +1705,7 @@ public class SettingsScreen extends Screen {
 		BlazeConfig cfg = BlazeUtils.config();
 		l.add(cycle("Shard Prices", "Buy shards instantly or with buy orders.", () -> cfg.shardBuyOrders ? "Buy Order" : "Insta-Buy",
 				() -> cfg.shardBuyOrders = !cfg.shardBuyOrders));
+		addShardLimits(l, cfg);
 		l.add(feature("U4", "Open Bazaar on Click", "Send /bz when you click a shard."));
 		l.add(feature("U5", "Recipes in the Fusion Machine", "Pick a shard and see what to fuse."));
 		boolean german = cfg.germanNumbers;
@@ -1723,6 +1728,18 @@ public class SettingsScreen extends Screen {
 		l.add(text("1. Turn on recording (or type /dumpattributes start)."));
 		l.add(text("2. Open your Attribute Menu, Hunting Box or Fusion Box. Flip through all pages yourself."));
 		l.add(text("3. Turn it off (or type /dumpattributes stop). The file lists every shard with its amount and lore."));
+	}
+
+	/** U3: ab wann sich Fusionieren und Warten lohnt. Wirkt sofort beim Tippen. */
+	private void addShardLimits(List<Item> l, BlazeConfig cfg) {
+		boolean valid = perFusionInput.apply(cfg.shardMinPerFusion, v -> cfg.shardMinPerFusion = v);
+		l.add(input("Minimum Savings per Fusion", "Skip fusions that save less, e.g. 3k.", perFusionInput.input));
+		l.add(text(!valid ? AmountInput.HELP : cfg.shardMinPerFusion == 0 ? "Off. Fuses even to save a few coins."
+				: String.format(Locale.ROOT, "Every fusion has to save %,d coins or more.", cfg.shardMinPerFusion)));
+		valid = perDayInput.apply(cfg.shardMinPerDay, v -> cfg.shardMinPerDay = v);
+		l.add(input("Minimum Savings per Day", "Skip buy orders that take too long, e.g. 1M.", perDayInput.input));
+		l.add(text(!valid ? AmountInput.HELP : cfg.shardMinPerDay == 0 ? "Off. Waits for weeks to save a few coins."
+				: String.format(Locale.ROOT, "Every day you wait for a buy order has to save %,d coins or more.", cfg.shardMinPerDay)));
 	}
 
 	/** E18: Namen für Loadouts. Wirkt sofort beim Tippen; die Zeile darunter zeigt, was verstanden wurde. */

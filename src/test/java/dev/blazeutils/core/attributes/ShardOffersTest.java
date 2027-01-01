@@ -34,6 +34,19 @@ class ShardOffersTest {
 		assertEquals(1_000, o.cost(100, true), "noch niemand bietet, also zählt der Sofortpreis");
 	}
 
+	/** Eine Buy Order füllt sich nur so schnell, wie Spieler den Shard sofort verkaufen: 5.425 in der Woche sind 775 am Tag. */
+	@Test
+	void daysUntilTheOrderIsFull() {
+		String order = "\"sell_summary\": [{\"amount\": 1, \"pricePerUnit\": 10}], \"buy_summary\": [{\"amount\": 9000, \"pricePerUnit\": 12}]";
+		ShardOffers o = parse("{" + order + ", \"quick_status\": {\"sellMovingWeek\": 5425, \"buyMovingWeek\": 70}}");
+		assertEquals(14_400 / 775.0, o.days(14_400, true), 1e-9, "fast 19 Tage");
+		assertEquals(0, o.days(14_400, false), "sofort gekauft");
+		assertEquals(14, parse("{" + order + ", \"quick_status\": {\"sellMovingWeek\": 0}}").days(2, true), "höchstens einer in der Woche");
+		assertEquals(0, parse("{" + order + "}").days(100, true), "unbekannt");
+		assertEquals(0, parse("{\"buy_summary\": [{\"amount\": 9000, \"pricePerUnit\": 12}], \"quick_status\": {\"sellMovingWeek\": 7}}").days(100, true),
+				"noch niemand bietet, also kauft man sofort");
+	}
+
 	@Test
 	void nobodySells() {
 		assertEquals(Double.POSITIVE_INFINITY, parse("{}").cost(5, false));

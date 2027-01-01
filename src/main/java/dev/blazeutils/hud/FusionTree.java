@@ -62,7 +62,7 @@ public final class FusionTree {
 		Shard s = l.shard();
 		c.tip(amount(l.amount(), s, german) + " Shard", Theme.light(ShardIcon.color(s.rarity()), .4f));
 		if (l.step() == null) {
-			if (plan.steps().stream().anyMatch(t -> t.result() == s)) c.tip("Buying these is cheaper than one more fusion.", Theme.TEXT_2);
+			if (plan.steps().stream().anyMatch(t -> t.result() == s)) c.tip("Buying these beats one more fusion.", Theme.TEXT_2);
 		} else if (l.below()) {
 			c.tip("You fuse them all at once further down.", Theme.TEXT_2);
 		} else {

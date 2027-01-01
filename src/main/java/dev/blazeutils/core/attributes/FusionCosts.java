@@ -31,23 +31,41 @@ public final class FusionCosts {
 	private static final int[] AMOUNTS = {1, 60, 300, 1_500, 10_000};
 	private static final double NEVER = Double.POSITIVE_INFINITY;
 
-	/** Was so viele Stück im Bazaar kosten. Alles außer einer positiven Zahl = nicht zu kaufen. */
 	public interface Market {
+		/** Was so viele Stück im Bazaar kosten. Alles außer einer positiven Zahl = nicht zu kaufen. */
 		double cost(Shard shard, int amount);
+
+		/** So viele Tage dauert es, bis man sie hat. */
+		default double days(Shard shard, int amount) {
+			return 0;
+		}
+	}
+
+	/**
+	 * Ab wann sich Mühe lohnt: Wer 1.728-mal fusionieren oder drei Wochen auf eine Buy Order warten soll, will dafür auch etwas sparen.
+	 * Gesucht wird der Weg, bei dem Coins und Mühe zusammen am kleinsten sind. Angezeigt werden immer nur die wirklichen Coins.
+	 *
+	 * @param perFusion so viele Coins muss jede Fusion mindestens sparen, 0 = egal
+	 * @param perDay    so viele Coins muss jeder Tag sparen, den man auf eine Buy Order wartet, 0 = egal
+	 */
+	public record Limit(double perFusion, double perDay) {
+		public static final Limit NONE = new Limit(0, 0);
 	}
 
 	private final FusionBook book;
 	private final Market market;
 	/** Coins je Fusion. */
 	private final double fee;
+	private final Limit limit;
 	private final List<Table> tables = new ArrayList<>();
 
-	public FusionCosts(FusionBook book, Market market, double fee) {
+	public FusionCosts(FusionBook book, Market market, double fee, Limit limit) {
 		this.book = book;
 		this.market = market;
 		this.fee = fee;
+		this.limit = limit;
 		for (int amount : AMOUNTS) {
-			double[] price = book.shards().stream().mapToDouble(s -> cost(s, amount) / amount).toArray();
+			double[] price = book.shards().stream().mapToDouble(s -> (cost(s, amount) + effort(s, amount)) / amount).toArray();
 			if (tables.isEmpty() || !same(price, tables.getLast().price)) tables.add(new Table(price, null));
 		}
 	}
@@ -63,16 +81,41 @@ public final class FusionCosts {
 		return c > 0 ? c : NEVER;
 	}
 
+	/** So viele Tage wartet man auf so viele Stück, 0 = sofort da. */
+	public double days(Shard s, int amount) {
+		return amount == 0 ? 0 : market.days(s, amount);
+	}
+
+	/** So viele Tage dauert der langsamste Posten. Bestellt wird alles gleichzeitig. */
+	public double days(List<FusionPlan.Buy> buys) {
+		return buys.stream().mapToDouble(b -> days(b.shard(), b.amount())).max().orElse(0);
+	}
+
 	/** Was die Fusionen selbst kosten, ohne Zutaten. */
 	double fees(FusionPlan plan) {
-		return fee * plan.steps().stream().mapToInt(FusionPlan.Step::crafts).sum();
+		return fee * plan.fusions();
+	}
+
+	/** So viel muss es mindestens sparen, auf so viele Stück zu warten. */
+	double effort(Shard s, int amount) {
+		return limit.perDay() == 0 ? 0 : limit.perDay() * days(s, amount);
+	}
+
+	/** So viel müssen alle Fusionen und Buy Orders dieser Anleitung mindestens sparen. */
+	double effort(FusionPlan plan) {
+		return limit.perFusion() * plan.fusions() + plan.buy().stream().mapToDouble(b -> effort(b.shard(), b.amount())).sum();
+	}
+
+	/** Coins und Mühe zusammen. Danach wird entschieden, gezeigt werden nur die Coins. Null = geht nicht. */
+	double total(FusionPlan plan) {
+		return plan == null ? NEVER : plan.cost() + effort(plan);
 	}
 
 	/** Beste Anleitung, um so viele Stück selbst zu machen – auch wenn Kaufen billiger wäre. Null = geht nicht. */
 	public FusionPlan plan(Shard target, int need) {
 		if (need <= 0) return null;
 		return tables.stream().map(t -> t.way(target, need)).filter(Objects::nonNull).distinct().map(w -> plan(w, need))
-				.min(Comparator.comparingDouble(FusionPlan::cost)).orElse(null);
+				.min(Comparator.comparingDouble(this::total)).orElse(null);
 	}
 
 	/** Anleitung für genau diesen Weg, mit den Preisen von jetzt. Null = nichts zu tun. */
@@ -116,7 +159,7 @@ public final class FusionCosts {
 		return new FusionPlan(way.target(), need, buy, steps, tree.lines.reversed(), each[target] * need, way);
 	}
 
-	/** Billigster Weg zu jedem Shard bei festen Stückpreisen. */
+	/** Billigster Weg zu jedem Shard bei festen Stückpreisen. In allen Zahlen hier steckt die Mühe schon mit drin ({@link Limit}). */
 	private final class Table {
 		final double[] price;
 		/** Billigster Stückpreis, gekauft oder gemacht. */
@@ -144,9 +187,9 @@ public final class FusionCosts {
 			}
 		}
 
-		/** Zutaten und Gebühr für eine Fusion. */
+		/** Zutaten, Gebühr und Mühe für eine Fusion. */
 		double ingredients(Recipe r, double[] cost) {
-			return r.first().fuseAmount() * cost[r.first().index()] + r.second().fuseAmount() * cost[r.second().index()] + fee;
+			return r.first().fuseAmount() * cost[r.first().index()] + r.second().fuseAmount() * cost[r.second().index()] + fee + limit.perFusion();
 		}
 
 		/** Bester Weg, um so viele Stück zu machen. Null = geht nicht. */

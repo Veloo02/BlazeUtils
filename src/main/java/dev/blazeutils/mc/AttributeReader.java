@@ -5,6 +5,7 @@ import dev.blazeutils.config.ConfigManager;
 import dev.blazeutils.core.attributes.Attribute;
 import dev.blazeutils.core.attributes.AttributeParser;
 import dev.blazeutils.core.attributes.AttributeState;
+import dev.blazeutils.core.attributes.FusionCosts;
 import dev.blazeutils.core.attributes.MenuItem;
 import dev.blazeutils.core.text.Text;
 import net.minecraft.client.Minecraft;
@@ -78,6 +79,13 @@ public final class AttributeReader {
 		unsaved = true;
 		version++;
 		save();
+	}
+
+	/** U3: Mit einem neuen Limit wird alles neu gerechnet, wofür der Spieler noch nicht im Bazaar war. */
+	static void limit(FusionCosts.Limit now) {
+		if (!state().shopping().limit(now)) return;
+		unsaved = true;
+		version++;
 	}
 
 	/** Beim Blättern, beim Schließen des Menüs und beim Spielende. */

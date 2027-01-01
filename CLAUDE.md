@@ -3,7 +3,7 @@
 Ein clientseitiger Fabric-Mod für **Hypixel SkyBlock**, komplett auf den **Blaze Slayer (Inferno Demonlord)** ausgelegt.
 
 ## Stand des Codes (14.12.2026, Nacht) – ZUERST LESEN
-- **Nur noch Minecraft 26.3** (Nutzerwunsch 31.12.2026). Build grün gegen echtes MC 26.3 (Fabric Loader 0.20.1, Fabric API 0.170.0+26.3), **431 JUnit-Tests grün** (Stand 0.3.40). Letzte Version für 26.2: 0.3.34.
+- **Nur noch Minecraft 26.3** (Nutzerwunsch 31.12.2026). Build grün gegen echtes MC 26.3 (Fabric Loader 0.20.1, Fabric API 0.170.0+26.3), **441 JUnit-Tests grün** (Stand 0.3.41). Letzte Version für 26.2: 0.3.34.
 - Abweichungen in 26.x, die schon korrigiert sind: `mc.options.hideGui` → `mc.gui.hud.isHidden()`, `mc.screen` → `mc.gui.screen()`, Fabric `Screens.getButtons` → `Screens.getWidgets`. Weitere Namen bei Bedarf per `javap` im Loom-Cache nachsehen (`~/.gradle/caches/fabric-loom/minecraftMaven/.../minecraft-merged-deobf-26.3.jar`).
 - **Im Spiel noch nicht getestet** – Nutzer testet mit `/blazeutils sim 4` und `/blazeutils test` (Checkliste in UEBERGABE.md Schritt 2).
 - Preis-IDs für Bücher/Runen (`PriceService.ID_OVERRIDES`) weiter ❓.
@@ -120,12 +120,16 @@ Ein clientseitiger Fabric-Mod für **Hypixel SkyBlock**, komplett auf den **Blaz
   - **U5 Rezepte an der Fusion-Maschine** (`gui/FusionPanel`): Shard wählen, Baum sehen, ohne Preise und Bazaar. Zeichnet in `ScreenEvents.afterForeground`, also unter den Item-Tooltips.
   - **Merke:** Wer einen Mausklick in einem Container abfängt, muss auch das Loslassen abfangen (`mc/PanelClicks`). Sonst hält das Spiel es für einen Klick neben das Menü und lässt das Item an der Maus fallen. Das passierte bis 0.3.39 bei den Knöpfen am Session-Panel.
   - Hilfen zum Zeichnen: `hud/Canvas` (Skalierung, Klickflächen, Scrollbalken, Tooltip) und `hud/FusionTree`. `SetupScreen` bricht den Willkommenstext jetzt selbst um.
-  - **Abgelehnt, nicht bauen und nicht wieder vorschlagen:** Mindestgewinn je Fusion im Rechner (Rezepte mit sehr vielen Fusionen bleiben, wenn sie am billigsten sind).
   - Geprüft im echten 26.3-Client mit nachgebautem Attribute Menu, Bazaar, Schild und Fusion-Maschine. Die Preise zusätzlich mit der echten Bazaar-Liste vom 01.01.2027 (240 Bunbun 5.118.984, beim Nutzer 5.119.008). Die Menüs auf Hypixel selbst noch nicht.
+- **0.3.41 (Nutzerwunsch „mach limit rein wenn es nicht genug spaart, ich will keine 20 wochen warten um 2m zu spaaren“):**
+  - **Limit im Rechner:** Der Weg wird nach **Coins + Mühe** gewählt (`FusionCosts.Limit`), angezeigt werden immer die echten Coins. Mühe = 3.000 je Fusion und, nur bei Buy Order, 1.000.000 je Tag Wartezeit. Beides einstellbar im Tab „Attributes“ („Minimum Savings per Fusion“, „Minimum Savings per Day“), 0 = aus. Die Mod rät nie zum Fusionieren, wenn Kaufen in echten Coins billiger ist.
+  - **Wartezeit** = Menge × 7 / `sellMovingWeek` (so viele Shards werden in der Woche in Orders verkauft). Das ist ein Mindestwert, als läge die eigene Order immer ganz oben, deshalb „9+ hours“ (`Fmt.atLeast`).
+  - **Festgehaltene Rezepte:** Ein Klick in „Raw Materials“ hält alle Rezepte fest. Ändert sich das Limit, sind alle wieder frei, für die noch kein Bazaar offen war (`Shopping.limit`, gilt auch beim Update von 0.3.40). Angefangene bleiben. Gibt es dafür einen mehr als 10 % besseren Weg, wird „Recalculate“ gelb (`Row.old`) und gibt zuerst nur diese frei.
+  - Geprüft mit der echten Bazaar-Liste vom 01.01.2027 (1.304 Zeilen mit einer zweiten, unabhängigen Rechnung, 0 falsch) und im echten 26.3-Client mit nachgebautem Attribute Menu, auch der Wechsel von 0.3.40 mitten im Einkauf. Auf Hypixel selbst noch nicht.
 - **Bewusst offen:** A9 (Signal-Bus – größerer Umbau, erst mit Nutzer absprechen), D10 (Sack-Meldungen – braucht Dump)
 Alles andere aus FEATURES.md ist offen – Reihenfolge laut Meilensteinen.
 
-**Tests:** `src/test/java/dev/blazeutils/core/**` (JUnit 5, 431 Tests).
+**Tests:** `src/test/java/dev/blazeutils/core/**` (JUnit 5, 441 Tests).
 
 **Ungeprüft im Spiel (❓) – mit `/blazeutils dump` klären:**
 - Carry-Kill-Erkennung (fremder Boss-Tag 0❤ oder Verschwinden bei < 5 % HP)

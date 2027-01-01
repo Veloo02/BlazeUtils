@@ -1,6 +1,7 @@
 package dev.blazeutils.core.attributes;
 
 import dev.blazeutils.core.attributes.FusionBook.Shard;
+import dev.blazeutils.core.attributes.FusionCosts.Limit;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
@@ -21,7 +22,7 @@ class FusionCostsTest {
 	}
 
 	private static FusionCosts costs(FusionBook book, Map<String, Integer> prices) {
-		return new FusionCosts(book, (s, n) -> (double) n * prices.getOrDefault(s.name(), 0), 0);
+		return new FusionCosts(book, (s, n) -> (double) n * prices.getOrDefault(s.name(), 0), 0, Limit.NONE);
 	}
 
 	private static FusionPlan plan(FusionBook book, Map<String, Integer> prices, String shard, int need) {
@@ -91,7 +92,7 @@ class FusionCostsTest {
 		assertNull(plan(book, Map.of("C1", 1, "C2", 1, "C3", 1), "C2", 5), "kein Rezept");
 		assertNull(plan(book, Map.of("C1", 1, "C2", 1, "C3", 1), "C1", 0), "nichts zu tun");
 		assertNull(costs(book, Map.of("C2", -1, "C3", 1)).plan(book.shard("C1"), 1), "negativer Preis");
-		assertNull(new FusionCosts(book, (s, n) -> Double.NaN, 0).plan(book.shard("C1"), 1), "NaN");
+		assertNull(new FusionCosts(book, (s, n) -> Double.NaN, 0, Limit.NONE).plan(book.shard("C1"), 1), "NaN");
 	}
 
 	/** Ein halbes Ergebnis gibt es nicht: lieber einen dazukaufen als eine ganze Fusion mehr. */
@@ -149,7 +150,7 @@ class FusionCostsTest {
 	@Test
 	void fee() {
 		var book = book("C1 2 C2 + C3");
-		FusionPlan p = new FusionCosts(book, (s, n) -> s.name().equals("C1") ? 0 : n, 100).plan(book.shard("C1"), 4);
+		FusionPlan p = new FusionCosts(book, (s, n) -> s.name().equals("C1") ? 0 : n, 100, Limit.NONE).plan(book.shard("C1"), 4);
 		assertEquals(2 * (10 + 100), p.cost());
 	}
 
@@ -157,7 +158,7 @@ class FusionCostsTest {
 	@Test
 	void allRecipes() {
 		FusionBook book = FusionBookTest.bundled();
-		FusionCosts costs = new FusionCosts(book, (s, n) -> n * samplePrice(s), 0);
+		FusionCosts costs = new FusionCosts(book, (s, n) -> n * samplePrice(s), 0, Limit.NONE);
 		for (Shard s : book.shards()) {
 			int need = s.rarity().toMax(0);
 			FusionPlan p = costs.plan(s, need);
@@ -179,7 +180,7 @@ class FusionCostsTest {
 	@Test
 	void keptWay() {
 		FusionBook book = FusionBookTest.bundled();
-		FusionCosts costs = new FusionCosts(book, (s, n) -> n * samplePrice(s), 0), later = new FusionCosts(book, (s, n) -> (double) n * s.name().length(), 0);
+		FusionCosts costs = new FusionCosts(book, (s, n) -> n * samplePrice(s), 0, Limit.NONE), later = new FusionCosts(book, (s, n) -> (double) n * s.name().length(), 0, Limit.NONE);
 		int changed = 0;
 		for (Shard s : book.shards()) {
 			FusionPlan p = costs.plan(s, 47);
@@ -213,10 +214,95 @@ class FusionCostsTest {
 			case "C2", "C3" -> n <= 100 ? n : 100 + (n - 100) * 50.0; // nur 100 Stück billig
 			case "C4", "C5" -> n * 10.0;
 			default -> 0;
-		}, 0);
+		}, 0, Limit.NONE);
 		assertEquals(List.of("10x C2+C3 = 10 C1"), steps(costs.plan(book.shard("C1"), 10)));
 		assertEquals(List.of("500x C4+C5 = 500 C1"), steps(costs.plan(book.shard("C1"), 500)));
 		assertEquals(2 * 25_000, costs.plan(book.shard("C1"), 500).cost());
+	}
+
+	/** Preis und Wartezeit je Stück, für jeden Shard extra. */
+	private static FusionCosts costs(FusionBook book, Map<String, Integer> prices, Map<String, Integer> perDay, Limit limit) {
+		return new FusionCosts(book, new FusionCosts.Market() {
+			@Override
+			public double cost(Shard s, int amount) {
+				return (double) amount * prices.getOrDefault(s.name(), 0);
+			}
+
+			@Override
+			public double days(Shard s, int amount) {
+				return perDay.containsKey(s.name()) ? (double) amount / perDay.get(s.name()) : 0;
+			}
+		}, 0, limit);
+	}
+
+	/** 15 Fusionen mehr sparen hier 3.000 Coins, also 200 je Fusion. Gezeigt wird immer, was es wirklich kostet. */
+	@Test
+	void limitPerFusion() {
+		var book = book("C1 1 C2 + C3", "C1 4 C4 + C5");
+		Map<String, Integer> prices = Map.of("C2", 10, "C3", 10, "C4", 100, "C5", 100);
+		FusionPlan many = costs(book, prices, Map.of(), new Limit(199, 0)).plan(book.shard("C1"), 20);
+		assertEquals(List.of("20x C2+C3 = 20 C1"), steps(many));
+		assertEquals(2_000, many.cost());
+		FusionPlan few = costs(book, prices, Map.of(), new Limit(201, 0)).plan(book.shard("C1"), 20);
+		assertEquals(List.of("5x C4+C5 = 20 C1"), steps(few));
+		assertEquals(5_000, few.cost());
+		assertEquals(5_000, few.steps().getLast().cost());
+		assertEquals(5, few.fusions());
+	}
+
+	/** Auch eine Zutat selbst zu machen muss sich lohnen: 20 Fusionen für 2.000 Coins Ersparnis. */
+	@Test
+	void limitForIngredients() {
+		var book = book("C1 1 C2 + C3", "C3 5 C4 + C5");
+		Map<String, Integer> prices = Map.of("C2", 1, "C3", 30, "C4", 10, "C5", 10);
+		assertEquals(List.of("20x C4+C5 = 100 C3", "20x C2+C3 = 20 C1"), steps(costs(book, prices, Map.of(), new Limit(49, 0)).plan(book.shard("C1"), 20)));
+		FusionPlan bought = costs(book, prices, Map.of(), new Limit(51, 0)).plan(book.shard("C1"), 20);
+		assertEquals(List.of("100 C3", "100 C2"), buy(bought));
+		assertEquals(3_100, bought.cost());
+	}
+
+	/** Auf 100 Stück C3 wartet man zwei Tage und spart damit 200 Coins. */
+	@Test
+	void limitPerDay() {
+		var book = book("C1 1 C2 + C3", "C1 1 C2 + C4");
+		Map<String, Integer> prices = Map.of("C2", 10, "C3", 1, "C4", 3), perDay = Map.of("C3", 50);
+		FusionCosts patient = costs(book, prices, perDay, new Limit(0, 99)), hurry = costs(book, prices, perDay, new Limit(0, 101));
+		assertEquals(List.of("100 C2", "100 C3"), buy(patient.plan(book.shard("C1"), 20)));
+		FusionPlan p = hurry.plan(book.shard("C1"), 20);
+		assertEquals(List.of("100 C2", "100 C4"), buy(p));
+		assertEquals(1_300, p.cost());
+		assertEquals(2, hurry.days(book.shard("C3"), 100));
+		assertEquals(0, hurry.days(book.shard("C4"), 100));
+		assertEquals(0, hurry.days(book.shard("C3"), 0));
+	}
+
+	/** Alle echten Rezepte: Mit Grenze ist es nie billiger als ohne, aber samt Mühe nie schlechter. */
+	@Test
+	void limitsWithAllRecipes() {
+		FusionBook book = FusionBookTest.bundled();
+		FusionCosts.Market market = new FusionCosts.Market() {
+			@Override
+			public double cost(Shard s, int amount) {
+				return amount * samplePrice(s);
+			}
+
+			@Override
+			public double days(Shard s, int amount) {
+				return amount / (50.0 + s.index() * 997 % 4_000);
+			}
+		};
+		FusionCosts all = new FusionCosts(book, market, 0, Limit.NONE), some = new FusionCosts(book, market, 0, new Limit(3_000, 1_000_000));
+		int fewer = 0;
+		for (Shard s : book.shards()) {
+			FusionPlan cheapest = all.plan(s, s.rarity().toMax(0)), p = some.plan(s, s.rarity().toMax(0));
+			if (p == null) continue;
+			consistent(p);
+			treeMatches(p);
+			assertTrue(p.cost() >= cheapest.cost() * (1 - 1e-9), s.name());
+			assertTrue(p.cost() + some.effort(p) <= (cheapest.cost() + some.effort(cheapest)) * (1 + 1e-9), s.name());
+			if (p.fusions() < cheapest.fusions()) fewer++;
+		}
+		assertTrue(fewer > 20, "sonst prüft der Test nichts: " + fewer);
 	}
 
 	/** Jede Zutat ist vorher gekauft oder gemacht, und am Ende ist genug da. */
