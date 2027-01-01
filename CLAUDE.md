@@ -120,7 +120,7 @@ Ein clientseitiger Fabric-Mod für **Hypixel SkyBlock**, komplett auf den **Blaz
   - **U5 Rezepte an der Fusion-Maschine** (`gui/FusionPanel`): Shard wählen, Baum sehen, ohne Preise und Bazaar. Zeichnet in `ScreenEvents.afterForeground`, also unter den Item-Tooltips.
   - **Merke:** Wer einen Mausklick in einem Container abfängt, muss auch das Loslassen abfangen (`mc/PanelClicks`). Sonst hält das Spiel es für einen Klick neben das Menü und lässt das Item an der Maus fallen. Das passierte bis 0.3.39 bei den Knöpfen am Session-Panel.
   - Hilfen zum Zeichnen: `hud/Canvas` (Skalierung, Klickflächen, Scrollbalken, Tooltip) und `hud/FusionTree`. `SetupScreen` bricht den Willkommenstext jetzt selbst um.
-  - Geprüft im echten 26.3-Client mit nachgebautem Attribute Menu, Bazaar, Schild und Fusion-Maschine, gegen Hypixel selbst noch nicht.
+  - Geprüft im echten 26.3-Client mit nachgebautem Attribute Menu, Bazaar, Schild und Fusion-Maschine. Die Preise zusätzlich mit der echten Bazaar-Liste vom 01.01.2027 (240 Bunbun 5.118.984, beim Nutzer 5.119.008). Die Menüs auf Hypixel selbst noch nicht.
 - **Bewusst offen:** A9 (Signal-Bus – größerer Umbau, erst mit Nutzer absprechen), D10 (Sack-Meldungen – braucht Dump)
 Alles andere aus FEATURES.md ist offen – Reihenfolge laut Meilensteinen.
 
