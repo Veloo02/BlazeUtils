@@ -1,0 +1,184 @@
+package dev.blazeutils.core.attributes;
+
+import dev.blazeutils.core.attributes.FusionBook.Shard;
+import org.junit.jupiter.api.Test;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Stream;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+/** U3: billigster Weg, Einkaufsliste und Schritte. */
+class FusionCostsTest {
+	/** Kleine Welt: jeder Shard heißt wie seine ID, eine Fusion braucht von jeder Zutat fünf. */
+	private static FusionBook book(String... recipes) {
+		List<String> lines = new ArrayList<>();
+		for (int i = 1; i <= 9; i++) lines.add("C" + i + " 5 SHARD_" + i + " C" + i);
+		lines.addAll(List.of(recipes));
+		return FusionBook.parseText(lines);
+	}
+
+	private static FusionCosts costs(FusionBook book, Map<String, Integer> prices) {
+		return new FusionCosts(book, s -> prices.getOrDefault(s.name(), 0), 0);
+	}
+
+	private static FusionPlan plan(FusionBook book, Map<String, Integer> prices, String shard, int need) {
+		return costs(book, prices).plan(book.shard(shard), need);
+	}
+
+	private static List<String> buy(FusionPlan p) {
+		return p.buy().stream().map(b -> b.amount() + " " + b.shard().name()).toList();
+	}
+
+	private static List<String> steps(FusionPlan p) {
+		return p.steps().stream().map(s -> s.crafts() + "x " + s.recipe().first().name() + "+" + s.recipe().second().name() + " = " + s.made() + " "
+				+ s.result().name()).toList();
+	}
+
+	/** Beispiel des Nutzers mit echtem Rezept: 5 Jormung + 5 Etherdrake geben 2 Molthorn, Etherdrake ist selbst gemacht billiger. */
+	@Test
+	void molthorn() {
+		FusionBook book = FusionBookTest.bundled();
+		Map<String, Integer> prices = Map.of("Molthorn", 5_333_000, "Jormung", 430_000, "Etherdrake", 900_000, "Kraken", 128_000, "Apex Dragon", 96_000);
+		FusionPlan p = plan(book, prices, "L42", 24);
+		assertEquals(List.of("60 Jormung", "150 Kraken", "150 Apex Dragon"), buy(p));
+		assertEquals(2, p.steps().size());
+		assertTrue(steps(p).getFirst().startsWith("30x ") && steps(p).getFirst().endsWith(" = 60 Etherdrake"), steps(p).getFirst());
+		assertEquals("12x Jormung+Etherdrake = 24 Molthorn", steps(p).getLast());
+		assertEquals(59_400_000, p.cost(), 1);
+		assertEquals(33_600_000, p.steps().getFirst().cost(), 1);
+		assertEquals(59_400_000, p.steps().getLast().cost(), 1);
+		assertEquals(59_400_000, p.buy().stream().mapToDouble(FusionPlan.Buy::cost).sum(), 1, "Einkauf ergibt die Gesamtkosten");
+	}
+
+	@Test
+	void buysTheIngredientWhenThatIsCheaper() {
+		var book = book("C1 2 C2 + C3", "C3 2 C4 + C5");
+		assertEquals(List.of("10 C3", "10 C2"), buy(plan(book, Map.of("C2", 1, "C3", 2, "C4", 1, "C5", 1), "C1", 4)));
+		assertEquals(List.of("25 C4", "25 C5", "10 C2"), buy(plan(book, Map.of("C2", 1, "C3", 9, "C4", 1, "C5", 1), "C1", 4)));
+	}
+
+	@Test
+	void picksTheCheapestRecipe() {
+		var book = book("C1 1 C2 + C3", "C1 2 C2 + C4", "C1 2 C5 + C6");
+		FusionPlan p = plan(book, Map.of("C2", 10, "C3", 1, "C4", 2, "C6", 1), "C1", 10);
+		assertEquals(List.of("5x C2+C4 = 10 C1"), steps(p));
+		assertEquals(5 * (50 + 10), p.cost());
+	}
+
+	/** Der beste Weg zum Selbermachen wird auch gezeigt, wenn Kaufen billiger ist. */
+	@Test
+	void plansEvenIfBuyingIsCheaper() {
+		var book = book("C1 2 C2 + C3");
+		FusionPlan p = plan(book, Map.of("C1", 1, "C2", 10, "C3", 10), "C1", 1);
+		assertEquals(List.of("1x C2+C3 = 2 C1"), steps(p));
+		assertEquals(100, p.cost());
+	}
+
+	@Test
+	void noPlan() {
+		var book = book("C1 2 C2 + C3");
+		assertNull(plan(book, Map.of("C1", 1, "C2", 1), "C1", 5), "Zutat ohne Preis");
+		assertNull(plan(book, Map.of("C1", 1, "C2", 1, "C3", 1), "C2", 5), "kein Rezept");
+		assertNull(plan(book, Map.of("C1", 1, "C2", 1, "C3", 1), "C1", 0), "nichts zu tun");
+		assertNull(costs(book, Map.of("C2", -1, "C3", 1)).plan(book.shard("C1"), 1), "negativer Preis");
+		assertNull(new FusionCosts(book, s -> Double.NaN, 0).plan(book.shard("C1"), 1), "NaN");
+	}
+
+	/** Ein halbes Ergebnis gibt es nicht: lieber einen dazukaufen als eine ganze Fusion mehr. */
+	@Test
+	void oddAmounts() {
+		var book = book("C1 2 C2 + C3");
+		FusionPlan rest = plan(book, Map.of("C1", 7, "C2", 1, "C3", 1), "C1", 3);
+		assertEquals(List.of("5 C2", "5 C3", "1 C1"), buy(rest).stream().sorted(java.util.Comparator.comparing(s -> s.endsWith("C1"))).toList());
+		assertEquals(17, rest.cost());
+		FusionPlan oneMore = plan(book, Map.of("C1", 12, "C2", 1, "C3", 1), "C1", 3);
+		assertEquals(List.of("2x C2+C3 = 4 C1"), steps(oneMore));
+		assertEquals(20, oneMore.cost());
+	}
+
+	/** C4 steckt in beiden Zweigen: ein gemeinsamer Schritt und ein Posten in der Einkaufsliste. */
+	@Test
+	void sameShardInTwoBranches() {
+		var book = book("C1 1 C2 + C3", "C2 1 C4 + C5", "C3 1 C4 + C6", "C4 1 C7 + C8");
+		FusionPlan p = plan(book, Map.of("C5", 1, "C6", 1, "C7", 1, "C8", 1), "C1", 1);
+		assertEquals(List.of("50x C7+C8 = 50 C4", "5x C4+C5 = 5 C2", "5x C4+C6 = 5 C3", "1x C2+C3 = 1 C1"), steps(p));
+		assertEquals(List.of("250 C7", "250 C8", "25 C5", "25 C6"), buy(p));
+		assertEquals(550, p.cost(), 1e-9);
+	}
+
+	@Test
+	void sameShardTwice() {
+		var book = book("C1 2 C2 + C2");
+		FusionPlan p = plan(book, Map.of("C2", 3), "C1", 4);
+		assertEquals(List.of("20 C2"), buy(p));
+		assertEquals(60, p.cost());
+	}
+
+	@Test
+	void cycles() {
+		var book = book("C1 2 C2 + C3", "C2 2 C1 + C3");
+		assertNull(plan(book, Map.of("C3", 1), "C1", 5), "braucht sich selbst");
+		assertEquals(List.of("10 C1", "10 C3"), buy(plan(book, Map.of("C1", 10, "C3", 1), "C2", 4)));
+		assertNull(plan(book, Map.of("C1", 10, "C3", 1), "C1", 4), "C1 kaufen, um C1 zu machen");
+		// Gibt es C2 auch im Bazaar, führt der Weg darüber
+		assertEquals(List.of("10 C2", "10 C3"), buy(plan(book, Map.of("C1", 10, "C2", 900, "C3", 1), "C1", 4)));
+	}
+
+	@Test
+	void depthLimit() {
+		var chain = book("C1 2 C2 + C9", "C2 2 C3 + C9", "C3 2 C4 + C9", "C4 2 C5 + C9", "C5 2 C6 + C9");
+		assertEquals(4, plan(chain, Map.of("C9", 1, "C5", 1), "C1", 100).steps().size());
+		assertNull(plan(chain, Map.of("C9", 1, "C6", 1), "C1", 100), "fünf Fusionen hintereinander");
+	}
+
+	@Test
+	void fee() {
+		var book = book("C1 2 C2 + C3");
+		FusionPlan p = new FusionCosts(book, s -> s.name().equals("C1") ? 0 : 1, 100).plan(book.shard("C1"), 4);
+		assertEquals(2 * (10 + 100), p.cost());
+	}
+
+	/** Alle echten Rezepte mit erfundenen Preisen. Die drei Kosten stammen aus einer zweiten, unabhängigen Rechnung in Python. */
+	@Test
+	void allRecipes() {
+		FusionBook book = FusionBookTest.bundled();
+		FusionCosts costs = new FusionCosts(book, FusionCostsTest::samplePrice, 0);
+		for (Shard s : book.shards()) {
+			int need = s.rarity().toMax(0);
+			FusionPlan p = costs.plan(s, need);
+			if (p == null) {
+				assertEquals(List.of(), book.recipes(s), s.name());
+				continue;
+			}
+			assertEquals(p.cost(), p.buy().stream().mapToDouble(FusionPlan.Buy::cost).sum(), p.cost() * 1e-9, s.name());
+			assertEquals(s, p.steps().getLast().result());
+			consistent(p);
+		}
+		assertEquals(4_104_960, costs.plan(book.shard("L11"), 24).cost(), 1, "Naga, sieben Schritte");
+		assertEquals(1_355_520, costs.plan(book.shard("R58"), 48).cost(), 1, "Falcon");
+		assertEquals(1_582_080, costs.plan(book.shard("C26"), 96).cost(), 1, "Lotusfish");
+	}
+
+	/** Jede Zutat ist vorher gekauft oder gemacht, und am Ende ist genug da. */
+	private static void consistent(FusionPlan p) {
+		Map<Shard, Integer> stock = new java.util.HashMap<>();
+		p.buy().forEach(b -> stock.merge(b.shard(), b.amount(), Integer::sum));
+		for (var step : p.steps()) {
+			for (Shard in : List.of(step.recipe().first(), step.recipe().second())) stock.merge(in, -step.crafts() * in.fuseAmount(), Integer::sum);
+			assertTrue(stock.values().stream().allMatch(n -> n >= 0), p.shard().name() + " braucht mehr, als da ist");
+			stock.merge(step.result(), step.made(), Integer::sum);
+		}
+		assertTrue(stock.get(p.shard()) >= p.need(), p.shard().name());
+		assertEquals(Stream.concat(p.buy().stream().map(FusionPlan.Buy::shard), Stream.of(p.shard())).distinct().count(),
+				p.buy().size() + (p.buy().stream().anyMatch(b -> b.shard() == p.shard()) ? 0 : 1), "jeder Shard steht einmal im Einkauf");
+	}
+
+	/** Erfundene, aber feste Preise: je Seltenheit eine Größenordnung, dazu etwas Streuung aus der Nummer. */
+	static double samplePrice(Shard s) {
+		int number = Integer.parseInt(s.id().substring(1));
+		return new double[]{2_000, 9_000, 40_000, 250_000, 1_500_000}[s.rarity().ordinal()] * (1 + number * 37 % 101 / 25.0);
+	}
+}

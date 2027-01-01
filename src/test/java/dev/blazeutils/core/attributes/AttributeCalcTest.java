@@ -1,0 +1,115 @@
+package dev.blazeutils.core.attributes;
+
+import com.google.gson.Gson;
+import org.junit.jupiter.api.Test;
+
+import java.util.List;
+import java.util.Map;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+/** U2: Stand speichern, Bedarf und Summen. */
+class AttributeCalcTest {
+	private static final FusionBook BOOK = FusionBook.parseText(List.of("C1 5 SHARD_A Alpha", "U1 5 SHARD_B Beta", "R1 5 SHARD_C Gamma", "E1 5 SHARD_D Delta",
+			"L1 5 SHARD_E Epsilon", "C1 2 U1 + R1", "E1 2 U1 + R1"));
+
+	private static Attribute attribute(String id, String name, int level, int missing) {
+		return new Attribute(id, name, name, level, missing, 1);
+	}
+
+	private static AttributeCalc calc(AttributeState state, Map<String, Integer> prices) {
+		return AttributeCalc.of(state, BOOK, new FusionCosts(BOOK, s -> prices.getOrDefault(s.id(), 0), 0));
+	}
+
+	private static List<String> ids(List<AttributeCalc.Row> rows) {
+		return rows.stream().map(r -> r.attribute().id()).toList();
+	}
+
+	@Test
+	void pagesAddUp() {
+		var state = new AttributeState();
+		assertEquals(0, state.menuAt());
+		state.put(new Attribute("C1", "Alpha", "Alpha", 0, 96, 10));
+		state.put(new Attribute("U1", "Beta", "Beta", 10, 0, 10));
+		state.put(new Attribute("C1", "Alpha", "Alpha", 1, 95, 20)); // gleiche Seite später noch einmal
+		assertEquals(2, state.all().size());
+		assertEquals(1, state.maxed());
+		assertEquals(List.of(95), state.open().stream().map(Attribute::missing).toList());
+		assertEquals(20, state.menuAt());
+	}
+
+	@Test
+	void huntingBoxLowersTheNeed() {
+		var state = new AttributeState();
+		Attribute a = attribute("C1", "Alpha", 0, 96);
+		assertEquals(96, state.need(a));
+		state.owned("C1", 90, 5);
+		assertEquals(6, state.need(a));
+		state.owned("C1", 200, 6);
+		assertEquals(0, state.need(a));
+		assertEquals(6, state.boxAt());
+	}
+
+	@Test
+	void buyOrFuse() {
+		var state = new AttributeState();
+		state.put(attribute("C1", "Alpha", 0, 96));  // kaufen 96 × 1 = 96, fusionieren 48 × 50 = 2400
+		state.put(attribute("E1", "Delta", 9, 7));   // kaufen 7 × 100 = 700, fusionieren 3 × 50 + 1 × 100 → 4 Fusionen = 200
+		state.put(attribute("L1", "Epsilon", 9, 5)); // kein Preis, kein Rezept
+		state.put(attribute("R9", "Zeta", 9, 12));   // kennt unser Rezeptbuch nicht
+		state.put(attribute("U1", "Beta", 10, 0));
+		var calc = calc(state, Map.of("C1", 1, "U1", 5, "R1", 5, "E1", 100));
+		assertEquals(List.of("E1", "C1", "L1", "R9"), ids(calc.rows()), "ohne Preis ans Ende");
+		var delta = calc.rows().get(0);
+		assertTrue(delta.fuseWins());
+		assertEquals(200, delta.cheapest());
+		assertEquals(500, delta.saved());
+		var alpha = calc.rows().get(1);
+		assertFalse(alpha.fuseWins());
+		assertEquals(2400, alpha.fuseCost());
+		assertEquals(0, alpha.saved());
+		assertEquals(296, calc.total());
+		assertEquals(500, calc.saved());
+		assertEquals(96 + 7 + 5 + 12, calc.shards());
+		assertEquals(2, calc.unpriced());
+	}
+
+	/** Liegt schon alles in der Hunting Box, kostet es nichts mehr – auch ohne Bazaar-Preis. */
+	@Test
+	void nothingLeftToBuy() {
+		var state = new AttributeState();
+		state.put(attribute("L1", "Epsilon", 9, 5));
+		state.owned("L1", 5, 1);
+		var calc = calc(state, Map.of());
+		assertEquals(0, calc.rows().getFirst().cheapest());
+		assertEquals(0, calc.unpriced() + calc.shards());
+	}
+
+	@Test
+	void sorting() {
+		var state = new AttributeState();
+		state.put(attribute("E1", "Delta", 9, 7));
+		state.put(attribute("C1", "Alpha", 0, 96));
+		state.put(attribute("L1", "Epsilon", 9, 5));
+		var rows = calc(state, Map.of("C1", 10, "U1", 5, "R1", 5, "E1", 100)).rows();
+		assertEquals(List.of("C1", "E1", "L1"), ids(AttributeCalc.Sort.COST.apply(rows)));
+		assertEquals(List.of("E1", "C1", "L1"), ids(AttributeCalc.Sort.SAVED.apply(rows)));
+		assertEquals(List.of("L1", "E1", "C1"), ids(AttributeCalc.Sort.RARITY.apply(rows)));
+		assertEquals(List.of("C1", "E1", "L1"), ids(AttributeCalc.Sort.NAME.apply(rows)));
+	}
+
+	@Test
+	void savedFile() {
+		var state = new AttributeState();
+		state.put(attribute("C1", "Alpha", 3, 87));
+		state.totals(new AttributeParser.Totals(299, 280, 325));
+		state.owned("C1", 7, 9);
+		var read = new Gson().fromJson(new Gson().toJson(state), AttributeState.class).repaired();
+		assertEquals(List.copyOf(state.all()), List.copyOf(read.all()));
+		assertEquals(80, read.need(read.open().getFirst()));
+		assertEquals(state.totals(), read.totals());
+		assertEquals(9, read.boxAt());
+		assertEquals(0, new Gson().fromJson("{\"attributes\": null, \"owned\": null}", AttributeState.class).repaired().all().size());
+		assertEquals(0, new Gson().fromJson("{\"attributes\": {\"X\": null, \"Y\": {\"id\": \"Z9\"}}, \"owned\": {\"C1\": null}}", AttributeState.class).repaired().all().size());
+	}
+}
