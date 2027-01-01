@@ -73,6 +73,13 @@ public final class AttributeReader {
 		version++;
 	}
 
+	/** U4: Der Spieler hat etwas an seinem Einkauf geändert. */
+	public static void changed() {
+		unsaved = true;
+		version++;
+		save();
+	}
+
 	/** Beim Blättern, beim Schließen des Menüs und beim Spielende. */
 	public static void save() {
 		if (!unsaved) return;

@@ -1,5 +1,6 @@
 package dev.blazeutils.hud;
 
+import dev.blazeutils.core.attributes.ShardRarity;
 import dev.blazeutils.mc.Heads;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.RenderPipelines;
@@ -20,6 +21,17 @@ public final class ShardIcon {
 	private static final int TOP = 0xFFFFFFFF, SIDE = 0xFFCCCCCC, FRONT = 0xFFA6A6A6, LOADING = 0xFF3A3A40;
 
 	private ShardIcon() {
+	}
+
+	/** Farbe einer Seltenheit. */
+	public static int color(ShardRarity r) {
+		return switch (r) {
+			case COMMON -> 0xFFB9C2D0;
+			case UNCOMMON -> 0xFF22C55E;
+			case RARE -> 0xFF338CED;
+			case EPIC -> 0xFFA855F7;
+			case LEGENDARY -> 0xFFF59E0B;
+		};
 	}
 
 	/** @param x linke, @param y obere Kante, @param size Höhe des Bildes (es ist etwas schmaler als hoch und sitzt in der Mitte) */

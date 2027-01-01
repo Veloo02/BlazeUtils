@@ -60,6 +60,15 @@ public final class FusionBook {
 		return recipes.get(result.index);
 	}
 
+	/** @return null = aus diesen beiden wird er nicht (mehr) */
+	Recipe recipe(Shard result, String first, String second) {
+		for (Recipe r : recipes(result)) {
+			String a = r.first.id, b = r.second.id;
+			if (a.equals(first) && b.equals(second) || a.equals(second) && b.equals(first)) return r;
+		}
+		return null;
+	}
+
 	public int recipeCount() {
 		return recipeCount;
 	}

@@ -1,11 +1,15 @@
 {
-  "version": "0.3.39",
+  "version": "0.3.40",
   "minecraft": ">=26.3 <26.4",
-  "sha256": "da1baaa5205a4a8ca9890483c9254d34809332e94b39875857017c1f501ce8ee",
-  "size": 864896,
+  "sha256": "c725d1dd928be500eb28be59d7d8e31267e4046265a2ad24ff6b329aea7d02ce",
+  "size": 904158,
   "changes": [
-    "New window /attributecalc: all your missing attributes by rarity, with the cheapest way to max them and the fusion recipe",
-    "Calculator: click a shard you need, then press Enter to open it on the Bazaar",
-    "Prices refresh right after you join SkyBlock, no more waiting up to 5 minutes"
+    "Calculator: click a shard to open it on the Bazaar right away, the amount you need is copied for you",
+    "Fixed: Buy Order prices were far too low for some shards, the calculator now uses the real orders and offers",
+    "Calculator: each shard you have to buy is listed once with the full amount, a check mark shows what you already opened",
+    "Calculator: new button \"Show Raw Materials\" adds up everything you still need for all attributes",
+    "Calculator: a recipe stays the same once you start buying for it",
+    "Fusion Machine: pick a shard next to the menu and see what to fuse",
+    "Fixed: clicking a session button no longer drops the item on your cursor"
   ]
 }

@@ -6,6 +6,7 @@ import dev.blazeutils.core.attributes.AttributeCalc;
 import dev.blazeutils.core.attributes.AttributeState;
 import dev.blazeutils.core.attributes.FusionBook;
 import dev.blazeutils.core.attributes.FusionCosts;
+import dev.blazeutils.core.attributes.ShardOffers;
 
 import java.io.BufferedReader;
 import java.io.IOException;
@@ -13,6 +14,7 @@ import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.CompletableFuture;
@@ -25,13 +27,13 @@ public final class AttributeCosts {
 	private static final long NEW_PRICES_MS = 5 * 60_000, NEW_RECIPES_MS = 24 * 3_600_000;
 	/** Immer der neueste Stand von SkyShards (MIT). Hypixel ändert Rezepte, dann soll nicht erst ein Mod-Update nötig sein. */
 	private static final String RECIPES = "https://raw.githubusercontent.com/Campionnn/SkyShards/master/public/fusion-data.json";
-	private static final double[] NO_OFFER = {0, 0};
+	private static final ShardOffers NOT_LISTED = new ShardOffers(0, List.of());
 
 	private static CompletableFuture<AttributeCalc> running;
 	private static AttributeCalc result;
 	private static int version = -1;
 	private static boolean buyOrders;
-	private static Map<String, double[]> prices = Map.of();
+	private static Map<String, ShardOffers> prices = Map.of();
 	/** Von wann diese Preise sind. */
 	private static long pricesAt;
 	/** Alle Rezepte. Erst geladen, wenn sie jemand braucht. */
@@ -51,7 +53,7 @@ public final class AttributeCosts {
 		}
 		refreshRecipes();
 		BlazeUtils.PRICES.start();
-		Map<String, double[]> fresh = BlazeUtils.PRICES.shards();
+		Map<String, ShardOffers> fresh = BlazeUtils.PRICES.shards();
 		boolean newPrices = fresh != prices && (prices.isEmpty() || System.currentTimeMillis() - pricesAt >= NEW_PRICES_MS);
 		boolean orders = BlazeUtils.config().shardBuyOrders;
 		if (running != null || fresh.isEmpty() || version == AttributeReader.version() && !newPrices && orders == buyOrders) return result;
@@ -62,10 +64,10 @@ public final class AttributeCosts {
 			pricesAt = BlazeUtils.PRICES.shardsAt();
 		}
 		AttributeState state = AttributeReader.state().copy();
-		Map<String, double[]> now = prices;
+		Map<String, ShardOffers> now = prices;
 		running = CompletableFuture.supplyAsync(() -> {
 			FusionBook b = book();
-			return AttributeCalc.of(state, b, new FusionCosts(b, s -> now.getOrDefault(s.bazaarId(), NO_OFFER)[orders ? 1 : 0], 0));
+			return AttributeCalc.of(state, b, new FusionCosts(b, (s, n) -> now.getOrDefault(s.bazaarId(), NOT_LISTED).cost(n, orders), 0));
 		});
 		running.exceptionally(e -> {
 			BlazeUtils.LOG.warn("Attribute costs failed", e);

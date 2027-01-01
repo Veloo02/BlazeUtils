@@ -85,6 +85,7 @@ public class BlazeUtilsClient implements ClientModInitializer {
 		dev.blazeutils.mc.Tooltips.register();
 		dev.blazeutils.mc.PauseMenuButton.register();
 		dev.blazeutils.mc.SessionInventory.register();
+		dev.blazeutils.gui.FusionPanel.register();
 
 		ClientTickEvents.END_CLIENT_TICK.register(BlazeUtilsClient::onTick);
 		ClientCommandRegistrationCallback.EVENT.register((dispatcher, buildContext) -> BlazeCommand.register(dispatcher));

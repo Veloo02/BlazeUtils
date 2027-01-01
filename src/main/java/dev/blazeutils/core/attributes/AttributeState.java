@@ -16,6 +16,7 @@ public final class AttributeState {
 	private Map<String, Attribute> attributes = new LinkedHashMap<>();
 	/** Shard-ID → so viele liegen in der Hunting Box. */
 	private Map<String, Integer> owned = new LinkedHashMap<>();
+	private Shopping shopping = new Shopping();
 	private AttributeParser.Totals totals;
 	private long menuAt;
 	private long boxAt;
@@ -24,6 +25,7 @@ public final class AttributeState {
 	public AttributeState repaired() {
 		if (attributes == null) attributes = new LinkedHashMap<>();
 		if (owned == null) owned = new LinkedHashMap<>();
+		shopping = shopping == null ? new Shopping() : shopping.repaired();
 		attributes.values().removeIf(a -> a == null || a.id() == null || a.rarity() == null);
 		owned.values().removeIf(n -> n == null);
 		return this;
@@ -34,6 +36,7 @@ public final class AttributeState {
 		AttributeState c = new AttributeState();
 		c.attributes.putAll(attributes);
 		c.owned.putAll(owned);
+		c.shopping = shopping.copy();
 		c.totals = totals;
 		c.menuAt = menuAt;
 		c.boxAt = boxAt;
@@ -42,6 +45,7 @@ public final class AttributeState {
 
 	public void put(Attribute a) {
 		attributes.put(a.id(), a);
+		if (a.maxed()) shopping.forget(a.id());
 		menuAt = a.seenAt();
 	}
 
@@ -57,6 +61,11 @@ public final class AttributeState {
 	public void owned(String id, int amount, long now) {
 		owned.put(id, amount);
 		boxAt = now;
+	}
+
+	/** U4: wofür schon eingekauft wird. */
+	public Shopping shopping() {
+		return shopping;
 	}
 
 	public Collection<Attribute> all() {

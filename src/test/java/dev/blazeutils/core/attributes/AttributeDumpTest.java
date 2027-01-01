@@ -39,6 +39,8 @@ class AttributeDumpTest {
 		for (String t : List.of("Attribute Menu", "(1/3) Attribute Menu", "(10/13) Hunting Box", "attributes", "Fusion Box", "(1/3) Fusion Box",
 				"Shard Fusion", "Confirm Fusion")) assertTrue(MenuTitle.wanted(t), t);
 		for (String t : List.of("SkyBlock Menu", "Large Chest", "")) assertFalse(MenuTitle.wanted(t), t);
+		for (String t : List.of("Fusion Box", "(1/3) Fusion Box", "Shard Fusion", "Confirm Fusion")) assertTrue(MenuTitle.fusion(t), t);
+		for (String t : List.of("(1/3) Attribute Menu", "(10/13) Hunting Box", "(1/3) Oddities ➜ Shards", "")) assertFalse(MenuTitle.fusion(t), t);
 	}
 
 	@Test

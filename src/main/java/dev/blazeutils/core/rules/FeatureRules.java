@@ -80,6 +80,8 @@ public final class FeatureRules {
 		green("E18", "reads the loadout message in chat, display only");
 		green("E19", "reads pet messages in chat and the tab list, display only");
 		green("U2", "only reads the menu you opened yourself, clicks nothing");
+		green("U4", "one click sends one /bz command, as if you typed it – never by itself");
+		green("U5", "own notes beside the menu, puts nothing in and fuses nothing");
 		green("E4", "reads the visible area in the sidebar");
 		green("E11", "reads your own inventory");
 		green("E12", "reads your own inventory");

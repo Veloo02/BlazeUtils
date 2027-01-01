@@ -14,7 +14,7 @@ public final class Profiles {
 	public static final List<String> BUILT_IN = List.of("Standard", "Minimal", "Everything", "Streamer");
 	public static final String CUSTOM = "Custom";
 	/** Werden von Profilen nie verändert (Wunsch des Nutzers bzw. Geschmackssache). */
-	static final List<String> KEEP = List.of("B17", "B11", "G14", "G16", "U2");
+	static final List<String> KEEP = List.of("B17", "B11", "G14", "G16", "U2", "U4", "U5");
 	/** Minimal: nur Attunement, Phase (Boss-Panel) und große Warnungen. */
 	/** Empfohlene Panels für „Standard“: Attunement, Boss, Dämonen, Splits, Spawn, Session. */
 	public static final List<String> RECOMMENDED = List.of("B1", "B3", "B4", "C1", "H1", "C3");

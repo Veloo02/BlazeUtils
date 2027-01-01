@@ -325,10 +325,16 @@ public class SettingsScreen extends Screen {
 
 	/** Farbfeld rechts neben einer Zeile (Farb-Einstellungen). */
 	/** Neuigkeiten mit Fundort (Einstellungen › Regeln & Hilfe). Bei neuen Punkten {@link #CHANGES_ID} erhöhen. */
-	public static final int CHANGES_ID = 44;
+	public static final int CHANGES_ID = 45;
 	public static final List<String> CHANGES = List.of(
+			"Calculator: click a shard to open it on the Bazaar right away, the amount you need is copied for you",
+			"Fixed: Buy Order prices were far too low for some shards, the calculator now uses the real orders and offers",
+			"Calculator: each shard you have to buy is listed once with the full amount, a check mark shows what you already opened",
+			"Calculator: new button \"Show Raw Materials\" adds up everything you still need for all attributes",
+			"Calculator: a recipe stays the same once you start buying for it",
+			"Fusion Machine: pick a shard next to the menu and see what to fuse",
+			"Fixed: clicking a session button no longer drops the item on your cursor",
 			"New window /attributecalc: all your missing attributes by rarity, with the cheapest way to max them and the fusion recipe",
-			"Calculator: click a shard you need, then press Enter to open it on the Bazaar",
 			"Prices refresh right after you join SkyBlock, no more waiting up to 5 minutes",
 			"Attributes: new switch \"Shard Prices\", pick Insta-Buy or Buy Order",
 			"Attributes: new fusion recipes load by themselves, at most once a day",
@@ -1559,7 +1565,8 @@ public class SettingsScreen extends Screen {
 			default -> {
 				l.add(header("What the mod may do"));
 				l.add(text("BlazeUtils only shows what the game already shows and keeps its own stats."));
-				l.add(text("It never clicks, never swaps items, never sends commands and never changes packets."));
+				l.add(text("It never clicks, never swaps items, never changes packets and never sends anything by itself."));
+				l.add(text("The only command it sends is /bz, once per click on a shard in the attribute calculator."));
 				l.add(text("Hypixel officially only allows cosmetic mods – SkyBlock helper mods are at your own risk."));
 				l.add(text("Green dot = safe · yellow dot = gray area, off by default. Hover a toggle to see why."));
 				l.add(header("Why is this allowed?"));
@@ -1694,6 +1701,8 @@ public class SettingsScreen extends Screen {
 		BlazeConfig cfg = BlazeUtils.config();
 		l.add(cycle("Shard Prices", "Buy shards instantly or with buy orders.", () -> cfg.shardBuyOrders ? "Buy Order" : "Insta-Buy",
 				() -> cfg.shardBuyOrders = !cfg.shardBuyOrders));
+		l.add(feature("U4", "Open Bazaar on Click", "Send /bz when you click a shard."));
+		l.add(feature("U5", "Recipes in the Fusion Machine", "Pick a shard and see what to fuse."));
 		boolean german = cfg.germanNumbers;
 		for (String line : AttributeReader.state().status(System.currentTimeMillis(), german)) l.add(text(line));
 		if (!AttributeReader.state().open().isEmpty()) {
@@ -2188,7 +2197,7 @@ public class SettingsScreen extends Screen {
 	}
 
 	/** Text an Wortgrenzen auf Breite umbrechen; führende Einrückung bleibt für Folgezeilen. */
-	private static List<String> wrap(Font font, String s, int w) {
+	static List<String> wrap(Font font, String s, int w) {
 		List<String> out = new ArrayList<>();
 		if (font.width(s) <= w) {
 			out.add(s);

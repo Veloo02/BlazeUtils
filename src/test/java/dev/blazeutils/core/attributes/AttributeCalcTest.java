@@ -18,7 +18,7 @@ class AttributeCalcTest {
 	}
 
 	private static AttributeCalc calc(AttributeState state, Map<String, Integer> prices) {
-		return AttributeCalc.of(state, BOOK, new FusionCosts(BOOK, s -> prices.getOrDefault(s.id(), 0), 0));
+		return AttributeCalc.of(state, BOOK, new FusionCosts(BOOK, (s, n) -> (double) n * prices.getOrDefault(s.id(), 0), 0));
 	}
 
 	private static List<String> ids(List<AttributeCalc.Row> rows) {
@@ -71,7 +71,7 @@ class AttributeCalcTest {
 		assertEquals(List.of("E1", "L1"), ids(started.rows()));
 		assertEquals(1, started.unpriced());
 		assertEquals(List.of("C1"), ids(calc.only(AttributeCalc.Show.ALL, ShardRarity.COMMON).rows()));
-		assertEquals(new AttributeCalc(List.of(), 0, 0, 0, 0), calc.only(AttributeCalc.Show.STARTED, ShardRarity.COMMON));
+		assertEquals(new AttributeCalc(List.of(), List.of(), 0, 0, 0, 0, calc.costs()), calc.only(AttributeCalc.Show.STARTED, ShardRarity.COMMON));
 	}
 
 	@Test
@@ -98,7 +98,7 @@ class AttributeCalcTest {
 		assertEquals(List.of("E1", "C1", "L1", "R9"), ids(calc.rows()), "ohne Preis ans Ende");
 		var delta = calc.rows().get(0);
 		assertTrue(delta.fuseWins());
-		assertEquals(200, delta.cheapest());
+		assertEquals(200, delta.cost());
 		assertEquals(500, delta.saved());
 		var alpha = calc.rows().get(1);
 		assertFalse(alpha.fuseWins());
@@ -141,7 +141,7 @@ class AttributeCalcTest {
 		state.put(attribute("L1", "Epsilon", 9, 5));
 		state.owned("L1", 5, 1);
 		var calc = calc(state, Map.of());
-		assertEquals(0, calc.rows().getFirst().cheapest());
+		assertEquals(0, calc.rows().getFirst().cost());
 		assertEquals(0, calc.unpriced() + calc.shards());
 	}
 

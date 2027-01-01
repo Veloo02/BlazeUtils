@@ -16,9 +16,9 @@ Noch auf 26.2? Dort läuft die letzte Version davor: [BlazeUtils 0.3.34](https:/
 | Datei | Für wen | Inhalt |
 |---|---|---|
 | `UEBERGABE.md` | Claude Code + dich | Startpunkt: was fertig ist, Aufgaben der Reihe nach, erste Nachricht an Claude Code |
-| `FEATURES.md` + `docs/features/` | **dich** + Claude Code | 296 Features in 19 Bereichen, mit Priorität, Regel-Ampel und Meilensteinen |
+| `FEATURES.md` + `docs/features/` | **dich** + Claude Code | 298 Features in 19 Bereichen, mit Priorität, Regel-Ampel und Meilensteinen |
 | `docs/DESIGN.md` + `docs/mockups/` | beide | Schwarzes Minimal-Design, Bilder von HUD und Menü |
-| `src/` | Claude Code | Code: Logik in `core/` (410 Tests grün), HUD, Menü, HUD-Editor, Chat-Filter |
+| `src/` | Claude Code | Code: Logik in `core/` (431 Tests grün), HUD, Menü, HUD-Editor, Chat-Filter |
 | `CLAUDE.md` | Claude Code | Versionen, Hypixel-Regeln, Aufbau, Arbeitsweise – Claude Code liest die Datei automatisch |
 | `docs/HYPIXEL-SIGNALS.md` | Claude Code | Welche Chat-/Sidebar-/Nametag-Texte Hypixel schickt, belegt aus dem Quellcode anderer Mods |
 | `docs/BLAZE-MECHANIKEN.md` | beide | Spielfakten: HP, Phasen, Pillar, Dolche, Drops, Minibosses |
@@ -40,4 +40,4 @@ Noch auf 26.2? Dort läuft die letzte Version davor: [BlazeUtils 0.3.34](https:/
 Du brauchst dafür **Java 25 (JDK)** auf dem PC, oder du lässt GitHub Actions die Jar bauen.
 
 ## Wichtig zu den Hypixel-Regeln
-Offiziell erlaubt Hypixel nur Performance-, Optik-, kosmetische HUD- und Helligkeits-Mods. SkyBlock-Hilfsmods wie SkyHanni sind faktisch „auf eigenes Risiko“. Der Plan hält sich deshalb streng daran: **nur anzeigen, nichts automatisieren, keine Pakete verändern, nichts durch Wände.** Graubereich-Features (🟡) sind standardmäßig aus.
+Offiziell erlaubt Hypixel nur Performance-, Optik-, kosmetische HUD- und Helligkeits-Mods. SkyBlock-Hilfsmods wie SkyHanni sind faktisch „auf eigenes Risiko“. Der Plan hält sich deshalb streng daran: **nur anzeigen, nichts automatisieren, keine Pakete verändern, nichts durch Wände.** Einzige Ausnahme: Ein Klick auf einen Shard im Attribute-Rechner schickt den Befehl `/bz`, als hättest du ihn getippt (abschaltbar). Graubereich-Features (🟡) sind standardmäßig aus.

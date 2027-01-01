@@ -4,7 +4,7 @@ Teil des Feature-Katalogs von BlazeUtils · Übersicht: `FEATURES.md` · Signale
 (S und T sind als Kürzel schon vergeben: S = Signale, T = Tier.)
 
 **Ziel des Nutzers (31.12.2026):** wissen, wie viele Shards bis Level 10 fehlen. Am Ende soll die Mod sagen, was man wie fusen kann. Er will es schrittweise: **erst auslesen**, dann rechnen.
-**Auftrag vom 01.01.2027:** Attribute-Rechner `/attributecalc` (U2 und U3 unten). Reihenfolge: Dumps für Hunting Box und Fusion-Menü → Designs als Bilder zeigen → Parser, Rechnung, Menü. Gewählt: **Design 13**.
+**Auftrag vom 01.01.2027:** Attribute-Rechner `/attributecalc` (U2 bis U5 unten). Reihenfolge: Dumps für Hunting Box und Fusion-Menü → Designs als Bilder zeigen → Parser, Rechnung, Menü. Gewählt: **Design 13**.
 
 ### U1 · Attribute-Dump 🟢 P2 – gebaut (0.3.35)
 - Tab „Attributes“ (Schalter „Record Attribute Pages“, „Open Folder“) oder `/dumpattributes start` und `/dumpattributes stop`.
@@ -19,9 +19,9 @@ Teil des Feature-Katalogs von BlazeUtils · Übersicht: `FEATURES.md` · Signale
 **Noch offen:** Lore von Hunting Box und Fusion-Menüs aus einem echten Dump (Attribute Menu ist bestätigt, siehe U2).
 
 ### U2 · Attribute-Rechner `/attributecalc` 🟢 P2 – in Arbeit
-**Fertig (0.3.37):** Attribute Menu mitlesen, Bedarf, Preise, billigster Weg, Zusammenfassung im Tab „Attributes“. **0.3.38:** Insta-Buy/Buy Order umschaltbar, Filter, Shard-Köpfe in jeder Größe, Rezepte frischen sich täglich auf. **0.3.39:** Fenster in Design 13. **Offen:** Hunting Box (wartet auf den Dump).
+**Fertig (0.3.37):** Attribute Menu mitlesen, Bedarf, Preise, billigster Weg, Zusammenfassung im Tab „Attributes“. **0.3.38:** Insta-Buy/Buy Order umschaltbar, Filter, Shard-Köpfe in jeder Größe, Rezepte frischen sich täglich auf. **0.3.39:** Fenster in Design 13. **0.3.40:** echte Order-Preise, Einkaufsliste, „Show Raw Materials“, Bazaar per Klick (U4), Rezepte an der Fusion-Maschine (U5). **Offen:** Hunting Box (wartet auf den Dump).
 
-Liest den Attribut-Stand mit, holt Bazaar-Preise und zeigt in einem eigenen Fenster, was bis Level 10 fehlt und ob Kaufen oder Fusionieren billiger ist. Nur lesen: kein Klick, kein Paket.
+Liest den Attribut-Stand mit, holt Bazaar-Preise und zeigt in einem eigenen Fenster, was bis Level 10 fehlt und ob Kaufen oder Fusionieren billiger ist. Gelesen wird nur, was der Spieler selbst öffnet. Einziger Befehl: `/bz` nach einem Klick des Spielers (U4).
 
 **Auslesen (bei jedem Öffnen und Blättern, Stand je Shard-ID überschreiben, nie alles löschen)**
 - Attribute Menu (12 Seiten, „Advanced Mode“ zeigt alle 325). Lore bestätigt:
@@ -48,7 +48,9 @@ Liest den Attribut-Stand mit, holt Bazaar-Preise und zeigt in einem eigenen Fens
 | Legendary | 1, 1, 1, 2, 2, 2, 3, 3, 4, 5 | 24 |
 
 **Preise**
-- Bazaar `https://api.hypixel.net/v2/skyblock/bazaar`, alle 5 min, gecacht. Insta-Buy = `quick_status.buyPrice` (Standard), Buy Order = `quick_status.sellPrice`, umschaltbar im Fenster und im Tab „Attributes“ („Shard Prices“). **Kein API-Key in der Mod.**
+- Bazaar `https://api.hypixel.net/v2/skyblock/bazaar`, alle 5 min, gecacht. Insta-Buy (Standard) oder Buy Order, umschaltbar im Fenster und im Tab „Attributes“ („Shard Prices“). **Kein API-Key in der Mod.**
+- **Gerechnet wird mit den echten Angeboten und Orders, nicht mit `quick_status`** (`ShardOffers`, seit 0.3.40). Insta-Buy kauft die billigsten Angebote (`buy_summary`) der Reihe nach leer, bis die Menge reicht. Buy Order nimmt die höchste offene Order (`sell_summary`) + 0,1 Coins, so wie „Top Order +0.1“ im Spiel.
+- Grund: Der Nutzer bekam für 240 Bunbun 5.119.008 Coins angezeigt (21.329 je Stück), die Mod sagte 1,3M (5.400 je Stück). `quick_status` ist ein Mittelwert über viele Orders und liegt bei wenig gehandelten Shards weit daneben. Rabbit Cat passte (15.695.448 für 240).
 - Shard → Bazaar-ID nicht raten: Sie steht bei jedem Shard in den Daten von SkyShards (`internal_id`). Geplant war `https://api.hypixel.net/v2/resources/skyblock/items`, dort steht aber nur ein allgemeiner `ATTRIBUTE_SHARD`. Geprüft: Alle 325 `SHARD_…`-Produkte im Bazaar passen, auch Loch Emperor → `SHARD_SEA_EMPEROR` und Seashine → `SHARD_SEA_SHINE`. Nur Rainbug (L49) steht nicht im Bazaar.
 - Kein Angebot im Bazaar = kein Preis (Hypixel liefert dann 0), der Shard zählt als nicht kaufbar.
 
@@ -60,9 +62,12 @@ Liest den Attribut-Stand mit, holt Bazaar-Preise und zeigt in einem eigenen Fens
 - Darunter: Gesamtkosten (billigster Weg), Ersparnis gegenüber „alles kaufen“, Shards gesamt, `x / 325` maxed, Alter der Daten (beim Zeigen einzeln: Attribute Menu, Hunting Box, Bazaar). Die Summen gelten immer für den Filter.
 - Reiter: alle, nur gesperrte, nur angefangene. Klick auf eine Überschrift zeigt nur diese Seltenheit. Sortierung Kosten, Ersparnis oder Name, Preisart Insta-Buy oder Buy Order.
 - Warnungen: Attribute Menu noch nie oder nur teilweise gelesen, Shards ohne Preis („no price“), keine Verbindung zu Hypixel, unbekannter neuer Shard.
-- **Klick auf eine Zutat** öffnet den Chat mit dem fertigen Befehl `/bz Jormung Shard`. Gesendet wird er erst, wenn der Spieler Enter drückt (Regel 1). ❓ Ob der Klick ihn selbst senden darf, hat der Nutzer noch nicht beantwortet.
+- **Einkaufsliste je Attribut** („1. Click to buy“, 0.3.40): Jeder Shard steht nur einmal mit der ganzen Menge, auch wenn ihn das Rezept an mehreren Stellen braucht. Grund: Drybark stand doppelt im Baum, der Nutzer hat zwei Orders gemacht statt einer. Darunter „2. Fuse from bottom to top“ mit dem Baum.
+- **„Show Raw Materials“** (Knopf ganz oben, 0.3.40): alle Shards, die man für alle offenen Attribute zusammen kaufen muss, jeder einmal mit der Gesamtmenge („7,780× Drybark“). Reiter, Sortierung und Preisart gelten auch hier. Der Knopf heißt dann „Show Attributes“ und führt zurück.
+- **Haken ✔** (`Shopping`): Wofür der Bazaar schon offen war, bekommt einen Haken, in beiden Listen. Er zählt erst, wenn der Bazaar wirklich aufgegangen ist. Fehlt noch ein Teil, kopiert der nächste Klick nur den Rest.
+- **Das Rezept bleibt, sobald man dafür einkauft:** Sonst könnte ein neuer Preis mitten im Einkauf einen anderen Weg billiger machen, und die schon gekauften Shards lägen nutzlos herum. „Recalculate“ gibt es wieder frei.
 - Gespeichert in `config/blazeutils/attributes.json` (Stand je ID und Zeitstempel), Preise in `prices.json`.
-- Code: `core/attributes/AttributeParser|AttributeState|AttributeCalc` (mit Tests), `mc/AttributeReader` (liest bei jeder Änderung eines Slots), `mc/AttributeCosts` (rechnet im Hintergrund), `mc/PriceService.shards()`, `hud/ShardIcon` (Köpfe, Bilddaten in `assets/blazeutils/shards.json`), `gui/AttributeCalcScreen` und `core/attributes/TileGrid` (Fenster).
+- Code: `core/attributes/AttributeParser|AttributeState|AttributeCalc|ShardOffers|Shopping` (mit Tests), `mc/AttributeReader` (liest bei jeder Änderung eines Slots), `mc/AttributeCosts` (rechnet im Hintergrund), `mc/PriceService.shards()`, `hud/ShardIcon` (Köpfe, Bilddaten in `assets/blazeutils/shards.json`), `gui/AttributeCalcScreen` und `core/attributes/TileGrid` (Fenster), `hud/Canvas` und `hud/FusionTree` (Zeichnen, auch für U5).
 
 **Abnahme:** Dump vom 01.01.2027 ergibt 45 offene Attribute und 2.120 fehlende Shards (ohne Hunting Box). Mit nachgebauten Menüs erfüllt, mit dem echten Menü vergleicht der Nutzer die Zahlen im Fenster oder im Tab „Attributes“.
 
@@ -74,7 +79,21 @@ Liest den Attribut-Stand mit, holt Bazaar-Preise und zeigt in einem eigenen Fens
 - Nicht fusionierbar: Bitbug, Chameleon, Doomspiral, Macaw, Shinyfish, Primordial, Rainbug, Packmaster, Flora, Paragon, Timestalk Clone, Wumpa.
 - Das zusätzliche Glück durch „PURE REPTILE“ zählt nicht mit, das Ergebnis ist also eher zu teuer als zu billig.
 - Gerechnet wird in ganzen Fusionen. Bleibt ein Rest, wird er gekauft, wenn das billiger ist als eine Fusion mehr.
-- `cost(s) = min(Bazaar(s), min über alle Rezepte (Σ Menge × cost(Zutat) + Fusionskosten) / Ergebnismenge)`, jedes Ergebnis merken, Kreise abfangen, höchstens 4 Ebenen tief. Gegenprobe mit einer zweiten, unabhängigen Rechnung für alle 314 Shards: gleich bis auf Flash, weil „Flash kaufen, um Flash zu machen“ ausgeschlossen ist.
+- `cost(s) = min(Bazaar(s), min über alle Rezepte (Σ Menge × cost(Zutat) + Fusionskosten) / Ergebnismenge)`, jedes Ergebnis merken, Kreise abfangen. Gesucht wird in vier Runden und für mehrere Mengen (1 bis 10.000), weil große Mengen im Bazaar je Stück teurer werden; fertige Wege können dadurch auch länger als vier Fusionen sein. Gegenprobe mit einer zweiten, unabhängigen Rechnung für alle 314 Shards: gleich bis auf Flash, weil „Flash kaufen, um Flash zu machen“ ausgeschlossen ist.
 - Im Fenster steht das Rezept als Baum (`FusionPlan.tree`): oben das Ergebnis, darunter eingerückt die Zutaten. Dunkle Zeilen kauft man (mit Kosten), die anderen fusioniert man („fuse 12×“), von unten nach oben. Zeigen auf eine Zeile nennt Stückpreis oder Rezept.
 - Braucht man dieselbe Fusion an mehreren Stellen, steht sie einmal ganz unten mit der ganzen Menge, weiter oben nur „see below“.
 - Nur Anzeige: im Fusion-Menü wird nie geklickt.
+
+### U4 · Bazaar per Klick 🟢 P2 – gebaut (0.3.40)
+- **Ausnahme von Regel 1, vom Nutzer am 01.01.2027 ausdrücklich so gewünscht** („Click direkt senden und die anzahl an shards ins clipboard“). Gilt nur hier, auf nichts anderes übertragen.
+- Ein echter Linksklick auf einen Shard in `/attributecalc` schickt genau einen Befehl `/bz <Shard> Shard`, auf demselben Weg wie ein getippter, und legt die Anzahl in die Zwischenablage. Im Bazaar fügt der Spieler sie selbst ins Schild ein und bestätigt selbst.
+- Danach nimmt das Fenster 3 s lang keinen Klick an (`BazaarClick`). Ein Doppelklick schickt also nicht zwei Befehle. Geht der Bazaar nicht auf (z. B. ohne Cookie), steht dort „Nothing opened? Look in the chat.“, und es gibt keinen Haken.
+- Abschaltbar im Tab „Attributes“ („Open Bazaar on Click“). Dann steht der Befehl wie in 0.3.39 nur fertig im Chat, und der Spieler drückt Enter.
+
+### U5 · Rezepte an der Fusion-Maschine 🟢 P2 – gebaut (0.3.40)
+- Nutzerwunsch vom 01.01.2027: „das GUI (in kleiner nur zum craften nicht zum kaufen) soll es auch in der fusing maschine geben das man da nen shard auswaehlt und den crafting tree sieht“.
+- Steht neben jedem Menü, dessen Titel „Fusion“ enthält (`Fusion Box`, `Shard Fusion`, `Confirm Fusion`): oben die Köpfe aller Shards, für die Fusionieren billiger ist, darunter der Rezeptbaum des gewählten. Keine Preise, kein Bazaar.
+- Zuerst kommen die, für die man schon einkauft (grüner Strich). Gewählt ist derselbe Shard wie in `/attributecalc`.
+- Links neben der Kiste, rechts nur, wenn links das Session-Panel steht. Reicht der Platz nicht, wird es kleiner, lange Listen und Bäume scrollen mit dem Mausrad.
+- Legt nichts ein und fusioniert nichts. Klicks auf die Ansicht bekommt das Spiel nicht, alle anderen gehen unverändert durch (`mc/PanelClicks`).
+- Abschaltbar im Tab „Attributes“ („Recipes in the Fusion Machine“). Code: `gui/FusionPanel`.

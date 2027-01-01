@@ -4,6 +4,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import dev.blazeutils.BlazeUtils;
+import dev.blazeutils.core.attributes.ShardOffers;
 import dev.blazeutils.core.text.Text;
 
 import java.net.URI;
@@ -102,8 +103,8 @@ public final class PriceService {
 	private volatile Map<String, Double> byId = Map.of();
 	/** K3: Verkaufsarten je Item (Anzeigename klein). */
 	private volatile Map<String, dev.blazeutils.core.loot.SellAdvice.Quote> quotes = Map.of();
-	/** U2: Bazaar-Preise der Attribut-Shards, ID → [sofort kaufen, Kaufauftrag]. */
-	private volatile Map<String, double[]> shards = Map.of();
+	/** U2: Bazaar-Angebote der Attribut-Shards. */
+	private volatile Map<String, ShardOffers> shards = Map.of();
 	private volatile long shardsAt;
 	private volatile long lastUpdate = -1;
 	private volatile String lastError = "";
@@ -116,7 +117,6 @@ public final class PriceService {
 		Map<String, Double> prices = new HashMap<>();
 		/** K3: [sofort, Angebot, Woche, LowestBIN, NPC] (NaN = unbekannt). */
 		Map<String, double[]> quotes = new HashMap<>();
-		Map<String, double[]> shards = new HashMap<>();
 	}
 
 	private static java.nio.file.Path cacheFile() {
@@ -131,11 +131,6 @@ public final class PriceService {
 				byName = Map.copyOf(c.prices);
 				lastUpdate = c.savedAt;
 				if (c.quotes != null) quotes = fromArrays(c.quotes);
-				if (c.shards != null) {
-					c.shards.values().removeIf(p -> p == null || p.length < 2);
-					shardsAt = c.savedAt;
-					shards = c.shards;
-				}
 			}
 		} catch (Exception e) {
 			BlazeUtils.LOG.debug("Preis-Cache nicht lesbar: {}", e.toString());
@@ -209,8 +204,8 @@ public final class PriceService {
 		return p == null ? OptionalDouble.empty() : OptionalDouble.of(p);
 	}
 
-	/** U2: alle Attribut-Shards, die im Bazaar stehen: ID („SHARD_MOLTHORN“) → [sofort kaufen, Kaufauftrag], 0 = kein Angebot. */
-	public Map<String, double[]> shards() {
+	/** U2: alle Attribut-Shards, die im Bazaar stehen, nach ID („SHARD_MOLTHORN“). */
+	public Map<String, ShardOffers> shards() {
 		return shards;
 	}
 
@@ -307,15 +302,15 @@ public final class PriceService {
 				idPrice.put(e.getKey(), v); // Auktionshaus: Lowest BIN (bei Fehler der letzte bekannte Stand)
 				idQuote.put(e.getKey(), new double[]{Double.NaN, Double.NaN, Double.NaN, v, Double.NaN});
 			}
-			Map<String, double[]> shardPrices = new HashMap<>();
+			Map<String, ShardOffers> shardOffers = new HashMap<>();
 			JsonObject products = JsonParser.parseString(bz.get(15, TimeUnit.SECONDS)).getAsJsonObject().getAsJsonObject("products");
 			for (Map.Entry<String, JsonElement> e : products.entrySet()) {
+				if (e.getKey().startsWith("SHARD_")) shardOffers.put(e.getKey(), ShardOffers.parse(e.getValue().getAsJsonObject()));
 				JsonObject qs = e.getValue().getAsJsonObject().getAsJsonObject("quick_status");
 				if (qs == null || !qs.has("sellPrice")) continue;
 				double instant = qs.get("sellPrice").getAsDouble();
 				// Hypixel nennt den niedrigsten Verkaufsangebots-Preis „buyPrice“ (dafür kauft man sofort)
 				double offer = qs.has("buyPrice") ? qs.get("buyPrice").getAsDouble() : Double.NaN;
-				if (e.getKey().startsWith("SHARD_")) shardPrices.put(e.getKey(), new double[]{offer, instant});
 				double used = dev.blazeutils.core.loot.PricePick.bazaar(instant, offer);
 				if (Double.isNaN(used)) continue;
 				idPrice.put(e.getKey(), used); // Bazaar gewinnt, und zwar mit dem Sell-Offer-Preis
@@ -323,7 +318,7 @@ public final class PriceService {
 						qs.has("sellMovingWeek") ? qs.get("sellMovingWeek").getAsDouble() : Double.NaN, Double.NaN, Double.NaN});
 			}
 			shardsAt = System.currentTimeMillis();
-			shards = shardPrices;
+			shards = shardOffers;
 			if (items != null) {
 				Map<String, String> names = new HashMap<>();
 				Map<String, String> display = new HashMap<>();
@@ -374,7 +369,6 @@ public final class PriceService {
 				c.savedAt = lastUpdate;
 				c.prices = names;
 				c.quotes = nameQuotes;
-				c.shards = shardPrices;
 				dev.blazeutils.config.ConfigManager.save(cacheFile(), c);
 			}
 			lastError = binFailed ? "Lowest BIN unreachable (" + binErrors + ")" + (lastBins.isEmpty() ? "" : " – using older BIN prices") : "";

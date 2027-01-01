@@ -197,4 +197,11 @@ class LogicTest {
 				0, 950, 999.6, 9_940, 9_960, 906_400, 999_600, 7_800_000, 7_000_000, 9_960_000, 78_900_000, 1_250_000_001).mapToObj(v -> Fmt.tiny(v, false)).toList());
 		assertEquals("7,8M", Fmt.tiny(7_800_000, true));
 	}
+
+	@Test
+	void exactPrices() {
+		assertEquals(java.util.List.of("0", "12.7", "90", "90", "999.9", "1,000", "21,329.2", "8,000,000"),
+				java.util.stream.DoubleStream.of(0, 12.7, 90, 90.04, 999.94, 999.96, 21_329.2, 8_000_000).mapToObj(v -> Fmt.price(v, false)).toList());
+		assertEquals("21.329,2", Fmt.price(21_329.2, true));
+	}
 }

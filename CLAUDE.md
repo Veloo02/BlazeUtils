@@ -3,7 +3,7 @@
 Ein clientseitiger Fabric-Mod für **Hypixel SkyBlock**, komplett auf den **Blaze Slayer (Inferno Demonlord)** ausgelegt.
 
 ## Stand des Codes (14.12.2026, Nacht) – ZUERST LESEN
-- **Nur noch Minecraft 26.3** (Nutzerwunsch 31.12.2026). Build grün gegen echtes MC 26.3 (Fabric Loader 0.20.1, Fabric API 0.170.0+26.3), **410 JUnit-Tests grün** (Stand 0.3.39). Letzte Version für 26.2: 0.3.34.
+- **Nur noch Minecraft 26.3** (Nutzerwunsch 31.12.2026). Build grün gegen echtes MC 26.3 (Fabric Loader 0.20.1, Fabric API 0.170.0+26.3), **431 JUnit-Tests grün** (Stand 0.3.40). Letzte Version für 26.2: 0.3.34.
 - Abweichungen in 26.x, die schon korrigiert sind: `mc.options.hideGui` → `mc.gui.hud.isHidden()`, `mc.screen` → `mc.gui.screen()`, Fabric `Screens.getButtons` → `Screens.getWidgets`. Weitere Namen bei Bedarf per `javap` im Loom-Cache nachsehen (`~/.gradle/caches/fabric-loom/minecraftMaven/.../minecraft-merged-deobf-26.3.jar`).
 - **Im Spiel noch nicht getestet** – Nutzer testet mit `/blazeutils sim 4` und `/blazeutils test` (Checkliste in UEBERGABE.md Schritt 2).
 - Preis-IDs für Bücher/Runen (`PriceService.ID_OVERRIDES`) weiter ❓.
@@ -96,9 +96,9 @@ Ein clientseitiger Fabric-Mod für **Hypixel SkyBlock**, komplett auf den **Blaz
   - Geprüft im echten 26.3-Client (nachgestellter Sven-Boss, nachgebaute Preise und Menüs), gegen Hypixel selbst noch nicht.
 - **0.3.37 (Nutzerwunsch, Attribute-Rechner – erster Teil, Auftrag in `docs/features/U-attribute.md`):**
   - **U2** liest den Attribut-Stand mit, sobald der Spieler das „Attribute Menu“ öffnet oder umblättert (`mc/AttributeReader` → `config/blazeutils/attributes.json`, Schalter „Read Attribute Menu“, Standard an). Der Tab „Attributes“ zeigt fertig/offen/fehlende Shards und den billigsten Weg.
-  - Kern in `core/attributes/`: `AttributeParser`, `AttributeState`, `FusionBook` (132.314 Rezepte), `FusionCosts` (Stufen statt Rekursion, max. 4 Fusionen hintereinander), `FusionPlan` (Einkaufsliste und Schritte), `AttributeCalc`. Gerechnet wird im Hintergrund (`mc/AttributeCosts`), nur solange es jemand ansieht, neue Preise höchstens alle 5 min.
+  - Kern in `core/attributes/`: `AttributeParser`, `AttributeState`, `FusionBook` (132.314 Rezepte), `FusionCosts` (Runden statt Rekursion, seit 0.3.40 für mehrere Mengen), `FusionPlan` (Einkaufsliste und Schritte), `AttributeCalc`. Gerechnet wird im Hintergrund (`mc/AttributeCosts`), nur solange es jemand ansieht, neue Preise höchstens alle 5 min.
   - **Rezepte und Bazaar-IDs aus SkyShards** (MIT, Namensnennung in `assets/blazeutils/fusions-license.txt`), erzeugt mit `tools/fusion_data.py`. In Hypixels Items-API stehen die Shards **nicht**, von dort geht die Zuordnung also nicht. Alle 325 Bazaar-Shards passen, nur Rainbug (L49) gibt es dort nicht.
-  - **Wartet auf den Nutzer:** (1) Dump von Hunting Box und Fusion-Menüs, vorher keinen Parser dafür. (2) Darf ein Klick auf eine Zutat den `/bz`-Befehl selbst senden (Ausnahme von Regel 1)? Gefragt, noch keine Antwort. Bis zu einem klaren Ja steht er nur fertig im Chat, der Nutzer drückt Enter. Das Design ist entschieden: 13 (siehe 0.3.39).
+  - **Wartet auf den Nutzer:** (1) Dump von Hunting Box und Fusion-Menüs, vorher keinen Parser dafür. (2) Erledigt: Ein Klick darf den `/bz`-Befehl senden (Antwort vom 01.01.2027, siehe 0.3.40). Das Design ist entschieden: 13 (siehe 0.3.39).
   - Geprüft im echten 26.3-Client mit nachgebautem Attribute Menu (12 Seiten, 45 offen, 2.120 fehlend) und nachgebauten Preisen, gegen Hypixel selbst noch nicht.
 - **0.3.38 (Vorarbeit für das Fenster `/attributecalc`, braucht jedes Design):**
   - Schalter „Shard Prices“ im Tab „Attributes“: Insta-Buy (Standard) oder Buy Order (`BlazeConfig.shardBuyOrders`).
@@ -108,15 +108,23 @@ Ein clientseitiger Fabric-Mod für **Hypixel SkyBlock**, komplett auf den **Blaz
   - Testclient 26.3: Köpfe lädt das Spiel erst, wenn sein Verzeichnisdienst antwortet (`-Dminecraft.api.discovery.host=…`, Antwort mit `profiles/getTexture`).
 - **0.3.39 (Nutzerwunsch „Design 13“, Fenster `/attributecalc`):**
   - `gui/AttributeCalcScreen`: links eine Reihe je Seltenheit (Legendary bis Common) mit Köpfen und Kosten (blau = kaufen, grün = fusionieren), rechts das gewählte Attribut mit Rezeptbaum, Balken Buy/Fuse und Summen. Reiter All/Locked/Started, Klick auf eine Seltenheit filtert, oben Sortierung und Preisart. Öffnen: `/attributecalc` oder „Open Calculator“ im Tab „Attributes“.
-  - **Klick auf eine Zutat** öffnet den Chat mit fertigem `/bz <Shard> Shard`, gesendet wird erst mit Enter vom Spieler.
+  - Klick auf eine Zutat öffnete hier noch den Chat mit fertigem `/bz <Shard> Shard` (seit 0.3.40 geht der Bazaar direkt auf).
   - Kern: `FusionPlan.tree` (Baum von unten nach oben zu lesen, doppelt gebrauchte Fusionen stehen einmal ganz unten, sonst „see below“), `TileGrid` (größte Kacheln, die in alle Reihen passen), `AttributeCalc.only` (Ausschnitt mit eigenen Summen), `Fmt.tiny`.
   - **Merke (26.3):** Ein Zeichenbereich (Scissor) mit 0 Pixeln lässt das Spiel abstürzen, und zwar erst nach dem eigenen `try/catch`. Im Spiel selbst passiert das nicht, auch nicht bei F11 oder beim Ziehen am Fenster. In Tests nach `Window.setWindowed` immer `Minecraft.framebufferSizeChanged()` aufrufen. Bei krummer Skalierung rundet das Spiel den Bereich ab, deshalb `cutOff` mit etwas Rand.
   - Preise: `PriceService` sieht alle 5 s nach, ob ein Abruf fällig ist. Vorher galt nach dem Betreten von SkyBlock noch bis zu 5 min die lange Pause aus der Lobby. Ohne jeden Preis versucht die Mod es alle 30 s neu.
   - Geprüft im echten 26.3-Client mit nachgebautem Attribute Menu und nachgebauten Preisen (GUI-Größen 1–4, Fenster von 333×247 bis 1920×1080, Farbenblind-Paletten, deutsche Zahlen, alle 325 offen), gegen Hypixel selbst noch nicht.
+- **0.3.40 (Nutzerwunsch, vier Punkte zum Attribute-Rechner, Details in `docs/features/U-attribute.md`):**
+  - **U4 Klick auf einen Shard öffnet den Bazaar direkt** und legt die Anzahl in die Zwischenablage (Nutzer: „Click direkt senden und die anzahl an shards ins clipboard“). Ein echter Klick = genau ein Befehl `/bz …`, 3 s Sperre gegen Doppelklicks (`BazaarClick`). Einzige Ausnahme von Regel 1. Ausgeschaltet steht der Befehl wie vorher nur fertig im Chat.
+  - **Preise für Buy Orders waren falsch** (240 Bunbun: Mod 1,3M, Hypixel 5.119.008): `quick_status` ist nur ein Mittelwert. Jetzt zählen die echten Listen (`ShardOffers`): billigste Angebote der Reihe nach leerkaufen oder höchste Order + 0,1. Der Preis hängt damit von der Menge ab, `FusionCosts` rechnet deshalb für 1, 60, 300, 1.500 und 10.000 Stück. D2 (Session-Profit) bleibt bei `quick_status`.
+  - **Einkaufsliste je Attribut** (jeder Shard einmal mit der Gesamtmenge) und **„Show Raw Materials“** ganz oben (alles für alle offenen Attribute). `Shopping` merkt sich je Attribut, wofür der Bazaar schon offen war (Haken, nur der Rest wird noch kopiert) und hält das Rezept fest, damit ein neuer Preis den Einkauf nicht umwirft („Recalculate“ gibt es frei).
+  - **U5 Rezepte an der Fusion-Maschine** (`gui/FusionPanel`): Shard wählen, Baum sehen, ohne Preise und Bazaar. Zeichnet in `ScreenEvents.afterForeground`, also unter den Item-Tooltips.
+  - **Merke:** Wer einen Mausklick in einem Container abfängt, muss auch das Loslassen abfangen (`mc/PanelClicks`). Sonst hält das Spiel es für einen Klick neben das Menü und lässt das Item an der Maus fallen. Das passierte bis 0.3.39 bei den Knöpfen am Session-Panel.
+  - Hilfen zum Zeichnen: `hud/Canvas` (Skalierung, Klickflächen, Scrollbalken, Tooltip) und `hud/FusionTree`. `SetupScreen` bricht den Willkommenstext jetzt selbst um.
+  - Geprüft im echten 26.3-Client mit nachgebautem Attribute Menu, Bazaar, Schild und Fusion-Maschine, gegen Hypixel selbst noch nicht.
 - **Bewusst offen:** A9 (Signal-Bus – größerer Umbau, erst mit Nutzer absprechen), D10 (Sack-Meldungen – braucht Dump)
 Alles andere aus FEATURES.md ist offen – Reihenfolge laut Meilensteinen.
 
-**Tests:** `src/test/java/dev/blazeutils/core/**` (JUnit 5, 410 Tests).
+**Tests:** `src/test/java/dev/blazeutils/core/**` (JUnit 5, 431 Tests).
 
 **Ungeprüft im Spiel (❓) – mit `/blazeutils dump` klären:**
 - Carry-Kill-Erkennung (fremder Boss-Tag 0❤ oder Verschwinden bei < 5 % HP)
@@ -174,7 +182,7 @@ Neue Logik immer zuerst in `core/` mit Test, dann anbinden, dann Schalter im GUI
 
 ## Hypixel-Regeln (hart, nicht verhandelbar)
 Grundlage: Hypixel-Seite „Allowed Modifications“. Erlaubt sind dort nur Performance-, Optik-, kosmetische HUD- und Helligkeits-Mods; alles, was nicht klar hineinpasst, gilt offiziell als nicht erlaubt. SkyBlock-Hilfsmods wie SkyHanni laufen faktisch „auf eigenes Risiko“. Deshalb:
-1. **Keine Automatisierung.** Nie Tasten drücken, klicken, Slots wechseln, Items benutzen, Befehle oder Chat senden, Menüs bedienen.
+1. **Keine Automatisierung.** Nie Tasten drücken, klicken, Slots wechseln, Items benutzen, Befehle oder Chat senden, Menüs bedienen. Einzige Ausnahme (Nutzer, 01.01.2027): Ein Klick des Spielers auf einen Shard in `/attributecalc` schickt genau einen Befehl `/bz` (U4, abschaltbar). Auf nichts anderes übertragen.
 2. **Keine Server-Kommunikation verändern.** Keine eigenen Pakete, nichts abfangen/verzögern/unterdrücken. Mixins nur **lesend** (z. B. Titel mitlesen).
 3. **Nichts Unsichtbares zeigen.** Kein ESP, kein Glow/Tracer durch Wände.
 4. **Keine Spielmechanik ändern** (Bewegung, Kamera, Blöcke, Vanilla-Aktionen).
@@ -197,13 +205,13 @@ dev.blazeutils
 │   ├── splits/        SplitRecords (PB, Gold, Sum of Best, Live-Delta)
 │   ├── chat/          ChatFilter, ChatFilterSettings, ChatStacker (G8), QuietChat (G14), HideRule + RecentLines (G16)
 │   ├── loot/          DropTable, DropStats, LuckMath
-│   ├── attributes/    AttributeDump, MenuItem, MenuTitle (U1); AttributeParser, AttributeState, AttributeCalc, TileGrid (U2); FusionBook, FusionCosts, FusionPlan (U3)
+│   ├── attributes/    AttributeDump, MenuItem, MenuTitle (U1); AttributeParser, AttributeState, AttributeCalc, ShardOffers, Shopping, TileGrid (U2); FusionBook, FusionCosts, FusionWay, FusionPlan (U3); BazaarClick (U4)
 │   ├── stats/         Stats, Dashboard, DaggerDiscipline, …
 │   ├── perf/          ScanBudget (P1), SignalWatch (P8), SignalLog (R1)
 │   └── rules/         FeatureRules (N15), ModCompat (P7)
-├── mc/                Minecraft lesen: SidebarReader, EntityScanner, GearReader, ChatHook, ChatDisplay, DumpWriter, Simulation, ScanState; Updater; AttributeRecorder, AttributeReader, AttributeCosts
-├── hud/               Theme, Ui, HudRenderer, SessionPanel, GearPanels, HeldItem
-├── gui/               SettingsScreen (Menü), HudEditorScreen, PanelRowsScreen, ChatHideScreen, AttributeCalcScreen
+├── mc/                Minecraft lesen: SidebarReader, EntityScanner, GearReader, ChatHook, ChatDisplay, DumpWriter, Simulation, ScanState; Updater; AttributeRecorder, AttributeReader, AttributeCosts; PanelClicks
+├── hud/               Theme, Ui, Canvas, HudRenderer, SessionPanel, GearPanels, HeldItem, ShardIcon, FusionTree
+├── gui/               SettingsScreen (Menü), HudEditorScreen, PanelRowsScreen, ChatHideScreen, AttributeCalcScreen, FusionPanel (neben der Fusion-Maschine)
 ├── config/            BlazeConfig, ConfigManager (Gson, atomar), RecordStore (runs.json)
 └── command/           BlazeCommand (/blazeutils, /bu, /attributecalc, /dumpattributes)
 ```

@@ -1,11 +1,13 @@
 package dev.blazeutils.mc;
 
 import dev.blazeutils.BlazeUtils;
+import dev.blazeutils.config.BlazeConfig;
+import dev.blazeutils.config.ConfigManager;
 import dev.blazeutils.hud.HudRenderer;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
-import net.fabricmc.fabric.api.client.screen.v1.ScreenMouseEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.input.MouseButtonEvent;
 
 /**
  * C3: Session-Panel auch im Inventar (und in Kisten-Menüs) zeigen, mit eigenen Knöpfen „Stop/Resume“ und „Reset“.
@@ -38,28 +40,28 @@ public final class SessionInventory {
 					BlazeUtils.ERRORS.add(System.currentTimeMillis(), "Session panel in inventory", t);
 				}
 			});
-			ScreenMouseEvents.allowMouseClick(screen).register((sc, event) -> {
-				for (int[] b : HudRenderer.SESSION_BUTTONS) {
-					if (event.x() >= b[0] && event.x() < b[2] && event.y() >= b[1] && event.y() < b[3]) {
-						if (b[4] == 0) {
-							if (BlazeUtils.SESSION.stopped()) BlazeUtils.SESSION.resume(BlazeUtils.TRACKER.current() != null, BlazeUtils.now());
-							else BlazeUtils.SESSION.setStopped(true, BlazeUtils.now());
-						} else if (b[4] == 1) BlazeUtils.resetSession();
-						else if (b[4] == 4) {
-							BlazeUtils.config().sessionCollapsed = !BlazeUtils.config().sessionCollapsed;
-							dev.blazeutils.config.ConfigManager.saveConfig(BlazeUtils.config());
-						} else if (b[4] == 3) {
-							BlazeUtils.config().sessionView(BlazeUtils.config().sessionView().next()); // Session → Today → Total
-							dev.blazeutils.config.ConfigManager.saveConfig(BlazeUtils.config());
-						} else {
-							BlazeUtils.config().hideProfit = !BlazeUtils.config().hideProfit;
-							dev.blazeutils.config.ConfigManager.saveConfig(BlazeUtils.config());
-						}
-						return false; // Klick gehört zum Knopf, nicht ans Inventar
-					}
-				}
-				return true;
-			});
+			PanelClicks.register(screen, SessionInventory::click);
 		});
+	}
+
+	/** Antwort: Ging der Klick auf einen unserer Knöpfe? */
+	private static boolean click(MouseButtonEvent event) {
+		for (int[] b : HudRenderer.SESSION_BUTTONS) {
+			if (event.x() < b[0] || event.x() >= b[2] || event.y() < b[1] || event.y() >= b[3]) continue;
+			if (b[4] == 0) {
+				if (BlazeUtils.SESSION.stopped()) BlazeUtils.SESSION.resume(BlazeUtils.TRACKER.current() != null, BlazeUtils.now());
+				else BlazeUtils.SESSION.setStopped(true, BlazeUtils.now());
+			} else if (b[4] == 1) {
+				BlazeUtils.resetSession();
+			} else {
+				BlazeConfig cfg = BlazeUtils.config();
+				if (b[4] == 4) cfg.sessionCollapsed = !cfg.sessionCollapsed;
+				else if (b[4] == 3) cfg.sessionView(cfg.sessionView().next()); // Session → Today → Total
+				else cfg.hideProfit = !cfg.hideProfit;
+				ConfigManager.saveConfig(cfg);
+			}
+			return true;
+		}
+		return false;
 	}
 }

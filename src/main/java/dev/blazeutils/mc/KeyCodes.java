@@ -25,6 +25,7 @@ public final class KeyCodes {
 	public static final int ESCAPE = code("key.keyboard.escape");
 	public static final int V = code("key.keyboard.v");
 	public static final int I = code("key.keyboard.i");
+	public static final int MOUSE_LEFT = code("key.mouse.left");
 	public static final int MOUSE_RIGHT = code("key.mouse.right");
 
 	/** Tastatur-Typ: 26.2 KEYSYM, 26.3 KEYBOARD. */

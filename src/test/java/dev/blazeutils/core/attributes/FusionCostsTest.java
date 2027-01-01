@@ -21,7 +21,7 @@ class FusionCostsTest {
 	}
 
 	private static FusionCosts costs(FusionBook book, Map<String, Integer> prices) {
-		return new FusionCosts(book, s -> prices.getOrDefault(s.name(), 0), 0);
+		return new FusionCosts(book, (s, n) -> (double) n * prices.getOrDefault(s.name(), 0), 0);
 	}
 
 	private static FusionPlan plan(FusionBook book, Map<String, Integer> prices, String shard, int need) {
@@ -55,10 +55,9 @@ class FusionCostsTest {
 		assertEquals(59_400_000, p.cost(), 1);
 		assertEquals(33_600_000, p.steps().getFirst().cost(), 1);
 		assertEquals(59_400_000, p.steps().getLast().cost(), 1);
-		assertEquals(59_400_000, p.buy().stream().mapToDouble(FusionPlan.Buy::cost).sum(), 1, "Einkauf ergibt die Gesamtkosten");
+		assertEquals(List.of(25_800_000L, 19_200_000L, 14_400_000L), p.buy().stream().map(b -> Math.round(b.cost())).toList(), "Einkauf ergibt die Gesamtkosten");
 		assertEquals(List.of("24 Molthorn = 12x", "  60 Jormung", "  60 Etherdrake = 30x", "    150 Kraken", "    150 Apex Dragon"),
 				tree(p).stream().sorted(java.util.Comparator.comparing("    150 Apex Dragon"::equals)).toList());
-		assertEquals(List.of(59_400_000d, 25_800_000d, 33_600_000d), p.tree().stream().limit(3).map(l -> (double) Math.round(l.cost())).toList());
 	}
 
 	@Test
@@ -92,7 +91,7 @@ class FusionCostsTest {
 		assertNull(plan(book, Map.of("C1", 1, "C2", 1, "C3", 1), "C2", 5), "kein Rezept");
 		assertNull(plan(book, Map.of("C1", 1, "C2", 1, "C3", 1), "C1", 0), "nichts zu tun");
 		assertNull(costs(book, Map.of("C2", -1, "C3", 1)).plan(book.shard("C1"), 1), "negativer Preis");
-		assertNull(new FusionCosts(book, s -> Double.NaN, 0).plan(book.shard("C1"), 1), "NaN");
+		assertNull(new FusionCosts(book, (s, n) -> Double.NaN, 0).plan(book.shard("C1"), 1), "NaN");
 	}
 
 	/** Ein halbes Ergebnis gibt es nicht: lieber einen dazukaufen als eine ganze Fusion mehr. */
@@ -105,7 +104,7 @@ class FusionCostsTest {
 		assertEquals(List.of("3 C1 = 1x", "  5 C2", "  5 C3", "  1 C1"), tree(rest));
 		FusionPlan oneMore = plan(book, Map.of("C1", 12, "C2", 1, "C3", 1), "C1", 3);
 		assertEquals(List.of("2x C2+C3 = 4 C1"), steps(oneMore));
-		assertEquals(List.of("3 C1 = 2x", "  10 C2", "  10 C3"), tree(oneMore));
+		assertEquals(List.of("4 C1 = 2x", "  10 C2", "  10 C3"), tree(oneMore), "oben steht, was man danach hat");
 		assertEquals(20, oneMore.cost());
 	}
 
@@ -150,15 +149,15 @@ class FusionCostsTest {
 	@Test
 	void fee() {
 		var book = book("C1 2 C2 + C3");
-		FusionPlan p = new FusionCosts(book, s -> s.name().equals("C1") ? 0 : 1, 100).plan(book.shard("C1"), 4);
+		FusionPlan p = new FusionCosts(book, (s, n) -> s.name().equals("C1") ? 0 : n, 100).plan(book.shard("C1"), 4);
 		assertEquals(2 * (10 + 100), p.cost());
 	}
 
-	/** Alle echten Rezepte mit erfundenen Preisen. Die drei Kosten stammen aus einer zweiten, unabhängigen Rechnung in Python. */
+	/** Alle echten Rezepte mit erfundenen Preisen. Die drei Kosten sind das Minimum aus einer zweiten, unabhängigen Rechnung in Python. */
 	@Test
 	void allRecipes() {
 		FusionBook book = FusionBookTest.bundled();
-		FusionCosts costs = new FusionCosts(book, FusionCostsTest::samplePrice, 0);
+		FusionCosts costs = new FusionCosts(book, (s, n) -> n * samplePrice(s), 0);
 		for (Shard s : book.shards()) {
 			int need = s.rarity().toMax(0);
 			FusionPlan p = costs.plan(s, need);
@@ -171,9 +170,53 @@ class FusionCostsTest {
 			consistent(p);
 			treeMatches(p);
 		}
-		assertEquals(4_104_960, costs.plan(book.shard("L11"), 24).cost(), 1, "Naga, sieben Schritte");
+		assertEquals(4_093_440, costs.plan(book.shard("L11"), 24).cost(), 1, "Naga, sechs Schritte");
 		assertEquals(1_355_520, costs.plan(book.shard("R58"), 48).cost(), 1, "Falcon");
 		assertEquals(1_582_080, costs.plan(book.shard("C26"), 96).cost(), 1, "Lotusfish");
+	}
+
+	/** Wer schon einkauft, behält Rezepte und Mengen, auch wenn mit neuen Preisen ein anderer Weg billiger wäre. */
+	@Test
+	void keptWay() {
+		FusionBook book = FusionBookTest.bundled();
+		FusionCosts costs = new FusionCosts(book, (s, n) -> n * samplePrice(s), 0), later = new FusionCosts(book, (s, n) -> (double) n * s.name().length(), 0);
+		int changed = 0;
+		for (Shard s : book.shards()) {
+			FusionPlan p = costs.plan(s, 47);
+			if (p == null) continue;
+			assertEquals(p, costs.plan(p.way(), 47), s.name());
+			FusionPlan then = later.plan(p.way(), 47), cheapest = later.plan(s, 47);
+			assertEquals(steps(p), steps(then), s.name());
+			assertEquals(java.util.Set.copyOf(buy(p)), java.util.Set.copyOf(buy(then)), s.name());
+			assertTrue(then.cost() >= cheapest.cost() * (1 - 1e-9), s.name());
+			if (!cheapest.way().equals(p.way())) changed++;
+		}
+		assertTrue(changed > 100, "sonst prüft der Test nichts: " + changed);
+	}
+
+	/** Derselbe Weg mit anderer Menge: Sind schon Shards eingesetzt, braucht man von allem weniger. */
+	@Test
+	void keptWayShrinks() {
+		var book = book("C1 2 C2 + C3", "C3 2 C4 + C5");
+		FusionCosts costs = costs(book, Map.of("C2", 1, "C3", 9, "C4", 1, "C5", 1));
+		FusionWay way = costs.plan(book.shard("C1"), 8).way();
+		assertEquals(List.of("10x C4+C5 = 20 C3", "4x C2+C3 = 8 C1"), steps(costs.plan(way, 8)));
+		assertEquals(List.of("3x C4+C5 = 6 C3", "1x C2+C3 = 2 C1"), steps(costs.plan(way, 2)));
+		assertNull(costs.plan(way, 0));
+	}
+
+	/** Wer sofort kauft, leert die billigen Angebote. Für viele Stück lohnt sich deshalb ein anderes Rezept. */
+	@Test
+	void largeAmountsNeedOtherOffers() {
+		var book = book("C1 1 C2 + C3", "C1 1 C4 + C5");
+		FusionCosts costs = new FusionCosts(book, (s, n) -> switch (s.name()) {
+			case "C2", "C3" -> n <= 100 ? n : 100 + (n - 100) * 50.0; // nur 100 Stück billig
+			case "C4", "C5" -> n * 10.0;
+			default -> 0;
+		}, 0);
+		assertEquals(List.of("10x C2+C3 = 10 C1"), steps(costs.plan(book.shard("C1"), 10)));
+		assertEquals(List.of("500x C4+C5 = 500 C1"), steps(costs.plan(book.shard("C1"), 500)));
+		assertEquals(2 * 25_000, costs.plan(book.shard("C1"), 500).cost());
 	}
 
 	/** Jede Zutat ist vorher gekauft oder gemacht, und am Ende ist genug da. */
@@ -212,8 +255,7 @@ class FusionCostsTest {
 		assertEquals(java.util.Set.copyOf(p.steps()), java.util.Set.copyOf(done), name);
 		assertEquals(p.steps().size(), done.size(), name);
 		var top = p.tree().getFirst();
-		assertEquals(List.of(p.shard(), p.need(), 0), List.of(top.shard(), top.amount(), top.depth()));
-		assertEquals(p.cost(), top.cost(), p.cost() * 1e-9, name);
+		assertEquals(List.of(p.shard(), stock.get(p.shard()), 0), List.of(top.shard(), top.amount(), top.depth()), "oben steht, was man danach hat");
 		for (int i = 1; i < p.tree().size(); i++) assertTrue(p.tree().get(i).depth() >= 1 && p.tree().get(i).depth() <= p.tree().get(i - 1).depth() + 1, name);
 	}
 

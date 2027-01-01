@@ -101,6 +101,12 @@ public final class Fmt {
 		return german ? s.replace(',', '.') : s;
 	}
 
+	/** Genauer Stückpreis, wie ihn der Bazaar zeigt: 21329.2 → „21,329.2“ (deutsch „21.329,2“), 90.0 → „90“. */
+	public static String price(double v, boolean german) {
+		String s = String.format(german ? Locale.GERMANY : Locale.ROOT, "%,.1f", v);
+		return s.endsWith("0") ? s.substring(0, s.length() - 2) : s;
+	}
+
 	private static String two(long v) {
 		return v < 10 ? "0" + v : Long.toString(v);
 	}

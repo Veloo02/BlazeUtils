@@ -5,7 +5,7 @@
 > **Umsetzungsstand (14.12.2026 Nacht):** rund 155 Features sind schon im Code – Liste in `CLAUDE.md` → „Schon umgesetzte Features“. Alles andere ist offen.
 
 Fabric-Mod für **Minecraft 26.3**, komplett auf den **Blaze Slayer (Inferno Demonlord)** auf Hypixel SkyBlock ausgerichtet.
-**296 Features** in 19 Bereichen, davon **40 mit Priorität P1** und **81 ⭐ neue Ideen**, die es so in keinem untersuchten Mod gibt.
+**298 Features** in 19 Bereichen, davon **40 mit Priorität P1** und **81 ⭐ neue Ideen**, die es so in keinem untersuchten Mod gibt.
 
 Die Details stehen je Bereich in `docs/features/`. Spielfakten: `docs/BLAZE-MECHANIKEN.md` · Erkennungstexte (S1…S53): `docs/HYPIXEL-SIGNALS.md` · Design: `docs/DESIGN.md` + `docs/mockups/` · Vorbilder: `docs/REFERENZ-MODS.md`
 
@@ -50,8 +50,8 @@ Die Details stehen je Bereich in `docs/features/`. Spielfakten: `docs/BLAZE-MECH
 | **P** | [Stabilität](docs/features/P-stabilitaet.md) | 10 | 7 | 4 | Scan-Budget, Fehler-Isolierung, Selbsttest |
 | **Q** | [Integrationen & Export](docs/features/Q-integrationen.md) | 10 | 0 | 4 | CSV/HTML, Discord, OBS, LiveSplit |
 | **R** | [Entwickler-Tools](docs/features/R-entwickler.md) | 8 | 1 | 2 | Simulation, Muster-Tester, Game-Tests |
-| **U** | [Attribute](docs/features/U-attribute.md) | 3 | 0 | 0 | Attribut-Seiten als Textdatei, Rechner `/attributecalc`: fehlende Shards, kaufen oder fusionieren |
-| | **Summe** | **296** | **40** | **81** | |
+| **U** | [Attribute](docs/features/U-attribute.md) | 5 | 0 | 0 | Attribut-Seiten als Textdatei, Rechner `/attributecalc`: fehlende Shards, kaufen oder fusionieren, Bazaar per Klick, Rezepte an der Fusion-Maschine |
+| | **Summe** | **298** | **40** | **81** | |
 
 ## Die Highlights
 | Feature | Warum |

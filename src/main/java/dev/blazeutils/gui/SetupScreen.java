@@ -70,16 +70,15 @@ public class SetupScreen extends Screen {
 			case 0 -> {
 				Ui.text(g, font, "Welcome!", x1 + 10, y, 1, Theme.TEXT, false);
 				y += 16;
-				for (String line : new String[]{
-						"BlazeUtils helps with the Blaze Slayer: attunement,",
-						"phases, splits, drops, profit and stats.",
-						"",
-						"Important: the mod only shows what the game",
-						"already shows. It never clicks, never swaps items",
-						"and sends nothing to the server.",
+				for (String part : new String[]{
+						"Helps with the Blaze Slayer: attunement, phases, splits, drops, profit and stats.",
+						"The mod only shows what the game already shows. It never clicks, never swaps items and never sends anything by itself.",
 						"SkyBlock helper mods are at your own risk."}) {
-					Ui.text(g, font, line, x1 + 10, y, 1, Theme.TEXT_2, false);
-					y += 11;
+					for (String line : SettingsScreen.wrap(font, part, x2 - x1 - 20)) {
+						Ui.text(g, font, line, x1 + 10, y, 1, Theme.TEXT_2, false);
+						y += 10;
+					}
+					y += 5;
 				}
 			}
 			case 1 -> {

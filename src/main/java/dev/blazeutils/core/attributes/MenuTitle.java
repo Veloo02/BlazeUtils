@@ -18,9 +18,14 @@ public record MenuTitle(String name, int page, int pages) {
 		return m.matches() ? new MenuTitle(m.group(3), Integer.parseInt(m.group(1)), Integer.parseInt(m.group(2))) : new MenuTitle(title, 0, 0);
 	}
 
-	/** Gehört das Menü in den Attribut-Dump? Zum Fusionieren gibt es drei: „Fusion Box“, „Shard Fusion“ und „Confirm Fusion“. */
+	/** Gehört das Menü in den Attribut-Dump? */
 	public static boolean wanted(String title) {
 		String t = title.toLowerCase(Locale.ROOT);
-		return t.contains("attribute") || t.contains("hunting box") || t.contains("fusion");
+		return t.contains("attribute") || t.contains("hunting box") || fusion(title);
+	}
+
+	/** Ist das die Fusion-Maschine? Sie hat drei Menüs: „Fusion Box“, „Shard Fusion“ und „Confirm Fusion“. */
+	public static boolean fusion(String title) {
+		return title.toLowerCase(Locale.ROOT).contains("fusion");
 	}
 }
