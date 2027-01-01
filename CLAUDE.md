@@ -3,7 +3,7 @@
 Ein clientseitiger Fabric-Mod für **Hypixel SkyBlock**, komplett auf den **Blaze Slayer (Inferno Demonlord)** ausgelegt.
 
 ## Stand des Codes (14.12.2026, Nacht) – ZUERST LESEN
-- **Nur noch Minecraft 26.3** (Nutzerwunsch 31.12.2026). Build grün gegen echtes MC 26.3 (Fabric Loader 0.20.1, Fabric API 0.170.0+26.3), **352 JUnit-Tests grün** (Stand 0.3.35). Letzte Version für 26.2: 0.3.34.
+- **Nur noch Minecraft 26.3** (Nutzerwunsch 31.12.2026). Build grün gegen echtes MC 26.3 (Fabric Loader 0.20.1, Fabric API 0.170.0+26.3), **368 JUnit-Tests grün** (Stand 0.3.36). Letzte Version für 26.2: 0.3.34.
 - Abweichungen in 26.x, die schon korrigiert sind: `mc.options.hideGui` → `mc.gui.hud.isHidden()`, `mc.screen` → `mc.gui.screen()`, Fabric `Screens.getButtons` → `Screens.getWidgets`. Weitere Namen bei Bedarf per `javap` im Loom-Cache nachsehen (`~/.gradle/caches/fabric-loom/minecraftMaven/.../minecraft-merged-deobf-26.3.jar`).
 - **Im Spiel noch nicht getestet** – Nutzer testet mit `/blazeutils sim 4` und `/blazeutils test` (Checkliste in UEBERGABE.md Schritt 2).
 - Preis-IDs für Bücher/Runen (`PriceService.ID_OVERRIDES`) weiter ❓.
@@ -88,10 +88,16 @@ Ein clientseitiger Fabric-Mod für **Hypixel SkyBlock**, komplett auf den **Blaz
   - **Nur noch 26.3.** Ordner und Dateien öffnen: `Blaze3D.openPath` (26.2 hieß das anders). Der Updater installiert auf 26.2 nichts mehr, er meldet nur, dass die neue Version 26.3 braucht.
   - **Als Nächstes, wenn die Datei vom Nutzer da ist:** U2 (fehlende Shards bis Level 10), später U3 (sagt, was man wie fust). Nicht ohne echte Datei raten.
   - Geprüft im echten 26.3-Client mit nachgebauten Menüs (Datei stimmt Zeichen für Zeichen), gegen Hypixel selbst noch nicht.
+- **0.3.36 (Nutzerwunsch):**
+  - **G17** Drops bei **allen anderen Slayern** ausblenden, außer das Stück ist über 25M wert (Chat › Drops › „Other Slayers“, `ChatFilterSettings.hideOtherSlayerDrops`/`otherSlayerMinCoins`, Standard an). `core/state/OtherSlayer` erkennt den Slayer (Fortschritt oder Boss, eine offene Quest allein reicht nicht). Preis = Markt pro Stück (`PriceService.market`, ohne `FixedPrices` – sonst wäre jede Rune 1 Coin). Ohne Preis bleiben nur CRAZY RARE und besser. **Blaze behält seine eigene Drop-Liste.**
+  - „This enemy is currently immune to magic damage!“ (Sven-Boss) ausgeblendet, RNG-Meter-Zeile bei jedem Slayer auch (Schema 12 setzt sie einmalig).
+  - **Weich ausblenden** (`ChatHook.SOFT`): RNG-Meter-, Quest-, Auto-Slayer-, Combo- und Sack-Zeilen kommen an und verschwinden nur aus der Anzeige. Hart blockiert kämen sie bei SkyHanni nie an, dort bleiben dann Boss-Zähler und RNG-Anzeige stehen. Neue Zeilen, die andere Mods auswerten, hier eintragen.
+  - **U1** speichert auch `Fusion Box`, `Shard Fusion` und `Confirm Fusion` – Vorarbeit für den Attribute-Rechner (U2/U3, Auftrag vom 01.01.2027 steht in `docs/features/U-attribute.md`).
+  - Geprüft im echten 26.3-Client (nachgestellter Sven-Boss, nachgebaute Preise und Menüs), gegen Hypixel selbst noch nicht.
 - **Bewusst offen:** A9 (Signal-Bus – größerer Umbau, erst mit Nutzer absprechen), D10 (Sack-Meldungen – braucht Dump)
 Alles andere aus FEATURES.md ist offen – Reihenfolge laut Meilensteinen.
 
-**Tests:** `src/test/java/dev/blazeutils/core/**` (JUnit 5, 352 Tests).
+**Tests:** `src/test/java/dev/blazeutils/core/**` (JUnit 5, 368 Tests).
 
 **Ungeprüft im Spiel (❓) – mit `/blazeutils dump` klären:**
 - Carry-Kill-Erkennung (fremder Boss-Tag 0❤ oder Verschwinden bei < 5 % HP)
@@ -107,7 +113,7 @@ Neue Logik immer zuerst in `core/` mit Test, dann anbinden, dann Schalter im GUI
 | Datei | Inhalt |
 |---|---|
 | `FEATURES.md` | **Was** gebaut wird: alle Features mit Priorität, Ampel, Abnahmekriterien, Meilensteinen |
-| `docs/HYPIXEL-SIGNALS.md` | **Woran** der Mod etwas erkennt: Chat-, Sidebar-, Nametag-, Titel- und Item-Texte (Kürzel S1…S53) mit Beleg |
+| `docs/HYPIXEL-SIGNALS.md` | **Woran** der Mod etwas erkennt: Chat-, Sidebar-, Nametag-, Titel- und Item-Texte (Kürzel S1…S55) mit Beleg |
 | `docs/BLAZE-MECHANIKEN.md` | Spielfakten: HP, Phasen, Fähigkeiten, Dolche, Drops, Minibosses |
 | `docs/REFERENZ-MODS.md` | Andere Mods als Nachschlagewerk: wo welches Problem schon gelöst ist, bestätigte 26.2-APIs, Lizenzen |
 
@@ -166,7 +172,7 @@ dev.blazeutils
 │   ├── text/          Text (Formatcodes), Numbers (61.2M), Fmt (Anzeigeformate)
 │   ├── model/         Attunement, DaggerLine (+ Dolch-Check), Tier
 │   ├── parse/         ChatParser, SidebarParser, NameplateParser
-│   ├── state/         SlayerTracker (Automat), Run, Session, AutoResume, SpawnEta, Countdown, PurseLog
+│   ├── state/         SlayerTracker (Automat), OtherSlayer (G17), Run, Session, AutoResume, SpawnEta, Countdown, PurseLog
 │   ├── prep/          FlareTimer, PetCheck, Loadout, ParticleRule, GearRule
 │   ├── update/        Release (version.json), JarInfo, JarInstaller
 │   ├── splits/        SplitRecords (PB, Gold, Sum of Best, Live-Delta)

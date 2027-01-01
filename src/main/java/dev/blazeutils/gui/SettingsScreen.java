@@ -116,8 +116,7 @@ public class SettingsScreen extends Screen {
 	/** G12: neue eigene Filterregel. */
 	private final TextInput customRuleInput = new TextInput(120, "[^§]");
 	/** G15: getippter Mindestwert und der Wert, den das Feld gerade darstellt. */
-	private final TextInput dropMinInput = new TextInput(12, "[0-9.,kKmMbB ]");
-	private long dropMinShown;
+	private final AmountInput dropMinInput = new AmountInput(), otherDropMinInput = new AmountInput();
 	/** E18: eigene Loadout-Namen und der Stand, den das Feld gerade darstellt. */
 	private final TextInput loadoutNamesInput = new TextInput(80, "[^§]");
 	private String loadoutNamesShown = "";
@@ -323,8 +322,12 @@ public class SettingsScreen extends Screen {
 
 	/** Farbfeld rechts neben einer Zeile (Farb-Einstellungen). */
 	/** Neuigkeiten mit Fundort (Einstellungen › Regeln & Hilfe). Bei neuen Punkten {@link #CHANGES_ID} erhöhen. */
-	public static final int CHANGES_ID = 40;
+	public static final int CHANGES_ID = 41;
 	public static final List<String> CHANGES = List.of(
+			"Chat: cheap drops are hidden at every other slayer too, only items worth 25M or more each stay (Chat › Drops › Other Slayers)",
+			"Hidden: the RNG meter line at every slayer and \"This enemy is currently immune to magic damage!\"",
+			"Hidden slayer lines still reach other mods, so SkyHanni keeps counting bosses and RNG meter XP",
+			"Attribute dump: also saves the Fusion Box and both fusion menus",
 			"New tab Attributes: save all your attribute pages to a text file (or type /dumpattributes start and stop)",
 			"BlazeUtils needs Minecraft 26.3 now, 0.3.34 was the last version for 26.2",
 			"Chat window: type /bu hide and click the lines you never want to see again (Chat › Messages › Chat Display)",
@@ -1004,7 +1007,7 @@ public class SettingsScreen extends Screen {
 				l.add(group(chat, Keys.QUEST_COMPLETE, "SLAYER QUEST COMPLETE!", "Quest completed"));
 				l.add(group(chat, Keys.LEVEL_LINE, "Blaze Slayer LVL … Next LVL in …", "Level line after the kill"));
 				l.add(group(chat, Keys.MADDOX_TALK, "» Talk to Maddox …", "XP Claim Reminder"));
-				l.add(group(chat, Keys.RNG_METER, "RNG Meter - … Stored XP", "RNG meter line"));
+				l.add(group(chat, Keys.RNG_METER, "RNG Meter - … Stored XP", "RNG meter line, at every slayer"));
 				l.add(group(chat, Keys.QUEST_FAILED, "SLAYER QUEST FAILED! / cancelled", "Failed (default: show)"));
 				l.add(group(chat, Keys.LEVEL_UP, "LVL UP! ➜ …", "Level-up (default: show)"));
 				l.add(header("Hide other"));
@@ -1017,7 +1020,7 @@ public class SettingsScreen extends Screen {
 				l.add(group(chat, Keys.AUTOPET, "Autopet Messages", "\"Autopet equipped your [Lvl 100] … VIEW RULE\" – everywhere"));
 				l.add(group(chat, Keys.HOLIDAY_REMINDER, "Holiday Reminders", "\"You haven't claimed your Holidays Rewards yet!\" – everywhere"));
 				l.add(group(chat, Keys.RADIO, "Radio Messages", "\"Your radio is weak. …\" – everywhere"));
-				l.add(group(chat, Keys.IMMUNE_MAGIC, "Immune To Magic", "\"This creature is immune to this kind of magic!\""));
+				l.add(group(chat, Keys.IMMUNE_MAGIC, "Immune To Magic", "\"This enemy is currently immune to magic damage!\" – at every slayer"));
 				l.add(group(chat, Keys.EVENT_EXP, "Event EXP", "\"You earned 489 Event EXP from playing SkyBlock!\""));
 				l.add(group(chat, Keys.MOB_COCOON, "Mob Cocoons", "\"CAUGHT! You cocooned a Smoldering Blaze!\" – boss cocoon stays"));
 				l.add(group(chat, Keys.LOADOUT, "Loadout Messages", "\"You equipped Loadout 6!\" – everywhere"));
@@ -1078,6 +1081,7 @@ public class SettingsScreen extends Screen {
 				l.add(button("Show everything 1 % and rarer", "", () -> ChatFilter.applyThreshold(chat, 1.0)));
 				l.add(button("Show all drops", "", () -> DropTable.DROPS.forEach(d -> chat.showDrop.put(d.name(), true))));
 				l.add(button("Hide all drops", "", () -> DropTable.DROPS.forEach(d -> chat.showDrop.put(d.name(), false))));
+				addOtherSlayers(l, chat);
 				// D5: Drop-Chance-Rechner (T4-Chancen aus dem Wiki, ohne Magic Find)
 				l.add(header("Chance for at least 1 drop (T4)"));
 				l.add(cycle("Boss count", "Number of T4 bosses.", () -> Integer.toString(CHANCE_BOSSES[chanceIdx]),
@@ -1099,7 +1103,7 @@ public class SettingsScreen extends Screen {
 					l.add(toggle(d.name(), info, () -> ChatFilter.visible(d.name(), price, chat), v -> chat.showDrop.put(d.name(), v)));
 				}
 				l.add(toggle("Show unknown drops", "Show drops that aren't in the list yet.", () -> chat.showUnknownDrops, v -> chat.showUnknownDrops = v));
-				l.add(toggle("Only filter during Blaze quests", "Only hide drops while you have a Blaze quest.", () -> chat.dropsOnlyInBlazeContext, v -> chat.dropsOnlyInBlazeContext = v));
+				l.add(toggle("Only filter during Blaze quests", "Only hide unknown drops while you have a Blaze quest.", () -> chat.dropsOnlyInBlazeContext, v -> chat.dropsOnlyInBlazeContext = v));
 			}
 			case 5 -> {
 				l.add(header("Smoldering"));
@@ -1675,7 +1679,7 @@ public class SettingsScreen extends Screen {
 	/** U1: Attribut-Dump. */
 	private static void addAttributes(List<Item> l) {
 		l.add(header("Attribute Dump"));
-		l.add(toggle("Record Attribute Pages", "Save every page you open to a text file.", AttributeRecorder::recording,
+		l.add(toggle("Record Attribute Pages", "Save every attribute and fusion page you open.", AttributeRecorder::recording,
 				on -> {
 					if (on) AttributeRecorder.start();
 					else AttributeRecorder.stop();
@@ -1684,7 +1688,7 @@ public class SettingsScreen extends Screen {
 		l.add(button("Open Folder", "Show your saved files.", AttributeRecorder::openFolder));
 		l.add(header("How It Works"));
 		l.add(text("1. Turn on recording (or type /dumpattributes start)."));
-		l.add(text("2. Open your Attribute Menu and your Hunting Box. Flip through all pages yourself."));
+		l.add(text("2. Open your Attribute Menu, Hunting Box or Fusion Box. Flip through all pages yourself."));
 		l.add(text("3. Turn it off (or type /dumpattributes stop). The file lists every shard with its amount and lore."));
 	}
 
@@ -1701,17 +1705,48 @@ public class SettingsScreen extends Screen {
 
 	/** G15: Drops im Chat erst ab einem Wert. Wirkt sofort beim Tippen; die Zeile darunter zeigt, wie der Betrag verstanden wurde. */
 	private void addDropMinimum(List<Item> l, ChatFilterSettings chat) {
-		if (dropMinShown != chat.dropMinCoins) { // von woanders geändert (Standard, Backup)
-			dropMinShown = chat.dropMinCoins;
-			dropMinInput.text = chat.dropMinCoins > 0 ? Numbers.exact(chat.dropMinCoins) : "";
-		}
-		var typed = dropMinInput.text.isBlank() ? java.util.OptionalDouble.of(0) : Numbers.parseInput(dropMinInput.text);
-		if (typed.isPresent()) chat.dropMinCoins = dropMinShown = Math.round(typed.getAsDouble());
-		l.add(input("Minimum Drop Value", "Hide cheaper drops, e.g. 100k.", dropMinInput));
-		if (typed.isEmpty()) l.add(text("Type an amount like 250k or 1.5M."));
+		boolean valid = dropMinInput.apply(chat.dropMinCoins, v -> chat.dropMinCoins = v);
+		l.add(input("Minimum Drop Value", "Hide cheaper drops, e.g. 100k.", dropMinInput.input));
+		if (!valid) l.add(text(AmountInput.HELP));
 		else if (chat.dropMinCoins > 0) l.add(text(String.format(Locale.ROOT, "Shows drops worth %,d coins or more. ", chat.dropMinCoins)
-				+ (!chat.isHidden(Keys.DROPS) ? "Turn on the Drop Filter first."
-				: !BlazeUtils.config().feature("D2") ? "Turn on the Profit Tracker for prices." : BlazeUtils.PRICES.known() == 0 ? "No prices loaded yet." : "Without a price, the list below decides.")));
+				+ priceNote(chat, "Without a price, the list below decides.")));
+	}
+
+	/** G17: Drops der anderen Slayer erst ab einem Stückpreis. */
+	private void addOtherSlayers(List<Item> l, ChatFilterSettings chat) {
+		l.add(header("Other Slayers"));
+		l.add(toggle("Hide Other Slayer Drops", "Hide cheap drops at every other slayer.",
+				() -> chat.hideOtherSlayerDrops, v -> chat.hideOtherSlayerDrops = v));
+		if (!chat.hideOtherSlayerDrops) return;
+		boolean valid = otherDropMinInput.apply(chat.otherSlayerMinCoins, v -> chat.otherSlayerMinCoins = v);
+		l.add(input("Minimum Item Price", "Show items worth this much each.", otherDropMinInput.input));
+		if (!valid) l.add(text(AmountInput.HELP));
+		else if (chat.otherSlayerMinCoins > 0) l.add(text(String.format(Locale.ROOT, "Shows items worth %,d coins or more each. ", chat.otherSlayerMinCoins)
+				+ priceNote(chat, "Without a price, only CRAZY RARE drops and better stay.")));
+	}
+
+	/** G15, G17: Was einem Mindestwert gerade fehlt, sonst {@code otherwise}. */
+	private static String priceNote(ChatFilterSettings chat, String otherwise) {
+		if (!chat.isHidden(Keys.DROPS)) return "Turn on the Drop Filter first.";
+		return BlazeUtils.PRICES.known() == 0 ? "No prices loaded yet." : otherwise;
+	}
+
+	/** Betrag wie „250k“, gilt sofort beim Tippen. Leer = 0. */
+	private static final class AmountInput {
+		static final String HELP = "Type an amount like 250k or 1.5M.";
+		final TextInput input = new TextInput(12, "[0-9.,kKmMbB ]");
+		private long shown;
+
+		/** @return false, wenn der Text kein Betrag ist – dann bleibt der alte Wert */
+		boolean apply(long now, java.util.function.LongConsumer set) {
+			if (shown != now) { // von woanders geändert (Standard, Backup)
+				shown = now;
+				input.text = now > 0 ? Numbers.exact(now) : "";
+			}
+			var typed = input.text.isBlank() ? java.util.OptionalDouble.of(0) : Numbers.parseInput(input.text);
+			if (typed.isPresent()) set.accept(shown = Math.round(typed.getAsDouble()));
+			return typed.isPresent();
+		}
 	}
 
 	/** C25: Fail-Quote und Gründe je Tier. */

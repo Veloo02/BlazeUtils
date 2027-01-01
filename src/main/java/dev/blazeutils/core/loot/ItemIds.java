@@ -1,5 +1,6 @@
 package dev.blazeutils.core.loot;
 
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
@@ -74,6 +75,17 @@ public final class ItemIds {
 			return Optional.of(r.group(1).strip().replace("'", "").replace(' ', '_').toUpperCase(Locale.ROOT) + ";" + lvl);
 		}
 		return Optional.empty();
+	}
+
+	/**
+	 * G17: mögliche Preis-IDs für einen Slayer-Drop. Bosse schreiben Bücher ohne „Enchanted Book“ („Smite VII“), und Runen heißen je
+	 * nach Preisquelle „ENCHANT_RUNE;1“ (moulberry) oder „ENCHANT_RUNE_1“ (hysky.de, so fragt es auch Skyblocker ab).
+	 */
+	public static List<String> priceIds(String name) {
+		if (name == null) return List.of();
+		Optional<String> id = guessId(name);
+		if (id.isEmpty() && BARE.matcher(name.strip()).matches()) id = guessId("Enchanted Book (" + name.strip() + ")");
+		return id.map(i -> i.contains("_RUNE;") ? List.of(i, i.replace(';', '_')) : List.of(i)).orElse(List.of());
 	}
 
 	static int level(String s) {

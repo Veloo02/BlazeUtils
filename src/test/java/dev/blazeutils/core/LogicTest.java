@@ -85,7 +85,7 @@ class LogicTest {
 		assertTrue(hide(f, s, "  SLAYER QUEST STARTED!", true, 0));
 		assertTrue(hide(f, s, "  NICE! SLAYER BOSS SLAIN!", true, 1_000));
 		assertTrue(hide(f, s, "Strike using the AURIC attunement on your dagger!", true, 2_000));
-		assertFalse(hide(f, s, "   RNG Meter - 1,234 Stored XP", true, 3_000));
+		assertTrue(hide(f, s, "   RNG Meter - 1,234 Stored XP", true, 3_000));
 		assertFalse(hide(f, s, "SLAYER QUEST FAILED!", true, 4_000));
 		assertFalse(hide(f, s, "[MVP+] Steve: hi", true, 5_000));
 	}

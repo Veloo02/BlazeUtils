@@ -134,6 +134,9 @@ public final class ConfigManager {
 		if (cfg.schemaVersion < 11 && cfg.features != null) {
 			cfg.features.put("G8", true); // 11: Nutzerwunsch 0.3.33 – jede wiederholte Chatzeile stapeln
 		}
+		if (cfg.schemaVersion < 12 && cfg.chat != null && cfg.chat.hide != null) {
+			cfg.chat.hide.put(ChatFilterSettings.Keys.RNG_METER, true); // 12: Nutzerwunsch 0.3.36 – bei allen Slayern
+		}
 		// 0.3.5: Inventarwert (K2) und Profit-Tracker (K22) entfernt – Session-Panel zeigt Profit, auch im Inventar
 		if (cfg.hud != null) {
 			cfg.hud.remove("invworth");

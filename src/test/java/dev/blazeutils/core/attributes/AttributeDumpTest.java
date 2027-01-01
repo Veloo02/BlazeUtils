@@ -36,8 +36,9 @@ class AttributeDumpTest {
 	void titles() {
 		assertEquals(new MenuTitle("Attribute Menu", 11, 13), MenuTitle.parse("(11/13) Attribute Menu"));
 		assertEquals(new MenuTitle("Hunting Box", 0, 0), MenuTitle.parse("Hunting Box"));
-		for (String t : List.of("Attribute Menu", "(1/3) Attribute Menu", "(10/13) Hunting Box", "attributes")) assertTrue(MenuTitle.wanted(t), t);
-		for (String t : List.of("Fusion Box", "Shard Fusion", "Large Chest", "")) assertFalse(MenuTitle.wanted(t), t);
+		for (String t : List.of("Attribute Menu", "(1/3) Attribute Menu", "(10/13) Hunting Box", "attributes", "Fusion Box", "(1/3) Fusion Box",
+				"Shard Fusion", "Confirm Fusion")) assertTrue(MenuTitle.wanted(t), t);
+		for (String t : List.of("SkyBlock Menu", "Large Chest", "")) assertFalse(MenuTitle.wanted(t), t);
 	}
 
 	@Test
@@ -130,13 +131,13 @@ class AttributeDumpTest {
 		hold(open("(1/2) Attribute Menu", shard(10, "gefiltert")), 11);
 		hold(open("Hunting Box", shard(10, "A")), 11);
 		dump.other("SkyBlock Menu");
-		dump.other("Fusion Box");
+		dump.other("Shard Market");
 		dump.other("SkyBlock Menu");
 		assertEquals("""
 				=== Ende | 6 Seiten ===
 				Attribute Menu: 4 von 9 Seiten, es fehlt Seite 2, 5–7, 9
 				Hunting Box: 1 Seite
-				Andere Menüs (nicht gespeichert): SkyBlock Menu, Fusion Box
+				Andere Menüs (nicht gespeichert): SkyBlock Menu, Shard Market
 				""", dump.summary());
 	}
 }

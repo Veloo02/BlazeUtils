@@ -34,8 +34,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * U1: schreibt jede Seite von „Attribute Menu“ und „Hunting Box“, die der Spieler öffnet, in eine Textdatei, solange die Aufnahme
- * läuft. Liest nur das offene Menü: kein Klick, kein Paket, das eigene Inventar bleibt draußen.
+ * U1: schreibt jede Seite von „Attribute Menu“, „Hunting Box“ und den Fusion-Menüs, die der Spieler öffnet, in eine Textdatei, solange
+ * die Aufnahme läuft. Liest nur das offene Menü: kein Klick, kein Paket, das eigene Inventar bleibt draußen.
  * Die Chatzeilen sind Deutsch, weil der Nutzer ihr Format so vorgegeben hat.
  */
 public final class AttributeRecorder {
@@ -60,7 +60,7 @@ public final class AttributeRecorder {
 	public static void start() {
 		if (dump != null) {
 			if (dump.pages() == 0) {
-				say("Aufnahme läuft schon. Öffne dein Attribute Menu und deine Hunting Box.");
+				say("Aufnahme läuft schon. Öffne Attribute Menu, Hunting Box oder Fusion Box.");
 				return;
 			}
 			stop();
@@ -75,7 +75,7 @@ public final class AttributeRecorder {
 			return;
 		}
 		dump = new AttributeDump();
-		say("Aufnahme an. Öffne dein Attribute Menu und deine Hunting Box und blättere alle Seiten durch.");
+		say("Aufnahme an. Öffne Attribute Menu, Hunting Box oder Fusion Box und blättere alle Seiten durch.");
 	}
 
 	/** Aufnahme beenden und den Pfad zeigen. */

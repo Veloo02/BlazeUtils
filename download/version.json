@@ -1,10 +1,12 @@
 {
-  "version": "0.3.35",
+  "version": "0.3.36",
   "minecraft": ">=26.3 <26.4",
-  "sha256": "2331b0913fe270297822531f74ad262d36fee9c783b8630bb683ce400b357cf7",
-  "size": 742677,
+  "sha256": "73d173ca7f96472e7a7c7c7f00acdbd7a6caf17b95e245bd72950e07aada27bd",
+  "size": 751047,
   "changes": [
-    "New tab Attributes: save all your attribute pages to a text file (or type /dumpattributes start and stop)",
-    "BlazeUtils needs Minecraft 26.3 now, 0.3.34 was the last version for 26.2"
+    "Chat: cheap drops are hidden at every other slayer too, only items worth 25M or more each stay (Chat › Drops › Other Slayers)",
+    "Hidden: the RNG meter line at every slayer and \"This enemy is currently immune to magic damage!\"",
+    "Hidden slayer lines still reach other mods, so SkyHanni keeps counting bosses and RNG meter XP",
+    "Attribute dump: also saves the Fusion Box and both fusion menus"
   ]
 }

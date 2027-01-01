@@ -185,6 +185,17 @@ public final class PriceService {
 		return p == null ? OptionalDouble.empty() : OptionalDouble.of(p);
 	}
 
+	/**
+	 * G17: Marktpreis pro Stück. Anders als {@link #price} ohne feste Preise – dort zählt jede Rune 1 Coin, eine Enchant Rune kostet
+	 * aber Millionen.
+	 */
+	public OptionalDouble market(String displayName) {
+		String name = Text.clean(displayName);
+		Double p = byName.get(normalize(name));
+		for (String id : dev.blazeutils.core.loot.ItemIds.priceIds(name)) if (p == null) p = byId.get(id);
+		return p == null ? OptionalDouble.empty() : OptionalDouble.of(p);
+	}
+
 	/** 0.3.29: Preis für eine NEU-/SkyHanni-ID („HIGH_CLASS_ARCHFIEND_DICE“, „ULTIMATE_REITERATE;1“, „LAVATEARS_RUNE;1“). */
 	public OptionalDouble priceById(String id) {
 		if (id == null || id.isEmpty()) return OptionalDouble.empty();

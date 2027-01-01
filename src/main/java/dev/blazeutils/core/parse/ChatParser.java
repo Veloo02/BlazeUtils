@@ -165,7 +165,8 @@ public final class ChatParser {
 		if (t.startsWith("Your radio ")) {
 			return ChatEvent.of(Type.RADIO, t);
 		}
-		if (t.equals("This creature is immune to this kind of magic!")) {
+		// Die zweite Zeile kommt vom Sven-Boss (Nutzer 01.01.2027)
+		if (t.equals("This creature is immune to this kind of magic!") || t.equals("This enemy is currently immune to magic damage!")) {
 			return ChatEvent.of(Type.IMMUNE_MAGIC, t);
 		}
 		// „CAUGHT! You cocooned a Smoldering Blaze!“ – egal welcher Mob; die Boss-Zeile (Großbuchstaben) bleibt COCOONED

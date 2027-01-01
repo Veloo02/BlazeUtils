@@ -104,6 +104,7 @@ public class BlazeUtilsClient implements ClientModInitializer {
 	/** P10: Scans aus, Zustände zurücksetzen, offenen Run als abgebrochen speichern. */
 	private static void leave(String reason) {
 		BlazeUtils.TRACKER.onLeave(BlazeUtils.now(), reason);
+		BlazeUtils.OTHER_SLAYER.clear();
 		SCANNER.reset();
 		SIDEBAR.clear();
 		BlazeUtils.SPAWN_ETA.reset();
@@ -182,7 +183,7 @@ public class BlazeUtilsClient implements ClientModInitializer {
 				boolean onSkyBlock = SidebarReader.onSkyBlock(mc);
 				dev.blazeutils.mc.PriceService.onSkyBlock = onSkyBlock;
 				// Preise auch starten, wenn Profit/Tracker erst später eingeschaltet wurde (start() ist idempotent)
-				if (onSkyBlock && BlazeUtils.config().feature("D2")) BlazeUtils.PRICES.start();
+				if (onSkyBlock && (BlazeUtils.config().feature("D2") || BlazeUtils.config().chat.needsPrices())) BlazeUtils.PRICES.start();
 				if (onSkyBlock) {
 					offSkyBlockChecks = 0;
 					wasOnSkyBlock = true;
@@ -217,6 +218,7 @@ public class BlazeUtilsClient implements ClientModInitializer {
 					}
 					if (info.serverId().isPresent()) lastServerId = info.serverId();
 					BlazeUtils.TRACKER.onSidebar(info, now);
+					BlazeUtils.OTHER_SLAYER.onSidebar(info, now);
 					BlazeUtils.setArea(info.area().orElse(""), now);
 					// E15: Gebiet braucht Smoldering, der Gummy ist sicher abgelaufen (nicht nur „nie gesehen“) – höchstens alle 10 min
 					if (BlazeUtils.config().feature("E15") && SidebarParser.needsSmoldering(BlazeUtils.area)

@@ -69,6 +69,11 @@ public final class ChatDisplay {
 	private static Run heldFor;
 	private static final QuietChat QUIET = new QuietChat();
 
+	/** Lassen sich Zeilen nachträglich aus der Anzeige nehmen? Sonst muss {@link ChatHook} sie gleich abfangen. */
+	static boolean works() {
+		return !failed;
+	}
+
 	/** Listen des aktuellen Chats holen. @return false, wenn der Zugriff nicht geht */
 	@SuppressWarnings("unchecked")
 	private static boolean open() throws ReflectiveOperationException {

@@ -30,6 +30,7 @@ class ChatLinesTest {
 				"Your radio is weak. Find another enjoyer to boost it.",
 				"Your radio signal is strong!",
 				"This creature is immune to this kind of magic!",
+				"This enemy is currently immune to magic damage! ",
 				"SLAYER BOSS! The Inferno Demonlord IV spawned!",
 				"MINIBOSS! A Kindleheart Demon spawned!",
 				"MINIBOSS! A Burningsoul Demon spawned!",

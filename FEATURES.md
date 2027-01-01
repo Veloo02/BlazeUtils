@@ -5,7 +5,7 @@
 > **Umsetzungsstand (14.12.2026 Nacht):** rund 155 Features sind schon im Code – Liste in `CLAUDE.md` → „Schon umgesetzte Features“. Alles andere ist offen.
 
 Fabric-Mod für **Minecraft 26.3**, komplett auf den **Blaze Slayer (Inferno Demonlord)** auf Hypixel SkyBlock ausgerichtet.
-**295 Features** in 19 Bereichen, davon **40 mit Priorität P1** und **81 ⭐ neue Ideen**, die es so in keinem untersuchten Mod gibt.
+**296 Features** in 19 Bereichen, davon **40 mit Priorität P1** und **81 ⭐ neue Ideen**, die es so in keinem untersuchten Mod gibt.
 
 Die Details stehen je Bereich in `docs/features/`. Spielfakten: `docs/BLAZE-MECHANIKEN.md` · Erkennungstexte (S1…S53): `docs/HYPIXEL-SIGNALS.md` · Design: `docs/DESIGN.md` + `docs/mockups/` · Vorbilder: `docs/REFERENZ-MODS.md`
 
@@ -38,7 +38,7 @@ Die Details stehen je Bereich in `docs/features/`. Spielfakten: `docs/BLAZE-MECH
 | **D** | [Loot & Drops](docs/features/D-loot-drops.md) | 20 | 1 | 7 | Drop-Log, Trockenphasen, Glücks-Index, RNG-Meter |
 | **E** | [Vorbereitung](docs/features/E-vorbereitung.md) | 19 | 0 | 5 | Checkliste, Smoldering/Gummy, Pet, Loadout, Effekte |
 | **F** | [Komfort](docs/features/F-komfort.md) | 12 | 1 | 1 | Tasten, Fokus-Modus, Updater, Notizen |
-| **G** | [Chat-Filter](docs/features/G-chat.md) | 17 | 6 | 5 | Slayer-Meldungen, Drop-Filter pro Item und Preis, Stapeln, Ausblende-Fenster, ruhiger Bosskampf |
+| **G** | [Chat-Filter](docs/features/G-chat.md) | 18 | 6 | 5 | Slayer-Meldungen, Drop-Filter pro Item und Preis, andere Slayer, Stapeln, Ausblende-Fenster, ruhiger Bosskampf |
 | **H** | [Spawnphase & Minibosses](docs/features/H-spawnphase.md) | 14 | 0 | 4 | Spawn-Panel, ETA, Miniboss-Infos, Gebietsvergleich |
 | **I** | [Alerts & Sounds](docs/features/I-alerts-sounds.md) | 12 | 1 | 1 | Alert-System, Sounds, Taskleisten-Blinken |
 | **J** | [Party & Carry](docs/features/J-party-carry.md) | 14 | 0 | 1 | Kundenliste, Carry-Zähler, Quittungen |
@@ -51,7 +51,7 @@ Die Details stehen je Bereich in `docs/features/`. Spielfakten: `docs/BLAZE-MECH
 | **Q** | [Integrationen & Export](docs/features/Q-integrationen.md) | 10 | 0 | 4 | CSV/HTML, Discord, OBS, LiveSplit |
 | **R** | [Entwickler-Tools](docs/features/R-entwickler.md) | 8 | 1 | 2 | Simulation, Muster-Tester, Game-Tests |
 | **U** | [Attribute](docs/features/U-attribute.md) | 3 | 0 | 0 | Attribut-Seiten als Textdatei, fehlende Shards, Fusion-Helfer |
-| | **Summe** | **295** | **40** | **81** | |
+| | **Summe** | **296** | **40** | **81** | |
 
 ## Die Highlights
 | Feature | Warum |

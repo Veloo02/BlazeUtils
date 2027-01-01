@@ -8,6 +8,10 @@ import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 
+import java.util.ArrayDeque;
+import java.util.EnumSet;
+import java.util.Set;
+
 /**
  * Liest jede System-Chatzeile genau EINMAL: erst Signal an den Tracker, dann Filter-Entscheidung (G-chat.md, Technik-Pflicht).
  * Ausblenden = {@code ALLOW_GAME} gibt false zurück. Keine Pakete werden verändert oder gesendet.
@@ -30,7 +34,9 @@ public final class ChatHook {
 		boolean g7 = cfg.feature("G7"), g9 = cfg.feature("G9");
 		// G7: kompakte Drop-Zeile, Original beim Überfahren
 		if (g7 && event.type() == ChatParser.Type.DROP && !event.name().isEmpty()) {
-			double price = BlazeUtils.PRICES.price(event.name()).orElse(Double.NaN);
+			// Feste Preise (Runen 1 Coin) gelten nur für Blaze, bei den anderen Slayern zählt der Markt (G17)
+			double price = (BlazeUtils.TRACKER.blazeContext(BlazeUtils.now()) ? BlazeUtils.PRICES.price(event.name())
+					: BlazeUtils.PRICES.market(event.name())).orElse(Double.NaN);
 			String line = dev.blazeutils.core.chat.DropLine.compact(event.rarity(), event.name(), event.number(), price, event.magicFind(), cfg.germanNumbers);
 			var c = dev.blazeutils.Messages.prefix().append(Component.literal(line)
 					.withStyle(st -> st.withColor(0xFACC15).withHoverEvent(new net.minecraft.network.chat.HoverEvent.ShowText(message))));
@@ -55,7 +61,8 @@ public final class ChatHook {
 		Component c = Component.literal(text);
 		long now = BlazeUtils.now();
 		ChatEvent event = ChatParser.parse(text);
-		ChatFilter.Decision d = BlazeUtils.CHAT_FILTER.decide(event, BlazeUtils.config().chat, true, now);
+		boolean other = BlazeUtils.OTHER_SLAYER.active(now);
+		ChatFilter.Decision d = BlazeUtils.CHAT_FILTER.decide(event, BlazeUtils.config().chat, !other, other, now);
 		if (d.hide() || ChatDisplay.hiddenBy(dev.blazeutils.core.chat.ChatStacker.key(text)) != null) {
 			dev.blazeutils.Messages.info("Would be hidden: " + text);
 			return;
@@ -63,8 +70,19 @@ public final class ChatHook {
 		if (!restyle(c, event, text)) ChatDisplay.show(c);
 	}
 
-	/** Offene „weiche“ Ausblendungen (Sack-Zeilen): Zähler = Versuche in Ticks. */
-	private static final java.util.ArrayDeque<long[]> SOFT_REMOVE = new java.util.ArrayDeque<>();
+	/**
+	 * Diese Zeilen wertet SkyHanni selbst aus (Sacks, RNG-Anzeige, Boss-Zähler, Questkosten, Kill-Combo). Blockiert kämen sie dort nie an →
+	 * durchlassen und gleich danach nur aus der Anzeige nehmen (Nutzerwunsch 0.3.23 für Sacks, seit 0.3.36 für alle).
+	 */
+	private static final Set<ChatParser.Type> SOFT = EnumSet.of(ChatParser.Type.SACKS, ChatParser.Type.RNG_METER, ChatParser.Type.QUEST_STARTED,
+			ChatParser.Type.QUEST_COMPLETE, ChatParser.Type.QUEST_FAILED, ChatParser.Type.AUTO_SLAYER_COST, ChatParser.Type.KILL_COMBO,
+			ChatParser.Type.COMBO_EXPIRED);
+
+	/** Offene „weiche“ Ausblendungen: Anfang der Zeile und Versuche in Ticks. */
+	private record Soft(String start, int tries) {
+	}
+
+	private static final ArrayDeque<Soft> SOFT_REMOVE = new ArrayDeque<>();
 
 	/** Jeden Client-Tick: weich ausgeblendete Zeilen entfernen (max. 10 Ticks Versuch), neue Zeilen in der Anzeige bearbeiten (G8, G14, G16). */
 	public static void tick() {
@@ -81,10 +99,10 @@ public final class ChatHook {
 	private static void softRemove(boolean countTry) {
 		int n = SOFT_REMOVE.size();
 		for (int i = 0; i < n; i++) {
-			long[] p = SOFT_REMOVE.poll();
-			if (ChatDisplay.removeLatestMatching(s -> s.startsWith("[Sacks] "))) continue;
-			if (countTry) p[0]++;
-			if (p[0] < 10) SOFT_REMOVE.add(p);
+			Soft p = SOFT_REMOVE.poll();
+			if (ChatDisplay.removeLatestMatching(s -> s.startsWith(p.start))) continue;
+			int tries = p.tries + (countTry ? 1 : 0);
+			if (tries < 10) SOFT_REMOVE.add(new Soft(p.start, tries));
 		}
 	}
 
@@ -113,17 +131,14 @@ public final class ChatHook {
 				BlazeUtils.SIGNALS.add(now, "Chat", event.type() + (event.name().isEmpty() ? "" : " " + event.name()));
 			}
 			BlazeUtils.TRACKER.onChat(event, now);
+			BlazeUtils.OTHER_SLAYER.onChat(event, now);
 			BlazeUtils.onChatEvent(event, now);
 			ChatFilter.Decision d = BlazeUtils.CHAT_FILTER.decide(event, BlazeUtils.config().chat,
-					BlazeUtils.TRACKER.blazeContext(now), now);
+					BlazeUtils.TRACKER.blazeContext(now), BlazeUtils.OTHER_SLAYER.active(now), now);
 			if (d.hide()) {
-				if (event.type() == ChatParser.Type.SACKS) {
-					// Nutzerwunsch 0.3.23: Sack-Zeile nur für den Spieler ausblenden – andere Mods (SkyHanni-Sack-Tracker …)
-					// sollen sie weiter lesen. Deshalb durchlassen und nach dem Einfügen aus der Chat-Anzeige entfernen.
-					SOFT_REMOVE.add(new long[] {0});
-					return true;
-				}
-				return false;
+				if (!SOFT.contains(event.type()) || !ChatDisplay.works()) return false;
+				SOFT_REMOVE.add(new Soft(event.type() == ChatParser.Type.SACKS ? "[Sacks] " : event.text(), 0));
+				return true;
 			}
 			return !restyle(message, event, raw);
 		} catch (Exception e) {

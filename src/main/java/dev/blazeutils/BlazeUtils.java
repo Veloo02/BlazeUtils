@@ -30,7 +30,9 @@ public final class BlazeUtils {
 
 	public static final SlayerTracker TRACKER = new SlayerTracker();
 	public static final Session SESSION = new Session();
-	public static final ChatFilter CHAT_FILTER = new ChatFilter(e -> dropValue(e.name(), e.number()));
+	/** G17: anderer Slayer als Blaze, nur für den Drop-Filter. */
+	public static final dev.blazeutils.core.state.OtherSlayer OTHER_SLAYER = new dev.blazeutils.core.state.OtherSlayer();
+	public static final ChatFilter CHAT_FILTER = new ChatFilter(e -> dropValue(e.name(), e.number()), name -> BlazeUtils.PRICES.market(name));
 	/** Letztes Ergebnis des Entity-Scanners (Attunement, Dämonen …) für die HUDs. */
 	public static final ScanState SCAN = new ScanState();
 	/** C4/H1: Spawn-Fortschritt und ETA. */
@@ -239,7 +241,7 @@ public final class BlazeUtils {
 		GUMMY.restore(now(), records.gummyLeftMs);
 		if (records.signalWatch == null) records.signalWatch = new dev.blazeutils.core.perf.SignalWatch();
 		otherMods = dev.blazeutils.core.rules.ModCompat.installed(net.fabricmc.loader.api.FabricLoader.getInstance()::isModLoaded);
-		if (config.feature("D2")) PRICES.start();
+		if (config.feature("D2") || config.chat.needsPrices()) PRICES.start();
 		if (records.sessions == null) records.sessions = new java.util.ArrayList<>();
 		SESSION.setAutoSplit(SESSION_SPLIT_MS, old -> {
 			archiveSession(old, true);

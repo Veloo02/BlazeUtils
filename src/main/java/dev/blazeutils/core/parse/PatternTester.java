@@ -6,6 +6,7 @@ import dev.blazeutils.core.text.Text;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 
 /**
  * R2 Muster-Tester: Welches Signal und welche Filterregel greift bei einer Zeile? Für {@code /blazeutils regex}
@@ -40,6 +41,10 @@ public final class PatternTester {
 			// Filter so prüfen, als liefe gerade eine Blaze-Quest
 			ChatFilter.Decision d = filter.decide(e, settings, true, 0);
 			out.add(d.hide() ? "Filter: hidden (rule " + d.reason() + ")" : "Filter: shown");
+			if (e.type() == ChatParser.Type.DROP) {
+				ChatFilter.Decision o = filter.decide(e, settings, false, true, 0);
+				out.add(o.hide() ? "Filter at other slayers: hidden (rule " + o.reason() + ")" : "Filter at other slayers: shown");
+			}
 		}
 
 		NameplateParser.boss(clean).ifPresent(t -> out.add("Nametag: boss · HP " + t.hp() + (t.dead() ? " (dead)" : "")));
@@ -65,13 +70,19 @@ public final class PatternTester {
 			"RARE DROP! (Enchanted Blaze Powder) (+250% ✯ Magic Find)",
 			"VERY RARE DROP! (Kelvin Inverter) (+250% ✯ Magic Find)",
 			"PRAY TO RNGESUS DROP! (High Class Archfiend Dice) (+250% ✯ Magic Find)",
-			"SLAYER QUEST FAILED!");
+			"SLAYER QUEST FAILED!",
+			"This enemy is currently immune to magic damage!",
+			"VERY RARE DROP! (Undead Catalyst) (+250% ✯ Magic Find)",
+			"INSANE DROP! (Judgement Core) (+250% ✯ Magic Find)");
+
+	/** G17: Diese Vorschauzeilen kommen von anderen Slayern. */
+	private static final Set<String> OTHER_SLAYER_ITEMS = Set.of("Undead Catalyst", "Judgement Core");
 
 	/** Eine Vorschauzeile: Text und ob sie bei den aktuellen Einstellungen angezeigt wird. */
 	public record Preview(String line, boolean shown) {
 	}
 
-	/** G10: zeigt sofort, was der Filter mit {@link #PREVIEW_LINES} macht (als liefe eine Blaze-Quest). */
+	/** G10: zeigt sofort, was der Filter mit {@link #PREVIEW_LINES} macht (als liefe die passende Quest). */
 	public static List<Preview> preview(ChatFilterSettings settings) {
 		return preview(settings, new ChatFilter());
 	}
@@ -80,7 +91,8 @@ public final class PatternTester {
 		List<Preview> out = new ArrayList<>();
 		for (String line : PREVIEW_LINES) {
 			ChatParser.ChatEvent e = ChatParser.parse(line);
-			boolean hide = e.type() != ChatParser.Type.OTHER && filter.decide(e, settings, true, 0).hide();
+			boolean other = OTHER_SLAYER_ITEMS.contains(e.name());
+			boolean hide = e.type() != ChatParser.Type.OTHER && filter.decide(e, settings, !other, other, 0).hide();
 			out.add(new Preview(line, !hide));
 		}
 		return out;

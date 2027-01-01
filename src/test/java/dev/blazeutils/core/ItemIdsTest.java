@@ -5,6 +5,8 @@ import dev.blazeutils.core.loot.ItemIds;
 import dev.blazeutils.core.parse.ChatParser;
 import org.junit.jupiter.api.Test;
 
+import java.util.List;
+
 import static org.junit.jupiter.api.Assertions.*;
 
 /** Bücher mit arabischer Stufe (Nutzer 16.12.: Fire Aspect 3, Duplex nicht im Profit). */
@@ -37,5 +39,19 @@ class ItemIdsTest {
 		assertEquals("FIERY_BURST_RUNE;1", ItemIds.guessId("Fiery Burst Rune I").orElseThrow());
 		assertTrue(ItemIds.guessId("Kelvin Inverter").isEmpty());
 		assertEquals("Kelvin Inverter", ItemIds.canonical("Kelvin Inverter"));
+	}
+
+	/** G17: Drops der anderen Slayer stehen so im Chat (SkyHanni-Quellcode). */
+	@Test
+	void priceIdsOfOtherSlayers() {
+		assertEquals(List.of("ENCHANTMENT_SMITE_7"), ItemIds.priceIds("Smite VII"));
+		assertEquals(List.of("ENCHANTMENT_CRITICAL_6"), ItemIds.priceIds("Critical VI"));
+		assertEquals(List.of("ENCHANTMENT_MANA_STEAL_1"), ItemIds.priceIds("Mana Steal I"));
+		assertEquals(List.of("ENCHANTMENT_BANE_OF_ARTHROPODS_6"), ItemIds.priceIds("Bane of Arthropods VI"));
+		assertEquals(List.of("ENCHANTMENT_SMITE_7"), ItemIds.priceIds("Enchanted Book (Smite VII)"));
+		assertEquals(List.of("ENCHANT_RUNE;1", "ENCHANT_RUNE_1"), ItemIds.priceIds("◆ Enchant Rune I"), "moulberry und hysky.de");
+		assertEquals(List.of(), ItemIds.priceIds("Judgement Core"));
+		assertEquals(List.of(), ItemIds.priceIds(""));
+		assertEquals(List.of(), ItemIds.priceIds(null));
 	}
 }

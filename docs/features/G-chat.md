@@ -123,6 +123,15 @@ Hover über die Zeile zeigt die ausgeblendeten Original-Meldungen. Damit verlier
 - Geklickte Zeilen bleiben im Fenster an ihrem Platz und neue kommen erst per Knopf dazu, damit unter der Maus nichts springt. Undo setzt die Zeile auch im Chat an ihre alte Stelle zurück.
 - `core/chat/HideRule|RecentLines`, `gui/ChatHideScreen`, Config `ChatFilterSettings.hideLines`. Ausgeblendetes steht im Verlauf (G11) als „Hidden by you“.
 
+### G17 · Drops anderer Slayer 🟢 P2 (neu, Standard an) – gebaut 0.3.36
+- Chat › Drops › „Other Slayers“: Bei Zombie, Spinne, Wolf, Enderman und Vampir verschwindet jede Drop-Zeile, außer das Item ist mindestens 25M **pro Stück** wert (Betrag einstellbar). Blaze behält seine eigene Drop-Liste.
+- Erkannt über Sidebar (Fortschritt steigt oder Boss da) und Quest-Zeilen, bis 15 s nach dem Kill (`core/state/OtherSlayer`). Eine offene Quest allein reicht nicht, sonst wären beim Farmen alle Drops weg.
+- Ist der Slayer gerade nicht erkennbar, zählt die Schreibweise: Slayer-Bosse setzen ihr Item in Klammern, normale Mobs nicht (S55).
+- Preis = Markt (Bazaar, sonst Lowest BIN). Ohne bekannten Preis bleiben CRAZY RARE, INSANE und PRAY TO RNGESUS stehen, der Rest verschwindet. Lieber eine Zeile zu viel als einen Core übersehen.
+
+## Umsetzung 0.3.36
+- RNG-Meter-, Quest-, Auto-Slayer-, Combo- und Sack-Zeilen werden nur noch „weich“ ausgeblendet (`ChatHook.SOFT`): Sie kommen an und verschwinden vor dem nächsten Bild aus der Anzeige. Blockiert kämen sie bei SkyHanni nie an, Boss-Zähler und RNG-Anzeige blieben dort stehen.
+
 ## Umsetzung 0.2.3
 - G7, G8, G9 gebaut, damals Standard aus (Chat › Filter › „Chat-Anzeige“). Ausgeblendete Zeilen (Filter) werden nie umgestaltet.
 - G8 ersetzt die vorherige Zeile; klappt die Reflection nicht, bleiben die Zeilen einfach stehen (einmal geloggt).

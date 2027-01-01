@@ -18,6 +18,9 @@ public final class ChatFilterSettings {
 	public boolean hideAdjacentSeparators = true;
 	/** G15: nur Drops ab diesem Wert (Preis × Menge) anzeigen, 0 = aus. Ohne bekannten Preis gilt {@link #showDrop}. */
 	public long dropMinCoins = 0;
+	/** G17: Drops der anderen Slayer ausblenden, außer das Item kostet pro Stück mindestens {@link #otherSlayerMinCoins}. */
+	public boolean hideOtherSlayerDrops = true;
+	public long otherSlayerMinCoins = 25_000_000;
 	/** Unbekannte Drops (nicht in der Drop-Tabelle) anzeigen? */
 	public boolean showUnknownDrops = true;
 	/** Gruppen-Schalter, siehe {@link #defaults()}. */
@@ -39,7 +42,7 @@ public final class ChatFilterSettings {
 		s.hide.put(Keys.QUEST_COMPLETE, true);
 		s.hide.put(Keys.LEVEL_LINE, true);
 		s.hide.put(Keys.MADDOX_TALK, true);
-		s.hide.put(Keys.RNG_METER, false);
+		s.hide.put(Keys.RNG_METER, true);
 		s.hide.put(Keys.QUEST_FAILED, false);
 		s.hide.put(Keys.LEVEL_UP, false);
 		s.hide.put(Keys.HELLION_SPAM, true);
@@ -71,6 +74,16 @@ public final class ChatFilterSettings {
 		s.customHide = customHide;
 		s.hideLines = hideLines;
 		return s;
+	}
+
+	/** G17: Gilt für Drops der anderen Slayer der eigene Mindestwert? */
+	public boolean otherSlayers() {
+		return hideOtherSlayerDrops && otherSlayerMinCoins > 0;
+	}
+
+	/** G15, G17: Braucht der Drop-Filter Preise? */
+	public boolean needsPrices() {
+		return enabled && isHidden(Keys.DROPS) && (dropMinCoins > 0 || otherSlayers());
 	}
 
 	public boolean isHidden(String key) {
