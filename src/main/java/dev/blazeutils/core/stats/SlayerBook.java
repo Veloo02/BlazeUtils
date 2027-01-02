@@ -149,6 +149,13 @@ public final class SlayerBook {
 		};
 	}
 
+	/** C42: schnellste Zeiten einer Stufe in dieser Session. */
+	public TierStats best(int tier, boolean ignoreLag) {
+		TierStats t = new TierStats();
+		for (Run r : session.runs()) if (r.tierNumber() == tier) t.offer(r, ignoreLag);
+		return t;
+	}
+
 	/** Zahlen der Session; Profit ohne Drops, die noch nicht ausgewertet sind. */
 	public PanelStats stats(Function<String, OptionalDouble> price, double tax, long now) {
 		PanelStats p = PanelStats.of(session, now);

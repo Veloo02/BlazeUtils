@@ -138,6 +138,11 @@ Ein clientseitiger Fabric-Mod für **Hypixel SkyBlock**, komplett auf den **Blaz
   - Runs mit `Run.partial` zählen nicht je Stufe (Zeit fehlt, Profit/h sähe zu gut aus). Ohne Preise zählt die Zeit nicht zu `profitMillis`.
   - Ältere Bosse lassen sich nicht aufteilen und stehen als „N bosses without tier data“ in der Tabelle. Blaze wird einmalig aus der Historie gefüllt (`RecordStore.seedTiers`, höchstens 500 Runs).
   - Geprüft im echten 26.3-Client mit nachgestellter Wolf-Quest und einer alten runs.json, auf Hypixel selbst noch nicht.
+- **0.3.45 (Rekorde je Stufe):**
+  - **C42** schnellster Spawn, Kill und schnellste ganze Quest je Slayer und Stufe (`TierStats.bestSpawnMs/bestKillMs/bestTotalMs` in `AllTime.tiers`, Schlüssel "1"–"5"). Blaze bleibt bei `SplitRecords`. Menü: Stats › Personal Bests, Löschen unter „Reset personal bests“. Panel: „Best kill T4“, „PB T4“.
+  - `AllTime.bestKillMs` der anderen Slayer ist über alle Stufen gemischt: bleibt gespeichert, wird dort nicht mehr angezeigt und **keiner Stufe zugeordnet**.
+  - Nur genaue Zeiten zählen (`Run.killTimeExact/questTimeExact`): Nach einem Kokon steht der Boss ohne Spawnphase da und die Sidebar gilt erst nach 8 s, der Kampf sähe sonst viel zu kurz aus. War der Fortschritt verdeckt, zählt nur der Kampf.
+  - Geprüft im echten 26.3-Client mit nachgestellten Wolf-Quests (T1 und T4, alter gemischter Wert, Löschen und Undo), auf Hypixel selbst noch nicht.
 - **Bewusst offen:** A9 (Signal-Bus – größerer Umbau, erst mit Nutzer absprechen), D10 (Sack-Meldungen – braucht Dump)
 Alles andere aus FEATURES.md ist offen – Reihenfolge laut Meilensteinen.
 

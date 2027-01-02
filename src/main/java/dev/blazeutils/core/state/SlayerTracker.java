@@ -330,7 +330,10 @@ public final class SlayerTracker {
 		switch (info.state()) {
 			case BOSS -> {
 				current.sidebarSawBoss = true;
-				if (current.spawnAt < 0) spawn(now);
+				if (current.spawnAt < 0) {
+					current.spawnGuessed = !current.sidebarSawSpawning;
+					spawn(now);
+				}
 			}
 			case SLAIN -> {
 				if (!bossAlive) kill(now);
@@ -342,6 +345,7 @@ public final class SlayerTracker {
 						current.firstXp = info.xpCurrent();
 						if (info.xpCurrent() > 0) startTimer(now); // erste Blaze schon tot
 					} else if (info.xpCurrent() > current.firstXp) startTimer(now);
+					current.progressSeenAt = now;
 				}
 				// Sidebar zeigt nach „Slay the boss!“ wieder Spawnphase → Boss war schon tot (Auto-Slayer).
 				// Ohne vorheriges „Slay the boss!“ hinkt sie nur dem Spawn hinterher.
@@ -482,6 +486,7 @@ public final class SlayerTracker {
 	private void startTimer(long now) {
 		if (current == null || current.timerStarted) return;
 		current.timerStarted = true;
+		current.clockLate = now - current.progressSeenAt > SIDEBAR_LAG_MS;
 		current.questStart = now;
 	}
 

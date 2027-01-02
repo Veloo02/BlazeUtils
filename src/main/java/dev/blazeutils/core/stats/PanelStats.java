@@ -61,7 +61,7 @@ public final class PanelStats {
 	public int streak;
 	public long lastRunMs = -1;
 	public long pbMs = -1;
-	/** Tier für PB und Level-Rechnung (1–4). */
+	/** Tier für PB und Level-Rechnung (1–4), bei den anderen Slayern für PB und Best kill (1–5, 0 = noch keins). */
 	public int tier = 4;
 	public int level = -1;
 	public int bossesToLevel = -1;
@@ -139,6 +139,18 @@ public final class PanelStats {
 		if (r.cocooned()) cocoons++;
 		if (withMinibosses) minibosses += r.minibosses();
 		drops += r.drops().size();
+	}
+
+	/**
+	 * C42: Rekorde der Stufe statt der über alle Stufen gemischten Werte.
+	 *
+	 * @param view  Werte der gezeigten Ansicht
+	 * @param total Werte seit Installation (die PB gilt in jeder Ansicht)
+	 */
+	public void best(int tier, TierStats view, TierStats total) {
+		this.tier = tier;
+		bestKillMs = view.bestKillMs;
+		pbMs = total.bestTotalMs;
 	}
 
 	/** Gescheiterte und getötete Bosse. */

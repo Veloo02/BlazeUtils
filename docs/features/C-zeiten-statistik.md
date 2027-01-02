@@ -172,7 +172,13 @@ Beim Session-Ende (manuell oder nach Pause) eine schöne Zusammenfassung im Chat
 ### C40 · Tracker für alle Slayer 🟢 P1 (neu) – gebaut 0.3.42
 Zombie, Spider, Wolf, Enderman und Vampire zählen wie Blaze: Bosse, Zeit, Drops, Questkosten, Profit. Jeder Slayer hat eigene Werte (Session, Today, Total), das Panel zeigt den der letzten Quest.
 - Sichere Drops ohne Chatzeile (z. B. Wolf Tooth) werden geschätzt.
-- Bestzeiten, Splits und RNG-Meter gibt es weiter nur für Blaze.
+- Splits und RNG-Meter gibt es weiter nur für Blaze, Bestzeiten seit C42 für alle.
+
+### C42 · Rekorde je Stufe für alle Slayer 🟢 P2 (neu) – gebaut 0.3.45
+Schnellster Spawn, Kill und schnellste ganze Quest je Slayer und Stufe. Blaze behält seine Werte aus C1/C17 (`SplitRecords`), die anderen stehen in `TierStats` (`AllTime.tiers`).
+- Zu sehen unter Stats › Personal Bests und im Session-Panel („Best kill T4“, „PB T4“).
+- Zählt nur, was genau gemessen ist: Quest von Anfang an gesehen, Stufe bekannt, kein Lag (Schalter wie bei Blaze). Steht der Boss nach einem Kokon ohne Spawnphase da, zählt keine Zeit. War der Fortschritt in der Sidebar verdeckt, zählt nur der Kampf.
+- Der alte, über alle Stufen gemischte Wert (`AllTime.bestKillMs`) wird keiner Stufe zugeordnet.
 
 ### C41 · Slayer vergleichen 🟢 P2 (neu) – gebaut 0.3.43
 Stats › Compare zeigt für jeden Slayer und jede Stufe Bosse, Zeit pro Boss, XP/h und Profit/h. Sortierbar nach jedem der drei Werte.

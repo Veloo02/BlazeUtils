@@ -175,10 +175,10 @@ public class BlazeUtilsClient implements ClientModInitializer {
 		if (tick % 20 == 0 && mc.level != null) {
 			long now = BlazeUtils.now();
 			BlazeUtils.LAG.sample(now, mc.level.getGameTime());
-			var run = BlazeUtils.TRACKER.current();
-			if (run != null && BlazeUtils.config().feature("C16") && BlazeUtils.TRACKER.state() == dev.blazeutils.core.state.SlayerTracker.State.BOSS
-					&& BlazeUtils.LAG.lagging()) {
-				run.markLag();
+			if (BlazeUtils.config().feature("C16") && BlazeUtils.LAG.lagging()) {
+				for (var t : List.of(BlazeUtils.TRACKER, Slayers.TRACKER)) {
+					if (t.current() != null && t.state() == dev.blazeutils.core.state.SlayerTracker.State.BOSS) t.current().markLag();
+				}
 			}
 		}
 		if (++tick % SIDEBAR_INTERVAL_TICKS == 0) {
