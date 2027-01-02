@@ -37,8 +37,9 @@ public final class ChatStacker {
 		return key.isEmpty() ? 0 : counts.merge(key, 1, Integer::sum);
 	}
 
+	/** Zähler hinter der Zeile, ohne „×“ (Nutzerwunsch 0.3.48). */
 	public static String suffix(int count) {
-		return " (×" + count + ")";
+		return " (" + count + ")";
 	}
 
 	/**

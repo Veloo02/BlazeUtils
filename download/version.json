@@ -1,17 +1,9 @@
 {
-  "version": "0.3.47",
+  "version": "0.3.48",
   "minecraft": ">=26.3 <26.4",
-  "sha256": "376de2f964eb0fb5741c4f551d9f8a1b61537d8095cb56238df25ad2198fa4ef",
-  "size": 982890,
+  "sha256": "ad7d793dedfd2e1651046cbe8b37b745470f0946ee05f566c33c2b222a004ac9",
+  "size": 982909,
   "changes": [
-    "New tab Stats > Compare: profit per hour, XP per hour and time per boss for every Slayer and tier",
-    "Every Slayer now has its own best times per tier: spawn, kill and whole quest (Stats, Personal Bests)",
-    "Session panel: \"Best kill\" and \"PB\" show the tier you are doing for Zombie, Spider, Wolf, Enderman and Vampire too",
-    "RNG Meter: now for every Slayer, shows how many bosses are left until your selected item (Stats, Profit)",
-    "RNG Meter: shows which items are worth the most per boss at your tier and Slayer level",
-    "RNG Meter: reads your selected item when you open a Slayer menu",
-    "Fixed: the RNG Meter was one boss short, the item drops on the boss after the meter is full",
-    "SkyHanni import: now also takes your Zombie, Spider, Wolf, Enderman and Vampire trackers into Total",
-    "SkyHanni import: each Slayer can be imported once and removed on its own, a Blaze import you already did stays as it is"
+    "Chat: the counter on repeated messages is now just \"(10)\", without the x"
   ]
 }

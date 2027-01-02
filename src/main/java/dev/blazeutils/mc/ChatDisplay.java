@@ -265,7 +265,7 @@ public final class ChatDisplay {
 		draw(first, m);
 	}
 
-	/** Letzte Zeile mit demselben Text weg, die neue an Stelle {@code at} bekommt „(×n)“. */
+	/** Letzte Zeile mit demselben Text weg, die neue an Stelle {@code at} bekommt „(n)“. */
 	private static void replace(int at, String key, int n) throws ReflectiveOperationException {
 		for (int i = at + 1; i < all.size(); i++) {
 			if (!key.equals(COUNTED.get(all.get(i)))) continue;

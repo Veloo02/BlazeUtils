@@ -335,8 +335,9 @@ public class SettingsScreen extends Screen {
 
 	/** Farbfeld rechts neben einer Zeile (Farb-Einstellungen). */
 	/** Neuigkeiten mit Fundort (Einstellungen › Regeln & Hilfe). Bei neuen Punkten {@link #CHANGES_ID} erhöhen. */
-	public static final int CHANGES_ID = 50;
+	public static final int CHANGES_ID = 51;
 	public static final List<String> CHANGES = List.of(
+			"Chat: the counter on repeated messages is now just \"(10)\", without the x",
 			"New tab Stats > Compare: profit per hour, XP per hour and time per boss for every Slayer and tier",
 			"Every Slayer now has its own best times per tier: spawn, kill and whole quest (Stats, Personal Bests)",
 			"Session panel: \"Best kill\" and \"PB\" show the tier you are doing for Zombie, Spider, Wolf, Enderman and Vampire too",
@@ -376,7 +377,7 @@ public class SettingsScreen extends Screen {
 			"Fixed: leaving the server ends the open boss run, your session stays",
 			"Fixed: a boss killed right before you close the game counts in Total",
 			"Updates: get a chat message when a new version is out, or install it automatically (Settings › General › Updates)",
-			"Chat: repeated messages stack without a limit, e.g. \"hallo (×300)\" (Chat › Messages)",
+			"Chat: repeated messages stack without a limit, e.g. \"hallo (300)\" (Chat › Messages)",
 			"Session panel: pick and sort 31 rows, new cocoon counter (Stats › Splits & Session › Panel Rows)",
 			"Session panel: new view \"Today\" next to Session and Total",
 			"Session: a stopped session continues by itself on your next quest",

@@ -3,7 +3,7 @@
 Ein clientseitiger Fabric-Mod für **Hypixel SkyBlock**, komplett auf den **Blaze Slayer (Inferno Demonlord)** ausgelegt.
 
 ## Stand des Codes (14.12.2026, Nacht) – ZUERST LESEN
-- **Nur noch Minecraft 26.3** (Nutzerwunsch 31.12.2026). Build grün gegen echtes MC 26.3 (Fabric Loader 0.20.1, Fabric API 0.170.0+26.3), **479 JUnit-Tests grün** (Stand 0.3.47). Letzte Version für 26.2: 0.3.34.
+- **Nur noch Minecraft 26.3** (Nutzerwunsch 31.12.2026). Build grün gegen echtes MC 26.3 (Fabric Loader 0.20.1, Fabric API 0.170.0+26.3), **479 JUnit-Tests grün** (Stand 0.3.48). Letzte Version für 26.2: 0.3.34.
 - Abweichungen in 26.x, die schon korrigiert sind: `mc.options.hideGui` → `mc.gui.hud.isHidden()`, `mc.screen` → `mc.gui.screen()`, Fabric `Screens.getButtons` → `Screens.getWidgets`. Weitere Namen bei Bedarf per `javap` im Loom-Cache nachsehen (`~/.gradle/caches/fabric-loom/minecraftMaven/.../minecraft-merged-deobf-26.3.jar`).
 - **Im Spiel noch nicht getestet** – Nutzer testet mit `/blazeutils sim 4` und `/blazeutils test` (Checkliste in UEBERGABE.md Schritt 2).
 - Preis-IDs für Bücher/Runen (`PriceService.ID_OVERRIDES`) weiter ❓.
@@ -154,6 +154,7 @@ Ein clientseitiger Fabric-Mod für **Hypixel SkyBlock**, komplett auf den **Blaz
   - Regel gegen Doppelzählung wie 0.3.29, je Slayer: hat SkyHanni ≥ so viele Bosse wie BlazeUtils, kommt nur der Unterschied dazu, sonst alles (die Meldung sagt es). Drops werden auch über die ID verglichen („SMITE;7“ = „Smite VII“).
   - Runen bei den anderen Slayern zum Marktpreis (`PriceService.marketByNeuId`, IDs wie „SNAKE_RUNE;1“), bei Blaze weiter 1 Coin. Import erst, wenn Preise nach ID geladen sind (`idsLoaded`); vorher reichte der gespeicherte Stand, der keine IDs kennt.
 - **0.3.47 (Nutzer: „Ja, alle auf main“):** führt 0.3.43 bis 0.3.46 zusammen, die es nur als Test-Jars auf Branches gab. Gemeinsam im echten 26.3-Client geprüft: runs.json aus 0.3.42 bleibt Wert für Wert erhalten, dazu Import, Wolf-Quest, Rekorde, RNG-Meter und Vergleich. Auf Hypixel selbst noch nicht.
+- **0.3.48 (Nutzerwunsch):** G8-Zähler ohne „×“: gestapelte Chatzeilen enden mit „(10)“ statt „(×10)“ (`ChatStacker.suffix`).
 - **Bewusst offen:** A9 (Signal-Bus – größerer Umbau, erst mit Nutzer absprechen), D10 (Sack-Meldungen – braucht Dump)
 Alles andere aus FEATURES.md ist offen – Reihenfolge laut Meilensteinen.
 

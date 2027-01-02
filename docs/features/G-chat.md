@@ -91,7 +91,7 @@ Hover über die Zeile zeigt die ausgeblendeten Original-Meldungen. Damit verlier
 - Originale Drop-Meldung durch kompakte Zeile ersetzen: `◆ VERY RARE · Kelvin Inverter · 1,2M · nach 38 Bossen` (Hover: Original-Text). Ausgeblendete Drops (G2) bleiben ausgeblendet.
 
 ### G8 · Gleiche Meldungen stapeln 🟢 P3 (Standard an seit 0.3.33)
-- Jede wiederholte Chatzeile wird zu einer Zeile mit `(×300)` zusammengefasst (Nutzerwunsch: alle Zeilen, ohne Limit, auch wenn andere dazwischen stehen, auch über einen Serverwechsel). Die Zeile rutscht dabei nach unten. Geändert wird nur die Anzeige, andere Mods lesen jede Zeile.
+- Jede wiederholte Chatzeile wird zu einer Zeile mit `(300)` zusammengefasst (Nutzerwunsch: alle Zeilen, ohne Limit, auch wenn andere dazwischen stehen, auch über einen Serverwechsel). Die Zeile rutscht dabei nach unten. Geändert wird nur die Anzeige, andere Mods lesen jede Zeile.
 
 ### G9 · Schlüsselwörter hervorheben 🟢 P3
 - Eigener Name, „Inferno“, Carry-Kunden (J1) in Akzentfarbe hervorheben; Liste editierbar.
