@@ -1,6 +1,9 @@
 package dev.blazeutils.core.stats;
 
+import dev.blazeutils.core.state.Run;
+
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -38,6 +41,32 @@ public final class AllTime {
 	public TierStats tier(String key) {
 		if (tiers == null) tiers = new LinkedHashMap<>();
 		return tiers.computeIfAbsent(key, k -> new TierStats());
+	}
+
+	/** C42: Rekorde eines beendeten Runs bei seiner Stufe eintragen; ohne genaue Zeiten entsteht keine leere Stufe. @return true bei neuer bester Gesamtzeit */
+	public boolean offerBest(Run run, boolean ignoreLag) {
+		if (!run.killTimeExact() || (ignoreLag && run.lag())) return false;
+		return tier(Integer.toString(run.tierNumber())).offer(run, ignoreLag);
+	}
+
+	/** C42: Werte der Stufe oder leere, ohne sie anzulegen. */
+	public TierStats tierOrEmpty(int tier) {
+		TierStats t = tiers == null ? null : tiers.get(Integer.toString(tier));
+		return t == null ? new TierStats() : t;
+	}
+
+	/** C42: höchste Stufe mit einem Rekord, 0 = keine. */
+	public int highestBestTier() {
+		for (int t = 5; t > 0; t--) if (tierOrEmpty(t).hasBest()) return t;
+		return 0;
+	}
+
+	/** C42: Rekorde aller Stufen löschen, die Zähler bleiben. @return macht es rückgängig */
+	public Runnable clearBest() {
+		if (tiers == null) return () -> {
+		};
+		List<Runnable> undo = tiers.values().stream().map(TierStats::clearBest).toList();
+		return () -> undo.forEach(Runnable::run);
 	}
 
 	public void recordMiniboss(String name) {

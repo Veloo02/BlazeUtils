@@ -214,16 +214,18 @@ public final class Slayers {
 		boolean killed = run.outcome() == Run.Outcome.KILLED;
 		double profit = profitOn() ? r.profit() : Double.NaN;
 		log(run, "evaluated drops=" + run.drops().size() + " cost=" + r.cost());
+		boolean pb = false;
 		for (AllTime a : counters(run.slayer())) {
 			a.record(run.tierNumber() < 0 ? "?" : Integer.toString(run.tierNumber()), killed, run.totalMs(), run.spawnAt() < 0 ? 0 : run.endAt() - run.spawnAt(),
 					profit, (int) Math.round(run.slayerXp() * BlazeUtils.slayerXpMultiplier()), run.drops().size(), run.deaths(), 0, 0, 0, System.currentTimeMillis());
 			a.recordTimes(run.partial ? -1 : run.spawnMs(), run.killMs(), 0);
+			if (a.offerBest(run, BlazeUtils.config().ignoreLagRunsForPb) && a == BlazeUtils.records().other(run.slayer())) pb = true;
 			a.questCosts += r.cost();
 			if (run.cocooned()) a.cocoons++;
 			loot(a, r.drops(), run.drops());
 		}
 		BlazeUtils.records().save();
-		if (BlazeUtils.config().killSummary) Messages.runSummary(run, false, profit, Double.NaN);
+		if (BlazeUtils.config().killSummary) Messages.runSummary(run, pb, profit, Double.NaN);
 	}
 
 	/** Stückzahlen und Wert zum Drop-Zeitpunkt, dazu Magic Find und wertvollster Drop. */
@@ -293,6 +295,11 @@ public final class Slayers {
 		if (counting && quest() != null) s.addCounts(quest(), session);
 		Run last = TRACKER.lastFinished();
 		s.lastRunMs = last != null && last.slayer() == active && last.outcome() == Run.Outcome.KILLED ? last.totalMs() : -1;
+		AllTime total = BlazeUtils.records().other(active);
+		int tier = quest() != null && quest().slayer() == active && quest().tierNumber() > 0 ? quest().tierNumber()
+				: last != null && last.slayer() == active && last.tierNumber() > 0 ? last.tierNumber() : total.highestBestTier();
+		s.best(tier, session ? b.best(tier, BlazeUtils.config().ignoreLagRunsForPb)
+				: (view == PanelStats.View.TOTAL ? total : today(active)).tierOrEmpty(tier), total.tierOrEmpty(tier));
 		return s;
 	}
 
@@ -324,6 +331,16 @@ public final class Slayers {
 		return undo;
 	}
 
+	/** C42: Rekorde aller Stufen löschen, Zähler bleiben. */
+	public static void resetBest(Slayer s) {
+		List<Runnable> undo = counters(s).stream().map(AllTime::clearBest).toList();
+		BlazeUtils.records().save();
+		BlazeUtils.offerUndo(s.label + " PBs", () -> {
+			undo.forEach(Runnable::run);
+			BlazeUtils.records().save();
+		});
+	}
+
 	// ------------------------------------------------------------------ Dump
 
 	public static void dump(StringBuilder b) {
@@ -342,6 +359,8 @@ public final class Slayers {
 				for (Run.Drop d : r.drops()) b.append("     ").append(d.amount()).append("x '").append(d.item()).append("' -> ")
 						.append(price(d.item()).isPresent() ? Math.round(price(d.item()).getAsDouble()) : "NO PRICE").append('\n');
 			}
+			BlazeUtils.records().other(book.slayer).tiers.forEach((t, x) -> b.append("  best T").append(t).append(" spawn=").append(x.bestSpawnMs)
+					.append(" kill=").append(x.bestKillMs).append(" total=").append(x.bestTotalMs).append('\n'));
 			b.append("  ").append(book.slayer.guaranteed).append(" (estimated) -> ")
 					.append(price(book.slayer.guaranteed).isPresent() ? price(book.slayer.guaranteed).getAsDouble() : "NO PRICE").append('\n');
 		}

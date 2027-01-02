@@ -1172,7 +1172,7 @@ public final class BlazeUtils {
 		});
 	}
 
-	private static void offerUndo(String label, Runnable restore) {
+	static void offerUndo(String label, Runnable restore) {
 		UNDO.offer(label, restore, now());
 		Messages.infoWith(label + " reset – can be undone for 30 s (/blazeutils undo).",
 				Messages.commandButton("Undo", "Undo reset", "/blazeutils undo"));

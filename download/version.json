@@ -1,11 +1,10 @@
 {
-  "version": "0.3.42",
+  "version": "0.3.45",
   "minecraft": ">=26.3 <26.4",
-  "sha256": "760d40471641f78add6caa0f3d94be17c1df5ebb7899564fd0a965daeda04426",
-  "size": 940017,
+  "sha256": "bd1e90148bf9884e86b49a33aa0c4ed2904c8f225acaeb4a784d306075e5055d",
+  "size": 945068,
   "changes": [
-    "Session panel: now also tracks Zombie, Spider, Wolf, Enderman and Vampire Slayer, it switches to the one you are doing",
-    "Every Slayer has its own session, today and total with bosses, profit and quest costs",
-    "Miniboss alert and \"Boss spawning soon\" now work for every Slayer"
+    "Every Slayer now has its own best times per tier: spawn, kill and whole quest (Stats, Personal Bests)",
+    "Session panel: \"Best kill\" and \"PB\" show the tier you are doing for Zombie, Spider, Wolf, Enderman and Vampire too"
   ]
 }

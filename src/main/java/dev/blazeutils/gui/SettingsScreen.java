@@ -2,6 +2,7 @@ package dev.blazeutils.gui;
 
 import dev.blazeutils.BlazeUtils;
 import dev.blazeutils.BlazeUtilsClient;
+import dev.blazeutils.Slayers;
 import dev.blazeutils.config.ConfigManager;
 import dev.blazeutils.config.BlazeConfig;
 import dev.blazeutils.core.attributes.AttributeCalc;
@@ -326,8 +327,10 @@ public class SettingsScreen extends Screen {
 
 	/** Farbfeld rechts neben einer Zeile (Farb-Einstellungen). */
 	/** Neuigkeiten mit Fundort (Einstellungen › Regeln & Hilfe). Bei neuen Punkten {@link #CHANGES_ID} erhöhen. */
-	public static final int CHANGES_ID = 47;
+	public static final int CHANGES_ID = 48;
 	public static final List<String> CHANGES = List.of(
+			"Every Slayer now has its own best times per tier: spawn, kill and whole quest (Stats, Personal Bests)",
+			"Session panel: \"Best kill\" and \"PB\" show the tier you are doing for Zombie, Spider, Wolf, Enderman and Vampire too",
 			"Session panel: now also tracks Zombie, Spider, Wolf, Enderman and Vampire Slayer, it switches to the one you are doing",
 			"Every Slayer has its own session, today and total with bosses, profit and quest costs",
 			"Miniboss alert and \"Boss spawning soon\" now work for every Slayer",
@@ -693,7 +696,16 @@ public class SettingsScreen extends Screen {
 					String sob = r == null ? "–" : Fmt.time(r.sumOfBest());
 					String kill = r == null || r.pbKill < 0 ? "–" : Fmt.time(r.pbKill);
 					String spawn = r == null || r.pbSpawn < 0 ? "–" : Fmt.time(r.pbSpawn);
-					l.add(text("T" + t.number + "   PB " + pb + "   ·   Sum of Best " + sob + "   ·   Kill " + kill + "   ·   Spawn " + spawn));
+					l.add(text("Blaze T" + t.number + "   PB " + pb + "   ·   Sum of Best " + sob + "   ·   Kill " + kill + "   ·   Spawn " + spawn));
+				}
+				// C42: die anderen Slayer, nur Stufen mit Rekord
+				for (var s : dev.blazeutils.core.model.Slayer.values()) {
+					var o = BlazeUtils.records().otherAllTime == null ? null : BlazeUtils.records().otherAllTime.get(s.name());
+					for (int t = 1; o != null && t <= 5; t++) {
+						var best = o.tierOrEmpty(t);
+						if (best.hasBest()) l.add(text(s.label + " T" + t + "   PB " + Fmt.time(best.bestTotalMs)
+								+ "   ·   Kill " + Fmt.time(best.bestKillMs) + "   ·   Spawn " + Fmt.time(best.bestSpawnMs)));
+					}
 				}
 				// C31: Statistik über alle Runs
 				var dash = dev.blazeutils.core.stats.Dashboard.compute(BlazeUtils.records().analyticsEntries());
@@ -1024,6 +1036,11 @@ public class SettingsScreen extends Screen {
 				l.add(header("Reset personal bests"));
 				for (Tier t : Tier.values()) {
 					l.add(danger("PB T" + t.number + " delete", "PB and best segments of this tier (undo within 30 s)", "pb" + t.number, () -> BlazeUtils.resetPb(t)));
+				}
+				for (var s : dev.blazeutils.core.model.Slayer.values()) {
+					var o = BlazeUtils.records().otherAllTime == null ? null : BlazeUtils.records().otherAllTime.get(s.name());
+					if (o == null || o.highestBestTier() == 0) continue;
+					l.add(danger(s.label + " PBs delete", "Best times of all tiers (undo within 30 s)", "pb" + s.name(), () -> Slayers.resetBest(s)));
 				}
 			}
 			case 3 -> {
