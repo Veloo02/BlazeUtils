@@ -1,8 +1,8 @@
 {
   "version": "0.3.43",
   "minecraft": ">=26.3 <26.4",
-  "sha256": "7fb33472336e954d57e37177dcba1b63f9b7eada1d8e6082f16105fb34b2f2db",
-  "size": 952045,
+  "sha256": "58a18937a4636d8af696fbbefbdc0f0fc72cf90210a276f2c989f003d67be024",
+  "size": 952238,
   "changes": [
     "New tab Stats > Compare: profit per hour, XP per hour and time per boss for every Slayer and tier"
   ]

@@ -1871,7 +1871,7 @@ public class SettingsScreen extends Screen {
 
 	private static final java.util.Map<Item, Cells> CELLS = new java.util.IdentityHashMap<>();
 	/** Rechter Rand der Spalten als Anteil der Breite: Bosse, Zeit, XP/h, Profit/h. */
-	private static final double[] COLUMNS = {0.40, 0.55, 0.77, 1};
+	private static final double[] COLUMNS = {0.40, 0.55, 0.74, 1};
 
 	private static Item row(String name, String desc, int nameColor, String[] values, int... colors) {
 		Item it = new Item(Kind.ROW, name, desc, null, null, null, null);
@@ -1880,7 +1880,7 @@ public class SettingsScreen extends Screen {
 	}
 
 	/** C41: alle Slayer und Stufen nebeneinander. */
-	private static void addSlayerCompare(List<Item> l, BlazeConfig cfg) {
+	private void addSlayerCompare(List<Item> l, BlazeConfig cfg) {
 		var records = BlazeUtils.records();
 		var groups = SlayerCompare.of(s -> s == Slayer.BLAZE ? records.allTime
 				: records.otherAllTime == null ? null : records.otherAllTime.get(s.name()), compareSort);
@@ -1911,15 +1911,21 @@ public class SettingsScreen extends Screen {
 		if (records.allTime != null && records.allTime.importedAt > 0) l.add(text("Your SkyHanni import is not included."));
 	}
 
-	private static Item compareRow(SlayerCompare.Row r, String name, int color, BlazeConfig cfg,
+	/** In schmalen Fenstern kürzere Zahlen, sonst laufen die Spalten ineinander. */
+	private String rate(double v, BlazeConfig cfg) {
+		if (width >= 400) return Fmt.shortNumber(v, cfg.germanNumbers);
+		return (v < 0 ? "-" : "") + Fmt.tiny(Math.abs(v), cfg.germanNumbers);
+	}
+
+	private Item compareRow(SlayerCompare.Row r, String name, int color, BlazeConfig cfg,
 			SlayerCompare.Row bestTime, SlayerCompare.Row bestXp, SlayerCompare.Row bestProfit) {
 		// Wenige Bosse: grau, die Zahl kann noch stark schwanken
 		int c = r.kills() < SlayerCompare.MIN_KILLS ? Theme.TEXT_3 : color;
-		String profit = cfg.hideProfit ? "Hidden" : Double.isNaN(r.profitPerHour()) ? "–" : Fmt.shortNumber(r.profitPerHour(), cfg.germanNumbers);
+		String profit = cfg.hideProfit ? "Hidden" : Double.isNaN(r.profitPerHour()) ? "–" : rate(r.profitPerHour(), cfg);
 		String desc = r.slayer().label + (r.tier() > 0 ? " T" + r.tier() : "") + ": " + r.kills() + " killed, " + r.fails() + " failed, "
 				+ Fmt.duration(r.questMs()) + " quest time";
 		return row(name, desc, color, new String[]{Integer.toString(r.kills()), r.bossMs() < 0 ? "–" : Fmt.timeShort(r.bossMs()),
-				Double.isNaN(r.xpPerHour()) ? "–" : Fmt.shortNumber(r.xpPerHour(), cfg.germanNumbers), profit},
+				Double.isNaN(r.xpPerHour()) ? "–" : rate(r.xpPerHour(), cfg), profit},
 				c, r == bestTime ? Theme.GOOD : c, r == bestXp ? Theme.GOOD : c,
 				r == bestProfit && !cfg.hideProfit ? Theme.GOOD : !cfg.hideProfit && r.profitPerHour() < 0 ? Theme.BAD : c);
 	}
@@ -2232,6 +2238,10 @@ public class SettingsScreen extends Screen {
 			int tx = cx1;
 			for (int i = 0; i < tabs.length; i++) {
 				int w = font.width(tabs[i]) + 14;
+				if (tx > cx1 && tx + w > width) { // passt nicht mehr daneben → zweite Zeile
+					tx = cx1;
+					top += 18;
+				}
 				boolean active = i == tab;
 				boolean hover = Ui.inside(mx, my, tx, top, tx + w, top + 16);
 				if (active || hover) g.fill(tx, top, tx + w, top + 16, active ? Theme.BG_RAISED : Theme.BG_HOVER);
