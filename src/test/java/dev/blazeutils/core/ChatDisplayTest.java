@@ -20,7 +20,7 @@ class ChatDisplayTest {
 		}
 		assertEquals(301, s.count(hallo));
 		assertEquals(1, s.count(ChatStacker.key("[MVP+] Alex: hallo")), "anderer Spieler, eigener Stapel");
-		assertEquals(" (×300)", ChatStacker.suffix(300));
+		assertEquals(" (300)", ChatStacker.suffix(300));
 	}
 
 	@Test
