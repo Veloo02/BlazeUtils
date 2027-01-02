@@ -43,6 +43,24 @@ public final class RecordStore {
 	/** C38: Zähler eines Tages (Ortszeit) – immer über {@link #today(java.time.LocalDate)} holen. */
 	public dev.blazeutils.core.stats.AllTime today;
 	public String todayDate = "";
+	/** Zähler der anderen Slayer (Name aus {@code Slayer}), getrennt von Blaze. Immer über {@link #other} holen. */
+	public Map<String, dev.blazeutils.core.stats.AllTime> otherAllTime = new LinkedHashMap<>();
+	public Map<String, dev.blazeutils.core.stats.AllTime> otherToday = new LinkedHashMap<>();
+	public String otherTodayDate = "";
+
+	public dev.blazeutils.core.stats.AllTime other(dev.blazeutils.core.model.Slayer s) {
+		if (otherAllTime == null) otherAllTime = new LinkedHashMap<>();
+		return otherAllTime.computeIfAbsent(s.name(), k -> new dev.blazeutils.core.stats.AllTime());
+	}
+
+	public dev.blazeutils.core.stats.AllTime otherToday(dev.blazeutils.core.model.Slayer s, java.time.LocalDate date) {
+		if (otherToday == null || !date.toString().equals(otherTodayDate)) {
+			otherToday = new LinkedHashMap<>();
+			otherTodayDate = date.toString();
+		}
+		return otherToday.computeIfAbsent(s.name(), k -> new dev.blazeutils.core.stats.AllTime());
+	}
+
 	/** L3: eigene Ziele. */
 	public dev.blazeutils.core.goals.Goals goals = new dev.blazeutils.core.goals.Goals();
 	/** F10: abgeschlossene Sessions. */

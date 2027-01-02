@@ -1,5 +1,6 @@
 package dev.blazeutils.core.state;
 
+import dev.blazeutils.core.model.Slayer;
 import dev.blazeutils.core.model.Tier;
 import dev.blazeutils.core.parse.ChatParser.ChatEvent;
 import dev.blazeutils.core.parse.SidebarParser.QuestState;
@@ -9,7 +10,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Zustandsautomat für Blaze-Slayer-Quests (Feature A2). Ohne Minecraft-Code, mit Zeitstempeln von außen
+ * Zustandsautomat für Slayer-Quests (Feature A2). Der normale Tracker verfolgt nur Blaze (mit Phasen und Bestzeiten),
+ * {@link #others()} nach denselben Regeln alle anderen Slayer.
+ *  Ohne Minecraft-Code, mit Zeitstempeln von außen
  * → vollständig per JUnit testbar.
  *
  * <p>Eingänge: Chat-Ereignisse, Sidebar-Schnappschüsse, Boss-HP und Dämonen-Sichtbarkeit (vom Entity-Scanner),
@@ -38,6 +41,10 @@ public final class SlayerTracker {
 
 	public interface Listener {
 		default void onQuestStarted(Run run) {
+		}
+
+		/** Jetzt steht fest, zu welchem Slayer die Quest gehört (einmal je Run, kurz nach dem Start). */
+		default void onQuestConfirmed(Run run) {
 		}
 
 		default void onBossSpawned(Run run) {
@@ -77,6 +84,25 @@ public final class SlayerTracker {
 	/** So lange darf der letzte HP-Wert alt sein, um als Kill-Zeitpunkt zu gelten. */
 	static final long KILL_ESTIMATE_WINDOW_MS = 8_000;
 
+	private final boolean blaze;
+
+	public SlayerTracker() {
+		this(true);
+	}
+
+	private SlayerTracker(boolean blaze) {
+		this.blaze = blaze;
+	}
+
+	/** Tracker für alle Slayer außer Blaze. */
+	public static SlayerTracker others() {
+		return new SlayerTracker(false);
+	}
+
+	private boolean tracks(Slayer s) {
+		return (s == Slayer.BLAZE) == blaze;
+	}
+
 	public void addListener(Listener l) {
 		listeners.add(l);
 	}
@@ -94,7 +120,7 @@ public final class SlayerTracker {
 		return lastFinished;
 	}
 
-	/** True, wenn eine Blaze-Quest läuft oder gerade (≤ 15 s) geendet hat – für den Chat-Filter. */
+	/** True, wenn eine Quest dieses Trackers (normal: Blaze) läuft oder gerade (≤ 15 s) geendet hat – für den Chat-Filter. */
 	public boolean blazeContext(long now) {
 		if (current != null && current.blazeConfirmed) return true;
 		return lastFinished != null && lastFinished.blazeConfirmed && now - lastFinished.endAt <= 15_000;
@@ -110,24 +136,31 @@ public final class SlayerTracker {
 				// Auto-Slayer: neue Quest direkt nach einem Blaze-Kill ist wieder Blaze, gleiches Tier.
 				// Nutzer-Dump 16.12.: nach „YOU COCOONED YOUR SLAYER BOSS“ fehlten Ziel- und Spawn-Zeile → Run unbestätigt, nichts gezählt.
 				if (lastFinished != null && lastFinished.blazeConfirmed && now - lastFinished.endAt <= AUTO_SLAYER_MS) {
-					current.blazeConfirmed = true;
 					if (lastFinished.tier != null) setTier(lastFinished.tier, false);
+					current.otherTier = lastFinished.otherTier;
+					confirm(lastFinished.slayer);
 				}
 			}
 			case QUEST_GOAL -> {
 				if (current != null) {
-					if (e.name().toLowerCase().contains("blaze")) {
-						current.blazeConfirmed = true;
+					Slayer s = Slayer.fromMobs(e.name()).orElse(null);
+					if (s == null || !tracks(s)) discard();
+					else {
 						// „» Slay 28,000 Combat XP worth of Blazes.“ → Tier aus der XP-Menge (Sidebar fehlt bei Events oft)
-						tierFromGoal(e.text()).ifPresent(t -> setTier(t, true));
-					} else discard();
+						if (blaze) tierFromGoal(e.text()).ifPresent(t -> setTier(t, true));
+						else current.otherTier = s.tierFromGoal(e.text());
+						confirm(s);
+					}
 				}
 			}
 			case BOSS_SPAWNED -> {
+				if (!blaze) {
+					otherBossSpawned(e.text(), now);
+					return;
+				}
 				// Fallback: Quest-Start nicht gesehen (Zeile von anderer Mod ausgeblendet, Auto-Slayer) → Run hier beginnen
 				if (current == null && e.text().contains("Inferno Demonlord")) {
 					start(now, true);
-					current.blazeConfirmed = true;
 					String t = e.text().replaceFirst("^.*Inferno Demonlord\\s+", "").replaceFirst("\\s*spawned!.*$", "");
 					Tier.parse(t).ifPresent(tier -> {
 						current.tier = tier;
@@ -135,10 +168,10 @@ public final class SlayerTracker {
 					});
 				}
 				// Tier aus „The Inferno Demonlord IV spawned!“, falls Sidebar/Quest-Zeile es nicht geliefert haben
-				if (current != null && e.text().contains("Inferno Demonlord")) current.blazeConfirmed = true;
 				if (current != null && e.text().contains("Inferno Demonlord")) {
 					String t = e.text().replaceFirst("^.*Inferno Demonlord\\s+", "").replaceFirst("\\s*spawned!.*$", "");
 					Tier.parse(t).ifPresent(tier -> setTier(tier, true));
+					confirm(Slayer.BLAZE);
 				}
 				if (current != null && current.spawnAt < 0) spawn(now);
 			}
@@ -162,8 +195,9 @@ public final class SlayerTracker {
 			}
 			case WRONG_ATTUNEMENT -> {
 				// Attunement-/Hellion-Zeilen gibt es nur beim Inferno Demonlord → Boss ist da, Quest ist Blaze
+				if (!blaze) return;
 				if (current != null) {
-					current.blazeConfirmed = true;
+					confirm(Slayer.BLAZE);
 					if (current.spawnAt < 0) spawn(now);
 				}
 				if (current != null && state == State.BOSS) {
@@ -173,8 +207,9 @@ public final class SlayerTracker {
 				}
 			}
 			case HELLION_REDUCED -> {
+				if (!blaze) return;
 				if (current != null) {
-					current.blazeConfirmed = true;
+					confirm(Slayer.BLAZE);
 					if (current.spawnAt < 0) spawn(now);
 				}
 				if (current != null && state == State.BOSS) current.reducedHits++;
@@ -256,10 +291,17 @@ public final class SlayerTracker {
 			return;
 		}
 		noQuestSince = -1;
-		if (!info.isBlazeQuest()) {
+		Slayer s = Slayer.fromBoss(info.bossName().get()).orElse(null);
+		if (s == null) return;
+		if (!blaze && current != null && current.slayer != s && now - current.acceptedAt < STALE_SIDEBAR_MS) {
+			// Gerade auf einen anderen Slayer gewechselt: Die Sidebar zeigt noch kurz die alte Quest
+			if (current.slayer != null || info.state() != QuestState.SPAWNING) return;
+		}
+		if (!tracks(s)) {
 			if (current != null) discard();
 			return;
 		}
+		if (!blaze && current != null && current.slayer != null && current.slayer != s) discard();
 		if (current == null) {
 			if (info.state() == QuestState.SLAIN) return; // alter Zustand, nichts zu tun
 			// Sidebar hinkt nach dem Ende nach („Slay the boss!“ bzw. alter Fortschritt steht noch kurz da) → sonst Geister-Run, Bosse 1 zu viel
@@ -270,11 +312,14 @@ public final class SlayerTracker {
 			// Mitten in der Quest erkannt (Fortschritt schon da): Uhr sofort starten
 			if (info.state() != QuestState.SPAWNING || info.xpCurrent() > 0) startTimer(now);
 		}
-		current.blazeConfirmed = true;
-		if (current.tier == null) info.tier().ifPresent(t -> {
+		if (!blaze) {
+			if (info.tierNumber() > 0) current.otherTier = info.tierNumber();
+			else if (current.otherTier < 0) current.otherTier = s.tierIn(info.bossName().get());
+		} else if (current.tier == null) info.tier().ifPresent(t -> {
 			current.tier = t;
 			if (current.maxHp < t.bossHp) current.maxHp = t.bossHp;
 		});
+		confirm(s);
 		if (info.state() == QuestState.SPAWNING) current.sidebarSawSpawning = true;
 		// Auto-Slayer: „SLAYER QUEST STARTED!“ kommt im selben Moment wie COMPLETE, die Sidebar zeigt aber
 		// noch ein paar Sekunden den alten Kampf („Slay the boss!“/„Boss slain!“) → nicht als Spawn/Kill der neuen Quest werten.
@@ -370,6 +415,34 @@ public final class SlayerTracker {
 	}
 
 	// ------------------------------------------------------------------ intern
+
+	private void confirm(Slayer s) {
+		if (current == null || s == null) return;
+		boolean first = !current.blazeConfirmed || current.slayer != s;
+		current.slayer = s;
+		current.blazeConfirmed = true;
+		Run run = current;
+		if (first) listeners.forEach(l -> l.onQuestConfirmed(run));
+	}
+
+	/** „SLAYER BOSS! The Sven Packmaster IV spawned!“ */
+	private void otherBossSpawned(String text, long now) {
+		Slayer s = Slayer.fromBoss(text).orElse(null);
+		if (s != null && !tracks(s)) {
+			discard();
+			return;
+		}
+		if (current == null) {
+			if (s == null) return;
+			start(now, true); // Quest-Start nicht gesehen
+		}
+		if (s != null) {
+			int tier = s.tierIn(text);
+			if (tier > 0) current.otherTier = tier;
+			confirm(s);
+		}
+		if (current.spawnAt < 0) spawn(now);
+	}
 
 	/** @param sure aus Quest-/Boss-Zeile (überschreibt ein geerbtes Tier), sonst nur setzen, wenn noch keins da ist */
 	private void setTier(Tier tier, boolean sure) {

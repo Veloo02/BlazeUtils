@@ -1,13 +1,16 @@
 package dev.blazeutils.core.stats;
 
 import dev.blazeutils.core.goals.SessionGoal;
+import dev.blazeutils.core.model.Slayer;
 import dev.blazeutils.core.text.Fmt;
 
 import java.util.ArrayList;
+import java.util.EnumSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * C37: wählbare Zeilen des Session-Panels. Die Config merkt sich „Zeilen-ID → an/aus“; die Reihenfolge der Map ist
@@ -52,6 +55,9 @@ public enum PanelRow {
 	/** Fertige Zeile. {@code bar} 0..1 zeichnet einen Fortschrittsstrich darunter, -1 = keiner. */
 	public record Line(PanelRow row, String label, String value, Tone tone, double bar) {
 	}
+
+	/** Diese Werte gibt es nur bei Blaze; bei den anderen Slayern fehlen die Zeilen. */
+	private static final Set<PanelRow> BLAZE_ONLY = EnumSet.of(GUMMY, STREAK, WRONG_HITS, REDUCED_HITS, PB, NEW_PBS, LEVEL, RNG, RNG_VALUE);
 
 	private static final String UNKNOWN = "–";
 	private static final long GUMMY_LOW_MS = 5 * 60_000L;
@@ -126,6 +132,7 @@ public enum PanelRow {
 	public static List<Line> lines(List<PanelRow> rows, PanelStats s, boolean hideProfit, boolean german) {
 		List<Line> out = new ArrayList<>(rows.size());
 		for (PanelRow r : rows) {
+			if (s.slayer != Slayer.BLAZE && BLAZE_ONLY.contains(r)) continue;
 			Line l = r.line(s, hideProfit, german);
 			if (l != null) out.add(l);
 		}

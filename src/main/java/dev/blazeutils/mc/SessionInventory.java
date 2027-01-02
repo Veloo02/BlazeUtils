@@ -1,6 +1,7 @@
 package dev.blazeutils.mc;
 
 import dev.blazeutils.BlazeUtils;
+import dev.blazeutils.Slayers;
 import dev.blazeutils.config.BlazeConfig;
 import dev.blazeutils.config.ConfigManager;
 import dev.blazeutils.hud.HudRenderer;
@@ -20,7 +21,7 @@ public final class SessionInventory {
 	private static boolean active() {
 		var cfg = BlazeUtils.config();
 		return cfg != null && cfg.feature("C3") && cfg.sessionInInventory
-				&& (SidebarReader.onSkyBlock(Minecraft.getInstance()) || BlazeUtils.SESSION.hasRuns());
+				&& (SidebarReader.onSkyBlock(Minecraft.getInstance()) || Slayers.session().hasRuns());
 	}
 
 	public static void register() {
@@ -49,8 +50,9 @@ public final class SessionInventory {
 		for (int[] b : HudRenderer.SESSION_BUTTONS) {
 			if (event.x() < b[0] || event.x() >= b[2] || event.y() < b[1] || event.y() >= b[3]) continue;
 			if (b[4] == 0) {
-				if (BlazeUtils.SESSION.stopped()) BlazeUtils.SESSION.resume(BlazeUtils.TRACKER.current() != null, BlazeUtils.now());
-				else BlazeUtils.SESSION.setStopped(true, BlazeUtils.now());
+				var session = Slayers.session();
+				if (session.stopped()) session.resume(Slayers.current() != null, BlazeUtils.now());
+				else session.setStopped(true, BlazeUtils.now());
 			} else if (b[4] == 1) {
 				BlazeUtils.resetSession();
 			} else {

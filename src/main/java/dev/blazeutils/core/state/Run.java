@@ -1,5 +1,6 @@
 package dev.blazeutils.core.state;
 
+import dev.blazeutils.core.model.Slayer;
 import dev.blazeutils.core.model.Tier;
 
 import java.util.ArrayList;
@@ -33,6 +34,9 @@ public final class Run {
 	/** R3: Run stammt aus der Simulation – zählt nicht für Statistik. */
 	public boolean simulated;
 	Tier tier;
+	/** Welcher Slayer; bei anderen als Blaze bleibt {@link #tier} leer und die Stufe steht in {@link #otherTier}. null = noch unbekannt. */
+	Slayer slayer;
+	int otherTier = -1;
 	boolean blazeConfirmed;
 	long spawnAt = -1;
 	long killAt = -1;
@@ -79,6 +83,21 @@ public final class Run {
 		return tier;
 	}
 
+	public Slayer slayer() {
+		return slayer;
+	}
+
+	/** Stufe 1–5 bei jedem Slayer, -1 = unbekannt. */
+	public int tierNumber() {
+		return tier != null ? tier.number : otherTier;
+	}
+
+	/** Slayer-XP für einen Kill ohne Mayor-Bonus, 0 = Stufe unbekannt. */
+	public int slayerXp() {
+		return tier != null ? tier.slayerXp : slayer == null ? 0 : slayer.slayerXp(otherTier);
+	}
+
+	/** Die Quest gehört sicher zu dem Slayer, den der Tracker verfolgt (im Haupt-Tracker Blaze). */
 	public boolean blazeConfirmed() {
 		return blazeConfirmed;
 	}
@@ -231,6 +250,6 @@ public final class Run {
 
 	@Override
 	public String toString() {
-		return "Run{tier=" + tier + ", outcome=" + outcome + ", ends=" + Arrays.toString(segmentEnds()) + "}";
+		return "Run{slayer=" + slayer + ", tier=" + tierNumber() + ", outcome=" + outcome + ", ends=" + Arrays.toString(segmentEnds()) + "}";
 	}
 }

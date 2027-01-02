@@ -133,6 +133,7 @@ public final class ChatHook {
 			BlazeUtils.TRACKER.onChat(event, now);
 			BlazeUtils.OTHER_SLAYER.onChat(event, now);
 			BlazeUtils.onChatEvent(event, now);
+			dev.blazeutils.Slayers.onChat(event, now);
 			ChatFilter.Decision d = BlazeUtils.CHAT_FILTER.decide(event, BlazeUtils.config().chat,
 					BlazeUtils.TRACKER.blazeContext(now), BlazeUtils.OTHER_SLAYER.active(now), now);
 			if (d.hide()) {

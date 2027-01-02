@@ -3,7 +3,7 @@
 Ein clientseitiger Fabric-Mod für **Hypixel SkyBlock**, komplett auf den **Blaze Slayer (Inferno Demonlord)** ausgelegt.
 
 ## Stand des Codes (14.12.2026, Nacht) – ZUERST LESEN
-- **Nur noch Minecraft 26.3** (Nutzerwunsch 31.12.2026). Build grün gegen echtes MC 26.3 (Fabric Loader 0.20.1, Fabric API 0.170.0+26.3), **441 JUnit-Tests grün** (Stand 0.3.41). Letzte Version für 26.2: 0.3.34.
+- **Nur noch Minecraft 26.3** (Nutzerwunsch 31.12.2026). Build grün gegen echtes MC 26.3 (Fabric Loader 0.20.1, Fabric API 0.170.0+26.3), **453 JUnit-Tests grün** (Stand 0.3.42). Letzte Version für 26.2: 0.3.34.
 - Abweichungen in 26.x, die schon korrigiert sind: `mc.options.hideGui` → `mc.gui.hud.isHidden()`, `mc.screen` → `mc.gui.screen()`, Fabric `Screens.getButtons` → `Screens.getWidgets`. Weitere Namen bei Bedarf per `javap` im Loom-Cache nachsehen (`~/.gradle/caches/fabric-loom/minecraftMaven/.../minecraft-merged-deobf-26.3.jar`).
 - **Im Spiel noch nicht getestet** – Nutzer testet mit `/blazeutils sim 4` und `/blazeutils test` (Checkliste in UEBERGABE.md Schritt 2).
 - Preis-IDs für Bücher/Runen (`PriceService.ID_OVERRIDES`) weiter ❓.
@@ -126,10 +126,16 @@ Ein clientseitiger Fabric-Mod für **Hypixel SkyBlock**, komplett auf den **Blaz
   - **Wartezeit** = Menge × 7 / `sellMovingWeek` (so viele Shards werden in der Woche in Orders verkauft). Das ist ein Mindestwert, als läge die eigene Order immer ganz oben, deshalb „9+ hours“ (`Fmt.atLeast`).
   - **Festgehaltene Rezepte:** Ein Klick in „Raw Materials“ hält alle Rezepte fest. Ändert sich das Limit, sind alle wieder frei, für die noch kein Bazaar offen war (`Shopping.limit`, gilt auch beim Update von 0.3.40). Angefangene bleiben. Gibt es dafür einen mehr als 10 % besseren Weg, wird „Recalculate“ gelb (`Row.old`) und gibt zuerst nur diese frei.
   - Geprüft mit der echten Bazaar-Liste vom 01.01.2027 (1.304 Zeilen mit einer zweiten, unabhängigen Rechnung, 0 falsch) und im echten 26.3-Client mit nachgebautem Attribute Menu, auch der Wechsel von 0.3.40 mitten im Einkauf. Auf Hypixel selbst noch nicht.
+- **0.3.42 (Nutzerwunsch „für ALLE anderen Slayer … der Tracker geht bei Wolf nicht“):**
+  - **C40** Session-Tracker für Zombie, Spider, Wolf, Enderman und Vampire (`cfg.trackAllSlayers`, Standard an, Schalter „Track All Slayers“ bei C3). Ursache: `SlayerTracker` verwarf jede Quest, die nicht Blaze ist. Jetzt läuft ein zweiter Automat daneben (`SlayerTracker.others()` in `Slayers`), Blaze bleibt unverändert.
+  - Jeder Slayer hat eigene Session, Today und Total (`RecordStore.otherAllTime/otherToday`). Das Panel zeigt den Slayer der letzten Quest („Wolf“), die Knöpfe im Inventar gelten für ihn. E5 und H13 melden sich auch dort.
+  - **`Run.tier` bleibt bei anderen Slayern immer null** (`Run.slayer`/`otherTier`), damit nichts davon in Blaze-Bestzeiten oder runs.json landet.
+  - Sichere Drops (Wolf Tooth, Revenant Flesh, Tarantula Web, Null Sphere, Coven Seal) stehen nie im Chat und werden geschätzt (Mittelwert aus dem Wiki × Magic Find, aus mit `includeDerelict`). ❓ SkyHanni-REPO nennt für T4 höhere Mengen → mit Dump klären (`== Other slayers ==`). Coven Seal hat keinen Bazaar-Preis, Vampire kostet Motes → 0 Coins.
+  - Splits, Bestzeiten, RNG-Meter, Boss-Anzeigen bleiben Blaze. Geprüft im echten 26.3-Client mit nachgestellter Wolf-Quest (1 Boss, Drops, Kosten, Wechsel zu Zombie und Blaze), auf Hypixel selbst noch nicht. ❓ Ziel-Zeile bei Vampire, zweiter Boss bei Zombie T5.
 - **Bewusst offen:** A9 (Signal-Bus – größerer Umbau, erst mit Nutzer absprechen), D10 (Sack-Meldungen – braucht Dump)
 Alles andere aus FEATURES.md ist offen – Reihenfolge laut Meilensteinen.
 
-**Tests:** `src/test/java/dev/blazeutils/core/**` (JUnit 5, 441 Tests).
+**Tests:** `src/test/java/dev/blazeutils/core/**` (JUnit 5, 453 Tests).
 
 **Ungeprüft im Spiel (❓) – mit `/blazeutils dump` klären:**
 - Carry-Kill-Erkennung (fremder Boss-Tag 0❤ oder Verschwinden bei < 5 % HP)
@@ -202,7 +208,7 @@ dev.blazeutils
 ├── Messages           eigene Chatzeilen (nur lokal)
 ├── core/              REINES JAVA, mit JUnit getestet
 │   ├── text/          Text (Formatcodes), Numbers (61.2M), Fmt (Anzeigeformate)
-│   ├── model/         Attunement, DaggerLine (+ Dolch-Check), Tier
+│   ├── model/         Attunement, DaggerLine (+ Dolch-Check), Tier, Slayer (C40: Namen, Kosten, XP der anderen Slayer)
 │   ├── parse/         ChatParser, SidebarParser, NameplateParser
 │   ├── state/         SlayerTracker (Automat), OtherSlayer (G17), Run, Session, AutoResume, SpawnEta, Countdown, PurseLog
 │   ├── prep/          FlareTimer, PetCheck, Loadout, ParticleRule, GearRule
@@ -211,7 +217,7 @@ dev.blazeutils
 │   ├── chat/          ChatFilter, ChatFilterSettings, ChatStacker (G8), QuietChat (G14), HideRule + RecentLines (G16)
 │   ├── loot/          DropTable, DropStats, LuckMath
 │   ├── attributes/    AttributeDump, MenuItem, MenuTitle (U1); AttributeParser, AttributeState, AttributeCalc, ShardOffers, Shopping, TileGrid (U2); FusionBook, FusionCosts, FusionWay, FusionPlan (U3); BazaarClick (U4)
-│   ├── stats/         Stats, Dashboard, DaggerDiscipline, …
+│   ├── stats/         Stats, Dashboard, DaggerDiscipline, SlayerBook (C40), …
 │   ├── perf/          ScanBudget (P1), SignalWatch (P8), SignalLog (R1)
 │   └── rules/         FeatureRules (N15), ModCompat (P7)
 ├── mc/                Minecraft lesen: SidebarReader, EntityScanner, GearReader, ChatHook, ChatDisplay, DumpWriter, Simulation, ScanState; Updater; AttributeRecorder, AttributeReader, AttributeCosts; PanelClicks

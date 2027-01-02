@@ -1,5 +1,6 @@
 package dev.blazeutils.core.stats;
 
+import dev.blazeutils.core.model.Slayer;
 import dev.blazeutils.core.state.Run;
 import dev.blazeutils.core.state.Session;
 
@@ -23,6 +24,8 @@ public final class PanelStats {
 		}
 	}
 
+	/** Zu welchem Slayer die Zahlen gehören. */
+	public Slayer slayer = Slayer.BLAZE;
 	public int kills;
 	public int fails;
 	public int deaths;
