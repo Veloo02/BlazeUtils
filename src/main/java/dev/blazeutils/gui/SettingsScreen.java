@@ -335,7 +335,7 @@ public class SettingsScreen extends Screen {
 
 	/** Farbfeld rechts neben einer Zeile (Farb-Einstellungen). */
 	/** Neuigkeiten mit Fundort (Einstellungen › Regeln & Hilfe). Bei neuen Punkten {@link #CHANGES_ID} erhöhen. */
-	public static final int CHANGES_ID = 48;
+	public static final int CHANGES_ID = 50;
 	public static final List<String> CHANGES = List.of(
 			"New tab Stats > Compare: profit per hour, XP per hour and time per boss for every Slayer and tier",
 			"Every Slayer now has its own best times per tier: spawn, kill and whole quest (Stats, Personal Bests)",
@@ -344,6 +344,8 @@ public class SettingsScreen extends Screen {
 			"RNG Meter: shows which items are worth the most per boss at your tier and Slayer level",
 			"RNG Meter: reads your selected item when you open a Slayer menu",
 			"Fixed: the RNG Meter was one boss short, the item drops on the boss after the meter is full",
+			"SkyHanni import: now also takes your Zombie, Spider, Wolf, Enderman and Vampire trackers into Total",
+			"SkyHanni import: each Slayer can be imported once and removed on its own, a Blaze import you already did stays as it is",
 			"Session panel: now also tracks Zombie, Spider, Wolf, Enderman and Vampire Slayer, it switches to the one you are doing",
 			"Every Slayer has its own session, today and total with bosses, profit and quest costs",
 			"Miniboss alert and \"Boss spawning soon\" now work for every Slayer",
@@ -978,8 +980,16 @@ public class SettingsScreen extends Screen {
 				l.add(toggle("Session panel in inventory", "Show it with a reset button in your inventory.", () -> cfg.sessionInInventory, v -> cfg.sessionInInventory = v));
 				l.add(toggle("Hide profit", "Show Hidden instead of profit, still tracked.", () -> cfg.hideProfit, v -> cfg.hideProfit = v));
 				l.add(toggle("Collapse session panel", "Show only the title and time.", () -> cfg.sessionCollapsed, v -> cfg.sessionCollapsed = v));
-				l.add(button("Import from SkyHanni", "Add your SkyHanni Blaze tracker to Total.", () -> dev.blazeutils.Messages.info(dev.blazeutils.mc.SkyHanniImporter.run())));
-				l.add(button("Remove SkyHanni import", "Take the imported numbers out of Total.", () -> dev.blazeutils.Messages.info(dev.blazeutils.mc.SkyHanniImporter.remove())));
+				l.add(cycle("SkyHanni Slayer", "Which Slayer the two buttons below are for.",
+						() -> skyHanniSlayer == null ? "All" : skyHanniSlayer.label, () -> {
+							var all = dev.blazeutils.core.model.Slayer.values();
+							int next = skyHanniSlayer == null ? 0 : skyHanniSlayer.ordinal() + 1;
+							skyHanniSlayer = next < all.length ? all[next] : null;
+						}));
+				l.add(button("Import from SkyHanni", "Add your SkyHanni Slayer trackers to Total.",
+						() -> dev.blazeutils.mc.SkyHanniImporter.run(skyHanniSlayer).forEach(dev.blazeutils.Messages::info)));
+				l.add(button("Remove SkyHanni import", "Take the imported numbers out of Total.",
+						() -> dev.blazeutils.mc.SkyHanniImporter.remove(skyHanniSlayer).forEach(dev.blazeutils.Messages::info)));
 				l.add(toggle("Drop value in chat", "Show the price of drops worth 100k+.", () -> cfg.dropValueLine, v -> cfg.dropValueLine = v));
 				l.add(cycle("Session Goal", "Boss goal for the session.", () -> cfg.sessionGoal == 0 ? "off" : cfg.sessionGoal + " bosses", () -> {
 					int[] goals = {0, 10, 25, 50, 75, 100, 150, 200};
@@ -1895,9 +1905,11 @@ public class SettingsScreen extends Screen {
 		}
 		l.add(header("How it's counted"));
 		l.add(text("Time = quest time per killed boss. Breaks between quests don't count. Failed quests cost time and coins too."));
-		l.add(text("Green = best tier with at least " + SlayerCompare.MIN_KILLS + " bosses. Tiers are tracked since 0.3.43, older bosses can't be split"
+		l.add(text("Green = best tier with at least " + SlayerCompare.MIN_KILLS + " bosses. Tiers are tracked since 0.3.47, older bosses can't be split"
 				+ " (Blaze: filled from your saved runs)."));
-		if (records.allTime != null && records.allTime.importedAt > 0) l.add(text("Your SkyHanni import is not included."));
+		boolean imported = records.allTime != null && records.allTime.importedAt > 0
+				|| records.otherAllTime != null && records.otherAllTime.values().stream().anyMatch(a -> a != null && a.importedAt > 0);
+		if (imported) l.add(text("Your SkyHanni import is not included."));
 	}
 
 	/** In schmalen Fenstern kürzere Zahlen, sonst laufen die Spalten ineinander. */
@@ -2024,6 +2036,9 @@ public class SettingsScreen extends Screen {
 	private static Item group(ChatFilterSettings s, String key, String label, String desc) {
 		return toggle(label, desc, () -> s.isHidden(key), v -> s.hide.put(key, v));
 	}
+
+	/** Für welchen Slayer Import und Entfernen gelten, null = alle. */
+	private static dev.blazeutils.core.model.Slayer skyHanniSlayer;
 
 	private static Item button(String label, String desc, Runnable action) {
 		return new Item(Kind.BUTTON, label, desc, null, null, action, null);

@@ -277,7 +277,10 @@ public final class Slayers {
 		return switch (view) {
 			case SESSION -> s.activeMs(now);
 			case TODAY -> today(active).activeMillis + s.activeMs(now) - s.activeMs();
-			case TOTAL -> BlazeUtils.records().other(active).questMillis;
+			case TOTAL -> {
+				AllTime a = BlazeUtils.records().other(active);
+				yield Math.max(0, a.questMillis + a.importedMillis);
+			}
 		};
 	}
 
@@ -293,8 +296,12 @@ public final class Slayers {
 			s.goalKills = s.kills;
 			s.goalEtaMs = dev.blazeutils.core.goals.SessionGoal.etaMs(s.goalKills, s.goal, s.killsPerHour);
 		} else {
-			s = PanelStats.of(view == PanelStats.View.TOTAL ? BlazeUtils.records().other(active) : today(active), timeMs(view));
+			AllTime a = view == PanelStats.View.TOTAL ? BlazeUtils.records().other(active) : today(active);
+			s = PanelStats.of(a, timeMs(view));
 			s.slayer = active;
+			// heute steht nie ein Import drin
+			s.kills = (int) Math.max(0, s.kills + a.importedKills);
+			s.profit += a.importedProfit;
 			for (Pending p : PENDING) {
 				if (p.run().slayer() != active) continue;
 				if (p.run().outcome() == Run.Outcome.KILLED) s.kills++;
@@ -336,6 +343,7 @@ public final class Slayers {
 			amounts.merge(d.item(), count, Long::sum);
 			if (values != null) values.computeIfPresent(d.item(), (k, v) -> v + price(k).orElse(0) * count * (1 - tax() / 100));
 		}
+		if (view == PanelStats.View.TOTAL) TopDrops.addImport(BlazeUtils.records().other(active), amounts, values, Slayers::price, tax());
 		return TopDrops.top(amounts, values, Slayers::price, tax(), n);
 	}
 
@@ -364,6 +372,11 @@ public final class Slayers {
 		b.append("\n== Other slayers ==\n");
 		b.append("on=").append(on()).append(" panel=").append(active()).append(" state=").append(TRACKER.state())
 				.append(" run=").append(TRACKER.current()).append(" waiting=").append(PENDING.size()).append('\n');
+		for (Slayer s : Slayer.values()) {
+			AllTime a = s == Slayer.BLAZE ? BlazeUtils.records().allTime : BlazeUtils.records().otherAllTime.get(s.name());
+			if (a != null && a.importedAt > 0) b.append("SkyHanni import ").append(s.label).append(": own kills=").append(a.totalKills())
+					.append(" imported kills=").append(a.importedKills).append(" profit=").append(Math.round(a.importedProfit)).append('\n');
+		}
 		for (SlayerBook book : BOOKS.values()) {
 			b.append(book.slayer.label).append(": kills=").append(book.session.kills()).append(" fails=").append(book.session.fails())
 					.append(" stopped=").append(book.session.stopped()).append(" profit=")

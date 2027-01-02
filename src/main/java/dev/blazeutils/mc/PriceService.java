@@ -236,6 +236,19 @@ public final class PriceService {
 		return name == null ? OptionalDouble.empty() : price(name);
 	}
 
+	/** Wie {@link #priceById}, aber Runen zum Marktpreis statt 1 Coin – für alle Slayer außer Blaze (siehe {@link #market}). */
+	public OptionalDouble marketByNeuId(String id) {
+		if (id == null || !id.contains("_RUNE;")) return priceById(id);
+		Double p = byId.get(id);
+		if (p == null) p = byId.get(id.replace(';', '_'));
+		return p == null ? OptionalDouble.empty() : OptionalDouble.of(p);
+	}
+
+	/** Preise nach ID schon abgerufen? {@link #known} zählt auch den gespeicherten Stand, der nur Namen kennt. */
+	public boolean idsLoaded() {
+		return !byId.isEmpty();
+	}
+
 	/** 0.3.29: Anzeigename zu einer NEU-ID, sonst aus der ID geraten („HIGH_CLASS_ARCHFIEND_DICE“ → „High Class Archfiend Dice“). */
 	public String nameForId(String id) {
 		String d = idDisplay.get(id);
