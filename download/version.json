@@ -1,11 +1,10 @@
 {
-  "version": "0.3.42",
+  "version": "0.3.46",
   "minecraft": ">=26.3 <26.4",
-  "sha256": "760d40471641f78add6caa0f3d94be17c1df5ebb7899564fd0a965daeda04426",
-  "size": 940017,
+  "sha256": "5abc31fc253c84c78ec66adbb099bf74a3558a8824ba7badf92e3ec6dc35840e",
+  "size": 944124,
   "changes": [
-    "Session panel: now also tracks Zombie, Spider, Wolf, Enderman and Vampire Slayer, it switches to the one you are doing",
-    "Every Slayer has its own session, today and total with bosses, profit and quest costs",
-    "Miniboss alert and \"Boss spawning soon\" now work for every Slayer"
+    "SkyHanni import: now also takes your Zombie, Spider, Wolf, Enderman and Vampire trackers into Total",
+    "SkyHanni import: each Slayer can be imported once and removed on its own, a Blaze import you already did stays as it is"
   ]
 }

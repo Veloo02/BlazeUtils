@@ -84,7 +84,7 @@ public final class SkyHanniImporter {
 			var done = SkyHanniImport.into(counterOrNew(s), r, s == Slayer.BLAZE ? BlazeUtils.PRICES::priceById : BlazeUtils.PRICES::marketById,
 					BlazeUtils.PRICES::nameForId, cfg.sellTaxPercent, System.currentTimeMillis());
 			out.add(s.label + " imported from SkyHanni: " + r.kills + " bosses, " + Fmt.shortNumber(done.profit(), cfg.germanNumbers) + " profit, "
-					+ Fmt.timeShort(r.uptimeMs) + (done.unpriced() > 0 ? " (" + done.unpriced() + " items without price)" : "")
+					+ Fmt.timeShort(r.uptimeMs) + (done.unpriced() > 0 ? " (" + done.unpriced() + (done.unpriced() == 1 ? " item" : " items") + " without price)" : "")
 					+ (done.overlap() ? ". Total now matches SkyHanni." : ". Added on top, SkyHanni has fewer bosses than BlazeUtils."));
 		}
 		if (any) BlazeUtils.records().save();
