@@ -30,6 +30,16 @@ public final class AllTime {
 	public Map<String, Long> minibossMs = new LinkedHashMap<>();
 	public Map<String, Integer> minibossTimed = new LinkedHashMap<>();
 
+	/** C41: dieselben Zähler je Stufe, Schlüssel wie in {@link #kills}. Gibt es erst seit 0.3.43, ältere Bosse fehlen hier. Nur in „gesamt“ gefüllt. */
+	public Map<String, TierStats> tiers = new LinkedHashMap<>();
+	/** Stufen schon einmal aus der Blaze-Historie gefüllt. */
+	public boolean tiersSeeded;
+
+	public TierStats tier(String key) {
+		if (tiers == null) tiers = new LinkedHashMap<>();
+		return tiers.computeIfAbsent(key, k -> new TierStats());
+	}
+
 	public void recordMiniboss(String name) {
 		if (name == null || name.isBlank()) return;
 		if (minibosses == null) minibosses = new LinkedHashMap<>();
