@@ -3,7 +3,7 @@
 Ein clientseitiger Fabric-Mod für **Hypixel SkyBlock**, komplett auf den **Blaze Slayer (Inferno Demonlord)** ausgelegt.
 
 ## Stand des Codes (14.12.2026, Nacht) – ZUERST LESEN
-- **Nur noch Minecraft 26.3** (Nutzerwunsch 31.12.2026). Build grün gegen echtes MC 26.3 (Fabric Loader 0.20.1, Fabric API 0.170.0+26.3), **453 JUnit-Tests grün** (Stand 0.3.42). Letzte Version für 26.2: 0.3.34.
+- **Nur noch Minecraft 26.3** (Nutzerwunsch 31.12.2026). Build grün gegen echtes MC 26.3 (Fabric Loader 0.20.1, Fabric API 0.170.0+26.3), **460 JUnit-Tests grün** (Stand 0.3.44). Letzte Version für 26.2: 0.3.34.
 - Abweichungen in 26.x, die schon korrigiert sind: `mc.options.hideGui` → `mc.gui.hud.isHidden()`, `mc.screen` → `mc.gui.screen()`, Fabric `Screens.getButtons` → `Screens.getWidgets`. Weitere Namen bei Bedarf per `javap` im Loom-Cache nachsehen (`~/.gradle/caches/fabric-loom/minecraftMaven/.../minecraft-merged-deobf-26.3.jar`).
 - **Im Spiel noch nicht getestet** – Nutzer testet mit `/blazeutils sim 4` und `/blazeutils test` (Checkliste in UEBERGABE.md Schritt 2).
 - Preis-IDs für Bücher/Runen (`PriceService.ID_OVERRIDES`) weiter ❓.
@@ -131,11 +131,17 @@ Ein clientseitiger Fabric-Mod für **Hypixel SkyBlock**, komplett auf den **Blaz
   - Jeder Slayer hat eigene Session, Today und Total (`RecordStore.otherAllTime/otherToday`). Das Panel zeigt den Slayer der letzten Quest („Wolf“), die Knöpfe im Inventar gelten für ihn. E5 und H13 melden sich auch dort.
   - **`Run.tier` bleibt bei anderen Slayern immer null** (`Run.slayer`/`otherTier`), damit nichts davon in Blaze-Bestzeiten oder runs.json landet.
   - Sichere Drops (Wolf Tooth, Revenant Flesh, Tarantula Web, Null Sphere, Coven Seal) stehen nie im Chat und werden geschätzt (Mittelwert aus dem Wiki × Magic Find, aus mit `includeDerelict`). ❓ SkyHanni-REPO nennt für T4 höhere Mengen → mit Dump klären (`== Other slayers ==`). Coven Seal hat keinen Bazaar-Preis, Vampire kostet Motes → 0 Coins.
-  - Splits, Bestzeiten, RNG-Meter, Boss-Anzeigen bleiben Blaze. Geprüft im echten 26.3-Client mit nachgestellter Wolf-Quest (1 Boss, Drops, Kosten, Wechsel zu Zombie und Blaze), auf Hypixel selbst noch nicht. ❓ Ziel-Zeile bei Vampire, zweiter Boss bei Zombie T5.
+  - Splits, Bestzeiten, Boss-Anzeigen bleiben Blaze (RNG-Meter seit 0.3.44 für alle). Geprüft im echten 26.3-Client mit nachgestellter Wolf-Quest (1 Boss, Drops, Kosten, Wechsel zu Zombie und Blaze), auf Hypixel selbst noch nicht. ❓ Ziel-Zeile bei Vampire, zweiter Boss bei Zombie T5.
+- **0.3.44 (RNG-Meter für alle Slayer, D4/D12/K16):**
+  - `RngMeters` (Meter je Slayer, das von Blaze bleibt `BlazeUtils.RNG`), `core/loot/RngItem` (Items je Slayer: Ziel-XP aus NEU `rngscore`, kleinste Stufe, Slayer-Level und Stückzahl aus dem Wiki), `core/loot/RngMenu` + `mc/RngMenuReader` (gewähltes Item und XP aus den Slayer-Menüs, nur lesen). Gespeichert in `RecordStore.rng`, `rngItem`/`rngStored` werden nur noch einmal übernommen.
+  - Die Zeile „RNG Meter - … Stored XP“ nennt keinen Slayer. Maßgeblich ist die Zeile davor („Wolf Slayer LVL 7 …“), sonst der Boss, der gerade gestorben ist.
+  - **Bosse bis zum Item = Bosse zum Füllen + 1** (Hypixel: „guaranteed to drop the next time you defeat the boss“, SkyHanni rechnet genauso). Bei Blaze stand vorher einer zu wenig.
+  - Planer: nur Items, die auf deiner Stufe und deinem Level droppen, mal Stückzahl (Hamster Wheel T4 = 3). Über 10.000 Bosse (Dyes) fehlen. Preise: Blaze wie im Profit (feste Preise, Runen 1 Coin), sonst Markt (`PriceService.marketById`). Das Meter füllt sich erst ab T3.
+  - Dump: `== RNG meters ==`. Geprüft im echten 26.3-Client mit nachgestellten Quests und Menüs und echten Preisen, auf Hypixel selbst noch nicht. ❓ Aufbau der Menüs.
 - **Bewusst offen:** A9 (Signal-Bus – größerer Umbau, erst mit Nutzer absprechen), D10 (Sack-Meldungen – braucht Dump)
 Alles andere aus FEATURES.md ist offen – Reihenfolge laut Meilensteinen.
 
-**Tests:** `src/test/java/dev/blazeutils/core/**` (JUnit 5, 453 Tests).
+**Tests:** `src/test/java/dev/blazeutils/core/**` (JUnit 5, 460 Tests).
 
 **Ungeprüft im Spiel (❓) – mit `/blazeutils dump` klären:**
 - Carry-Kill-Erkennung (fremder Boss-Tag 0❤ oder Verschwinden bei < 5 % HP)

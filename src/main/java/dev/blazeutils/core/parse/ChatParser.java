@@ -1,9 +1,11 @@
 package dev.blazeutils.core.parse;
 
 import dev.blazeutils.core.model.Attunement;
+import dev.blazeutils.core.model.Slayer;
 import dev.blazeutils.core.text.Numbers;
 import dev.blazeutils.core.text.Text;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -20,7 +22,9 @@ public final class ChatParser {
 	private static final Pattern LEVEL_UP = Pattern.compile("^LVL UP! ➜ (\\w+) Slayer LVL (\\d+)");
 	private static final Pattern RNG = Pattern.compile("^RNG Meter - ([0-9,]+) Stored XP");
 	private static final Pattern RNG_RESELECT = Pattern.compile("^RNG METER! Reselected the (.+?) for (.+?)!");
-	private static final Pattern RNG_SET = Pattern.compile("^You set your Inferno Demonlord RNG Meter to drop (.+?)!$");
+	private static final Pattern RNG_SET = Pattern.compile("^You set your (.+?) RNG Meter to drop (.+?)!$");
+	private static final Pattern RNG_RESET = Pattern.compile("^You reset your selected drop for your (.+?) RNG Meter!$");
+	private static final Pattern CLAIM = Pattern.compile("^» Talk to Maddox to claim your (\\w+ Slayer) XP");
 	private static final Pattern AUTO_COST = Pattern.compile("^Took (.+) coins from your bank for auto-slayer\\.\\.\\.$");
 	private static final Pattern MINIBOSS_NEW = Pattern.compile("^MINIBOSS! (?:The|A|An) (.+) spawned!");
 	private static final Pattern MOB_COCOONED = Pattern.compile("^(?:CAUGHT! )?You cocooned an? .+!$");
@@ -61,6 +65,18 @@ public final class ChatParser {
 		static ChatEvent of(Type type, String text, String name, long number) {
 			return new ChatEvent(type, text, name, number, "", -1, Optional.empty());
 		}
+	}
+
+	/** Zu welchem Slayer eine {@code RNG_SET}-, {@code RNG_RESELECT}- oder „… to claim your Wolf Slayer XP!“-Zeile gehört. */
+	public static Optional<Slayer> rngSlayer(String text) {
+		for (Pattern p : List.of(RNG_SET, RNG_RESET)) {
+			Matcher m = p.matcher(text);
+			if (m.find()) return Slayer.fromName(m.group(1));
+		}
+		Matcher m = RNG_RESELECT.matcher(text);
+		if (m.find()) return Slayer.fromName(m.group(2));
+		m = CLAIM.matcher(text);
+		return m.find() ? Slayer.fromName(m.group(1)) : Optional.empty();
 	}
 
 	/** Zeile klassifizieren. {@code raw} darf Formatcodes enthalten. */
@@ -116,8 +132,9 @@ public final class ChatParser {
 		if ((m = RNG_RESELECT.matcher(t)).find()) {
 			return ChatEvent.of(Type.RNG_RESELECT, t, m.group(1).strip(), -1);
 		}
-		if ((m = RNG_SET.matcher(t)).find()) {
-			return ChatEvent.of(Type.RNG_SET, t, m.group(1).strip(), -1);
+		// Die Zeile gibt es auch für Catacombs
+		if (((m = RNG_SET.matcher(t)).find() || (m = RNG_RESET.matcher(t)).find()) && Slayer.fromName(m.group(1)).isPresent()) {
+			return ChatEvent.of(Type.RNG_SET, t, m.groupCount() == 2 ? m.group(2).strip() : "", -1);
 		}
 		if ((m = RNG.matcher(t)).find()) {
 			return ChatEvent.of(Type.RNG_METER, t, "", Numbers.parseShortLong(m.group(1), -1));

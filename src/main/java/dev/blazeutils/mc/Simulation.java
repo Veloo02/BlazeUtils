@@ -40,8 +40,7 @@ public final class Simulation {
 		int sp = Math.max(1, speed);
 		String roman = tier.name();
 		chat(0, "  SLAYER QUEST STARTED!");
-		rngItem = BlazeUtils.RNG.item();
-		rngStored = BlazeUtils.RNG.stored();
+		rngBefore = BlazeUtils.RNG.save();
 		if (BlazeUtils.RNG.item().isEmpty()) chat(0, "You set your Inferno Demonlord RNG Meter to drop High Class Archfiend Dice!");
 		if (BlazeUtils.RNG.stored() < 0) BlazeUtils.RNG.onStored(121_000);
 		chat(1, "   » Slay " + tier.spawnCombatXp + " Combat XP worth of Blazes.");
@@ -122,16 +121,14 @@ public final class Simulation {
 	}
 
 	/** D4: echten RNG-Stand nach der Simulation zurückholen (Simulation soll nichts Echtes verändern). */
-	private static String rngItem = "";
-	private static long rngStored = -1;
+	private static dev.blazeutils.core.loot.RngMeter.Save rngBefore;
 	private static boolean restorePending;
 
 	private static void restoreRng() {
 		if (!restorePending) return;
 		restorePending = false;
-		BlazeUtils.RNG.restore(rngItem, rngStored);
-		BlazeUtils.records().rngItem = rngItem;
-		BlazeUtils.records().rngStored = rngStored;
+		BlazeUtils.RNG.restore(rngBefore);
+		dev.blazeutils.RngMeters.keep(dev.blazeutils.core.model.Slayer.BLAZE);
 	}
 
 	public static void stop() {

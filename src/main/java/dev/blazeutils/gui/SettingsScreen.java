@@ -2,6 +2,7 @@ package dev.blazeutils.gui;
 
 import dev.blazeutils.BlazeUtils;
 import dev.blazeutils.BlazeUtilsClient;
+import dev.blazeutils.RngMeters;
 import dev.blazeutils.config.ConfigManager;
 import dev.blazeutils.config.BlazeConfig;
 import dev.blazeutils.core.attributes.AttributeCalc;
@@ -9,6 +10,8 @@ import dev.blazeutils.core.chat.ChatFilter;
 import dev.blazeutils.core.chat.ChatFilterSettings;
 import dev.blazeutils.core.chat.ChatFilterSettings.Keys;
 import dev.blazeutils.core.loot.DropTable;
+import dev.blazeutils.core.loot.RngItem;
+import dev.blazeutils.core.model.Slayer;
 import dev.blazeutils.core.model.Tier;
 import dev.blazeutils.core.splits.SplitRecords;
 import dev.blazeutils.core.text.Fmt;
@@ -326,8 +329,12 @@ public class SettingsScreen extends Screen {
 
 	/** Farbfeld rechts neben einer Zeile (Farb-Einstellungen). */
 	/** Neuigkeiten mit Fundort (Einstellungen › Regeln & Hilfe). Bei neuen Punkten {@link #CHANGES_ID} erhöhen. */
-	public static final int CHANGES_ID = 47;
+	public static final int CHANGES_ID = 49;
 	public static final List<String> CHANGES = List.of(
+			"RNG Meter: now for every Slayer, shows how many bosses are left until your selected item (Stats, Profit)",
+			"RNG Meter: shows which items are worth the most per boss at your tier and Slayer level",
+			"RNG Meter: reads your selected item when you open a Slayer menu",
+			"Fixed: the RNG Meter was one boss short, the item drops on the boss after the meter is full",
 			"Session panel: now also tracks Zombie, Spider, Wolf, Enderman and Vampire Slayer, it switches to the one you are doing",
 			"Every Slayer has its own session, today and total with bosses, profit and quest costs",
 			"Miniboss alert and \"Boss spawning soon\" now work for every Slayer",
@@ -1341,41 +1348,7 @@ public class SettingsScreen extends Screen {
 				// D4/D12: RNG-Meter
 				l.add(feature("D4", "RNG Meter", "Show your RNG Meter progress."));
 				if (cfg.feature("D4")) {
-					var rng = BlazeUtils.RNG;
-					var keys = new java.util.ArrayList<>(dev.blazeutils.core.loot.RngMeter.TARGETS.keySet());
-					l.add(cycle("Selected item", "Your RNG Meter item.",
-							() -> rng.item().isEmpty() ? "unknown" : rng.item().replace("Enchanted Book (", "").replace(")", ""),
-							() -> {
-								int i = keys.indexOf(rng.item());
-								rng.onSelected(keys.get((i + 1) % keys.size()));
-								BlazeUtils.records().rngItem = rng.item();
-							}));
-					l.add(feature("K16", "RNG Value per Hour", "Show your RNG Meter value per hour."));
-					if (cfg.feature("K16") && !rng.item().isEmpty()) {
-						double v = rng.valuePerHour(BlazeUtils.PRICES.price(rng.item()).orElse(Double.NaN), BlazeUtils.SESSION.killsPerHour(), 0);
-						if (v > 0) l.add(text("RNG value this session: " + Fmt.shortNumber(v, cfg.germanNumbers) + "/h"));
-					}
-					if (rng.stored() >= 0) {
-						long target = rng.target(0);
-						int left = BlazeUtils.rngBossesLeft();
-						l.add(text("Stored: " + Fmt.shortNumber(rng.stored(), cfg.germanNumbers)
-								+ (target > 0 ? " / " + Fmt.shortNumber(target, cfg.germanNumbers) + String.format(Locale.ROOT, " (%.0f %%)", rng.progress(0) * 100) : "")
-								+ (left >= 0 ? " · approx. " + left + " bosses" : "")
-								+ rngHours(left)));
-					} else {
-						l.add(text("No RNG line seen yet – comes after the next kill."));
-					}
-					// D12: Planer – Wert pro Boss je Item
-					double per = rng.xpPerKill() > 0 ? rng.xpPerKill() : Tier.IV.slayerXp;
-					var plan = dev.blazeutils.core.loot.RngMeter.plan(n -> BlazeUtils.PRICES.price(n).orElse(Double.NaN), per);
-					if (!plan.isEmpty()) {
-						l.add(text(String.format(Locale.ROOT, "Planner (%.0f XP/kill): best value per boss –", per)));
-						for (int i = 0; i < Math.min(4, plan.size()); i++) {
-							var pl = plan.get(i);
-							l.add(text("  " + (i + 1) + ". " + pl.item().replace("Enchanted Book (", "").replace(")", "") + "  "
-									+ Fmt.shortNumber(pl.coinsPerBoss(), cfg.germanNumbers) + "/boss · " + Math.round(pl.bosses()) + " bosses"));
-						}
-					}
+					addRngMeter(l, cfg);
 				}
 				l.add(feature("D2", "Profit Tracker", "Track your profit."));
 				l.add(cycle("Price refresh interval", "How often prices refresh.", () -> cfg.priceRefreshSeconds + " s",
@@ -1856,9 +1829,53 @@ public class SettingsScreen extends Screen {
 		}
 	}
 
+	/** D4: Slayer, dessen RNG-Meter das Menü zeigt; null = der zuletzt gespielte. */
+	private Slayer rngSlayer;
+
+	/** D4/D12/K16: Stand, Auswahl und bestes Item je Slayer. */
+	private void addRngMeter(List<Item> l, BlazeConfig cfg) {
+		Slayer s = rngSlayer == null ? dev.blazeutils.Slayers.active() : rngSlayer;
+		var rng = RngMeters.of(s);
+		var all = RngItem.of(s);
+		l.add(cycle("RNG Meter of", "Choose which Slayer to show here.", () -> s.label, () -> rngSlayer = Slayer.values()[(s.ordinal() + 1) % Slayer.values().length]));
+		l.add(cycle("Selected item", "Read from your menu, or set it here.",
+				() -> rng.item().isEmpty() ? "none" : RngItem.shortName(rng.item()),
+				() -> {
+					int i = all.indexOf(RngItem.find(s, rng.item()).orElse(null));
+					rng.onSelected(all.get((i + 1) % all.size()).name());
+					RngMeters.keep(s);
+				}));
+		l.add(feature("K16", "RNG Value per Hour", "Show your RNG Meter value per hour."));
+		if (cfg.feature("K16")) {
+			double v = RngMeters.valuePerHour(s, RngMeters.killsPerHour(s));
+			if (v > 0) l.add(text("RNG value this session: " + Fmt.shortNumber(v, cfg.germanNumbers) + "/h"));
+		}
+		if (rng.stored() >= 0) {
+			long target = rng.target(0);
+			int left = RngMeters.bossesLeft(s);
+			l.add(text("Stored: " + Fmt.shortNumber(rng.stored(), cfg.germanNumbers)
+					+ (target > 0 ? " / " + Fmt.shortNumber(target, cfg.germanNumbers) + String.format(Locale.ROOT, " (%.0f %%)", rng.progress(0) * 100) : "")
+					+ (left >= 0 ? " · approx. " + left + (left == 1 ? " boss" : " bosses") : "")
+					+ rngHours(s, left)));
+		} else {
+			l.add(text("No RNG XP seen yet – open the " + s.label + " RNG Meter once or kill a T3+ boss."));
+		}
+		int tier = rng.planTier();
+		RngItem.find(s, rng.item()).filter(i -> i.minTier() > tier).ifPresent(i -> l.add(text("This item only drops from T" + i.minTier() + " bosses.")));
+		// D12: Planer – Wert pro Boss je Item
+		var plan = RngMeters.plan(s);
+		if (plan.isEmpty()) return;
+		l.add(text(String.format(Locale.ROOT, "Best items for T%d (%.0f XP per boss):", tier, rng.planXp())));
+		for (int i = 0; i < Math.min(5, plan.size()); i++) {
+			var p = plan.get(i);
+			l.add(text("  " + (i + 1) + ". " + RngItem.shortName(p.item()) + "  " + Fmt.shortNumber(p.coinsPerBoss(), cfg.germanNumbers) + "/boss · "
+					+ String.format(Locale.US, "%,d", Math.round(p.bosses())) + " bosses" + (p.item().equals(rng.item()) ? " ✔" : "")));
+		}
+	}
+
 	/** D4: Spielzeit bis zur RNG-Garantie bei deinem Session-Tempo (ab 3 Kills). */
-	private static String rngHours(int bossesLeft) {
-		var se = BlazeUtils.SESSION;
+	private static String rngHours(Slayer s, int bossesLeft) {
+		var se = s == Slayer.BLAZE ? BlazeUtils.SESSION : dev.blazeutils.Slayers.book(s).session;
 		if (bossesLeft <= 0 || se.kills() < 3) return "";
 		double h = dev.blazeutils.core.stats.Stats.hoursUntil(bossesLeft, se.killsPerHour());
 		if (Double.isInfinite(h)) return "";

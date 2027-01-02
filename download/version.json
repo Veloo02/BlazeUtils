@@ -1,11 +1,12 @@
 {
-  "version": "0.3.42",
+  "version": "0.3.44",
   "minecraft": ">=26.3 <26.4",
-  "sha256": "760d40471641f78add6caa0f3d94be17c1df5ebb7899564fd0a965daeda04426",
-  "size": 940017,
+  "sha256": "0859590574e4f2a16e72afbdeb369334d192a653d9753c842a94e1f953c99d66",
+  "size": 962394,
   "changes": [
-    "Session panel: now also tracks Zombie, Spider, Wolf, Enderman and Vampire Slayer, it switches to the one you are doing",
-    "Every Slayer has its own session, today and total with bosses, profit and quest costs",
-    "Miniboss alert and \"Boss spawning soon\" now work for every Slayer"
+    "RNG Meter: now for every Slayer, shows how many bosses are left until your selected item (Stats, Profit)",
+    "RNG Meter: shows which items are worth the most per boss at your tier and Slayer level",
+    "RNG Meter: reads your selected item when you open a Slayer menu",
+    "Fixed: the RNG Meter was one boss short, the item drops on the boss after the meter is full"
   ]
 }

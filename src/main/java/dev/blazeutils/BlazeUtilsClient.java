@@ -166,6 +166,7 @@ public class BlazeUtilsClient implements ClientModInitializer {
 		guard("Flare & pet", () -> dev.blazeutils.mc.GearReader.tick(mc));
 		guard("Attribute dump", () -> dev.blazeutils.mc.AttributeRecorder.tick(mc));
 		guard("Attributes", () -> dev.blazeutils.mc.AttributeReader.tick(mc));
+		guard("RNG meter", () -> dev.blazeutils.mc.RngMenuReader.tick(mc));
 		guard("Updater", () -> dev.blazeutils.mc.Updater.tick(skyBlockGreeted));
 		dev.blazeutils.mc.ActionBarReader.tick(mc);
 		guard("Input", () -> trackInput(mc));

@@ -69,6 +69,25 @@ public enum Slayer {
 		return Optional.empty();
 	}
 
+	/** Genau der Name eines Slayers, wie ihn RNG-Meter-Zeilen und Menüs schreiben: „Revenant Horror“, „Zombie Slayer“. */
+	public static Optional<Slayer> fromName(String name) {
+		for (Slayer s : values()) {
+			if (s.bosses.contains(name) || name.equals(s.label + " Slayer")) return Optional.of(s);
+		}
+		return Optional.empty();
+	}
+
+	/** Höchste Boss-Stufe. */
+	public int topTier() {
+		return this == BLAZE ? 4 : slayerXp.length;
+	}
+
+	/** XP, die ein Boss ins RNG-Meter legt. Das Meter füllt sich erst ab T3. */
+	public int rngXp(int tier) {
+		if (tier < 3) return 0;
+		return this == BLAZE ? Tier.values()[Math.min(tier, 4) - 1].slayerXp : slayerXp(tier);
+	}
+
 	private String bossIn(String text) {
 		for (String b : bosses) if (text.contains(b)) return b;
 		return null;

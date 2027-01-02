@@ -224,6 +224,7 @@ public final class Slayers {
 		}
 		BlazeUtils.records().save();
 		if (BlazeUtils.config().killSummary) Messages.runSummary(run, false, profit, Double.NaN);
+		if (killed) RngMeters.line(run.slayer());
 	}
 
 	/** Stückzahlen und Wert zum Drop-Zeitpunkt, dazu Magic Find und wertvollster Drop. */
@@ -293,6 +294,7 @@ public final class Slayers {
 		if (counting && quest() != null) s.addCounts(quest(), session);
 		Run last = TRACKER.lastFinished();
 		s.lastRunMs = last != null && last.slayer() == active && last.outcome() == Run.Outcome.KILLED ? last.totalMs() : -1;
+		RngMeters.fill(s, active);
 		return s;
 	}
 
@@ -327,6 +329,7 @@ public final class Slayers {
 	// ------------------------------------------------------------------ Dump
 
 	public static void dump(StringBuilder b) {
+		RngMeters.dump(b);
 		b.append("\n== Other slayers ==\n");
 		b.append("on=").append(on()).append(" panel=").append(active()).append(" state=").append(TRACKER.state())
 				.append(" run=").append(TRACKER.current()).append(" waiting=").append(PENDING.size()).append('\n');

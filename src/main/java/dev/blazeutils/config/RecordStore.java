@@ -112,7 +112,11 @@ public final class RecordStore {
 	/** L1: Blaze-Slayer-Level (-1 = unbekannt) und XP bis zum nächsten. */
 	public int slayerLevel = -1;
 	public long xpToNext = -1;
-	/** D4: RNG-Meter – gewähltes Item und gespeicherte XP (zuletzt gesehen). */
+	/** Level der anderen Slayer (Name aus {@code Slayer}), soweit schon im Chat gesehen. */
+	public Map<String, Integer> otherLevels = new LinkedHashMap<>();
+	/** D4: RNG-Meter je Slayer (Name aus {@code Slayer}). */
+	public Map<String, dev.blazeutils.core.loot.RngMeter.Save> rng = new LinkedHashMap<>();
+	/** Blaze-Meter bis 0.3.43, wird einmal nach {@link #rng} übernommen. */
 	public String rngItem = "";
 	public long rngStored = -1;
 	/** E7: höchste zuletzt gesehene Dolch-Stufe je Linie (TWILIGHT/FIREDUST → 1..3). */
