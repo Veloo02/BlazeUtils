@@ -536,15 +536,7 @@ public final class BlazeUtils {
 				values.computeIfPresent(d.item(), (k, v) -> v + PRICES.price(k).orElse(0) * amount * factor);
 			}
 		}
-		if (at.importedItems != null) {
-			for (var e : at.importedItems.entrySet()) {
-				String key = amounts.keySet().stream().filter(k -> k.equalsIgnoreCase(e.getKey())).findFirst().orElse(e.getKey());
-				double own = values.containsKey(key) ? values.get(key)
-						: PRICES.price(key).orElse(0) * amounts.getOrDefault(key, 0L) * factor;
-				amounts.merge(key, e.getValue(), Long::sum);
-				values.put(key, own + (at.importedItemValues == null ? 0 : at.importedItemValues.getOrDefault(e.getKey(), 0.0)));
-			}
-		}
+		dev.blazeutils.core.loot.TopDrops.addImport(at, amounts, values, PRICES::price, config.sellTaxPercent);
 		return dev.blazeutils.core.loot.TopDrops.top(amounts, values, PRICES::price, config.sellTaxPercent, n);
 	}
 

@@ -57,7 +57,7 @@ public final class BlazeCommand {
 							})))
 					.then(ClientCommands.literal("import")
 							.then(ClientCommands.literal("skyhanni").executes(ctx -> {
-								dev.blazeutils.Messages.info(dev.blazeutils.mc.SkyHanniImporter.run());
+								dev.blazeutils.mc.SkyHanniImporter.run(null).forEach(Messages::info);
 								return 1;
 							})))
 					.then(ClientCommands.literal("setup").executes(ctx -> {

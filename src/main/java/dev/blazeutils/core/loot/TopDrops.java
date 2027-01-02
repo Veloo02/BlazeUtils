@@ -1,5 +1,7 @@
 package dev.blazeutils.core.loot;
 
+import dev.blazeutils.core.stats.AllTime;
+
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -13,6 +15,19 @@ public final class TopDrops {
 	}
 
 	private TopDrops() {
+	}
+
+	/** Importierte Stückzahlen und Werte zu den eigenen dazuzählen. */
+	public static void addImport(AllTime at, Map<String, Long> amounts, Map<String, Double> values,
+			Function<String, OptionalDouble> price, double taxPercent) {
+		if (at.importedItems == null) return;
+		double factor = 1 - Math.max(0, taxPercent) / 100.0;
+		for (var e : at.importedItems.entrySet()) {
+			String key = amounts.keySet().stream().filter(k -> k.equalsIgnoreCase(e.getKey())).findFirst().orElse(e.getKey());
+			double own = values.containsKey(key) ? values.get(key) : price.apply(key).orElse(0) * amounts.getOrDefault(key, 0L) * factor;
+			amounts.merge(key, e.getValue(), Long::sum);
+			values.put(key, own + (at.importedItemValues == null ? 0 : at.importedItemValues.getOrDefault(e.getKey(), 0.0)));
+		}
 	}
 
 	/**

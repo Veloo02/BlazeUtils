@@ -173,4 +173,5 @@ Beim Session-Ende (manuell oder nach Pause) eine schöne Zusammenfassung im Chat
 Zombie, Spider, Wolf, Enderman und Vampire zählen wie Blaze: Bosse, Zeit, Drops, Questkosten, Profit. Jeder Slayer hat eigene Werte (Session, Today, Total), das Panel zeigt den der letzten Quest.
 - Sichere Drops ohne Chatzeile (z. B. Wolf Tooth) werden geschätzt.
 - Bestzeiten, Splits und RNG-Meter gibt es weiter nur für Blaze.
+- SkyHanni-Import (0.3.46): jeder Slayer einmal in Total übernehmbar und wieder entfernbar, ohne doppelt zu zählen.
 
