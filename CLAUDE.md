@@ -3,7 +3,7 @@
 Ein clientseitiger Fabric-Mod für **Hypixel SkyBlock**, komplett auf den **Blaze Slayer (Inferno Demonlord)** ausgelegt.
 
 ## Stand des Codes (14.12.2026, Nacht) – ZUERST LESEN
-- **Nur noch Minecraft 26.3** (Nutzerwunsch 31.12.2026). Build grün gegen echtes MC 26.3 (Fabric Loader 0.20.1, Fabric API 0.170.0+26.3), **453 JUnit-Tests grün** (Stand 0.3.42). Letzte Version für 26.2: 0.3.34.
+- **Nur noch Minecraft 26.3** (Nutzerwunsch 31.12.2026). Build grün gegen echtes MC 26.3 (Fabric Loader 0.20.1, Fabric API 0.170.0+26.3), **458 JUnit-Tests grün** (Stand 0.3.43). Letzte Version für 26.2: 0.3.34.
 - Abweichungen in 26.x, die schon korrigiert sind: `mc.options.hideGui` → `mc.gui.hud.isHidden()`, `mc.screen` → `mc.gui.screen()`, Fabric `Screens.getButtons` → `Screens.getWidgets`. Weitere Namen bei Bedarf per `javap` im Loom-Cache nachsehen (`~/.gradle/caches/fabric-loom/minecraftMaven/.../minecraft-merged-deobf-26.3.jar`).
 - **Im Spiel noch nicht getestet** – Nutzer testet mit `/blazeutils sim 4` und `/blazeutils test` (Checkliste in UEBERGABE.md Schritt 2).
 - Preis-IDs für Bücher/Runen (`PriceService.ID_OVERRIDES`) weiter ❓.
@@ -132,10 +132,16 @@ Ein clientseitiger Fabric-Mod für **Hypixel SkyBlock**, komplett auf den **Blaz
   - **`Run.tier` bleibt bei anderen Slayern immer null** (`Run.slayer`/`otherTier`), damit nichts davon in Blaze-Bestzeiten oder runs.json landet.
   - Sichere Drops (Wolf Tooth, Revenant Flesh, Tarantula Web, Null Sphere, Coven Seal) stehen nie im Chat und werden geschätzt (Mittelwert aus dem Wiki × Magic Find, aus mit `includeDerelict`). ❓ SkyHanni-REPO nennt für T4 höhere Mengen → mit Dump klären (`== Other slayers ==`). Coven Seal hat keinen Bazaar-Preis, Vampire kostet Motes → 0 Coins.
   - Splits, Bestzeiten, RNG-Meter, Boss-Anzeigen bleiben Blaze. Geprüft im echten 26.3-Client mit nachgestellter Wolf-Quest (1 Boss, Drops, Kosten, Wechsel zu Zombie und Blaze), auf Hypixel selbst noch nicht. ❓ Ziel-Zeile bei Vampire, zweiter Boss bei Zombie T5.
+- **0.3.43 (Vorschlag aus dem Projekt-Chat, vom Nutzer gestartet: Slayer nach Profit vergleichen):**
+  - **C41** neuer Reiter Stats › Compare (`addSlayerCompare`, Zeilenart `Kind.ROW`): je Slayer und Stufe Bosse, Zeit pro Boss, XP/h und Profit/h, sortierbar. Grün = beste Stufe ab 3 Bossen. Rechnung in `core/stats/SlayerCompare`.
+  - **Speicherformat je Slayer und Stufe:** `AllTime.tiers` (Schlüssel wie `AllTime.kills`: Blaze „IV“, andere „4“) mit `core/stats/TierStats`, Zugriff über `AllTime.tier(key)`. Nur in „gesamt“ gefüllt, nicht in „heute“. Weitere Werte je Stufe hier ergänzen.
+  - Runs mit `Run.partial` zählen nicht je Stufe (Zeit fehlt, Profit/h sähe zu gut aus). Ohne Preise zählt die Zeit nicht zu `profitMillis`.
+  - Ältere Bosse lassen sich nicht aufteilen und stehen als „N bosses without tier data“ in der Tabelle. Blaze wird einmalig aus der Historie gefüllt (`RecordStore.seedTiers`, höchstens 500 Runs).
+  - Geprüft im echten 26.3-Client mit nachgestellter Wolf-Quest und einer alten runs.json, auf Hypixel selbst noch nicht.
 - **Bewusst offen:** A9 (Signal-Bus – größerer Umbau, erst mit Nutzer absprechen), D10 (Sack-Meldungen – braucht Dump)
 Alles andere aus FEATURES.md ist offen – Reihenfolge laut Meilensteinen.
 
-**Tests:** `src/test/java/dev/blazeutils/core/**` (JUnit 5, 453 Tests).
+**Tests:** `src/test/java/dev/blazeutils/core/**` (JUnit 5, 458 Tests).
 
 **Ungeprüft im Spiel (❓) – mit `/blazeutils dump` klären:**
 - Carry-Kill-Erkennung (fremder Boss-Tag 0❤ oder Verschwinden bei < 5 % HP)

@@ -12,6 +12,7 @@ import dev.blazeutils.core.state.SlayerTracker;
 import dev.blazeutils.core.stats.AllTime;
 import dev.blazeutils.core.stats.PanelStats;
 import dev.blazeutils.core.stats.SlayerBook;
+import dev.blazeutils.core.stats.TierStats;
 import dev.blazeutils.core.text.Fmt;
 import dev.blazeutils.mc.Sounds;
 
@@ -138,6 +139,7 @@ public final class Slayers {
 				if (r == null) return;
 				int before = lateCounted;
 				lateCounted = run.drops().size();
+				if (profitOn() && perTier(run)) tier(run).profit += r.profit();
 				for (AllTime a : counters(run.slayer())) {
 					if (profitOn()) a.profit += r.profit();
 					a.drops += lateCounted - before;
@@ -222,8 +224,20 @@ public final class Slayers {
 			if (run.cocooned()) a.cocoons++;
 			loot(a, r.drops(), run.drops());
 		}
+		if (perTier(run)) {
+			tier(run).record(killed, run.totalMs(), profit, (int) Math.round(run.slayerXp() * BlazeUtils.slayerXpMultiplier()));
+		}
 		BlazeUtils.records().save();
 		if (BlazeUtils.config().killSummary) Messages.runSummary(run, false, profit, Double.NaN);
+	}
+
+	/** C41: nur ganz gesehene Quests mit bekannter Stufe zählen je Stufe. */
+	private static boolean perTier(Run run) {
+		return !run.partial && run.tierNumber() > 0;
+	}
+
+	private static TierStats tier(Run run) {
+		return BlazeUtils.records().other(run.slayer()).tier(Integer.toString(run.tierNumber()));
 	}
 
 	/** Stückzahlen und Wert zum Drop-Zeitpunkt, dazu Magic Find und wertvollster Drop. */

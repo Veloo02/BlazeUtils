@@ -9,8 +9,10 @@ import dev.blazeutils.core.chat.ChatFilter;
 import dev.blazeutils.core.chat.ChatFilterSettings;
 import dev.blazeutils.core.chat.ChatFilterSettings.Keys;
 import dev.blazeutils.core.loot.DropTable;
+import dev.blazeutils.core.model.Slayer;
 import dev.blazeutils.core.model.Tier;
 import dev.blazeutils.core.splits.SplitRecords;
+import dev.blazeutils.core.stats.SlayerCompare;
 import dev.blazeutils.core.text.Fmt;
 import dev.blazeutils.core.text.Numbers;
 import dev.blazeutils.hud.Theme;
@@ -46,7 +48,7 @@ public class SettingsScreen extends Screen {
 	private static final int ROW_H = 26;
 	private static final int HEADER_ROW_H = 18;
 
-	private enum Kind { HEADER, FOLD, TOGGLE, BUTTON, CYCLE, TEXT, INPUT }
+	private enum Kind { HEADER, FOLD, TOGGLE, BUTTON, CYCLE, TEXT, INPUT, ROW }
 
 	private record Item(Kind kind, String label, String desc, BooleanSupplier get, Consumer<Boolean> set,
 						Runnable action, Supplier<String> value) {
@@ -73,7 +75,7 @@ public class SettingsScreen extends Screen {
 			{},
 			{},
 			{"Messages", "Drops"},
-			{"Overview", "Splits & Session", "Profit", "Runs"},
+			{"Overview", "Splits & Session", "Profit", "Runs", "Compare"},
 			{"General", "Sounds", "HUD", "Diagnostics", "Rules & Help"},
 			{},
 			{},
@@ -226,6 +228,10 @@ public class SettingsScreen extends Screen {
 						pr = moreAfter(pr, "Profit Tracker", "More Profit Options");
 						return folds(pr, key, "Watchlist items", "Tier Comparison", "Session Loot");
 					}
+					case 4 -> {
+						addSlayerCompare(l, cfg);
+						return l;
+					}
 					default -> {
 						return folds(legacy(OLD_RUNS), key, "Top 10", "Stats on/off");
 					}
@@ -326,8 +332,9 @@ public class SettingsScreen extends Screen {
 
 	/** Farbfeld rechts neben einer Zeile (Farb-Einstellungen). */
 	/** Neuigkeiten mit Fundort (Einstellungen › Regeln & Hilfe). Bei neuen Punkten {@link #CHANGES_ID} erhöhen. */
-	public static final int CHANGES_ID = 47;
+	public static final int CHANGES_ID = 48;
 	public static final List<String> CHANGES = List.of(
+			"New tab Stats > Compare: profit per hour, XP per hour and time per boss for every Slayer and tier",
 			"Session panel: now also tracks Zombie, Spider, Wolf, Enderman and Vampire Slayer, it switches to the one you are doing",
 			"Every Slayer has its own session, today and total with bosses, profit and quest costs",
 			"Miniboss alert and \"Boss spawning soon\" now work for every Slayer",
@@ -1856,6 +1863,67 @@ public class SettingsScreen extends Screen {
 		}
 	}
 
+	private static SlayerCompare.Sort compareSort = SlayerCompare.Sort.PROFIT;
+
+	/** Spalten einer Tabellenzeile (Kind.ROW): der Name ist das Label, hier die Werte rechts davon mit ihren Farben. */
+	private record Cells(int nameColor, String[] values, int[] colors) {
+	}
+
+	private static final java.util.Map<Item, Cells> CELLS = new java.util.IdentityHashMap<>();
+	/** Rechter Rand der Spalten als Anteil der Breite: Bosse, Zeit, XP/h, Profit/h. */
+	private static final double[] COLUMNS = {0.40, 0.55, 0.77, 1};
+
+	private static Item row(String name, String desc, int nameColor, String[] values, int... colors) {
+		Item it = new Item(Kind.ROW, name, desc, null, null, null, null);
+		CELLS.put(it, new Cells(nameColor, values, colors));
+		return it;
+	}
+
+	/** C41: alle Slayer und Stufen nebeneinander. */
+	private static void addSlayerCompare(List<Item> l, BlazeConfig cfg) {
+		var records = BlazeUtils.records();
+		var groups = SlayerCompare.of(s -> s == Slayer.BLAZE ? records.allTime
+				: records.otherAllTime == null ? null : records.otherAllTime.get(s.name()), compareSort);
+		l.add(cycle("Sort Slayers by", "Best Slayer first.", () -> compareSort.label, () -> compareSort = compareSort.next()));
+		l.add(header("Compare Slayers"));
+		if (groups.isEmpty()) {
+			l.add(text("No bosses tracked yet."));
+			return;
+		}
+		int gray = Theme.TEXT_3;
+		l.add(row("", "", gray, new String[]{"Bosses", "Time", "XP/h", "Profit/h"}, gray, gray, gray, gray));
+		var bestTime = SlayerCompare.best(groups, SlayerCompare.Sort.TIME);
+		var bestXp = SlayerCompare.best(groups, SlayerCompare.Sort.XP);
+		var bestProfit = SlayerCompare.best(groups, SlayerCompare.Sort.PROFIT);
+		for (var g : groups) {
+			l.add(compareRow(g.all(), g.all().slayer().label, Theme.TEXT, cfg, null, null, null));
+			for (var r : g.tiers()) l.add(compareRow(r, "   T" + r.tier(), Theme.TEXT_2, cfg, bestTime, bestXp, bestProfit));
+			if (g.unsplit() > 0) {
+				Item note = text("   " + g.unsplit() + (g.unsplit() == 1 ? " boss" : " bosses") + " without tier data, only in the " + g.all().slayer().label + " line");
+				TEXT_COLOR.put(note, gray);
+				l.add(note);
+			}
+		}
+		l.add(header("How it's counted"));
+		l.add(text("Time = quest time per killed boss. Breaks between quests don't count. Failed quests cost time and coins too."));
+		l.add(text("Green = best tier with at least " + SlayerCompare.MIN_KILLS + " bosses. Tiers are tracked since 0.3.43, older bosses can't be split"
+				+ " (Blaze: filled from your saved runs)."));
+		if (records.allTime != null && records.allTime.importedAt > 0) l.add(text("Your SkyHanni import is not included."));
+	}
+
+	private static Item compareRow(SlayerCompare.Row r, String name, int color, BlazeConfig cfg,
+			SlayerCompare.Row bestTime, SlayerCompare.Row bestXp, SlayerCompare.Row bestProfit) {
+		// Wenige Bosse: grau, die Zahl kann noch stark schwanken
+		int c = r.kills() < SlayerCompare.MIN_KILLS ? Theme.TEXT_3 : color;
+		String profit = cfg.hideProfit ? "Hidden" : Double.isNaN(r.profitPerHour()) ? "–" : Fmt.shortNumber(r.profitPerHour(), cfg.germanNumbers);
+		String desc = r.slayer().label + (r.tier() > 0 ? " T" + r.tier() : "") + ": " + r.kills() + " killed, " + r.fails() + " failed, "
+				+ Fmt.duration(r.questMs()) + " quest time";
+		return row(name, desc, color, new String[]{Integer.toString(r.kills()), r.bossMs() < 0 ? "–" : Fmt.timeShort(r.bossMs()),
+				Double.isNaN(r.xpPerHour()) ? "–" : Fmt.shortNumber(r.xpPerHour(), cfg.germanNumbers), profit},
+				c, r == bestTime ? Theme.GOOD : c, r == bestXp ? Theme.GOOD : c,
+				r == bestProfit && !cfg.hideProfit ? Theme.GOOD : !cfg.hideProfit && r.profitPerHour() < 0 ? Theme.BAD : c);
+	}
+
 	/** D4: Spielzeit bis zur RNG-Garantie bei deinem Session-Tempo (ab 3 Kills). */
 	private static String rngHours(int bossesLeft) {
 		var se = BlazeUtils.SESSION;
@@ -2193,10 +2261,11 @@ public class SettingsScreen extends Screen {
 				case HEADER -> HEADER_ROW_H;
 				case FOLD -> 18;
 				case TEXT -> 11 * wrapped.size() + 2;
+				case ROW -> 13;
 				default -> ROW_H;
 			};
 			if (cy + h >= top && cy <= height) drawItem(g, font, it, wrapped, cx1, cy, cx2, h, mx, my);
-			cy += h + (it.kind == Kind.HEADER || it.kind == Kind.TEXT ? 0 : 3);
+			cy += h + (it.kind == Kind.HEADER || it.kind == Kind.TEXT || it.kind == Kind.ROW ? 0 : 3);
 		}
 		g.disableScissor();
 		contentHeight = cy + (int) Math.round(scroll) - top;
@@ -2275,6 +2344,17 @@ public class SettingsScreen extends Screen {
 			case TEXT -> {
 				int tc = TEXT_COLOR.getOrDefault(it, Theme.TEXT_2);
 				for (int i = 0; i < wrapped.size(); i++) Ui.text(g, font, wrapped.get(i), x1, y + 2 + i * 11, 1, tc, false);
+			}
+			case ROW -> {
+				Cells c = CELLS.get(it);
+				if (hover && !it.desc.isEmpty()) {
+					g.fill(x1, y, x2, y + h, Theme.BG_HOVER);
+					hoveredDesc = it.desc;
+				}
+				Ui.text(g, font, it.label, x1 + 2, y + 3, 1, c.nameColor, false);
+				for (int i = 0; i < c.values.length; i++) {
+					Ui.textRight(g, font, c.values[i], x1 + (float) ((x2 - x1 - 2) * COLUMNS[i]), y + 3, 1, c.colors[i]);
+				}
 			}
 			default -> {
 				Ui.pixelRect(g, x1, y, x2, y + h, hover ? Theme.BG_HOVER : Theme.BG_RAISED);
@@ -2365,6 +2445,7 @@ public class SettingsScreen extends Screen {
 		ALT.clear();
 		SWATCH.clear();
 		TEXT_COLOR.clear();
+		CELLS.clear();
 		FEATURE_ID.clear();
 		if (search.isEmpty()) return items(category, tab);
 		String q = search.toLowerCase(Locale.ROOT);
@@ -2376,7 +2457,7 @@ public class SettingsScreen extends Screen {
 				int n = Math.max(1, TABS[c].length);
 				for (int t = 0; t < n; t++) {
 					for (Item it : items(c, t)) {
-						if (it.kind == Kind.HEADER || it.kind == Kind.TEXT || it.kind == Kind.FOLD) continue;
+						if (it.kind == Kind.HEADER || it.kind == Kind.TEXT || it.kind == Kind.ROW || it.kind == Kind.FOLD) continue;
 						String fid = FEATURE_ID.get(it); // Suche auch nach Kürzel, z. B. „B41“
 						if (!(it.label.toLowerCase(Locale.ROOT).contains(q) || it.desc.toLowerCase(Locale.ROOT).contains(q)
 								|| (fid != null && fid.equalsIgnoreCase(q.strip())))) continue;

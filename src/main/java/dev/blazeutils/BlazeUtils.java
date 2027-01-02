@@ -330,6 +330,7 @@ public final class BlazeUtils {
 					a.drops += late.size();
 					recordDrops(a, late);
 				}
+				if (!Double.isNaN(d) && !run.partial && run.tier() != null) records.allTime.tier(run.tier().name()).profit += d; // C41
 				for (Run.Drop drop : late) noteDrop(drop, counters);
 				repriceSession();
 			}
@@ -789,6 +790,10 @@ public final class BlazeUtils {
 				if (run.cocooned()) a.cocoons++;
 				if (pb) a.newPbs++;
 				recordDrops(a, run.drops()); // Wert zum Drop-Zeitpunkt, danach fest
+			}
+			// C41: je Stufe nur, wenn die Quest von Anfang an zu sehen war
+			if (!run.partial && run.tier() != null) {
+				records.allTime.tier(run.tier().name()).record(run.outcome() == Run.Outcome.KILLED, run.totalMs(), profit, xp);
 			}
 		}
 		checkGoals();

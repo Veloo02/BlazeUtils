@@ -1,11 +1,9 @@
 {
-  "version": "0.3.42",
+  "version": "0.3.43",
   "minecraft": ">=26.3 <26.4",
-  "sha256": "760d40471641f78add6caa0f3d94be17c1df5ebb7899564fd0a965daeda04426",
-  "size": 940017,
+  "sha256": "7fb33472336e954d57e37177dcba1b63f9b7eada1d8e6082f16105fb34b2f2db",
+  "size": 952045,
   "changes": [
-    "Session panel: now also tracks Zombie, Spider, Wolf, Enderman and Vampire Slayer, it switches to the one you are doing",
-    "Every Slayer has its own session, today and total with bosses, profit and quest costs",
-    "Miniboss alert and \"Boss spawning soon\" now work for every Slayer"
+    "New tab Stats > Compare: profit per hour, XP per hour and time per boss for every Slayer and tier"
   ]
 }

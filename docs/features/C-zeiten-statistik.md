@@ -174,3 +174,8 @@ Zombie, Spider, Wolf, Enderman und Vampire zählen wie Blaze: Bosse, Zeit, Drops
 - Sichere Drops ohne Chatzeile (z. B. Wolf Tooth) werden geschätzt.
 - Bestzeiten, Splits und RNG-Meter gibt es weiter nur für Blaze.
 
+### C41 · Slayer vergleichen 🟢 P2 (neu) – gebaut 0.3.43
+Stats › Compare zeigt für jeden Slayer und jede Stufe Bosse, Zeit pro Boss, XP/h und Profit/h. Sortierbar nach jedem der drei Werte.
+- Gerechnet wird mit der reinen Questzeit ohne Pausen. Gescheiterte Quests kosten Zeit und Coins.
+- Stufen zählen ab 0.3.43. Ältere Bosse stehen nur in der Zeile des Slayers, ihre Zahl wird angezeigt. Blaze wird aus der Historie gefüllt.
+- `core/stats/SlayerCompare` (Rechnung), `core/stats/TierStats` (gespeichert in `AllTime.tiers`).
