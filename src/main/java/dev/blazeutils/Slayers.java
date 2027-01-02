@@ -231,6 +231,7 @@ public final class Slayers {
 		}
 		BlazeUtils.records().save();
 		if (BlazeUtils.config().killSummary) Messages.runSummary(run, pb, profit, Double.NaN);
+		if (killed) RngMeters.line(run.slayer());
 	}
 
 	/** C41: nur ganz gesehene Quests mit bekannter Stufe zählen je Stufe. */
@@ -314,6 +315,7 @@ public final class Slayers {
 				: last != null && last.slayer() == active && last.tierNumber() > 0 ? last.tierNumber() : total.highestBestTier();
 		s.best(tier, session ? b.best(tier, BlazeUtils.config().ignoreLagRunsForPb)
 				: (view == PanelStats.View.TOTAL ? total : today(active)).tierOrEmpty(tier), total.tierOrEmpty(tier));
+		RngMeters.fill(s, active);
 		return s;
 	}
 
@@ -358,6 +360,7 @@ public final class Slayers {
 	// ------------------------------------------------------------------ Dump
 
 	public static void dump(StringBuilder b) {
+		RngMeters.dump(b);
 		b.append("\n== Other slayers ==\n");
 		b.append("on=").append(on()).append(" panel=").append(active()).append(" state=").append(TRACKER.state())
 				.append(" run=").append(TRACKER.current()).append(" waiting=").append(PENDING.size()).append('\n');

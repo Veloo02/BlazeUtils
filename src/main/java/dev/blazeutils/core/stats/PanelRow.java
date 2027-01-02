@@ -57,7 +57,7 @@ public enum PanelRow {
 	}
 
 	/** Diese Werte gibt es nur bei Blaze; bei den anderen Slayern fehlen die Zeilen. */
-	private static final Set<PanelRow> BLAZE_ONLY = EnumSet.of(GUMMY, STREAK, WRONG_HITS, REDUCED_HITS, NEW_PBS, LEVEL, RNG, RNG_VALUE);
+	private static final Set<PanelRow> BLAZE_ONLY = EnumSet.of(GUMMY, STREAK, WRONG_HITS, REDUCED_HITS, NEW_PBS, LEVEL);
 
 	private static final String UNKNOWN = "–";
 	private static final long GUMMY_LOW_MS = 5 * 60_000L;

@@ -143,6 +143,13 @@ Ein clientseitiger Fabric-Mod für **Hypixel SkyBlock**, komplett auf den **Blaz
   - `AllTime.bestKillMs` der anderen Slayer ist über alle Stufen gemischt: bleibt gespeichert, wird dort nicht mehr angezeigt und **keiner Stufe zugeordnet**.
   - Nur genaue Zeiten zählen (`Run.killTimeExact/questTimeExact`): Nach einem Kokon steht der Boss ohne Spawnphase da und die Sidebar gilt erst nach 8 s, der Kampf sähe sonst viel zu kurz aus. War der Fortschritt verdeckt, zählt nur der Kampf.
   - Geprüft im echten 26.3-Client mit nachgestellten Wolf-Quests (T1 und T4, alter gemischter Wert, Löschen und Undo), auf Hypixel selbst noch nicht.
+  - Splits, Bestzeiten, Boss-Anzeigen bleiben Blaze (RNG-Meter seit 0.3.44 für alle). Geprüft im echten 26.3-Client mit nachgestellter Wolf-Quest (1 Boss, Drops, Kosten, Wechsel zu Zombie und Blaze), auf Hypixel selbst noch nicht. ❓ Ziel-Zeile bei Vampire, zweiter Boss bei Zombie T5.
+- **0.3.44 (RNG-Meter für alle Slayer, D4/D12/K16):**
+  - `RngMeters` (Meter je Slayer, das von Blaze bleibt `BlazeUtils.RNG`), `core/loot/RngItem` (Items je Slayer: Ziel-XP aus NEU `rngscore`, kleinste Stufe, Slayer-Level und Stückzahl aus dem Wiki), `core/loot/RngMenu` + `mc/RngMenuReader` (gewähltes Item und XP aus den Slayer-Menüs, nur lesen). Gespeichert in `RecordStore.rng`, `rngItem`/`rngStored` werden nur noch einmal übernommen.
+  - Die Zeile „RNG Meter - … Stored XP“ nennt keinen Slayer. Maßgeblich ist die Zeile davor („Wolf Slayer LVL 7 …“), sonst der Boss, der gerade gestorben ist.
+  - **Bosse bis zum Item = Bosse zum Füllen + 1** (Hypixel: „guaranteed to drop the next time you defeat the boss“, SkyHanni rechnet genauso). Bei Blaze stand vorher einer zu wenig.
+  - Planer: nur Items, die auf deiner Stufe und deinem Level droppen, mal Stückzahl (Hamster Wheel T4 = 3). Über 10.000 Bosse (Dyes) fehlen. Preise: Blaze wie im Profit (feste Preise, Runen 1 Coin), sonst Markt (`PriceService.marketById`). Das Meter füllt sich erst ab T3.
+  - Dump: `== RNG meters ==`. Geprüft im echten 26.3-Client mit nachgestellten Quests und Menüs und echten Preisen, auf Hypixel selbst noch nicht. ❓ Aufbau der Menüs.
 - **Bewusst offen:** A9 (Signal-Bus – größerer Umbau, erst mit Nutzer absprechen), D10 (Sack-Meldungen – braucht Dump)
 Alles andere aus FEATURES.md ist offen – Reihenfolge laut Meilensteinen.
 

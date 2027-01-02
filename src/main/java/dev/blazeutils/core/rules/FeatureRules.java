@@ -72,7 +72,7 @@ public final class FeatureRules {
 		green("E8", "reads pet messages in chat, hint only");
 		green("D16", "local screenshot like F2, no input to the game");
 		green("D13", "only colors in your own lists");
-		green("D4", "reads the RNG Meter chat line, calculates progress, display only");
+		green("D4", "reads the RNG Meter chat line and Slayer menus you open, calculates progress, display only");
 		green("D12", "suggestion from prices + XP goals, the player chooses");
 		green("B19", "vanilla crosshair target + its visible nametag, display only");
 		green("B9", "time left of the visible poison symbol on the boss nametag");
