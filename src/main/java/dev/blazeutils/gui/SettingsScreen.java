@@ -326,8 +326,11 @@ public class SettingsScreen extends Screen {
 
 	/** Farbfeld rechts neben einer Zeile (Farb-Einstellungen). */
 	/** Neuigkeiten mit Fundort (Einstellungen › Regeln & Hilfe). Bei neuen Punkten {@link #CHANGES_ID} erhöhen. */
-	public static final int CHANGES_ID = 46;
+	public static final int CHANGES_ID = 47;
 	public static final List<String> CHANGES = List.of(
+			"Session panel: now also tracks Zombie, Spider, Wolf, Enderman and Vampire Slayer, it switches to the one you are doing",
+			"Every Slayer has its own session, today and total with bosses, profit and quest costs",
+			"Miniboss alert and \"Boss spawning soon\" now work for every Slayer",
 			"Calculator: skips fusions that save too little, at least 3k coins per fusion (Attributes tab, 0 = off)",
 			"Calculator: skips buy orders that take too long, at least 1M coins saved per day of waiting (Attributes tab, 0 = off)",
 			"Calculator: shows how long your buy orders take at least",
@@ -530,7 +533,7 @@ public class SettingsScreen extends Screen {
 			if (cfg.feature(e[0])) on++;
 		}
 		l.add(text(ok(on > 0) + " displays on: " + on + " of " + all + (on == 0 ? "  → Settings › HUD" : "")));
-		l.add(text("   Note: fight displays only appear with an active Blaze quest (sidebar \"Slayer Quest\")."));
+		l.add(text("   Note: fight displays only appear with an active Blaze quest, the session panel with every Slayer (sidebar \"Slayer Quest\")."));
 		l.add(text(ok(info.bossName().isPresent()) + " Slayer quest in sidebar"
 				+ info.bossName().map(b -> ": " + b + info.tier().map(x -> " T" + x.number).orElse("")).orElse("")));
 		if (info.bossName().isPresent()) {
@@ -544,6 +547,8 @@ public class SettingsScreen extends Screen {
 		}
 		var run = BlazeUtils.TRACKER.current();
 		l.add(text(ok(run != null) + " Tracker: " + BlazeUtils.TRACKER.state() + (run == null ? "  (starts with the Blaze quest)" : "")));
+		var otherRun = dev.blazeutils.Slayers.quest();
+		if (otherRun != null) l.add(text(ok(true) + " Other Slayers: " + otherRun.slayer().label + " T" + otherRun.tierNumber() + "  " + dev.blazeutils.Slayers.TRACKER.state()));
 		l.add(text("Area: " + info.area().orElse("–") + "   ·   Sidebar lines: " + lines.size()));
 		l.add(more("Sidebar lines (cleaned)"));
 		for (String line : lines) {
@@ -718,6 +723,16 @@ public class SettingsScreen extends Screen {
 					l.add(text("Slayer XP ~" + Fmt.shortNumber(at.slayerXp, cfg.germanNumbers)
 							+ (at.profit != 0 ? "   ·   Profit " + Fmt.shortNumber(at.profit, cfg.germanNumbers) : "")
 							+ "   ·   Drops " + at.drops + "   ·   Deaths " + at.deaths));
+				}
+				var others = BlazeUtils.records().otherAllTime;
+				if (others != null) {
+					for (var s : dev.blazeutils.core.model.Slayer.values()) {
+						var o = others.get(s.name());
+						if (o == null || o.totalKills() + o.totalFails() == 0) continue;
+						l.add(text(s.label + ": Bosses " + o.totalKills() + "   ·   Not killed " + o.totalFails()
+								+ "   ·   Quest time " + Fmt.duration(o.questMillis)
+								+ (o.profit != 0 ? "   ·   Profit " + Fmt.shortNumber(o.profit, cfg.germanNumbers) : "")));
+					}
 				}
 				if (at != null && !at.bestDrop.isEmpty()) {
 					String when = java.time.Instant.ofEpochMilli(at.bestDropAt).atZone(java.time.ZoneId.systemDefault())
@@ -931,6 +946,8 @@ public class SettingsScreen extends Screen {
 						() -> BlazeUtilsClient.open(new PanelRowsScreen(this)), () -> PanelRowsScreen.summary(cfg) + "  ›"));
 				l.add(cycle("Panel Shows", "Your session, today or everything ever tracked.", () -> cfg.sessionView().label,
 						() -> cfg.sessionView(cfg.sessionView().next())));
+				l.add(toggle("Track All Slayers", "Also track Zombie, Spider, Wolf, Enderman and Vampire.",
+						() -> cfg.trackAllSlayers, v -> cfg.trackAllSlayers = v));
 				l.add(toggle("Resume session automatically", "Continue a stopped session on your next quest.",
 						() -> cfg.sessionAutoResume, v -> cfg.sessionAutoResume = v));
 				l.add(toggle("Session panel in inventory", "Show it with a reset button in your inventory.", () -> cfg.sessionInInventory, v -> cfg.sessionInInventory = v));

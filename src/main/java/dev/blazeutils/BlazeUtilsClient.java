@@ -107,6 +107,7 @@ public class BlazeUtilsClient implements ClientModInitializer {
 	private static void leave(String reason) {
 		BlazeUtils.TRACKER.onLeave(BlazeUtils.now(), reason);
 		BlazeUtils.OTHER_SLAYER.clear();
+		Slayers.leave(reason);
 		SCANNER.reset();
 		SIDEBAR.clear();
 		BlazeUtils.SPAWN_ETA.reset();
@@ -199,7 +200,7 @@ public class BlazeUtilsClient implements ClientModInitializer {
 					// Einmal pro Spielstart bestätigen, dass die Mod SkyBlock erkannt hat (hilft bei „HUD zeigt nichts“)
 					if (!skyBlockGreeted) {
 						skyBlockGreeted = true;
-						if (BlazeUtils.config().greetOnSkyBlock) Messages.info("BlazeUtils " + modVersion() + " active: SkyBlock detected. Displays appear once a Blaze quest is running (menu: key I).");
+						if (BlazeUtils.config().greetOnSkyBlock) Messages.info("BlazeUtils " + modVersion() + " active: SkyBlock detected. Displays appear once a Slayer quest is running (menu: key I).");
 						if (BlazeUtils.simRunsRemoved > 0) {
 							Messages.info(BlazeUtils.simRunsRemoved + " old test runs (simulation) removed from stats, PBs recalculated. Backup: config/blazeutils/backups/runs-vor-sim-bereinigung.json");
 							BlazeUtils.simRunsRemoved = 0;
@@ -211,16 +212,18 @@ public class BlazeUtilsClient implements ClientModInitializer {
 					}
 					int parsesBefore = SIDEBAR.parses();
 					SidebarParser.SidebarInfo info = SIDEBAR.get(lines);
-					if (SIDEBAR.parses() != parsesBefore && info.isBlazeQuest()) {
-						BlazeUtils.SIGNALS.add(BlazeUtils.now(), "Sidebar", info.state() + info.tier().map(t -> " T" + t.number).orElse(""));
+					if (SIDEBAR.parses() != parsesBefore && info.bossName().isPresent()) {
+						BlazeUtils.SIGNALS.add(BlazeUtils.now(), "Sidebar", (info.isBlazeQuest() ? "" : info.bossName().get() + " ") + info.state() + (info.tierNumber() > 0 ? " T" + info.tierNumber() : ""));
 					}
 					long now = BlazeUtils.now();
 					if (info.serverId().isPresent() && lastServerId.isPresent() && !info.serverId().equals(lastServerId)) {
 						BlazeUtils.TRACKER.onLobbyChange(now); // A8
+						Slayers.TRACKER.onLobbyChange(now);
 						BlazeUtils.FLARE.clear();
 					}
 					if (info.serverId().isPresent()) lastServerId = info.serverId();
 					BlazeUtils.TRACKER.onSidebar(info, now);
+					Slayers.onSidebar(info, now);
 					BlazeUtils.OTHER_SLAYER.onSidebar(info, now);
 					BlazeUtils.setArea(info.area().orElse(""), now);
 					// E15: Gebiet braucht Smoldering, der Gummy ist sicher abgelaufen (nicht nur „nie gesehen“) – höchstens alle 10 min
@@ -260,12 +263,13 @@ public class BlazeUtilsClient implements ClientModInitializer {
 		var cfg = BlazeUtils.config();
 		long pause = cfg.feature("C20") ? cfg.afkMinutes * 60_000L : dev.blazeutils.core.state.Session.DEFAULT_PAUSE_AFTER_MS;
 		if (BlazeUtils.SESSION.pauseAfterMs() != pause) BlazeUtils.SESSION.setPauseAfterMs(pause);
+		if (Slayers.session().pauseAfterMs() != pause) Slayers.session().setPauseAfterMs(pause);
 		if (!cfg.feature("C20")) return;
 		var p = mc.player;
 		double x = p.getX(), z = p.getZ();
 		float yaw = p.getYRot(), pitch = p.getXRot();
 		if (Math.abs(x - lastX) > 0.05 || Math.abs(z - lastZ) > 0.05 || Math.abs(yaw - lastYaw) > 0.5 || Math.abs(pitch - lastPitch) > 0.5) {
-			BlazeUtils.SESSION.input(BlazeUtils.now());
+			Slayers.session().input(BlazeUtils.now());
 		}
 		lastX = x;
 		lastZ = z;

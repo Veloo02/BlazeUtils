@@ -49,8 +49,9 @@ public final class Messages {
 
 	/** Kompakte Zeile nach dem Run (G5-Grundform). */
 	static void runSummary(Run run, boolean pb, double profit, double avgWrong) {
-		if (run.tier() == null) return;
-		MutableComponent c = prefix().append(Component.literal("T" + run.tier().number + " ").withStyle(ChatFormatting.GRAY));
+		if (run.tierNumber() < 0) return;
+		boolean blaze = run.tier() != null;
+		MutableComponent c = prefix().append(Component.literal((blaze ? "" : run.slayer().label + " ") + "T" + run.tierNumber() + " ").withStyle(ChatFormatting.GRAY));
 		switch (run.outcome()) {
 			case KILLED -> {
 				c.append(Component.literal(Fmt.time(run.totalMs())).withStyle(ChatFormatting.WHITE));
@@ -71,7 +72,7 @@ public final class Messages {
 			}
 		}
 		// F7: Knöpfe – Details öffnet die Runs-Seite, Teilen kopiert nur in die Zwischenablage
-		if (BlazeUtils.config().feature("F7")) {
+		if (blaze && BlazeUtils.config().feature("F7")) {
 			c.append(commandButton("Details", "Open the Runs page in the menu", "/blazeutils runs"));
 		}
 		send(c);

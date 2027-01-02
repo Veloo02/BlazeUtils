@@ -92,6 +92,11 @@ public final class Session implements SlayerTracker.Listener {
 		if (start >= 0) activity(now);
 	}
 
+	/** Wechsel zu diesem Slayer: Die Zeit bei einem anderen zählt hier nicht. Lange Lücken zählen sowieso nie. */
+	public void skip(long now) {
+		if (start >= 0 && now > lastActivity && now - lastActivity <= pauseAfterMs) lastActivity = now;
+	}
+
 	/** C20: AFK – seit der letzten Aktivität ist mehr als die Pausenschwelle vergangen. */
 	public boolean paused(long now) {
 		return start >= 0 && now - lastActivity > pauseAfterMs;
@@ -176,7 +181,7 @@ public final class Session implements SlayerTracker.Listener {
 		if (run.outcome() == Run.Outcome.KILLED) {
 			kills++;
 			lastKillAt = run.endAt;
-			if (run.tier() != null) slayerXp += run.tier().slayerXp;
+			slayerXp += run.slayerXp();
 		} else if (run.outcome() == Run.Outcome.FAILED) {
 			fails++;
 		}

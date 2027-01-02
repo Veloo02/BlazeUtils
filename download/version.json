@@ -1,11 +1,11 @@
 {
-  "version": "0.3.41",
+  "version": "0.3.42",
   "minecraft": ">=26.3 <26.4",
-  "sha256": "ade8c39b4a7be1107877c3b341bf8b749f862d66cce205acafad636f9118658f",
-  "size": 911138,
+  "sha256": "760d40471641f78add6caa0f3d94be17c1df5ebb7899564fd0a965daeda04426",
+  "size": 940017,
   "changes": [
-    "Calculator: skips fusions that save too little, at least 3k coins per fusion (Attributes tab, 0 = off)",
-    "Calculator: skips buy orders that take too long, at least 1M coins saved per day of waiting (Attributes tab, 0 = off)",
-    "Calculator: shows how long your buy orders take at least"
+    "Session panel: now also tracks Zombie, Spider, Wolf, Enderman and Vampire Slayer, it switches to the one you are doing",
+    "Every Slayer has its own session, today and total with bosses, profit and quest costs",
+    "Miniboss alert and \"Boss spawning soon\" now work for every Slayer"
   ]
 }

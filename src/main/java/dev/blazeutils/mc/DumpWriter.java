@@ -149,6 +149,7 @@ public final class DumpWriter {
 		}
 
 		questCosts(b);
+		dev.blazeutils.Slayers.dump(b);
 		gear(b, mc);
 
 		b.append("\n== Signals (newest first, seconds ago) ==\n");

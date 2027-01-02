@@ -30,6 +30,8 @@ public final class BlazeConfig {
 	public boolean sessionTotal = false;
 	/** C38: Session-Panel zeigt den heutigen Tag. {@link #sessionTotal} geht vor. */
 	public boolean sessionToday = false;
+	/** C40: auch die anderen Slayer zählen (Session, heute, gesamt); das Panel zeigt den, den du gerade machst. */
+	public boolean trackAllSlayers = true;
 	/** C39: angehaltene Session läuft weiter, sobald du wieder Bosse machst. */
 	public boolean sessionAutoResume = true;
 	/** C37: Zeilen des Session-Panels (ID aus {@code PanelRow} → an/aus), Reihenfolge = Reihenfolge im Panel. Leer = Standard. */

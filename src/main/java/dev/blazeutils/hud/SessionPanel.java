@@ -1,6 +1,7 @@
 package dev.blazeutils.hud;
 
 import dev.blazeutils.BlazeUtils;
+import dev.blazeutils.Slayers;
 import dev.blazeutils.config.BlazeConfig;
 import dev.blazeutils.config.BlazeConfig.HudPos;
 import dev.blazeutils.core.loot.TopDrops;
@@ -36,6 +37,7 @@ public final class SessionPanel {
 
 	private static List<TopDrops.Entry> top;
 	private static View topView;
+	private static dev.blazeutils.core.model.Slayer topSlayer;
 	private static long topAt;
 
 	private SessionPanel() {
@@ -44,7 +46,7 @@ public final class SessionPanel {
 	/** Zahlen neu rechnen, wenn sie alt sind oder sich die Anzeige geändert hat. */
 	private static void refresh(BlazeConfig cfg, View view, boolean preview) {
 		long now = System.currentTimeMillis();
-		String key = view + "/" + cfg.hideProfit + "/" + cfg.germanNumbers + "/" + preview + "/" + cfg.sessionRows;
+		String key = Slayers.active() + "/" + view + "/" + cfg.hideProfit + "/" + cfg.germanNumbers + "/" + preview + "/" + cfg.sessionRows;
 		if (now - linesAt < REFRESH_MS && now >= linesAt && key.equals(linesKey)) return;
 		linesAt = now;
 		linesKey = key;
@@ -76,7 +78,7 @@ public final class SessionPanel {
 	static void render(GuiGraphicsExtractor g, Font font, BlazeConfig cfg, boolean inventory) {
 		View view = cfg.sessionView();
 		refresh(cfg, view, HudRenderer.previewAll);
-		if (!inventory && empty && BlazeUtils.TRACKER.current() == null && !HudRenderer.previewAll) return;
+		if (!inventory && empty && Slayers.current() == null && !HudRenderer.previewAll) return;
 		HudPos p = HudRenderer.pos(cfg, "session");
 		if (inventory) HudRenderer.style(p);
 		int w = Math.round(W * p.scale), h = Math.round(height(cfg) * p.scale);
@@ -131,11 +133,12 @@ public final class SessionPanel {
 	}
 
 	private static void title(GuiGraphicsExtractor g, Font font, BlazeConfig cfg, View view) {
-		var se = BlazeUtils.SESSION;
-		String arrow = cfg.sessionCollapsed ? "▶ " : "▼ ", title = arrow + view.label + (se.stopped() ? " (stopped)" : "");
+		var se = Slayers.session();
+		String arrow = cfg.sessionCollapsed ? "▶ " : "▼ ", title = arrow + name(view) + (se.stopped() ? " (stopped)" : "");
 		boolean afk = view != View.TOTAL && cfg.feature("C20") && !se.stopped() && se.paused(BlazeUtils.now());
 		String time = (afk ? "PAUSE  " : "") + Fmt.timeShort(BlazeUtils.viewTimeMs(view));
 		if (se.stopped() && font.width(title) + 6 + font.width(time) > W) title = arrow + "Stopped";
+		title = fit(font, title, W - font.width(time) - 4);
 		Ui.text(g, font, title, 0, 0, 1, se.stopped() ? Theme.WARN : Theme.TEXT_3, Ui.shadow);
 		Ui.textRight(g, font, time, W, 0, 1, afk ? Theme.WARN : Theme.TEXT_3);
 		// F3: Slayer-XP-Bonus vom Mayor, solange daneben Platz ist
@@ -145,6 +148,12 @@ public final class SessionPanel {
 		String number = "×" + String.format(Locale.ROOT, "%.2f", bonus).replaceAll("0+$", "").replaceAll("\\.$", "");
 		String badge = font.width("XP " + number) <= room ? "XP " + number : font.width(number) <= room ? number : "";
 		if (!badge.isEmpty()) Ui.text(g, font, badge, from, 0, 1, Theme.GOOD, Ui.shadow);
+	}
+
+	/** Blaze wie gehabt „Session“, sonst „Wolf“, „Wolf Today“, „Wolf Total“. */
+	private static String name(View view) {
+		if (!Slayers.other()) return view.label;
+		return Slayers.active().label + (view == View.SESSION ? "" : " " + view.label);
 	}
 
 	private static int color(PanelRow.Tone tone) {
@@ -168,7 +177,7 @@ public final class SessionPanel {
 		HudRenderer.SESSION_BUTTONS.clear();
 		// Titelzeile mit Pfeil klappt das Panel auf und zu (Aktion 4)
 		HudRenderer.SESSION_BUTTONS.add(new int[]{x, y, x + w, y + titleH, 4});
-		boolean stopped = BlazeUtils.SESSION.stopped();
+		boolean stopped = Slayers.session().stopped();
 		String[] labels = {stopped ? "Resume" : "Stop", "Reset", cfg.hideProfit ? "Show profit" : "Hide profit", view.next().label};
 		int[] colors = {stopped ? 0xFF55FF55 : 0xFFFFAA00, 0xFFFF5555, 0xFF55FFFF, 0xFFFFFF55};
 		// Breite für den längsten Text, der dort stehen kann – sonst rutscht nach einem Klick „Reset“ unter die Maus
@@ -207,9 +216,10 @@ public final class SessionPanel {
 	/** Liste nur alle 500 ms neu rechnen, nicht jedes Bild. */
 	private static List<TopDrops.Entry> topDrops(View view) {
 		long now = System.currentTimeMillis();
-		if (top == null || topView != view || now - topAt > TOP_REFRESH_MS) {
+		if (top == null || topView != view || topSlayer != Slayers.active() || now - topAt > TOP_REFRESH_MS) {
 			top = BlazeUtils.topDrops(view, 5);
 			topView = view;
+			topSlayer = Slayers.active();
 			topAt = now;
 		}
 		return top;
@@ -218,7 +228,7 @@ public final class SessionPanel {
 	private static void tooltip(GuiGraphicsExtractor g, Font font, BlazeConfig cfg, List<TopDrops.Entry> top, View view) {
 		List<String[]> rows = new ArrayList<>();
 		for (var e : top) rows.add(new String[]{e.amount() + "x " + e.name(), Fmt.shortNumber(e.value(), cfg.germanNumbers)});
-		String head = "Top items (" + view.label.toLowerCase(Locale.ROOT) + ")";
+		String head = "Top items (" + (Slayers.other() ? Slayers.active().label + " " : "") + view.label.toLowerCase(Locale.ROOT) + ")";
 		int lw = font.width(head);
 		for (String[] l : rows) lw = Math.max(lw, font.width(l[0]) + 12 + font.width(l[1]));
 		if (rows.isEmpty()) lw = Math.max(lw, font.width("No drops yet"));

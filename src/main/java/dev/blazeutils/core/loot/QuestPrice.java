@@ -20,7 +20,13 @@ public final class QuestPrice {
 	 * @param halfPrice gilt laut Mayor bzw. Einstellung der halbe Preis?
 	 */
 	public static long of(Tier tier, long bank, long purse, boolean halfPrice) {
-		long full = tier.questCost, half = full / 2;
+		return of(tier.questCost, bank, purse, halfPrice);
+	}
+
+	/** Dasselbe für jeden Slayer. {@code full} = normaler Preis, 0 = kostet keine Coins (Vampire: Motes). */
+	public static long of(long full, long bank, long purse, boolean halfPrice) {
+		if (full <= 0) return Math.max(0, bank);
+		long half = full / 2;
 		long fromBank = Math.max(0, bank), paid = fromBank + Math.max(0, purse);
 		if (fromBank > full * (1 + TOLERANCE)) return fromBank; // teurer als bekannt: Hypixel hat den Preis geändert
 		if (near(paid, full) || fromBank > half * (1 + TOLERANCE)) return full;

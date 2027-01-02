@@ -253,7 +253,20 @@ public final class BlazeUtils {
 		}, ms -> {
 			if (!dev.blazeutils.mc.Simulation.active()) for (var a : counters()) a.recordIdle(ms);
 		});
-		TRACKER.addListener(SESSION);
+		Slayers.init();
+		TRACKER.addListener(new SlayerTracker.Listener() {
+			// C40: Die Session zählt eine Quest erst, wenn feststeht, dass es Blaze ist – sonst liefe ihre Uhr bei jedem Wolf mit
+			@Override
+			public void onQuestConfirmed(Run run) {
+				Slayers.activate(dev.blazeutils.core.model.Slayer.BLAZE);
+				SESSION.onQuestStarted(run);
+			}
+
+			@Override
+			public void onRunFinished(Run run) {
+				SESSION.onRunFinished(run);
+			}
+		});
 		TRACKER.addListener(new SlayerTracker.Listener() {
 			@Override
 			public void onQuestStarted(Run run) {
@@ -401,6 +414,7 @@ public final class BlazeUtils {
 					+ String.join(", ", selfTestFailures) + "). Detection may be incomplete.");
 		}
 		evaluateRuns(now());
+		Slayers.tick();
 		Run run = TRACKER.current();
 		if (run != null && run.spawnAt() >= 0 && run.lastHp() > 0 && run.maxHp() > 0 && now() - lastGhostSample >= 1_000) {
 			lastGhostSample = now();
@@ -484,6 +498,7 @@ public final class BlazeUtils {
 
 	/** C38: Top-Items für das, was das Session-Panel gerade zeigt. */
 	public static java.util.List<dev.blazeutils.core.loot.TopDrops.Entry> topDrops(dev.blazeutils.core.stats.PanelStats.View view, int n) {
+		if (Slayers.other()) return Slayers.topDrops(view, n);
 		return switch (view) {
 			case SESSION -> sessionTopDrops(n);
 			case TODAY -> counterTopDrops(today(), n);
@@ -599,6 +614,7 @@ public final class BlazeUtils {
 
 	/** C37/C38: alle Zahlen für das Session-Panel in der gewählten Ansicht. */
 	public static dev.blazeutils.core.stats.PanelStats panelStats(dev.blazeutils.core.stats.PanelStats.View view) {
+		if (Slayers.other()) return Slayers.stats(view);
 		long now = now();
 		boolean session = view == dev.blazeutils.core.stats.PanelStats.View.SESSION;
 		boolean total = view == dev.blazeutils.core.stats.PanelStats.View.TOTAL;
@@ -656,6 +672,7 @@ public final class BlazeUtils {
 
 	/** Uhr des Session-Panels: Session und heute zählen aktive Zeit, gesamt die Summe aller Quests. */
 	public static long viewTimeMs(dev.blazeutils.core.stats.PanelStats.View view) {
+		if (Slayers.other()) return Slayers.timeMs(view);
 		long now = now();
 		return switch (view) {
 			case SESSION -> SESSION.activeMs(now);
@@ -1058,6 +1075,10 @@ public final class BlazeUtils {
 
 	/** F9: Session zurücksetzen, 30 s rückgängig machbar. */
 	public static void resetSession() {
+		if (Slayers.other()) {
+			offerUndo(Slayers.active().label + " session", Slayers.reset());
+			return;
+		}
 		var copy = SESSION.snapshot();
 		double profit = sessionProfit;
 		var profitKills = SESSION_PROFIT.kills();
@@ -1208,6 +1229,7 @@ public final class BlazeUtils {
 	public static void saveAll() {
 		try {
 			evaluateRuns(Long.MAX_VALUE);
+			Slayers.evaluate(Long.MAX_VALUE);
 		} catch (RuntimeException e) {
 			LOG.warn("Letzter Run nicht ausgewertet", e);
 		}

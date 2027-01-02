@@ -168,3 +168,9 @@ Beim Session-Ende (manuell oder nach Pause) eine schöne Zusammenfassung im Chat
 
 ### C39 · Session läuft von selbst weiter 🟢 P3 (neu) – gebaut 0.3.33
 - Eine mit „Stop“ angehaltene Session läuft weiter, sobald der Quest-Fortschritt steigt oder ein Boss erscheint; „Quest started“ allein reicht nicht (Auto-Slayer). 10 s Schonzeit nach „Stop“. Schalter „Resume session automatically“ (Standard an). `core/state/AutoResume`, `Session.resume`.
+
+### C40 · Tracker für alle Slayer 🟢 P1 (neu) – gebaut 0.3.42
+Zombie, Spider, Wolf, Enderman und Vampire zählen wie Blaze: Bosse, Zeit, Drops, Questkosten, Profit. Jeder Slayer hat eigene Werte (Session, Today, Total), das Panel zeigt den der letzten Quest.
+- Sichere Drops ohne Chatzeile (z. B. Wolf Tooth) werden geschätzt.
+- Bestzeiten, Splits und RNG-Meter gibt es weiter nur für Blaze.
+
