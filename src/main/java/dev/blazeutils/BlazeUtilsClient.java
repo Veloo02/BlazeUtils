@@ -166,6 +166,7 @@ public class BlazeUtilsClient implements ClientModInitializer {
 		guard("Flare & pet", () -> dev.blazeutils.mc.GearReader.tick(mc));
 		guard("Attribute dump", () -> dev.blazeutils.mc.AttributeRecorder.tick(mc));
 		guard("Attributes", () -> dev.blazeutils.mc.AttributeReader.tick(mc));
+		guard("RNG meter", () -> dev.blazeutils.mc.RngMenuReader.tick(mc));
 		guard("Updater", () -> dev.blazeutils.mc.Updater.tick(skyBlockGreeted));
 		dev.blazeutils.mc.ActionBarReader.tick(mc);
 		guard("Input", () -> trackInput(mc));
@@ -175,10 +176,10 @@ public class BlazeUtilsClient implements ClientModInitializer {
 		if (tick % 20 == 0 && mc.level != null) {
 			long now = BlazeUtils.now();
 			BlazeUtils.LAG.sample(now, mc.level.getGameTime());
-			var run = BlazeUtils.TRACKER.current();
-			if (run != null && BlazeUtils.config().feature("C16") && BlazeUtils.TRACKER.state() == dev.blazeutils.core.state.SlayerTracker.State.BOSS
-					&& BlazeUtils.LAG.lagging()) {
-				run.markLag();
+			if (BlazeUtils.config().feature("C16") && BlazeUtils.LAG.lagging()) {
+				for (var t : List.of(BlazeUtils.TRACKER, Slayers.TRACKER)) {
+					if (t.current() != null && t.state() == dev.blazeutils.core.state.SlayerTracker.State.BOSS) t.current().markLag();
+				}
 			}
 		}
 		if (++tick % SIDEBAR_INTERVAL_TICKS == 0) {

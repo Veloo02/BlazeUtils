@@ -204,6 +204,16 @@ public final class PriceService {
 		return p == null ? OptionalDouble.empty() : OptionalDouble.of(p);
 	}
 
+	/** Höchstes Gebot, das ins Auktionshaus passt: So stellen Spieler Dinge ein, die keiner kaufen soll (Sangria Dye 2.147.483.647). */
+	private static final double NOT_FOR_SALE = 2_000_000_000;
+
+	/** D12: Marktpreis pro Stück nach Bazaar-/Auktionshaus-ID. Runen heißen je nach Quelle „SNAKE_RUNE_1“ oder „SNAKE_RUNE;1“. */
+	public OptionalDouble marketById(String id) {
+		Double p = byId.get(id);
+		if (p == null && id.endsWith("_RUNE_1")) p = byId.get(id.replace("_RUNE_1", "_RUNE;1"));
+		return p == null || p >= NOT_FOR_SALE ? OptionalDouble.empty() : OptionalDouble.of(p);
+	}
+
 	/** U2: alle Attribut-Shards, die im Bazaar stehen, nach ID („SHARD_MOLTHORN“). */
 	public Map<String, ShardOffers> shards() {
 		return shards;
@@ -224,6 +234,19 @@ public final class PriceService {
 		if (p != null) return OptionalDouble.of(p);
 		String name = idNames.get(id);
 		return name == null ? OptionalDouble.empty() : price(name);
+	}
+
+	/** Wie {@link #priceById}, aber Runen zum Marktpreis statt 1 Coin – für alle Slayer außer Blaze (siehe {@link #market}). */
+	public OptionalDouble marketByNeuId(String id) {
+		if (id == null || !id.contains("_RUNE;")) return priceById(id);
+		Double p = byId.get(id);
+		if (p == null) p = byId.get(id.replace(';', '_'));
+		return p == null ? OptionalDouble.empty() : OptionalDouble.of(p);
+	}
+
+	/** Preise nach ID schon abgerufen? {@link #known} zählt auch den gespeicherten Stand, der nur Namen kennt. */
+	public boolean idsLoaded() {
+		return !byId.isEmpty();
 	}
 
 	/** 0.3.29: Anzeigename zu einer NEU-ID, sonst aus der ID geraten („HIGH_CLASS_ARCHFIEND_DICE“ → „High Class Archfiend Dice“). */

@@ -112,7 +112,11 @@ public final class RecordStore {
 	/** L1: Blaze-Slayer-Level (-1 = unbekannt) und XP bis zum nächsten. */
 	public int slayerLevel = -1;
 	public long xpToNext = -1;
-	/** D4: RNG-Meter – gewähltes Item und gespeicherte XP (zuletzt gesehen). */
+	/** Level der anderen Slayer (Name aus {@code Slayer}), soweit schon im Chat gesehen. */
+	public Map<String, Integer> otherLevels = new LinkedHashMap<>();
+	/** D4: RNG-Meter je Slayer (Name aus {@code Slayer}). */
+	public Map<String, dev.blazeutils.core.loot.RngMeter.Save> rng = new LinkedHashMap<>();
+	/** Blaze-Meter bis 0.3.43, wird einmal nach {@link #rng} übernommen. */
 	public String rngItem = "";
 	public long rngStored = -1;
 	/** E7: höchste zuletzt gesehene Dolch-Stufe je Linie (TWILIGHT/FIREDUST → 1..3). */
@@ -206,6 +210,10 @@ public final class RecordStore {
 		if (!truncated) {
 			allTime = new dev.blazeutils.core.stats.AllTime();
 			seedAllTime();
+		} else {
+			allTime.tiers = new LinkedHashMap<>();
+			allTime.tiersSeeded = false;
+			seedTiers();
 		}
 		today = null; // C38: wird beim nächsten Zugriff aus der bereinigten Historie gefüllt
 		return removed;
@@ -213,6 +221,7 @@ public final class RecordStore {
 
 	/** L11: Nach dem Update auf diese Version die All-Time-Zähler einmal aus der vorhandenen Historie füllen. */
 	public void seedAllTime() {
+		seedTiers();
 		if (allTime.totalKills() + allTime.totalFails() > 0) {
 			seedExtras();
 			return;
@@ -220,6 +229,19 @@ public final class RecordStore {
 		for (RunEntry e : history) addTo(allTime, e);
 		allTime.questCosts = usualQuestCosts(allTime);
 		allTime.extrasSeeded = true;
+	}
+
+	/** C41: Blaze-Stufen einmal aus der Historie füllen, dort steht jeder Run mit Stufe, Zeit und Profit (höchstens die letzten 500). */
+	private void seedTiers() {
+		if (allTime.tiersSeeded) return;
+		for (RunEntry e : history) {
+			if (!finished(e) || e.partial || e.segmentEnds == null || e.segmentEnds.length == 0) continue;
+			Tier t = Tier.parse(e.tier).orElse(null);
+			if (t == null) continue;
+			allTime.tier(t.name()).record("KILLED".equals(e.outcome), e.segmentEnds[e.segmentEnds.length - 1],
+					e.profit == null ? Double.NaN : e.profit, t.slayerXp);
+		}
+		allTime.tiersSeeded = true;
 	}
 
 	/** C37: Zusatzwerte für einen schon laufenden All-Time-Zähler nachtragen – Zeiten aus der Historie, Questkosten zum Normalpreis. */

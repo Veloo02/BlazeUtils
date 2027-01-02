@@ -3,7 +3,7 @@
 Ein clientseitiger Fabric-Mod für **Hypixel SkyBlock**, komplett auf den **Blaze Slayer (Inferno Demonlord)** ausgelegt.
 
 ## Stand des Codes (14.12.2026, Nacht) – ZUERST LESEN
-- **Nur noch Minecraft 26.3** (Nutzerwunsch 31.12.2026). Build grün gegen echtes MC 26.3 (Fabric Loader 0.20.1, Fabric API 0.170.0+26.3), **453 JUnit-Tests grün** (Stand 0.3.42). Letzte Version für 26.2: 0.3.34.
+- **Nur noch Minecraft 26.3** (Nutzerwunsch 31.12.2026). Build grün gegen echtes MC 26.3 (Fabric Loader 0.20.1, Fabric API 0.170.0+26.3), **479 JUnit-Tests grün** (Stand 0.3.47). Letzte Version für 26.2: 0.3.34.
 - Abweichungen in 26.x, die schon korrigiert sind: `mc.options.hideGui` → `mc.gui.hud.isHidden()`, `mc.screen` → `mc.gui.screen()`, Fabric `Screens.getButtons` → `Screens.getWidgets`. Weitere Namen bei Bedarf per `javap` im Loom-Cache nachsehen (`~/.gradle/caches/fabric-loom/minecraftMaven/.../minecraft-merged-deobf-26.3.jar`).
 - **Im Spiel noch nicht getestet** – Nutzer testet mit `/blazeutils sim 4` und `/blazeutils test` (Checkliste in UEBERGABE.md Schritt 2).
 - Preis-IDs für Bücher/Runen (`PriceService.ID_OVERRIDES`) weiter ❓.
@@ -131,11 +131,33 @@ Ein clientseitiger Fabric-Mod für **Hypixel SkyBlock**, komplett auf den **Blaz
   - Jeder Slayer hat eigene Session, Today und Total (`RecordStore.otherAllTime/otherToday`). Das Panel zeigt den Slayer der letzten Quest („Wolf“), die Knöpfe im Inventar gelten für ihn. E5 und H13 melden sich auch dort.
   - **`Run.tier` bleibt bei anderen Slayern immer null** (`Run.slayer`/`otherTier`), damit nichts davon in Blaze-Bestzeiten oder runs.json landet.
   - Sichere Drops (Wolf Tooth, Revenant Flesh, Tarantula Web, Null Sphere, Coven Seal) stehen nie im Chat und werden geschätzt (Mittelwert aus dem Wiki × Magic Find, aus mit `includeDerelict`). ❓ SkyHanni-REPO nennt für T4 höhere Mengen → mit Dump klären (`== Other slayers ==`). Coven Seal hat keinen Bazaar-Preis, Vampire kostet Motes → 0 Coins.
-  - Splits, Bestzeiten, RNG-Meter, Boss-Anzeigen bleiben Blaze. Geprüft im echten 26.3-Client mit nachgestellter Wolf-Quest (1 Boss, Drops, Kosten, Wechsel zu Zombie und Blaze), auf Hypixel selbst noch nicht. ❓ Ziel-Zeile bei Vampire, zweiter Boss bei Zombie T5.
+  - Splits und Boss-Anzeigen bleiben Blaze (RNG-Meter und Bestzeiten je Stufe siehe unten). Geprüft im echten 26.3-Client mit nachgestellter Wolf-Quest (1 Boss, Drops, Kosten, Wechsel zu Zombie und Blaze), auf Hypixel selbst noch nicht. ❓ Ziel-Zeile bei Vampire, zweiter Boss bei Zombie T5.
+- **0.3.43 (Vorschlag aus dem Projekt-Chat, vom Nutzer gestartet: Slayer nach Profit vergleichen):**
+  - **C41** neuer Reiter Stats › Compare (`addSlayerCompare`, Zeilenart `Kind.ROW`): je Slayer und Stufe Bosse, Zeit pro Boss, XP/h und Profit/h, sortierbar. Grün = beste Stufe ab 3 Bossen. Rechnung in `core/stats/SlayerCompare`.
+  - **Speicherformat je Slayer und Stufe:** `AllTime.tiers` (Schlüssel wie `AllTime.kills`: Blaze „IV“, andere „4“) mit `core/stats/TierStats`, Zugriff über `AllTime.tier(key)`. Nur in „gesamt“ gefüllt, nicht in „heute“. Weitere Werte je Stufe hier ergänzen.
+  - Runs mit `Run.partial` zählen nicht je Stufe (Zeit fehlt, Profit/h sähe zu gut aus). Ohne Preise zählt die Zeit nicht zu `profitMillis`.
+  - Ältere Bosse lassen sich nicht aufteilen und stehen als „N bosses without tier data“ in der Tabelle. Blaze wird einmalig aus der Historie gefüllt (`RecordStore.seedTiers`, höchstens 500 Runs).
+  - Geprüft im echten 26.3-Client mit nachgestellter Wolf-Quest und einer alten runs.json, auf Hypixel selbst noch nicht.
+- **0.3.44 (RNG-Meter für alle Slayer, D4/D12/K16):**
+  - `RngMeters` (Meter je Slayer, das von Blaze bleibt `BlazeUtils.RNG`), `core/loot/RngItem` (Items je Slayer: Ziel-XP aus NEU `rngscore`, kleinste Stufe, Slayer-Level und Stückzahl aus dem Wiki), `core/loot/RngMenu` + `mc/RngMenuReader` (gewähltes Item und XP aus den Slayer-Menüs, nur lesen). Gespeichert in `RecordStore.rng`, `rngItem`/`rngStored` werden nur noch einmal übernommen.
+  - Die Zeile „RNG Meter - … Stored XP“ nennt keinen Slayer. Maßgeblich ist die Zeile davor („Wolf Slayer LVL 7 …“), sonst der Boss, der gerade gestorben ist.
+  - **Bosse bis zum Item = Bosse zum Füllen + 1** (Hypixel: „guaranteed to drop the next time you defeat the boss“, SkyHanni rechnet genauso). Bei Blaze stand vorher einer zu wenig.
+  - Planer: nur Items, die auf deiner Stufe und deinem Level droppen, mal Stückzahl (Hamster Wheel T4 = 3). Über 10.000 Bosse (Dyes) fehlen. Preise: Blaze wie im Profit (feste Preise, Runen 1 Coin), sonst Markt (`PriceService.marketById`). Das Meter füllt sich erst ab T3.
+  - Dump: `== RNG meters ==`. Geprüft im echten 26.3-Client mit nachgestellten Quests und Menüs und echten Preisen, auf Hypixel selbst noch nicht. ❓ Aufbau der Menüs.
+- **0.3.45 (Rekorde je Stufe):**
+  - **C42** schnellster Spawn, Kill und schnellste ganze Quest je Slayer und Stufe (`TierStats.bestSpawnMs/bestKillMs/bestTotalMs` in `AllTime.tiers`, Schlüssel "1"–"5"). Blaze bleibt bei `SplitRecords`. Menü: Stats › Personal Bests, Löschen unter „Reset personal bests“. Panel: „Best kill T4“, „PB T4“.
+  - `AllTime.bestKillMs` der anderen Slayer ist über alle Stufen gemischt: bleibt gespeichert, wird dort nicht mehr angezeigt und **keiner Stufe zugeordnet**.
+  - Nur genaue Zeiten zählen (`Run.killTimeExact/questTimeExact`): Nach einem Kokon steht der Boss ohne Spawnphase da und die Sidebar gilt erst nach 8 s, der Kampf sähe sonst viel zu kurz aus. War der Fortschritt verdeckt, zählt nur der Kampf.
+  - Geprüft im echten 26.3-Client mit nachgestellten Wolf-Quests (T1 und T4, alter gemischter Wert, Löschen und Undo), auf Hypixel selbst noch nicht.
+- **0.3.46 (SkyHanni-Import für alle Slayer):**
+  - `SkyHanniImport.parseAll` liest alle sechs Slayer, `into`/`clear` schreiben in den `AllTime` des Slayers (gleiche Felder `imported*` wie bisher bei Blaze, ein alter Blaze-Import bleibt unverändert). Jeder Slayer ist einzeln **einmal** importierbar und einzeln entfernbar (Auswahl „SkyHanni Slayer“ bei C3, `/blazeutils import skyhanni` nimmt alle noch nicht importierten).
+  - Regel gegen Doppelzählung wie 0.3.29, je Slayer: hat SkyHanni ≥ so viele Bosse wie BlazeUtils, kommt nur der Unterschied dazu, sonst alles (die Meldung sagt es). Drops werden auch über die ID verglichen („SMITE;7“ = „Smite VII“).
+  - Runen bei den anderen Slayern zum Marktpreis (`PriceService.marketByNeuId`, IDs wie „SNAKE_RUNE;1“), bei Blaze weiter 1 Coin. Import erst, wenn Preise nach ID geladen sind (`idsLoaded`); vorher reichte der gespeicherte Stand, der keine IDs kennt.
+- **0.3.47 (Nutzer: „Ja, alle auf main“):** führt 0.3.43 bis 0.3.46 zusammen, die es nur als Test-Jars auf Branches gab. Gemeinsam im echten 26.3-Client geprüft: runs.json aus 0.3.42 bleibt Wert für Wert erhalten, dazu Import, Wolf-Quest, Rekorde, RNG-Meter und Vergleich. Auf Hypixel selbst noch nicht.
 - **Bewusst offen:** A9 (Signal-Bus – größerer Umbau, erst mit Nutzer absprechen), D10 (Sack-Meldungen – braucht Dump)
 Alles andere aus FEATURES.md ist offen – Reihenfolge laut Meilensteinen.
 
-**Tests:** `src/test/java/dev/blazeutils/core/**` (JUnit 5, 453 Tests).
+**Tests:** `src/test/java/dev/blazeutils/core/**` (JUnit 5, 479 Tests).
 
 **Ungeprüft im Spiel (❓) – mit `/blazeutils dump` klären:**
 - Carry-Kill-Erkennung (fremder Boss-Tag 0❤ oder Verschwinden bei < 5 % HP)

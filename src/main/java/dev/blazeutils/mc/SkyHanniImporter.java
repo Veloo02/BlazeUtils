@@ -4,18 +4,23 @@ import com.google.gson.JsonParser;
 import dev.blazeutils.BlazeUtils;
 import dev.blazeutils.config.ConfigManager;
 import dev.blazeutils.core.loot.SkyHanniImport;
+import dev.blazeutils.core.model.Slayer;
 import dev.blazeutils.core.stats.AllTime;
 import dev.blazeutils.core.text.Fmt;
 
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.LinkedHashMap;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
 
 /**
- * 0.3.29: SkyHanni Slayer Profit Tracker (Blaze) einmalig in „Total“ übernehmen. Liest nur die Datei.
- * Lief SkyHanni schon während BlazeUtils (SkyHanni hat mindestens so viele Kills), wird nur der Unterschied
- * addiert – Total zeigt dann den SkyHanni-Stand und zählt ab jetzt mit BlazeUtils weiter. Sonst wird alles addiert.
+ * 0.3.29: SkyHanni Slayer Profit Tracker einmalig in „Total“ übernehmen, seit 0.3.46 für jeden Slayer. Liest nur die Datei.
+ * Gerechnet wird in {@link SkyHanniImport#into}.
  * Preise: SkyHanni speichert keine Drop-Preise → Bewertung einmal mit den Preisen von jetzt, danach fest.
  */
 public final class SkyHanniImporter {
@@ -26,69 +31,73 @@ public final class SkyHanniImporter {
 		return ConfigManager.configDir().resolve("skyhanni").resolve("storage.json");
 	}
 
-	/** @return Meldung für den Spieler */
-	public static String run() {
-		var prev = BlazeUtils.records().allTime;
-		if (prev != null && prev.importedAt > 0) {
-			// nur einmal importieren (Nutzerwunsch) – für einen neuen Stand erst „Remove SkyHanni import“
-			return "Already imported on " + java.time.LocalDate.ofInstant(java.time.Instant.ofEpochMilli(prev.importedAt), java.time.ZoneId.systemDefault())
-					+ ". Use \"Remove SkyHanni import\" first to import again.";
-		}
-		Path f = file();
-		if (!Files.isRegularFile(f)) return "SkyHanni data not found (config/skyhanni/storage.json).";
-		if (BlazeUtils.PRICES.known() == 0) return "Prices aren't loaded yet – join SkyBlock and try again in a moment.";
-		SkyHanniImport.Result r;
-		try {
-			r = SkyHanniImport.parse(JsonParser.parseString(Files.readString(f, StandardCharsets.UTF_8)).getAsJsonObject());
-		} catch (Exception e) {
-			return "Couldn't read SkyHanni data: " + e.getClass().getSimpleName();
-		}
-		if (r.trackers == 0 || r.kills == 0) return "No Blaze Slayer data found in SkyHanni.";
-		var cfg = BlazeUtils.config();
-		int[] unpriced = {0};
-		double shProfit = SkyHanniImport.profit(r, BlazeUtils.PRICES::priceById, cfg.sellTaxPercent, unpriced);
+	/** Zähler eines Slayers, null = noch keiner da. */
+	private static AllTime counter(Slayer s) {
 		var records = BlazeUtils.records();
-		if (records.allTime == null) records.allTime = new AllTime();
-		AllTime at = records.allTime;
-		long buKills = at.totalKills();
-		boolean overlap = r.kills >= buKills;
-		at.importedKills = overlap ? r.kills - buKills : r.kills;
-		at.importedMillis = overlap ? Math.max(0, r.uptimeMs - at.questMillis) : r.uptimeMs;
-		at.importedProfit = overlap ? shProfit - at.profit : shProfit;
-		at.importedItems = new LinkedHashMap<>();
-		at.importedItemValues = new LinkedHashMap<>();
-		double factor = 1 - Math.max(0, cfg.sellTaxPercent) / 100.0;
-		for (var e : r.items.entrySet()) {
-			if (e.getKey().equals(SkyHanniImport.COINS)) continue;
-			String name = BlazeUtils.PRICES.nameForId(e.getKey());
-			long bu = 0;
-			if (overlap && at.dropAmounts != null) {
-				for (var d : at.dropAmounts.entrySet()) if (d.getKey().equalsIgnoreCase(name)) bu += d.getValue();
-			}
-			long extra = Math.max(0, e.getValue() - bu);
-			if (extra == 0) continue;
-			at.importedItems.merge(name, extra, Long::sum);
-			var p = BlazeUtils.PRICES.priceById(e.getKey());
-			if (p.isPresent()) at.importedItemValues.merge(name, p.getAsDouble() * extra * factor, Double::sum);
-		}
-		at.importedAt = System.currentTimeMillis();
-		records.save();
-		boolean de = cfg.germanNumbers;
-		return "Imported from SkyHanni: " + r.kills + " bosses, " + Fmt.shortNumber(shProfit, de) + " profit, "
-				+ Fmt.timeShort(r.uptimeMs) + (unpriced[0] > 0 ? " (" + unpriced[0] + " items without price)" : "")
-				+ (overlap ? ". Total now matches SkyHanni." : ".");
+		if (s == Slayer.BLAZE) return records.allTime;
+		return records.otherAllTime == null ? null : records.otherAllTime.get(s.name());
 	}
 
-	public static String remove() {
-		AllTime at = BlazeUtils.records().allTime;
-		if (at == null || at.importedAt == 0) return "Nothing imported.";
-		at.importedKills = 0;
-		at.importedMillis = 0;
-		at.importedProfit = 0;
-		at.importedAt = 0;
-		at.importedItems = new LinkedHashMap<>();
-		at.importedItemValues = new LinkedHashMap<>();
+	private static AllTime counterOrNew(Slayer s) {
+		var records = BlazeUtils.records();
+		if (s != Slayer.BLAZE) return records.other(s);
+		if (records.allTime == null) records.allTime = new AllTime();
+		return records.allTime;
+	}
+
+	private static List<Slayer> chosen(Slayer only) {
+		return only == null ? List.of(Slayer.values()) : List.of(only);
+	}
+
+	/**
+	 * @param only nur dieser Slayer, null = alle, die noch nicht importiert sind
+	 * @return Meldungen für den Spieler
+	 */
+	public static List<String> run(Slayer only) {
+		List<Slayer> open = new ArrayList<>();
+		List<String> out = new ArrayList<>();
+		for (Slayer s : chosen(only)) {
+			AllTime at = counter(s);
+			// nur einmal importieren (Nutzerwunsch) – für einen neuen Stand erst „Remove SkyHanni import“
+			if (at != null && at.importedAt > 0) out.add(s.label + ": already imported on "
+					+ LocalDate.ofInstant(Instant.ofEpochMilli(at.importedAt), ZoneId.systemDefault())
+					+ ". Use \"Remove SkyHanni import\" first to import again.");
+			else open.add(s);
+		}
+		if (open.isEmpty()) return out;
+		Path f = file();
+		if (!Files.isRegularFile(f)) return List.of("SkyHanni data not found (config/skyhanni/storage.json).");
+		if (!BlazeUtils.PRICES.idsLoaded()) return List.of("Prices aren't loaded yet – join SkyBlock and try again in a moment.");
+		Map<Slayer, SkyHanniImport.Result> found;
+		try {
+			found = SkyHanniImport.parseAll(JsonParser.parseString(Files.readString(f, StandardCharsets.UTF_8)).getAsJsonObject());
+		} catch (Exception e) {
+			return List.of("Couldn't read SkyHanni data: " + e.getClass().getSimpleName());
+		}
+		var cfg = BlazeUtils.config();
+		boolean any = false;
+		for (Slayer s : open) {
+			SkyHanniImport.Result r = found.get(s);
+			if (r == null || r.kills == 0) continue;
+			any = true;
+			// Runen sind nur bei Blaze fest 1 Coin wert, sonst wie im Tracker der anderen Slayer zum Marktpreis
+			var done = SkyHanniImport.into(counterOrNew(s), r, s == Slayer.BLAZE ? BlazeUtils.PRICES::priceById : BlazeUtils.PRICES::marketByNeuId,
+					BlazeUtils.PRICES::nameForId, cfg.sellTaxPercent, System.currentTimeMillis());
+			out.add(s.label + " imported from SkyHanni: " + r.kills + " bosses, " + Fmt.shortNumber(done.profit(), cfg.germanNumbers) + " profit, "
+					+ Fmt.timeShort(r.uptimeMs) + (done.unpriced() > 0 ? " (" + done.unpriced() + (done.unpriced() == 1 ? " item" : " items") + " without price)" : "")
+					+ (done.overlap() ? ". Total now matches SkyHanni." : ". Added on top, SkyHanni has fewer bosses than BlazeUtils."));
+		}
+		if (any) BlazeUtils.records().save();
+		else out.add("No " + (only == null ? "new" : only.label) + " Slayer data found in SkyHanni.");
+		return out;
+	}
+
+	/** @param only nur dieser Slayer, null = alle */
+	public static List<String> remove(Slayer only) {
+		List<String> gone = new ArrayList<>();
+		for (Slayer s : chosen(only)) if (SkyHanniImport.clear(counter(s))) gone.add(s.label);
+		if (gone.isEmpty()) return List.of("Nothing imported.");
 		BlazeUtils.records().save();
-		return "SkyHanni import removed.";
+		return List.of("SkyHanni import removed: " + String.join(", ", gone) + ".");
 	}
 }

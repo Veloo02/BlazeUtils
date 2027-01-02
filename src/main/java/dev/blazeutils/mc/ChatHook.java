@@ -134,6 +134,7 @@ public final class ChatHook {
 			BlazeUtils.OTHER_SLAYER.onChat(event, now);
 			BlazeUtils.onChatEvent(event, now);
 			dev.blazeutils.Slayers.onChat(event, now);
+			dev.blazeutils.RngMeters.onChat(event, now); // nach den Trackern: Die RNG-Zeile kann selbst der Kill sein
 			ChatFilter.Decision d = BlazeUtils.CHAT_FILTER.decide(event, BlazeUtils.config().chat,
 					BlazeUtils.TRACKER.blazeContext(now), BlazeUtils.OTHER_SLAYER.active(now), now);
 			if (d.hide()) {

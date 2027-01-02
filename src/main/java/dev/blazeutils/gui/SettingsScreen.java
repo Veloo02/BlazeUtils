@@ -2,6 +2,8 @@ package dev.blazeutils.gui;
 
 import dev.blazeutils.BlazeUtils;
 import dev.blazeutils.BlazeUtilsClient;
+import dev.blazeutils.RngMeters;
+import dev.blazeutils.Slayers;
 import dev.blazeutils.config.ConfigManager;
 import dev.blazeutils.config.BlazeConfig;
 import dev.blazeutils.core.attributes.AttributeCalc;
@@ -9,8 +11,11 @@ import dev.blazeutils.core.chat.ChatFilter;
 import dev.blazeutils.core.chat.ChatFilterSettings;
 import dev.blazeutils.core.chat.ChatFilterSettings.Keys;
 import dev.blazeutils.core.loot.DropTable;
+import dev.blazeutils.core.loot.RngItem;
+import dev.blazeutils.core.model.Slayer;
 import dev.blazeutils.core.model.Tier;
 import dev.blazeutils.core.splits.SplitRecords;
+import dev.blazeutils.core.stats.SlayerCompare;
 import dev.blazeutils.core.text.Fmt;
 import dev.blazeutils.core.text.Numbers;
 import dev.blazeutils.hud.Theme;
@@ -46,7 +51,7 @@ public class SettingsScreen extends Screen {
 	private static final int ROW_H = 26;
 	private static final int HEADER_ROW_H = 18;
 
-	private enum Kind { HEADER, FOLD, TOGGLE, BUTTON, CYCLE, TEXT, INPUT }
+	private enum Kind { HEADER, FOLD, TOGGLE, BUTTON, CYCLE, TEXT, INPUT, ROW }
 
 	private record Item(Kind kind, String label, String desc, BooleanSupplier get, Consumer<Boolean> set,
 						Runnable action, Supplier<String> value) {
@@ -73,7 +78,7 @@ public class SettingsScreen extends Screen {
 			{},
 			{},
 			{"Messages", "Drops"},
-			{"Overview", "Splits & Session", "Profit", "Runs"},
+			{"Overview", "Splits & Session", "Profit", "Runs", "Compare"},
 			{"General", "Sounds", "HUD", "Diagnostics", "Rules & Help"},
 			{},
 			{},
@@ -226,6 +231,10 @@ public class SettingsScreen extends Screen {
 						pr = moreAfter(pr, "Profit Tracker", "More Profit Options");
 						return folds(pr, key, "Watchlist items", "Tier Comparison", "Session Loot");
 					}
+					case 4 -> {
+						addSlayerCompare(l, cfg);
+						return l;
+					}
 					default -> {
 						return folds(legacy(OLD_RUNS), key, "Top 10", "Stats on/off");
 					}
@@ -326,8 +335,17 @@ public class SettingsScreen extends Screen {
 
 	/** Farbfeld rechts neben einer Zeile (Farb-Einstellungen). */
 	/** Neuigkeiten mit Fundort (Einstellungen › Regeln & Hilfe). Bei neuen Punkten {@link #CHANGES_ID} erhöhen. */
-	public static final int CHANGES_ID = 47;
+	public static final int CHANGES_ID = 50;
 	public static final List<String> CHANGES = List.of(
+			"New tab Stats > Compare: profit per hour, XP per hour and time per boss for every Slayer and tier",
+			"Every Slayer now has its own best times per tier: spawn, kill and whole quest (Stats, Personal Bests)",
+			"Session panel: \"Best kill\" and \"PB\" show the tier you are doing for Zombie, Spider, Wolf, Enderman and Vampire too",
+			"RNG Meter: now for every Slayer, shows how many bosses are left until your selected item (Stats, Profit)",
+			"RNG Meter: shows which items are worth the most per boss at your tier and Slayer level",
+			"RNG Meter: reads your selected item when you open a Slayer menu",
+			"Fixed: the RNG Meter was one boss short, the item drops on the boss after the meter is full",
+			"SkyHanni import: now also takes your Zombie, Spider, Wolf, Enderman and Vampire trackers into Total",
+			"SkyHanni import: each Slayer can be imported once and removed on its own, a Blaze import you already did stays as it is",
 			"Session panel: now also tracks Zombie, Spider, Wolf, Enderman and Vampire Slayer, it switches to the one you are doing",
 			"Every Slayer has its own session, today and total with bosses, profit and quest costs",
 			"Miniboss alert and \"Boss spawning soon\" now work for every Slayer",
@@ -693,7 +711,16 @@ public class SettingsScreen extends Screen {
 					String sob = r == null ? "–" : Fmt.time(r.sumOfBest());
 					String kill = r == null || r.pbKill < 0 ? "–" : Fmt.time(r.pbKill);
 					String spawn = r == null || r.pbSpawn < 0 ? "–" : Fmt.time(r.pbSpawn);
-					l.add(text("T" + t.number + "   PB " + pb + "   ·   Sum of Best " + sob + "   ·   Kill " + kill + "   ·   Spawn " + spawn));
+					l.add(text("Blaze T" + t.number + "   PB " + pb + "   ·   Sum of Best " + sob + "   ·   Kill " + kill + "   ·   Spawn " + spawn));
+				}
+				// C42: die anderen Slayer, nur Stufen mit Rekord
+				for (var s : dev.blazeutils.core.model.Slayer.values()) {
+					var o = BlazeUtils.records().otherAllTime == null ? null : BlazeUtils.records().otherAllTime.get(s.name());
+					for (int t = 1; o != null && t <= 5; t++) {
+						var best = o.tierOrEmpty(t);
+						if (best.hasBest()) l.add(text(s.label + " T" + t + "   PB " + Fmt.time(best.bestTotalMs)
+								+ "   ·   Kill " + Fmt.time(best.bestKillMs) + "   ·   Spawn " + Fmt.time(best.bestSpawnMs)));
+					}
 				}
 				// C31: Statistik über alle Runs
 				var dash = dev.blazeutils.core.stats.Dashboard.compute(BlazeUtils.records().analyticsEntries());
@@ -953,8 +980,16 @@ public class SettingsScreen extends Screen {
 				l.add(toggle("Session panel in inventory", "Show it with a reset button in your inventory.", () -> cfg.sessionInInventory, v -> cfg.sessionInInventory = v));
 				l.add(toggle("Hide profit", "Show Hidden instead of profit, still tracked.", () -> cfg.hideProfit, v -> cfg.hideProfit = v));
 				l.add(toggle("Collapse session panel", "Show only the title and time.", () -> cfg.sessionCollapsed, v -> cfg.sessionCollapsed = v));
-				l.add(button("Import from SkyHanni", "Add your SkyHanni Blaze tracker to Total.", () -> dev.blazeutils.Messages.info(dev.blazeutils.mc.SkyHanniImporter.run())));
-				l.add(button("Remove SkyHanni import", "Take the imported numbers out of Total.", () -> dev.blazeutils.Messages.info(dev.blazeutils.mc.SkyHanniImporter.remove())));
+				l.add(cycle("SkyHanni Slayer", "Which Slayer the two buttons below are for.",
+						() -> skyHanniSlayer == null ? "All" : skyHanniSlayer.label, () -> {
+							var all = dev.blazeutils.core.model.Slayer.values();
+							int next = skyHanniSlayer == null ? 0 : skyHanniSlayer.ordinal() + 1;
+							skyHanniSlayer = next < all.length ? all[next] : null;
+						}));
+				l.add(button("Import from SkyHanni", "Add your SkyHanni Slayer trackers to Total.",
+						() -> dev.blazeutils.mc.SkyHanniImporter.run(skyHanniSlayer).forEach(dev.blazeutils.Messages::info)));
+				l.add(button("Remove SkyHanni import", "Take the imported numbers out of Total.",
+						() -> dev.blazeutils.mc.SkyHanniImporter.remove(skyHanniSlayer).forEach(dev.blazeutils.Messages::info)));
 				l.add(toggle("Drop value in chat", "Show the price of drops worth 100k+.", () -> cfg.dropValueLine, v -> cfg.dropValueLine = v));
 				l.add(cycle("Session Goal", "Boss goal for the session.", () -> cfg.sessionGoal == 0 ? "off" : cfg.sessionGoal + " bosses", () -> {
 					int[] goals = {0, 10, 25, 50, 75, 100, 150, 200};
@@ -1024,6 +1059,11 @@ public class SettingsScreen extends Screen {
 				l.add(header("Reset personal bests"));
 				for (Tier t : Tier.values()) {
 					l.add(danger("PB T" + t.number + " delete", "PB and best segments of this tier (undo within 30 s)", "pb" + t.number, () -> BlazeUtils.resetPb(t)));
+				}
+				for (var s : dev.blazeutils.core.model.Slayer.values()) {
+					var o = BlazeUtils.records().otherAllTime == null ? null : BlazeUtils.records().otherAllTime.get(s.name());
+					if (o == null || o.highestBestTier() == 0) continue;
+					l.add(danger(s.label + " PBs delete", "Best times of all tiers (undo within 30 s)", "pb" + s.name(), () -> Slayers.resetBest(s)));
 				}
 			}
 			case 3 -> {
@@ -1341,41 +1381,7 @@ public class SettingsScreen extends Screen {
 				// D4/D12: RNG-Meter
 				l.add(feature("D4", "RNG Meter", "Show your RNG Meter progress."));
 				if (cfg.feature("D4")) {
-					var rng = BlazeUtils.RNG;
-					var keys = new java.util.ArrayList<>(dev.blazeutils.core.loot.RngMeter.TARGETS.keySet());
-					l.add(cycle("Selected item", "Your RNG Meter item.",
-							() -> rng.item().isEmpty() ? "unknown" : rng.item().replace("Enchanted Book (", "").replace(")", ""),
-							() -> {
-								int i = keys.indexOf(rng.item());
-								rng.onSelected(keys.get((i + 1) % keys.size()));
-								BlazeUtils.records().rngItem = rng.item();
-							}));
-					l.add(feature("K16", "RNG Value per Hour", "Show your RNG Meter value per hour."));
-					if (cfg.feature("K16") && !rng.item().isEmpty()) {
-						double v = rng.valuePerHour(BlazeUtils.PRICES.price(rng.item()).orElse(Double.NaN), BlazeUtils.SESSION.killsPerHour(), 0);
-						if (v > 0) l.add(text("RNG value this session: " + Fmt.shortNumber(v, cfg.germanNumbers) + "/h"));
-					}
-					if (rng.stored() >= 0) {
-						long target = rng.target(0);
-						int left = BlazeUtils.rngBossesLeft();
-						l.add(text("Stored: " + Fmt.shortNumber(rng.stored(), cfg.germanNumbers)
-								+ (target > 0 ? " / " + Fmt.shortNumber(target, cfg.germanNumbers) + String.format(Locale.ROOT, " (%.0f %%)", rng.progress(0) * 100) : "")
-								+ (left >= 0 ? " · approx. " + left + " bosses" : "")
-								+ rngHours(left)));
-					} else {
-						l.add(text("No RNG line seen yet – comes after the next kill."));
-					}
-					// D12: Planer – Wert pro Boss je Item
-					double per = rng.xpPerKill() > 0 ? rng.xpPerKill() : Tier.IV.slayerXp;
-					var plan = dev.blazeutils.core.loot.RngMeter.plan(n -> BlazeUtils.PRICES.price(n).orElse(Double.NaN), per);
-					if (!plan.isEmpty()) {
-						l.add(text(String.format(Locale.ROOT, "Planner (%.0f XP/kill): best value per boss –", per)));
-						for (int i = 0; i < Math.min(4, plan.size()); i++) {
-							var pl = plan.get(i);
-							l.add(text("  " + (i + 1) + ". " + pl.item().replace("Enchanted Book (", "").replace(")", "") + "  "
-									+ Fmt.shortNumber(pl.coinsPerBoss(), cfg.germanNumbers) + "/boss · " + Math.round(pl.bosses()) + " bosses"));
-						}
-					}
+					addRngMeter(l, cfg);
 				}
 				l.add(feature("D2", "Profit Tracker", "Track your profit."));
 				l.add(cycle("Price refresh interval", "How often prices refresh.", () -> cfg.priceRefreshSeconds + " s",
@@ -1856,9 +1862,122 @@ public class SettingsScreen extends Screen {
 		}
 	}
 
+	private static SlayerCompare.Sort compareSort = SlayerCompare.Sort.PROFIT;
+
+	/** Spalten einer Tabellenzeile (Kind.ROW): der Name ist das Label, hier die Werte rechts davon mit ihren Farben. */
+	private record Cells(int nameColor, String[] values, int[] colors) {
+	}
+
+	private static final java.util.Map<Item, Cells> CELLS = new java.util.IdentityHashMap<>();
+	/** Rechter Rand der Spalten als Anteil der Breite: Bosse, Zeit, XP/h, Profit/h. */
+	private static final double[] COLUMNS = {0.40, 0.55, 0.74, 1};
+
+	private static Item row(String name, String desc, int nameColor, String[] values, int... colors) {
+		Item it = new Item(Kind.ROW, name, desc, null, null, null, null);
+		CELLS.put(it, new Cells(nameColor, values, colors));
+		return it;
+	}
+
+	/** C41: alle Slayer und Stufen nebeneinander. */
+	private void addSlayerCompare(List<Item> l, BlazeConfig cfg) {
+		var records = BlazeUtils.records();
+		var groups = SlayerCompare.of(s -> s == Slayer.BLAZE ? records.allTime
+				: records.otherAllTime == null ? null : records.otherAllTime.get(s.name()), compareSort);
+		l.add(cycle("Sort Slayers by", "Best Slayer first.", () -> compareSort.label, () -> compareSort = compareSort.next()));
+		l.add(header("Compare Slayers"));
+		if (groups.isEmpty()) {
+			l.add(text("No bosses tracked yet."));
+			return;
+		}
+		int gray = Theme.TEXT_3;
+		l.add(row("", "", gray, new String[]{"Bosses", "Time", "XP/h", "Profit/h"}, gray, gray, gray, gray));
+		var bestTime = SlayerCompare.best(groups, SlayerCompare.Sort.TIME);
+		var bestXp = SlayerCompare.best(groups, SlayerCompare.Sort.XP);
+		var bestProfit = SlayerCompare.best(groups, SlayerCompare.Sort.PROFIT);
+		for (var g : groups) {
+			l.add(compareRow(g.all(), g.all().slayer().label, Theme.TEXT, cfg, null, null, null));
+			for (var r : g.tiers()) l.add(compareRow(r, "   T" + r.tier(), Theme.TEXT_2, cfg, bestTime, bestXp, bestProfit));
+			if (g.unsplit() > 0) {
+				Item note = text("   " + g.unsplit() + (g.unsplit() == 1 ? " boss" : " bosses") + " without tier data, only in the " + g.all().slayer().label + " line");
+				TEXT_COLOR.put(note, gray);
+				l.add(note);
+			}
+		}
+		l.add(header("How it's counted"));
+		l.add(text("Time = quest time per killed boss. Breaks between quests don't count. Failed quests cost time and coins too."));
+		l.add(text("Green = best tier with at least " + SlayerCompare.MIN_KILLS + " bosses. Tiers are tracked since 0.3.47, older bosses can't be split"
+				+ " (Blaze: filled from your saved runs)."));
+		boolean imported = records.allTime != null && records.allTime.importedAt > 0
+				|| records.otherAllTime != null && records.otherAllTime.values().stream().anyMatch(a -> a != null && a.importedAt > 0);
+		if (imported) l.add(text("Your SkyHanni import is not included."));
+	}
+
+	/** In schmalen Fenstern kürzere Zahlen, sonst laufen die Spalten ineinander. */
+	private String rate(double v, BlazeConfig cfg) {
+		if (width >= 400) return Fmt.shortNumber(v, cfg.germanNumbers);
+		return (v < 0 ? "-" : "") + Fmt.tiny(Math.abs(v), cfg.germanNumbers);
+	}
+
+	private Item compareRow(SlayerCompare.Row r, String name, int color, BlazeConfig cfg,
+			SlayerCompare.Row bestTime, SlayerCompare.Row bestXp, SlayerCompare.Row bestProfit) {
+		// Wenige Bosse: grau, die Zahl kann noch stark schwanken
+		int c = r.kills() < SlayerCompare.MIN_KILLS ? Theme.TEXT_3 : color;
+		String profit = cfg.hideProfit ? "Hidden" : Double.isNaN(r.profitPerHour()) ? "–" : rate(r.profitPerHour(), cfg);
+		String desc = r.slayer().label + (r.tier() > 0 ? " T" + r.tier() : "") + ": " + r.kills() + " killed, " + r.fails() + " failed, "
+				+ Fmt.duration(r.questMs()) + " quest time";
+		return row(name, desc, color, new String[]{Integer.toString(r.kills()), r.bossMs() < 0 ? "–" : Fmt.timeShort(r.bossMs()),
+				Double.isNaN(r.xpPerHour()) ? "–" : rate(r.xpPerHour(), cfg), profit},
+				c, r == bestTime ? Theme.GOOD : c, r == bestXp ? Theme.GOOD : c,
+				r == bestProfit && !cfg.hideProfit ? Theme.GOOD : !cfg.hideProfit && r.profitPerHour() < 0 ? Theme.BAD : c);
+	}
+
+	/** D4: Slayer, dessen RNG-Meter das Menü zeigt; null = der zuletzt gespielte. */
+	private Slayer rngSlayer;
+
+	/** D4/D12/K16: Stand, Auswahl und bestes Item je Slayer. */
+	private void addRngMeter(List<Item> l, BlazeConfig cfg) {
+		Slayer s = rngSlayer == null ? dev.blazeutils.Slayers.active() : rngSlayer;
+		var rng = RngMeters.of(s);
+		var all = RngItem.of(s);
+		l.add(cycle("RNG Meter of", "Choose which Slayer to show here.", () -> s.label, () -> rngSlayer = Slayer.values()[(s.ordinal() + 1) % Slayer.values().length]));
+		l.add(cycle("Selected item", "Read from your menu, or set it here.",
+				() -> rng.item().isEmpty() ? "none" : RngItem.shortName(rng.item()),
+				() -> {
+					int i = all.indexOf(RngItem.find(s, rng.item()).orElse(null));
+					rng.onSelected(all.get((i + 1) % all.size()).name());
+					RngMeters.keep(s);
+				}));
+		l.add(feature("K16", "RNG Value per Hour", "Show your RNG Meter value per hour."));
+		if (cfg.feature("K16")) {
+			double v = RngMeters.valuePerHour(s, RngMeters.killsPerHour(s));
+			if (v > 0) l.add(text("RNG value this session: " + Fmt.shortNumber(v, cfg.germanNumbers) + "/h"));
+		}
+		if (rng.stored() >= 0) {
+			long target = rng.target(0);
+			int left = RngMeters.bossesLeft(s);
+			l.add(text("Stored: " + Fmt.shortNumber(rng.stored(), cfg.germanNumbers)
+					+ (target > 0 ? " / " + Fmt.shortNumber(target, cfg.germanNumbers) + String.format(Locale.ROOT, " (%.0f %%)", rng.progress(0) * 100) : "")
+					+ (left >= 0 ? " · approx. " + left + (left == 1 ? " boss" : " bosses") : "")
+					+ rngHours(s, left)));
+		} else {
+			l.add(text("No RNG XP seen yet – open the " + s.label + " RNG Meter once or kill a T3+ boss."));
+		}
+		int tier = rng.planTier();
+		RngItem.find(s, rng.item()).filter(i -> i.minTier() > tier).ifPresent(i -> l.add(text("This item only drops from T" + i.minTier() + " bosses.")));
+		// D12: Planer – Wert pro Boss je Item
+		var plan = RngMeters.plan(s);
+		if (plan.isEmpty()) return;
+		l.add(text(String.format(Locale.ROOT, "Best items for T%d (%.0f XP per boss):", tier, rng.planXp())));
+		for (int i = 0; i < Math.min(5, plan.size()); i++) {
+			var p = plan.get(i);
+			l.add(text("  " + (i + 1) + ". " + RngItem.shortName(p.item()) + "  " + Fmt.shortNumber(p.coinsPerBoss(), cfg.germanNumbers) + "/boss · "
+					+ String.format(Locale.US, "%,d", Math.round(p.bosses())) + " bosses" + (p.item().equals(rng.item()) ? " ✔" : "")));
+		}
+	}
+
 	/** D4: Spielzeit bis zur RNG-Garantie bei deinem Session-Tempo (ab 3 Kills). */
-	private static String rngHours(int bossesLeft) {
-		var se = BlazeUtils.SESSION;
+	private static String rngHours(Slayer s, int bossesLeft) {
+		var se = s == Slayer.BLAZE ? BlazeUtils.SESSION : dev.blazeutils.Slayers.book(s).session;
 		if (bossesLeft <= 0 || se.kills() < 3) return "";
 		double h = dev.blazeutils.core.stats.Stats.hoursUntil(bossesLeft, se.killsPerHour());
 		if (Double.isInfinite(h)) return "";
@@ -1917,6 +2036,9 @@ public class SettingsScreen extends Screen {
 	private static Item group(ChatFilterSettings s, String key, String label, String desc) {
 		return toggle(label, desc, () -> s.isHidden(key), v -> s.hide.put(key, v));
 	}
+
+	/** Für welchen Slayer Import und Entfernen gelten, null = alle. */
+	private static dev.blazeutils.core.model.Slayer skyHanniSlayer;
 
 	private static Item button(String label, String desc, Runnable action) {
 		return new Item(Kind.BUTTON, label, desc, null, null, action, null);
@@ -2164,6 +2286,10 @@ public class SettingsScreen extends Screen {
 			int tx = cx1;
 			for (int i = 0; i < tabs.length; i++) {
 				int w = font.width(tabs[i]) + 14;
+				if (tx > cx1 && tx + w > width) { // passt nicht mehr daneben → zweite Zeile
+					tx = cx1;
+					top += 18;
+				}
 				boolean active = i == tab;
 				boolean hover = Ui.inside(mx, my, tx, top, tx + w, top + 16);
 				if (active || hover) g.fill(tx, top, tx + w, top + 16, active ? Theme.BG_RAISED : Theme.BG_HOVER);
@@ -2193,10 +2319,11 @@ public class SettingsScreen extends Screen {
 				case HEADER -> HEADER_ROW_H;
 				case FOLD -> 18;
 				case TEXT -> 11 * wrapped.size() + 2;
+				case ROW -> 13;
 				default -> ROW_H;
 			};
 			if (cy + h >= top && cy <= height) drawItem(g, font, it, wrapped, cx1, cy, cx2, h, mx, my);
-			cy += h + (it.kind == Kind.HEADER || it.kind == Kind.TEXT ? 0 : 3);
+			cy += h + (it.kind == Kind.HEADER || it.kind == Kind.TEXT || it.kind == Kind.ROW ? 0 : 3);
 		}
 		g.disableScissor();
 		contentHeight = cy + (int) Math.round(scroll) - top;
@@ -2275,6 +2402,17 @@ public class SettingsScreen extends Screen {
 			case TEXT -> {
 				int tc = TEXT_COLOR.getOrDefault(it, Theme.TEXT_2);
 				for (int i = 0; i < wrapped.size(); i++) Ui.text(g, font, wrapped.get(i), x1, y + 2 + i * 11, 1, tc, false);
+			}
+			case ROW -> {
+				Cells c = CELLS.get(it);
+				if (hover && !it.desc.isEmpty()) {
+					g.fill(x1, y, x2, y + h, Theme.BG_HOVER);
+					hoveredDesc = it.desc;
+				}
+				Ui.text(g, font, it.label, x1 + 2, y + 3, 1, c.nameColor, false);
+				for (int i = 0; i < c.values.length; i++) {
+					Ui.textRight(g, font, c.values[i], x1 + (float) ((x2 - x1 - 2) * COLUMNS[i]), y + 3, 1, c.colors[i]);
+				}
 			}
 			default -> {
 				Ui.pixelRect(g, x1, y, x2, y + h, hover ? Theme.BG_HOVER : Theme.BG_RAISED);
@@ -2365,6 +2503,7 @@ public class SettingsScreen extends Screen {
 		ALT.clear();
 		SWATCH.clear();
 		TEXT_COLOR.clear();
+		CELLS.clear();
 		FEATURE_ID.clear();
 		if (search.isEmpty()) return items(category, tab);
 		String q = search.toLowerCase(Locale.ROOT);
@@ -2376,7 +2515,7 @@ public class SettingsScreen extends Screen {
 				int n = Math.max(1, TABS[c].length);
 				for (int t = 0; t < n; t++) {
 					for (Item it : items(c, t)) {
-						if (it.kind == Kind.HEADER || it.kind == Kind.TEXT || it.kind == Kind.FOLD) continue;
+						if (it.kind == Kind.HEADER || it.kind == Kind.TEXT || it.kind == Kind.ROW || it.kind == Kind.FOLD) continue;
 						String fid = FEATURE_ID.get(it); // Suche auch nach Kürzel, z. B. „B41“
 						if (!(it.label.toLowerCase(Locale.ROOT).contains(q) || it.desc.toLowerCase(Locale.ROOT).contains(q)
 								|| (fid != null && fid.equalsIgnoreCase(q.strip())))) continue;

@@ -20,7 +20,7 @@ Teil des Feature-Katalogs von BlazeUtils · Übersicht: `FEATURES.md` · Signale
 Konfigurierbare Liste (Standard: High Class Archfiend Dice, Subzero Inverter, Wilson's Engineering Plans, Sharpness VII, Duplex I, Fiery Burst Rune, Smoldering VI): großer Titel + optional Ton + „nach 143 Bossen“. Rein kosmetisch.
 
 ### D4 · RNG-Meter-Anzeige 🟢 P3
-Nach jedem Kill kommt im Chat `RNG Meter - <XP> Stored XP` (S17); gewähltes Item aus S17b bzw. beim Öffnen des RNG-Meter-Menüs. Ziel-XP pro Item aus dem NEU-Repo (`rngscore`, Vorbild SH `SlayerRngMeterDisplay`). Anzeige im Session-Panel: `RNG: Duplex I 62 % · ~38 Bosse`.
+Nach jedem Kill kommt im Chat `RNG Meter - <XP> Stored XP` (S17); gewähltes Item aus S17b bzw. beim Öffnen des RNG-Meter-Menüs. Ziel-XP pro Item aus dem NEU-Repo (`rngscore`, Vorbild SH `SlayerRngMeterDisplay`). Anzeige im Session-Panel: `RNG: Duplex I 62 % · ~38 Bosse`. Seit 0.3.44 für alle Slayer (`RngMeters`), gewähltes Item auch aus den Slayer-Menüs (`RngMenu`, S17d). Das volle Meter wirkt erst beim nächsten Boss, deshalb ein Boss mehr als zum Füllen.
 
 ---
 
@@ -48,7 +48,7 @@ Nach jedem Kill kommt im Chat `RNG Meter - <XP> Stored XP` (S17); gewähltes Ite
 - Magic Find steht am Ende jeder Drop-Meldung (`(+123% ✯ Magic Find)`, S16). Ø MF je Session; Hinweis, wenn er deutlich unter dem üblichen Wert liegt („Pet vergessen?“).
 
 ### D12 · RNG-Meter-Planer ⭐ 🟢 P3
-- Welches RNG-Meter-Item bringt bei deinem Tempo am meisten Wert pro Stunde? Aus XP-Ziel (rngscore), Preisen, Bosse/h. Nur Empfehlung, Auswahl macht der Spieler im Menü selbst.
+- Welches RNG-Meter-Item bringt bei deinem Tempo am meisten Wert pro Stunde? Aus XP-Ziel (rngscore), Preisen, Bosse/h. Nur Empfehlung, Auswahl macht der Spieler im Menü selbst. Seit 0.3.44 für alle Slayer, mit Stückzahl je Drop und nur, was auf deiner Stufe und deinem Slayer-Level droppt.
 
 ### D13 · Seltenheitsfarben 🟢 P2
 - Drop-Log und Tooltips nutzen die aufgehellten Seltenheitsfarben aus DESIGN.md (lesbar auf Schwarz).

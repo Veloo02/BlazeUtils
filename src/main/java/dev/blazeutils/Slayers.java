@@ -12,6 +12,7 @@ import dev.blazeutils.core.state.SlayerTracker;
 import dev.blazeutils.core.stats.AllTime;
 import dev.blazeutils.core.stats.PanelStats;
 import dev.blazeutils.core.stats.SlayerBook;
+import dev.blazeutils.core.stats.TierStats;
 import dev.blazeutils.core.text.Fmt;
 import dev.blazeutils.mc.Sounds;
 
@@ -138,6 +139,7 @@ public final class Slayers {
 				if (r == null) return;
 				int before = lateCounted;
 				lateCounted = run.drops().size();
+				if (profitOn() && perTier(run)) tier(run).profit += r.profit();
 				for (AllTime a : counters(run.slayer())) {
 					if (profitOn()) a.profit += r.profit();
 					a.drops += lateCounted - before;
@@ -214,16 +216,31 @@ public final class Slayers {
 		boolean killed = run.outcome() == Run.Outcome.KILLED;
 		double profit = profitOn() ? r.profit() : Double.NaN;
 		log(run, "evaluated drops=" + run.drops().size() + " cost=" + r.cost());
+		boolean pb = false;
 		for (AllTime a : counters(run.slayer())) {
 			a.record(run.tierNumber() < 0 ? "?" : Integer.toString(run.tierNumber()), killed, run.totalMs(), run.spawnAt() < 0 ? 0 : run.endAt() - run.spawnAt(),
 					profit, (int) Math.round(run.slayerXp() * BlazeUtils.slayerXpMultiplier()), run.drops().size(), run.deaths(), 0, 0, 0, System.currentTimeMillis());
 			a.recordTimes(run.partial ? -1 : run.spawnMs(), run.killMs(), 0);
+			if (a.offerBest(run, BlazeUtils.config().ignoreLagRunsForPb) && a == BlazeUtils.records().other(run.slayer())) pb = true;
 			a.questCosts += r.cost();
 			if (run.cocooned()) a.cocoons++;
 			loot(a, r.drops(), run.drops());
 		}
+		if (perTier(run)) {
+			tier(run).record(killed, run.totalMs(), profit, (int) Math.round(run.slayerXp() * BlazeUtils.slayerXpMultiplier()));
+		}
 		BlazeUtils.records().save();
-		if (BlazeUtils.config().killSummary) Messages.runSummary(run, false, profit, Double.NaN);
+		if (BlazeUtils.config().killSummary) Messages.runSummary(run, pb, profit, Double.NaN);
+		if (killed) RngMeters.line(run.slayer());
+	}
+
+	/** C41: nur ganz gesehene Quests mit bekannter Stufe zählen je Stufe. */
+	private static boolean perTier(Run run) {
+		return !run.partial && run.tierNumber() > 0;
+	}
+
+	private static TierStats tier(Run run) {
+		return BlazeUtils.records().other(run.slayer()).tier(Integer.toString(run.tierNumber()));
 	}
 
 	/** Stückzahlen und Wert zum Drop-Zeitpunkt, dazu Magic Find und wertvollster Drop. */
@@ -260,7 +277,10 @@ public final class Slayers {
 		return switch (view) {
 			case SESSION -> s.activeMs(now);
 			case TODAY -> today(active).activeMillis + s.activeMs(now) - s.activeMs();
-			case TOTAL -> BlazeUtils.records().other(active).questMillis;
+			case TOTAL -> {
+				AllTime a = BlazeUtils.records().other(active);
+				yield Math.max(0, a.questMillis + a.importedMillis);
+			}
 		};
 	}
 
@@ -276,8 +296,12 @@ public final class Slayers {
 			s.goalKills = s.kills;
 			s.goalEtaMs = dev.blazeutils.core.goals.SessionGoal.etaMs(s.goalKills, s.goal, s.killsPerHour);
 		} else {
-			s = PanelStats.of(view == PanelStats.View.TOTAL ? BlazeUtils.records().other(active) : today(active), timeMs(view));
+			AllTime a = view == PanelStats.View.TOTAL ? BlazeUtils.records().other(active) : today(active);
+			s = PanelStats.of(a, timeMs(view));
 			s.slayer = active;
+			// heute steht nie ein Import drin
+			s.kills = (int) Math.max(0, s.kills + a.importedKills);
+			s.profit += a.importedProfit;
 			for (Pending p : PENDING) {
 				if (p.run().slayer() != active) continue;
 				if (p.run().outcome() == Run.Outcome.KILLED) s.kills++;
@@ -293,6 +317,12 @@ public final class Slayers {
 		if (counting && quest() != null) s.addCounts(quest(), session);
 		Run last = TRACKER.lastFinished();
 		s.lastRunMs = last != null && last.slayer() == active && last.outcome() == Run.Outcome.KILLED ? last.totalMs() : -1;
+		AllTime total = BlazeUtils.records().other(active);
+		int tier = quest() != null && quest().slayer() == active && quest().tierNumber() > 0 ? quest().tierNumber()
+				: last != null && last.slayer() == active && last.tierNumber() > 0 ? last.tierNumber() : total.highestBestTier();
+		s.best(tier, session ? b.best(tier, BlazeUtils.config().ignoreLagRunsForPb)
+				: (view == PanelStats.View.TOTAL ? total : today(active)).tierOrEmpty(tier), total.tierOrEmpty(tier));
+		RngMeters.fill(s, active);
 		return s;
 	}
 
@@ -313,6 +343,7 @@ public final class Slayers {
 			amounts.merge(d.item(), count, Long::sum);
 			if (values != null) values.computeIfPresent(d.item(), (k, v) -> v + price(k).orElse(0) * count * (1 - tax() / 100));
 		}
+		if (view == PanelStats.View.TOTAL) TopDrops.addImport(BlazeUtils.records().other(active), amounts, values, Slayers::price, tax());
 		return TopDrops.top(amounts, values, Slayers::price, tax(), n);
 	}
 
@@ -324,12 +355,28 @@ public final class Slayers {
 		return undo;
 	}
 
+	/** C42: Rekorde aller Stufen löschen, Zähler bleiben. */
+	public static void resetBest(Slayer s) {
+		List<Runnable> undo = counters(s).stream().map(AllTime::clearBest).toList();
+		BlazeUtils.records().save();
+		BlazeUtils.offerUndo(s.label + " PBs", () -> {
+			undo.forEach(Runnable::run);
+			BlazeUtils.records().save();
+		});
+	}
+
 	// ------------------------------------------------------------------ Dump
 
 	public static void dump(StringBuilder b) {
+		RngMeters.dump(b);
 		b.append("\n== Other slayers ==\n");
 		b.append("on=").append(on()).append(" panel=").append(active()).append(" state=").append(TRACKER.state())
 				.append(" run=").append(TRACKER.current()).append(" waiting=").append(PENDING.size()).append('\n');
+		for (Slayer s : Slayer.values()) {
+			AllTime a = s == Slayer.BLAZE ? BlazeUtils.records().allTime : BlazeUtils.records().otherAllTime.get(s.name());
+			if (a != null && a.importedAt > 0) b.append("SkyHanni import ").append(s.label).append(": own kills=").append(a.totalKills())
+					.append(" imported kills=").append(a.importedKills).append(" profit=").append(Math.round(a.importedProfit)).append('\n');
+		}
 		for (SlayerBook book : BOOKS.values()) {
 			b.append(book.slayer.label).append(": kills=").append(book.session.kills()).append(" fails=").append(book.session.fails())
 					.append(" stopped=").append(book.session.stopped()).append(" profit=")
@@ -342,6 +389,8 @@ public final class Slayers {
 				for (Run.Drop d : r.drops()) b.append("     ").append(d.amount()).append("x '").append(d.item()).append("' -> ")
 						.append(price(d.item()).isPresent() ? Math.round(price(d.item()).getAsDouble()) : "NO PRICE").append('\n');
 			}
+			BlazeUtils.records().other(book.slayer).tiers.forEach((t, x) -> b.append("  best T").append(t).append(" spawn=").append(x.bestSpawnMs)
+					.append(" kill=").append(x.bestKillMs).append(" total=").append(x.bestTotalMs).append('\n'));
 			b.append("  ").append(book.slayer.guaranteed).append(" (estimated) -> ")
 					.append(price(book.slayer.guaranteed).isPresent() ? price(book.slayer.guaranteed).getAsDouble() : "NO PRICE").append('\n');
 		}

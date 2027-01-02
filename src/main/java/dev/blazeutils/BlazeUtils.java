@@ -62,7 +62,7 @@ public final class BlazeUtils {
 	/** C8: neue Session nach so langer Pause. */
 	public static final long SESSION_SPLIT_MS = 30 * 60_000L;
 	/** B9: Twilight-Arrow-Poison am Boss. */
-	/** D4/D12: RNG-Meter. */
+	/** D4/D12: RNG-Meter von Blaze, alle anderen in {@link RngMeters}. */
 	public static final dev.blazeutils.core.loot.RngMeter RNG = new dev.blazeutils.core.loot.RngMeter();
 	/** E8: aktives Pet aus dem Chat. */
 	public static final dev.blazeutils.core.prep.PetCheck PETS = new dev.blazeutils.core.prep.PetCheck();
@@ -234,7 +234,7 @@ public final class BlazeUtils {
 				LOG.warn("Sim-Bereinigung übersprungen", e);
 			}
 		}
-		RNG.restore(records.rngItem, records.rngStored);
+		RngMeters.restore();
 		if (records.petName != null) PETS.restore(new dev.blazeutils.core.prep.PetCheck.Pet(records.petName, records.petLevel, records.petRarity == null ? "" : records.petRarity));
 		LOADOUT.restore(records.loadout);
 		// E2: Gummy läuft nach einem Neustart weiter (Trank-Effekte pausieren, solange man nicht spielt)
@@ -330,6 +330,7 @@ public final class BlazeUtils {
 					a.drops += late.size();
 					recordDrops(a, late);
 				}
+				if (!Double.isNaN(d) && !run.partial && run.tier() != null) records.allTime.tier(run.tier().name()).profit += d; // C41
 				for (Run.Drop drop : late) noteDrop(drop, counters);
 				repriceSession();
 			}
@@ -536,15 +537,7 @@ public final class BlazeUtils {
 				values.computeIfPresent(d.item(), (k, v) -> v + PRICES.price(k).orElse(0) * amount * factor);
 			}
 		}
-		if (at.importedItems != null) {
-			for (var e : at.importedItems.entrySet()) {
-				String key = amounts.keySet().stream().filter(k -> k.equalsIgnoreCase(e.getKey())).findFirst().orElse(e.getKey());
-				double own = values.containsKey(key) ? values.get(key)
-						: PRICES.price(key).orElse(0) * amounts.getOrDefault(key, 0L) * factor;
-				amounts.merge(key, e.getValue(), Long::sum);
-				values.put(key, own + (at.importedItemValues == null ? 0 : at.importedItemValues.getOrDefault(e.getKey(), 0.0)));
-			}
-		}
+		dev.blazeutils.core.loot.TopDrops.addImport(at, amounts, values, PRICES::price, config.sellTaxPercent);
 		return dev.blazeutils.core.loot.TopDrops.top(amounts, values, PRICES::price, config.sellTaxPercent, n);
 	}
 
@@ -663,10 +656,7 @@ public final class BlazeUtils {
 		s.gummyMs = config.feature("E2") ? GUMMY.remaining(now) : -1;
 		s.level = records.slayerLevel;
 		s.bossesToLevel = dev.blazeutils.core.goals.SlayerLevel.bossesToNext(records.xpToNext, tier.slayerXp, xpFactor);
-		s.rngItem = RNG.item();
-		s.rngProgress = RNG.progress(0);
-		s.rngBossesLeft = rngBossesLeft();
-		s.rngValuePerHour = RNG.item().isEmpty() ? -1 : RNG.valuePerHour(PRICES.price(RNG.item()).orElse(Double.NaN), s.killsPerHour, 0);
+		RngMeters.fill(s, dev.blazeutils.core.model.Slayer.BLAZE);
 		return s;
 	}
 
@@ -790,17 +780,17 @@ public final class BlazeUtils {
 				if (pb) a.newPbs++;
 				recordDrops(a, run.drops()); // Wert zum Drop-Zeitpunkt, danach fest
 			}
+			// C41: je Stufe nur, wenn die Quest von Anfang an zu sehen war
+			if (!run.partial && run.tier() != null) {
+				records.allTime.tier(run.tier().name()).record(run.outcome() == Run.Outcome.KILLED, run.totalMs(), profit, xp);
+			}
 		}
 		checkGoals();
 		updateStreaks(run);
 		records.save();
 		if (config.killSummary) Messages.runSummary(run, pb, profit, avgWrong);
 		// D4: RNG-Fortschritt unter der Zusammenfassung
-		if (config.feature("D4") && run.outcome() == Run.Outcome.KILLED && !RNG.item().isEmpty() && RNG.progress(0) >= 0) {
-			int left = rngBossesLeft();
-			Messages.info("RNG: " + RNG.item().replace("Enchanted Book (", "").replace(")", "") + " " + Math.round(RNG.progress(0) * 100) + " %"
-					+ (left >= 0 ? " · ~" + left + " bosses" : ""));
-		}
+		if (run.outcome() == Run.Outcome.KILLED) RngMeters.line(dev.blazeutils.core.model.Slayer.BLAZE);
 		// C17: getrennte Bestzeiten (Gesamt hat Vorrang in der Anzeige)
 		if (!pb && run.countsForRecords() && !(config.ignoreLagRunsForPb && run.lag())) {
 			var rec = records.forTier(run.tier());
@@ -864,15 +854,6 @@ public final class BlazeUtils {
 				records.xpToNext = e.number();
 			} catch (NumberFormatException ignored) {
 			}
-		}
-		// D4: RNG-Meter (Zeile kommt nach jedem Slayer-Kill – nur im Blaze-Kontext übernehmen)
-		if (e.type() == ChatParser.Type.RNG_METER && TRACKER.blazeContext(now)) {
-			RNG.onStored(e.number());
-			records.rngStored = RNG.stored();
-		}
-		if (e.type() == ChatParser.Type.RNG_SET || (e.type() == ChatParser.Type.RNG_RESELECT && e.text().contains(" for Blaze Slayer"))) {
-			RNG.onSelected(e.name());
-			records.rngItem = RNG.item();
 		}
 		if (e.type() == ChatParser.Type.MADDOX_TALK && TRACKER.blazeContext(now)) REMINDERS.onMaddox(now);
 		if (e.type() == ChatParser.Type.WRONG_ATTUNEMENT && TRACKER.current() != null) {
@@ -1172,7 +1153,7 @@ public final class BlazeUtils {
 		});
 	}
 
-	private static void offerUndo(String label, Runnable restore) {
+	static void offerUndo(String label, Runnable restore) {
 		UNDO.offer(label, restore, now());
 		Messages.infoWith(label + " reset – can be undone for 30 s (/blazeutils undo).",
 				Messages.commandButton("Undo", "Undo reset", "/blazeutils undo"));
@@ -1214,7 +1195,7 @@ public final class BlazeUtils {
 		config = ConfigManager.loadConfig();   // ergänzt fehlende Werte wie beim Start
 		applyTheme();
 		records = rec;
-		RNG.restore(records.rngItem, records.rngStored);
+		RngMeters.restore();
 		if (records.signalWatch == null) records.signalWatch = new dev.blazeutils.core.perf.SignalWatch();
 		saveAll();
 	}
@@ -1337,10 +1318,8 @@ public final class BlazeUtils {
 		return System.nanoTime() / 1_000_000L;
 	}
 
-	/** D4: Bosse bis zur RNG-Garantie (Schnitt gemessen, sonst Slayer-XP des aktuellen/letzten Tiers). */
+	/** D4: Bosse bis zur RNG-Garantie bei Blaze. */
 	public static int rngBossesLeft() {
-		var t = TRACKER.current() != null && TRACKER.current().tier() != null ? TRACKER.current().tier() : null;
-		double fallback = t != null ? t.slayerXp : 0;
-		return RNG.bossesLeft(0, fallback);
+		return RngMeters.bossesLeft(dev.blazeutils.core.model.Slayer.BLAZE);
 	}
 }

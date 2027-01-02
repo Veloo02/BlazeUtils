@@ -222,7 +222,7 @@ class AllSlayersTest {
 	@Test
 	void blazeRowsAreMissingForOtherSlayers() {
 		var s = new SlayerBook(Slayer.WOLF).stats(PRICE, 0, 0);
-		var lines = PanelRow.lines(List.of(PanelRow.BOSSES, PanelRow.PB, PanelRow.WRONG_HITS, PanelRow.PROFIT), s, false, false);
+		var lines = PanelRow.lines(List.of(PanelRow.BOSSES, PanelRow.STREAK, PanelRow.WRONG_HITS, PanelRow.PROFIT), s, false, false);
 		assertEquals(List.of(PanelRow.BOSSES, PanelRow.PROFIT), lines.stream().map(PanelRow.Line::row).toList());
 	}
 

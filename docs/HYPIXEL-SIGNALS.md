@@ -34,7 +34,8 @@ Quellen-Kürzel: **SH** = SkyHanni (`hannibal002/SkyHanni`), **SB** = Skyblocker
 | S27 | Level-Up | Regex `\s*LVL UP! ➜ Blaze Slayer LVL [1-9]\s*` | ✅ | SB |
 | S28 | Auto-Slayer-Kosten | `Took 1.9k coins from your bank for auto-slayer...` – Regex `Took (?<coins>.+) coins from your bank for auto-slayer\.\.\.` | ✅ | SH Regex-Test |
 | S17 | RNG-Meter nach dem Kill | Zeile (3 Leerzeichen eingerückt) `RNG Meter - <XP> Stored XP` (roh `   §dRNG Meter §f- §d(?<exp>.*) Stored XP`) | ✅ | SH (`SlayerRngMeterDisplay`) |
-| S17b | RNG-Item gewählt | roh `§aYou set your §r.* RNG Meter §r§ato drop §r.*§a!` | ✅ | SH |
+| S17b | RNG-Item gewählt | roh `§aYou set your §r.* RNG Meter §r§ato drop §r.*§a!`; im Namen steht der Boss („Sven Packmaster“) oder der Slayer („Wolf Slayer“), wir nehmen beides. Abgewählt: `You reset your selected drop for your … RNG Meter!` ❓ | ✅ | SH, Tyche |
+| S17d | RNG-Stand aus den Menüs | „<Boss> RNG Meter“: gewähltes Item hat `SELECTED` und einen Balken `Progress: 13.2%` / `26,500/200k`. „Slayer“, „Slayer RNG Meters“ und das Menü des Bosses: Item „RNG Meter“ mit `Selected Drop` + Name bzw. `You don't have an RNG drop`, dazu `Slayer XP: a/b` oder `Stored Slayer XP: n` | ❓ | SH, SkyBlockAPI, Tyche |
 | S29 | Cocoon (nicht Blaze-relevant, aber Zustand) | `YOU COCOONED YOUR SLAYER BOSS` | ✅ | SH, SB, NF |
 | S16 | Seltene Drops | Regex `^(PRAY TO RNGESUS\|INSANE\|CRAZY RARE\|VERY RARE\|UNCOMMON\|RARE\|SLAYER RARE)\s+DROP!?\s*(.+)$`; Menge als `5x Item` oder `Item (5x)`; Ende `(+123% ✯ Magic Find)` | 🟨 | BO |
 | S16a | Blaze-Drops roh (Beispiele) | `§9§lVERY RARE DROP!  §r§7(§r§f§r§fWisp's Ice-Flavored Water I Splash Potion§r§7) …` · `§b§lRARE DROP! §r§7(§r§f§r§5Bundle of Magma Arrows§r§7) …` · `§9§lVERY RARE DROP!  §r§7(§r§f§r§7<n>x §r§f§r§9Glowstone Distillate§r§7) …` – Item in Klammern, nach `VERY RARE DROP!` **zwei** Leerzeichen | ✅ | SH ChatFilter |
@@ -119,7 +120,7 @@ Titel-Empfang braucht einen Hook (Fabric hat kein fertiges Event) → kleiner Mi
 | S46 | Sack-Zusammenfassung | Chat `[Sacks] +80 items. (Last 5s.)`, Hover-Text listet die Items | ❓ | – |
 | S47 | Aktives Pet | Chat `Autopet equipped your §7[Lvl 200] §6Golden Dragon! VIEW RULE` ✅ (Nutzer-Log; Farbe des Namens = Seltenheit, E19 und E8). ❓ `You summoned your <Pet>!`, `You despawned your <Pet>!`, `Your <Pet> leveled up to level N!` und der Block `Pet:` der Tab-Liste (`[Lvl N] <Pet>`, darunter `… (45.2%)`) – Dump zeigt ihn unter `== Gear ==` | 🟨 | Nutzer-Log |
 | S44b | Combat-XP-Gewinn | Actionbar: `+28.5 Combat (45.2%)` bzw. `+28.5 Combat (1,234/5,000)` zwischen HP und Defense (H10). Gelesen über `Hud.overlayMessageString` (`mc/ActionBarReader`, deckt System-Chat-Overlay UND Actionbar-Paket ab); `/blazeutils dump` zeigt die letzte Actionbar | ❓ | – |
-| S17c | RNG-Ziel-XP je Item | NEU-Repo `constants/rngscore.json` → `slayer` › `Inferno Demonlord` (in `core/loot/RngMeter.TARGETS` übernommen, Stand 12/2026) | 🟨 | NEU |
+| S17c | RNG-Ziel-XP je Item | NEU-Repo `constants/rngscore.json` → `slayer` › alle sechs Bosse (in `core/loot/RngItem` übernommen, Stand 02.01.2027) | 🟨 | NEU |
 | S48 | Kill-Combo | `+20 Kill Combo +15☯ Combat Wisdom` · `Your Kill Combo has expired! You reached a 3 Kill Combo!` | ✅ | SH Regex-Tests (`RemainingSlayerKills`) |
 | S49 | Trade abgeschlossen | Chat nach einem Handel (z. B. `Trade completed with …`) | ❓ | – |
 | S50 | Party-Liste | Antwort auf `/p list`: `Party Members (3)` + Zeilen mit Namen | ❓ | – |

@@ -27,6 +27,12 @@ public final class Run {
 	/** Sidebar hat für diesen Run „Slay the boss!“ gezeigt. */
 	boolean sidebarSawBoss;
 	boolean timerStarted;
+	/** C42: wann die Sidebar zuletzt den Fortschritt dieser Quest gezeigt hat (Anfang: Annahme). */
+	long progressSeenAt;
+	/** C42: Der erste Fortschritt fiel in eine Lücke der Sidebar – die Uhr läuft zu spät los, Spawn- und Gesamtzeit sind zu kurz. */
+	boolean clockLate;
+	/** C42: Boss ohne Spawn-Zeile und ohne gesehene Spawnphase (nach einem Kokon steht er sofort da) – keine Zeit stimmt. */
+	boolean spawnGuessed;
 	/** Erster gesehener Quest-Fortschritt (XP aus der Sidebar), -1 = noch keiner. */
 	long firstXp = -1;
 	/** Run begann nicht mit „SLAYER QUEST STARTED!“ (z. B. Mod mitten in der Quest geladen) → keine PB. */
@@ -67,6 +73,7 @@ public final class Run {
 	Run(long questStart, boolean partial) {
 		this.questStart = questStart;
 		this.acceptedAt = questStart;
+		this.progressSeenAt = questStart;
 		this.partial = partial;
 	}
 
@@ -208,6 +215,16 @@ public final class Run {
 	/** Darf diese Runde für Bestzeiten zählen? */
 	public boolean countsForRecords() {
 		return outcome == Outcome.KILLED && !partial && blazeConfirmed && tier != null;
+	}
+
+	/** C42: Darf die Kampfzeit in die Rekorde je Stufe? Gilt für jeden Slayer, {@link #countsForRecords} nur für Blaze. */
+	public boolean killTimeExact() {
+		return outcome == Outcome.KILLED && !partial && blazeConfirmed && tierNumber() > 0 && spawnAt >= 0 && !spawnGuessed;
+	}
+
+	/** C42: wie {@link #killTimeExact}, auch Spawn- und Gesamtzeit stimmen. */
+	public boolean questTimeExact() {
+		return killTimeExact() && !clockLate;
 	}
 
 	/**

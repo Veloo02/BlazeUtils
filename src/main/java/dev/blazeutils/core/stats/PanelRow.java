@@ -57,7 +57,7 @@ public enum PanelRow {
 	}
 
 	/** Diese Werte gibt es nur bei Blaze; bei den anderen Slayern fehlen die Zeilen. */
-	private static final Set<PanelRow> BLAZE_ONLY = EnumSet.of(GUMMY, STREAK, WRONG_HITS, REDUCED_HITS, PB, NEW_PBS, LEVEL, RNG, RNG_VALUE);
+	private static final Set<PanelRow> BLAZE_ONLY = EnumSet.of(GUMMY, STREAK, WRONG_HITS, REDUCED_HITS, NEW_PBS, LEVEL);
 
 	private static final String UNKNOWN = "–";
 	private static final long GUMMY_LOW_MS = 5 * 60_000L;
@@ -167,11 +167,11 @@ public enum PanelRow {
 			case WRONG_HITS -> value(perBoss(s.wrongHits, s.runs()));
 			case REDUCED_HITS -> value(perBoss(s.reducedHits, s.runs()));
 			case AVG_KILL -> value(Fmt.time(s.avgKillMs));
-			case BEST_KILL -> value(Fmt.time(s.bestKillMs));
+			case BEST_KILL -> new Line(this, s.slayer == Slayer.BLAZE ? label : tiered(s), Fmt.time(s.bestKillMs), Tone.NORMAL, -1);
 			case AVG_SPAWN -> value(Fmt.time(s.avgSpawnMs));
 			case AVG_IDLE -> value(Fmt.time(s.avgIdleMs));
 			case LAST_RUN -> value(Fmt.time(s.lastRunMs));
-			case PB -> new Line(this, "PB T" + s.tier, Fmt.time(s.pbMs), Tone.NORMAL, -1);
+			case PB -> new Line(this, tiered(s), Fmt.time(s.pbMs), Tone.NORMAL, -1);
 			case NEW_PBS -> value(Integer.toString(s.newPbs));
 			case MAGIC_FIND -> value(Double.isNaN(s.magicFind) ? UNKNOWN : Long.toString(Math.round(s.magicFind)));
 			case DROPS -> value(Integer.toString(s.drops));
@@ -186,6 +186,11 @@ public enum PanelRow {
 							+ (s.rngBossesLeft >= 0 ? " ~" + s.rngBossesLeft : ""), s.rngProgress >= 1 ? Tone.GOOD : Tone.RNG, -1);
 			case RNG_VALUE -> value(s.rngValuePerHour < 0 ? UNKNOWN : Fmt.shortNumber(s.rngValuePerHour, german));
 		};
+	}
+
+	/** „PB T4“, ohne bekannte Stufe nur „PB“. */
+	private String tiered(PanelStats s) {
+		return s.tier > 0 ? label + " T" + s.tier : label;
 	}
 
 	private Line value(String v) {
